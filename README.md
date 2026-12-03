@@ -1,0 +1,65 @@
+# Brain Blast
+
+A fun quiz game for kids: math, Chinese characters, spelling, French, Japanese, science,
+geography and flags, tech and business, music theory, ear training and sight reading.
+Questions are read aloud, with a 20-second timer, challenge questions, unlockable buddies,
+an anime trivia bonus round, and optional allowance rewards for parents.
+
+**Phase 1 (this version):** anyone can play right away. No sign-up. Players and progress are saved
+in the browser on that device. Works as a PWA (add to home screen, offline after first visit).
+
+## Run locally
+
+```bash
+node build.mjs            # builds dist/
+npx serve dist -l 5173    # or: python3 -m http.server 5173 --directory dist
+```
+
+Open http://localhost:5173. Node 18+ is the only requirement; there are no npm dependencies.
+
+## Deploy on Vercel
+
+1. In Vercel, choose **Add New → Project → Import Git Repository** and pick this repo.
+2. Leave the defaults. `vercel.json` already sets the build command (`node build.mjs`) and output (`dist`).
+3. Deploy. Every push to `main` redeploys; pull requests get preview URLs.
+
+A custom domain can be added later under **Project → Settings → Domains**.
+Note: Vercel's free Hobby plan is for non-commercial personal use. Move to Pro before charging money.
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `src/app.html` | Page, styles and game logic (UI, players, rounds, timer, effects, music, settings, history) |
+| `src/core.js` | Math question generators and answer parsing |
+| `src/banks.js` | Question banks: Chinese, spelling, French, Japanese, science, geography, tech and business |
+| `src/music.js` | Music theory, ear training, sight reading, staff rendering, audio rendering, anime bonus bank |
+| `src/symbols.part`, `src/owl.part` | SVG art for buddies and the owl host, inlined at build time |
+| `public/` | Icons, web manifest, service worker |
+| `build.mjs` | Inlines the art, copies files into `dist/`, stamps a cache version |
+| `tests/e2e_smoke.py` | Playwright smoke test (first run, add players, settings, a full round, history, delete) |
+
+## Settings
+
+Music and sound-effect volume, voice speed, English or Chinese interface, and **allowance rewards**
+(off by default). With rewards on, a perfect 10/10 at a player's reward level adds $1 to their piggy bank
+(max $5 a day, $10 a week). Parents mark payouts on the Scores page. Grown-up players never earn money.
+
+## Roadmap
+
+**Phase 2: sign-in and sync**
+- Parent account with Supabase Auth (Google, and email magic link through a real SMTP provider such as Resend).
+- Kids are profiles under the parent account; children never need their own account or email.
+- On first sign-in, merge the device's local progress into the account; then sync across devices.
+- Postgres tables `players`, `rounds`, `payouts`, `settings` with row-level security (each family sees only its own rows).
+- Supabase Free pauses after a week of inactivity; add a keep-alive or move to Pro once there are real users.
+
+**Phase 2: voice**
+- Pre-generate audio for fixed question text with a cloud TTS provider and serve it from the CDN.
+- Keep the browser voice as a fallback for dynamic sentences. API keys stay server-side only.
+
+**Before a public launch**
+- Replace anime franchise names and characters in the bonus round with original content (trademark and copyright risk).
+- Do not use "RCM" in marketing copy; describe levels as "graded music levels".
+- Privacy policy: collect only the parent's email; no third-party ads, analytics or trackers (COPPA, PIPEDA).
+  Serving users in mainland China needs a separate deployment with ICP filing and PIPL compliance.
