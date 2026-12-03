@@ -1,0 +1,12 @@
+{
+  "name": "brain-blast",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Brain Blast: a fun quiz game for kids.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && npx --yes serve dist -l 5173"
+  },
+  "engines": { "node": ">=18" }
+}
