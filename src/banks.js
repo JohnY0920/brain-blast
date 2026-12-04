@@ -1,9 +1,27 @@
 /* ---------- Math Quest content banks: Chinese, words, spelling, French, science, geography ---------- */
 const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pickN=(arr,n,not=()=>false)=>SH(arr.filter(x=>!not(x))).slice(0,n);
+/* Chinese wording for question prompts and spoken instructions (interface language = Chinese). */
+const PROMPT_ZH={'Which country has this flag?':'这是哪个国家的国旗？','How do you read this?':'这个怎么读？','What does this mean?':'这是什么意思？',
+'What does this character mean?':'这个字是什么意思？','Listen. Which one did you hear?':'听一听，你听到的是哪一个？','Listen. What does it mean?':'听一听，它是什么意思？',
+'What does this kanji mean?':'这个日文汉字是什么意思？','Listen, then pick the right spelling.':'听一听，选出正确的拼写。','Spell the word.':'拼出这个单词。',
+'Name this interval.':'这是什么音程？','Name this triad.':'这是什么三和弦？','What is the name of this note?':'这个音叫什么名字？','What is the number of this interval?':'这个音程是几度？',
+'Read these notes in order.':'按顺序读出这些音。','Listen. Which melody did you hear?':'听一听，你听到的是哪段旋律？','In 4/4 time, how many beats does this note get?':'在 4/4 拍里，这个音符有几拍？',
+'In four four time, how many beats does this note get?':'在四四拍里，这个音符有几拍？','What time does the clock show?':'钟上显示几点？','How much money is this?':'这里一共有多少钱？',
+'Fill in the missing number.':'填上缺少的数。','Listen. Is the second note higher, lower or the same?':'听一听，第二个音更高、更低，还是一样？','Listen. What kind of chord is this?':'听一听，这是什么和弦？',
+'Listen. What interval is this?':'听一听，这是什么音程？','Listen. What interval is this (going down)?':'听一听，这是什么音程（往下走）？'};
+const PROMPT_RX=[[/^How do you say:? "?(.+?)"?,? in French\?$/,'用法语怎么说“$1”？'],[/^How do you say "?(.+?)"? in Japanese\?$/,'用日语怎么说“$1”？'],
+[/^What does « (.+) » mean\?$/,'« $1 » 是什么意思？'],[/^What does "?(.+?)"? mean\?$/,'“$1”是什么意思？'],[/^Which word means "?(.+?)"?\?$/,'哪个词的意思是“$1”？'],
+[/^Which kanji means "?(.+?)"?\?$/,'哪个日文汉字的意思是“$1”？'],[/^Which one is "?(.+?)"?\?$/,'哪一个是“$1”？'],[/^Which major key has this key signature\?$/,'这个调号是哪个大调？'],
+[/^Which minor key has this key signature\?$/,'这个调号是哪个小调？'],
+[/^What is the (tonic|supertonic|mediant|subdominant|dominant|submediant|leading tone) of (.+) major\?$/,(m,d,k)=>`${k} 大调的${{tonic:'主音',supertonic:'上主音',mediant:'中音',subdominant:'下属音',dominant:'属音',submediant:'下中音','leading tone':'导音'}[d]}是哪个音？`],
+[/^In (.+) harmonic minor, which note is raised\?$/,'$1 和声小调里，哪个音要升高？'],[/^What is (.+) on a 12 hour clock\?$/,'$1 用 12 小时制怎么表示？']];
+function pzh(t){if(typeof QLANG==='undefined'||QLANG!=='zh'||typeof t!=='string')return null;if(PROMPT_ZH[t])return PROMPT_ZH[t];for(const[r,z]of PROMPT_RX)if(r.test(t))return t.replace(r,z);return null}
+const pzLine=l=>{const z=l&&l.lang==='en'?pzh(l.text):null;return z?{text:z,lang:'zh-CN'}:l};
 /* Build a 4-choice question. correct: {t,vis?}; wrong: array of {t,vis?} */
 function choiceQ(o){
   const all=SH([{...o.correct,ok:true},...o.wrong.slice(0,3)]);
+  if(typeof QLANG!=='undefined'&&QLANG==='zh'){o={...o,prompt:pzh(o.prompt)||o.prompt};if(o.say)o.say=o.say.map(pzLine)}
   return{kind:'choice',q:o.prompt,big:o.big||'',bigLang:o.bigLang||'',vis:o.vis||'',choices:all.map(c=>({t:c.t,vis:c.vis||''})),ans:all.findIndex(c=>c.ok),
     ansText:o.correct.t,steps:o.steps||[],say:o.say||[{text:o.prompt,lang:'en'}],sayAns:o.sayAns||[{text:o.correct.t,lang:o.ansLang||'en'}],audio:o.audio||null,long:!!o.long};
 }
@@ -158,8 +176,9 @@ const GEO_FACT={
 function genGeo(lv){lv=Math.min(5,Math.max(1,lv));
   if(lv<=3&&Math.random()<.45){const pool=FLAG_LV[lv],c=P(pool),all=Object.keys(FLAGS);
     const wrong=pickN([...new Set([...pool,...all])],3,x=>x===c).map(t=>({t}));
+    if(typeof QLANG!=='undefined'&&QLANG==='zh'&&typeof geoName==='function'){const n=geoName(c);return choiceQ({prompt:'Which country has this flag?',vis:FLAGS[c],correct:{t:n},wrong:wrong.map(w=>({t:geoName(w.t)})),steps:[`这是${n}的国旗。`],say:[L('Which country has this flag?')],sayAns:[L(n,'zh-CN')]})}
     return choiceQ({prompt:'Which country has this flag?',vis:FLAGS[c],correct:{t:c},wrong,steps:[`This is the flag of ${c}.`],say:[L('Which country has this flag?')],sayAns:[L(c)]})}
-  const it=P(GEO_FACT[lv]),zh=false;
+  const it0=P(GEO_FACT[lv]),zh=typeof QLANG!=='undefined'&&QLANG==='zh'&&typeof geoQZh==='function',it=zh?[geoQZh(it0[0]),...it0.slice(1).map(geoName)]:it0;
   return choiceQ({prompt:it[0],correct:{t:it[1]},wrong:[it[2],it[3],it[4]].map(t=>({t})),steps:[zh?`答案是「${it[1]}」。`:`The answer is ${it[1]}.`],say:[L(it[0],zh?'zh-CN':'en')],sayAns:[L(it[1],zh?'zh-CN':'en')],long:true})}
 /* ===== Famous people, companies and business (just for fun, no reward). [question, correct, w1, w2, w3, why] ===== */
 const BIZ={

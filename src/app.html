@@ -444,6 +444,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="battle.js"></script>
 <script src="core.js"></script>
 <script src="banks.js"></script>
+<script src="geo_zh.js"></script>
 <script src="music.js"></script>
 <script>
 {
@@ -595,7 +596,7 @@ const use=n=>(window.claude&&typeof window.claude.use==='function')?Promise.reso
 let tts=null;use('tts').then(t=>{tts=t});
 const LANGMAP={en:'en-US','zh-CN':'zh-CN','fr-FR':'fr-FR','ja-JP':'ja-JP'};
 const speakable=t=>String(t).replace(/♯/g,' sharp').replace(/♭/g,' flat').replace(/¢/g,' cents');
-const linesOf=x=>(Array.isArray(x)?x:x&&typeof x==='object'&&'text' in x?[x]:[{text:String(x),lang:'en'}]).map(l=>({text:speakable(l.text),lang:l.lang||(/[\u3040-\u30ff]/.test(l.text)?'ja-JP':/[一-鿿]/.test(l.text)?'zh-CN':'en')}));
+const linesOf=x=>(Array.isArray(x)?x:x&&typeof x==='object'&&'text' in x?[x]:[{text:String(x),lang:S.lang==='zh'&&!/[A-Za-z]/.test(String(x))?'zh-CN':'en'}]).map(l=>({text:speakable(l.text),lang:l.lang||(/[\u3040-\u30ff]/.test(l.text)?'ja-JP':/[一-鿿]/.test(l.text)?'zh-CN':'en')}));
 function stopSpeak(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 const CV=[['airy','Bright'],['buttery','Warm'],['rounded','Soft'],['glassy','Clear']];
 S.voice=store.get('mq_voice','');
@@ -1118,7 +1119,7 @@ $('#gOk').addEventListener('click',addGuest);
 $('#gName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGuest()}});
 /* ---------- settings: volume, voice speed, language ---------- */
 const RATES=[[.8,'Slow','慢'],[1,'Normal','正常'],[1.2,'Fast','快']];
-function applyLang(){document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
+function applyLang(){if(typeof QLANG!=='undefined')QLANG=S.lang;document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('[data-zh]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.textContent;e.textContent=S.lang==='zh'?e.dataset.zh:e.dataset.en})}
 function renderSet(){$('#volM').value=Math.round(S.vol.m*100);$('#volS').value=Math.round(S.vol.s*100);
   $('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关');

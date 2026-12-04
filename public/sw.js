@@ -1,7 +1,7 @@
 // Offline support: the page and scripts are fetched from the network first (so updates show up right away)
 // and served from cache only when offline. Fonts are cache-first.
 const CACHE = 'brain-blast-__VERSION__';
-const CORE = ['/', '/index.html', '/battle.js', '/core.js', '/banks.js', '/music.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CORE = ['/', '/index.html', '/battle.js', '/core.js', '/banks.js', '/geo_zh.js', '/music.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
