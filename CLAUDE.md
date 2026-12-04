@@ -6,7 +6,7 @@
 - Players live in `settings().guests` (localStorage key `mq_settings`); `syncGuests()` rebuilds `KIDS` and `DEF` from it.
   Allowance/money rewards are switched off in the web version: `syncGuests()` sets `noBank: true` for every player, so payout code paths are unreachable.
 - Battle mode: rules engine `src/battle.js` (no DOM; simulate balance in Node), UI in `src/app.html` ("battle vs the computer"), spec `docs/battle.md`. Keep the doc's tables in sync when changing numbers. `tests/e2e_battle.py` plays full battles (`?bbtest` exposes state to the test).
-- Question content follows the UI language: `core.js` has global `QLANG` (set in `applyLang()`) and `qz(en, zh)` for generator text; `banks.js` translates fixed prompts via `PROMPT_ZH`/`PROMPT_RX` inside `choiceQ`; geography names live in `src/geo_zh.js`. New generator text needs a `qz(...)` twin.
+- Question content follows the UI language: `core.js` has global `QLANG` (set in `applyLang()`) and `qz(en, zh)` for generator text; `banks.js` translates fixed prompts via `PROMPT_ZH`/`PROMPT_RX` inside `choiceQ`; geography names live in `src/geo_zh.js`; science, tech & business and anime questions have Chinese twins in `src/content_zh.js` (keyed by the English question, applied with `zhItem`). Adding or editing a question in those banks needs the matching Chinese entry. New generator text needs a `qz(...)` twin.
 - Every new UI string needs both languages: `tr('English', '中文')`, or `data-zh` on static HTML.
 - Run `python3 tests/e2e_smoke.py` against a local server (`BB_URL`, default http://localhost:5173/) before pushing; it must print `errors []`.
 - Git: branch → PR → merge to `main`; Vercel deploys `main`. Never commit `.env` or keys.
