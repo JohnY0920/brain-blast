@@ -39,6 +39,13 @@ Note: Vercel's free Hobby plan is for non-commercial personal use. Move to Pro b
 | `build.mjs` | Inlines the art, copies files into `dist/`, stamps a cache version |
 | `tests/e2e_smoke.py` | Playwright smoke test (first run, add players, settings, a full round, history, delete) |
 
+## Chinese characters
+
+Levels 2 and 3 include the full character lists of the 马立平中文 (Ma Liping) grade 2 and grade 3 textbooks
+(137 and 116 characters, with pinyin, meaning and an example word from the book). About 75% of questions
+at those levels come from the textbook list. Level 2 also asks which meaning clue (radical, 意符) a character uses,
+based on the textbook's Meaning Clues table. Data lives in `ZH_ML` and `ZH_RAD` in `src/banks.js`.
+
 ## Settings
 
 Music and sound-effect volume, voice speed, and English or Chinese interface.
