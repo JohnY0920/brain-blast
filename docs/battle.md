@@ -8,16 +8,16 @@ Code: rules engine in `src/battle.js` (pure logic, no DOM; also loads in Node fo
 
 - Both players answer **their own** question at the same time, from **their own level**. Default level = the player's star level (school grade + 2 for kids). Before a battle each player may go one level up or down.
 - 15 seconds per question. When both have answered (or time is up) the round resolves, then both see the explanation and tap **Next round**.
-- **Right:** hit the opponent (amount depends on the character type, normally 5).
-- **Wrong or too slow:** lose 3 HP yourself (shields do not block this).
-- **3 right in a row:** your next question is a **challenge question** from one level higher. Right: hit for 10 plus your character's bonus, and your skill fires. The streak then resets, right or wrong.
-- 100 HP each (tanks 110, Robo Titan 120). First to 0 loses. If both reach 0 in the same round, the one with more HP left wins; equal is a draw.
+- **Right:** hit the opponent (about 10, depending on the character type; every hit varies a little).
+- **Wrong or too slow:** lose 6 HP yourself (shields do not block this).
+- **3 right in a row:** your next question is a **challenge question** from one level higher. Right: hit for 18-22 plus your character's bonus, and your skill fires. The streak then resets, right or wrong.
+- 100 HP each (tanks 120, Robo Titan 140). A battle takes about 10 rounds (2-3 minutes). First to 0 loses. If both reach 0 in the same round, the one with more HP left wins; equal is a draw.
 
 ### Resolution order (both players treated the same)
 
 1. Work out each hit from the **start-of-round** state (double damage, weaken, freeze, critical roll).
 2. Hits land: a shield blocks one hit; reflect sends one hit back.
-3. Wrong answers cost 3 HP.
+3. Wrong answers cost 6 HP.
 4. Ongoing effects tick: poison/burn damage, then weaken / freeze / time-squeeze counters go down.
 5. Challenge skills fire. New effects start **next round**, so who is "player A" never matters.
 6. Phoenix rebirth check.
@@ -26,10 +26,10 @@ Code: rules engine in `src/battle.js` (pure logic, no DOM; also loads in Node fo
 
 | Type | HP | Normal hit |
 |---|---|---|
-| Steady 稳定型 | 100 | 5 |
-| Burst 爆发型 | 100 | 3-8 random |
-| Critical 暴击型 | 100 | 5, 20% chance of double |
-| Tank 坦克型 | 110 | 4 |
+| Steady 稳定型 | 100 | 9-11 |
+| Burst 爆发型 | 100 | 6-16 |
+| Critical 暴击型 | 100 | 9-11, 20% chance of double |
+| Tank 坦克型 | 120 | 7-9 |
 
 ## Characters and skills
 
@@ -37,28 +37,28 @@ Skills fire on a correct challenge answer. Starters are weak, regular characters
 
 | Character | Tier | Type | Skill |
 |---|---|---|---|
-| Dino 小恐龙 | Starter (boy) | Steady | Stomp: challenge hit +3 |
-| Robot 机器人 | Starter (boy) | Steady | Quick Fix: heal 5 |
-| Leo | Starter (boy) | Steady | Dazzle: foe hits 2 less for 2 rounds |
-| Bunny 小兔子 | Starter (girl) | Steady | Carrot Snack: heal 5 |
-| Kitty 小猫咪 | Starter (girl) | Steady | Scratch: challenge hit +3 |
-| Mia | Starter (girl) | Steady | Sip: heal 3 |
-| Panda 熊猫 | Regular | Tank | Bamboo: heal 10 |
-| Penguin 企鹅 | Regular | Steady | Chill: challenge hit +2, foe has 10 s for 2 rounds |
+| Dino 小恐龙 | Starter (boy) | Steady | Stomp: challenge hit +6 |
+| Robot 机器人 | Starter (boy) | Steady | Quick Fix: heal 8-12 |
+| Leo | Starter (boy) | Steady | Dazzle: foe hits 4 less for 2 rounds |
+| Bunny 小兔子 | Starter (girl) | Steady | Carrot Snack: heal 8-12 |
+| Kitty 小猫咪 | Starter (girl) | Steady | Scratch: challenge hit +6 |
+| Mia | Starter (girl) | Steady | Sip: heal 5-7 |
+| Panda 熊猫 | Regular | Tank | Bamboo: heal 16-24 |
+| Penguin 企鹅 | Regular | Steady | Chill: challenge hit +4, foe has 10 s for 2 rounds |
 | Max | Regular | Steady | Power Up: next hit double |
-| Zoe | Regular | Burst | Poison: foe -2 HP per round for 3 rounds |
-| Dad 爸爸 | Regular | Tank | Shield: block next hit, heal 4 |
-| Mom 妈妈 | Regular | Steady | Caring Hug: heal 6, remove bad effects |
-| Galaxy Ghost 星空幽灵 | Secret | Burst | Soul Steal: challenge hit +4, heal 8 |
-| Space Alien 太空外星人 | Secret | Critical | Shrink Ray: foe hits 3 less for 3 rounds, 10 s for 2 rounds |
-| Golden Dragon 金龙 | Secret | Burst | Dragon Fire: challenge hit +5, foe burns 3 per round for 3 rounds |
+| Zoe | Regular | Burst | Poison: foe -5 HP per round for 3 rounds |
+| Dad 爸爸 | Regular | Tank | Shield: block next hit, heal 8 |
+| Mom 妈妈 | Regular | Steady | Caring Hug: heal 12, remove bad effects |
+| Galaxy Ghost 星空幽灵 | Secret | Burst | Soul Steal: challenge hit +8, heal 15 |
+| Space Alien 太空外星人 | Secret | Critical | Shrink Ray: foe hits 5 less for 3 rounds, 10 s for 2 rounds |
+| Golden Dragon 金龙 | Secret | Burst | Dragon Fire: challenge hit +10, foe burns 6 per round for 3 rounds |
 | Shadow Ninja 影子忍者 | Secret | Critical | Shadow Clone: block the next 2 hits |
-| Lava Monster 熔岩怪 | Secret | Tank | Magma Armor: reflect next hit, foe burns 2 per round for 3 rounds |
-| Fire Phoenix 火凤凰 | Secret | Steady | Rebirth: heal 10; once per battle come back with 20 HP |
-| Frost Wolf 冰霜狼 | Secret | Critical | Frost Bite: challenge hit +3, foe's next hit does 0 |
-| Robo Titan 机甲泰坦 | Secret | Tank (120 HP) | Fortress: challenge hit +5, block next hit |
-| Star Wizard 星空法师 | Secret | Burst | Wild Magic: random: double next hit, heal 15, freeze, or poison 3 x3 |
-| Rainbow Unicorn 彩虹独角兽 | Secret | Steady | Rainbow Shine: heal 12, remove bad effects, block next hit |
+| Lava Monster 熔岩怪 | Secret | Tank | Magma Armor: reflect next hit, foe burns 4 per round for 3 rounds |
+| Fire Phoenix 火凤凰 | Secret | Steady | Rebirth: heal 15; once per battle come back with 20 HP |
+| Frost Wolf 冰霜狼 | Secret | Critical | Frost Bite: challenge hit +6, foe's next hit does 0 |
+| Robo Titan 机甲泰坦 | Secret | Tank (140 HP) | Fortress: challenge hit +10, block next hit |
+| Star Wizard 星空法师 | Secret | Burst | Wild Magic: random: double next hit, heal 30, freeze, or poison 6 x3 |
+| Rainbow Unicorn 彩虹独角兽 | Secret | Steady | Rainbow Shine: heal 24, remove bad effects, block next hit |
 
 Stacking: the same effect does not stack; it keeps the stronger value and the longer duration.
 
@@ -66,9 +66,9 @@ Stacking: the same effect does not stack; it keeps the stronger value and the lo
 
 `node` simulation, 3,000 battles per pairing vs the three starters, both sides 75% accurate (re-run after any change):
 
-- Starters 46-52% win rate, regular 45-60%, secret 64-79%.
-- Accuracy matters more than the character: an 80%-accurate player beats a 70%-accurate one about 73% of the time.
-- Average battle: about 19 rounds (4-5 minutes).
+- Starters 48-50% win rate, regular 47-58%, secret 59-73%.
+- Accuracy matters more than the character: an 80%-accurate player beats a 70%-accurate one about 68% of the time.
+- Average battle: about 9.5 rounds (2-3 minutes).
 
 ## Starting characters
 
@@ -104,13 +104,18 @@ Shown as "???" with no hint. Existing five unlock from practice rounds; five new
 - Tapping Stop twice ("Give up?") = loss.
 - Live battles (phase 2): if a player disconnects the battle pauses; back within **30 s** continues; otherwise it is a loss. At most 2 disconnects per battle; the 3rd is a loss. If both disconnect, the battle is void.
 
+## Screen
+
+In a battle both characters stand in the middle, facing each other with a big VS between them, each with name, HP bar and effect icons; the question sits below. Attacks fly between them.
+
 ## Rewards (no money)
 
 - +1 point per right answer, +2 extra per right challenge answer, +10 for a win, +10 for the first win of the day.
 - Trophies by wins: Bronze 1, Silver 10, Gold 25, Diamond 50.
 - Five secret characters unlock only from battles (above).
 - After a win the result screen suggests a rematch one level up; after 2 losses in a row at a level it suggests one level down.
-- No public leaderboard with strangers; battle stats show on the player's Scores page.
+- Points, wins and trophy show on the home screen under the Battle button, in the battle setup, and on the Scores page.
+- No public leaderboard with strangers.
 
 ## Phase 2: live battles (planned)
 
