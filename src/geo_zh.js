@@ -23,7 +23,7 @@ const GEO_NAME_ZH={
 'Riyadh':'利雅得','Jeddah':'吉达','Mecca':'麦加','Amman':'安曼','Beirut':'贝鲁特','Damascus':'大马士革','Quito':'基多','Bogotá':'波哥大','La Paz':'拉巴斯','Valparaíso':'瓦尔帕莱索','Oslo':'奥斯陆','Stockholm':'斯德哥尔摩',
 'Copenhagen':'哥本哈根','Bergen':'卑尔根','Helsinki':'赫尔辛基','Tallinn':'塔林','Lake Baikal':'贝加尔湖','Lake Superior':'苏必利尔湖','Lake Victoria':'维多利亚湖','Lake Tanganyika':'坦噶尼喀湖','Vatican City':'梵蒂冈',
 'Monaco':'摩纳哥','San Marino':'圣马力诺','Liechtenstein':'列支敦士登','Morocco':'摩洛哥','Algeria':'阿尔及利亚','Tunisia':'突尼斯','Angel Falls':'天使瀑布','Niagara Falls':'尼亚加拉瀑布','Victoria Falls':'维多利亚瀑布',
-'Iguazu Falls':'伊瓜苏瀑布','Mariana Trench':'马里亚纳海沟','Puerto Rico Trench':'波多黎各海沟','Java Trench':'爪哇海沟','Tonga Trench':'汤加海沟','Tigris':'底格里斯河','Nile':'尼罗河','Euphrates':'幼发拉底河','Jordan':'约旦河',
+'Iguazu Falls':'伊瓜苏瀑布','Mariana Trench':'马里亚纳海沟','Puerto Rico Trench':'波多黎各海沟','Java Trench':'爪哇海沟','Tonga Trench':'汤加海沟','Tigris':'底格里斯河','Nile':'尼罗河','Euphrates':'幼发拉底河','Jordan River':'约旦河',
 'Ural Mountains':'乌拉尔山脉','Alps':'阿尔卑斯山脉','Himalayas':'喜马拉雅山脉','Andes':'安第斯山脉'};
 const GEO_Q_ZH={
 'What is the largest ocean?':'最大的大洋是哪个？','Which continent is covered in ice and has penguins?':'哪个大洲被冰覆盖，还有企鹅？','How many continents are there?':'世界上有几个大洲？',
@@ -44,11 +44,12 @@ const GEO_Q_ZH={
 'Which mountains are often used as the border between Europe and Asia in Russia?':'在俄罗斯，常被当作欧洲和亚洲分界线的是哪座山脉？'};
 const GEO_PLACE_ZH={'Ontario':'安大略省','Quebec':'魁北克省','British Columbia':'不列颠哥伦比亚省','Alberta':'阿尔伯塔省','Manitoba':'曼尼托巴省','Saskatchewan':'萨斯喀彻温省','Nova Scotia':'新斯科舍省',
 'New Brunswick':'新不伦瑞克省','Prince Edward Island':'爱德华王子岛省','Newfoundland and Labrador':'纽芬兰与拉布拉多省','Yukon':'育空地区','the Northwest Territories':'西北地区','Nunavut':'努纳武特地区',
-'Cape Town':'开普敦','the United Kingdom':'英国','the United States':'美国','Kazakhstan':'哈萨克斯坦','Myanmar':'缅甸','Tanzania':'坦桑尼亚','Laos':'老挝','Mongolia':'蒙古','Jordan':'约旦','Peru':'秘鲁','Chile':'智利'};
+'Cape Town':'开普敦','Czech Republic':'捷克','South Africa':'南非','the United Kingdom':'英国','the United States':'美国','Kazakhstan':'哈萨克斯坦','Myanmar':'缅甸','Tanzania':'坦桑尼亚','Laos':'老挝','Mongolia':'蒙古','Jordan':'约旦','Peru':'秘鲁','Chile':'智利'};
 const GEO_PROV=new Set(['Ontario','Quebec','British Columbia','Alberta','Manitoba','Saskatchewan','Nova Scotia','New Brunswick','Prince Edward Island','Newfoundland and Labrador','Yukon','the Northwest Territories','Nunavut']);
-const geoName=n=>GEO_NAME_ZH[n]||GEO_PLACE_ZH[n]||n;
-function geoQZh(q){if(GEO_Q_ZH[q])return GEO_Q_ZH[q];let m;
+const geoName=n=>GEO_NAME_ZH[n]||GEO_PLACE_ZH[n]||(typeof GEO_DATA_ZH!=='undefined'&&GEO_DATA_ZH[n])||n;
+function geoQZh(q){if(GEO_Q_ZH[q])return GEO_Q_ZH[q];if(typeof GEO_MORE!=='undefined'){const m=GEO_MORE.find(x=>x[1]===q);if(m)return m[6]}let m;
   if((m=q.match(/^What is the capital of (.+)\?$/)))return `${geoName(m[1])}的${GEO_PROV.has(m[1])?'首府':'首都'}是哪里？`;
+  if((m=q.match(/^Which country has (.+) as its capital\?$/)))return `${geoName(m[1])}是哪个国家的首都？`;
   if((m=q.match(/^Which continent is (.+) in\?$/)))return `${geoName(m[1])}在哪个大洲？`;
   if((m=q.match(/^Which country is the city of (.+) in\?$/)))return `${geoName(m[1])}这座城市在哪个国家？`;
   return q}
