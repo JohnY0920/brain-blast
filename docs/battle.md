@@ -72,11 +72,11 @@ Stacking: the same effect does not stack; it keeps the stronger value and the lo
 
 ## Starting characters
 
-When a player is added they pick boy or girl and get one starter at random: boy → Dino / Robot / Leo, girl → Bunny / Kitty / Mia (grown-ups: Dad / Mom). Other regular characters unlock as before (each perfect round unlocks one at random).
+When a player is added they pick boy or girl and get one starter at random: boy → Dino / Robot / Leo, girl → Bunny / Kitty / Mia (grown-ups: Dad / Mom). Other regular characters unlock at random: one for each perfect round, and one for every 2 battle wins (2nd, 4th, 6th win...). The battle setup and result screens list the next battle rewards.
 
 ## Secret characters (10)
 
-Shown as "???" with no hint. Existing five unlock from practice rounds; five new ones unlock from battles:
+Shown as "???" (dark silhouette). Tapping one shows its stats, skill and how to unlock it. Existing five unlock from practice rounds; five new ones unlock from battles:
 
 | Secret | How to unlock |
 |---|---|
@@ -122,3 +122,9 @@ In a battle both characters stand in the middle, facing each other with a big VS
 - Supabase Realtime channel per battle; both clients send `{round, ok, ch}`; the round resolves when both arrive or the timer ends. To prevent cheating, answer checking should move server-side (Edge Function) once there are strangers.
 - Room code first (family and friends), then random matching with a 15 s wait before falling back to the computer.
 - Safety: no chat; names from a preset list; only nickname and avatar are shown.
+
+## Seeing characters and skills
+
+- Home: tap your own buddy again (or "ⓘ My skill"), or tap any locked buddy, to open a card with HP, normal hit range, crit chance, challenge hit, skill effect and when it fires. In a battle, tap either fighter for the same card.
+- When a skill fires, a full-screen cut-in (1.5 s) shows the character, skill name and exactly what it did (for example "+18 HP", "Foe −5 HP a round, 3 rounds"), coloured by kind: green heal, purple weaken, gold boost, red attack. The engine's `skill` event carries `heal`, `bonus` and `eff` (the list of effects applied) for this.
+- Wild Magic picks one of its four spells with 25% chance each.

@@ -37,7 +37,7 @@ const BT_SKILLS={
   rebirth:{tier:3,en:'Rebirth',zh:'浴火重生',desc:{en:'Heal 15 HP. Once per battle, come back with 20 HP instead of being knocked out.',zh:'回血 15 点。每场一次：被打倒时以 20 血复活。'},fx:m=>btHeal(m,15)},
   frost:{tier:3,bonus:6,en:'Frost Bite',zh:'冰霜之牙',desc:{en:'Challenge hit +6 and freeze the foe: their next hit does no damage.',zh:'挑战题伤害 +6，并冰冻对方：下一回合对方打不出伤害。'},fx:(m,f)=>{f.frozen=Math.max(f.frozen,1)}},
   fortress:{tier:3,bonus:10,en:'Fortress',zh:'钢铁堡垒',desc:{en:'Challenge hit +10 and block the next hit.',zh:'挑战题伤害 +10，并挡住下一次伤害。'},fx:m=>{m.shield=Math.max(m.shield,1)}},
-  magic:{tier:3,en:'Wild Magic',zh:'随机魔法',desc:{en:'A random strong spell: double next hit, heal 30, freeze, or poison 6 a round.',zh:'随机强力魔法：下次双倍、回血 30、冰冻对方或让对方每回合 −6 血。'},fx:(m,f,c)=>{const k=Math.floor(c.rng()*4);if(k===0)m.double=true;else if(k===1)btHeal(m,30);else if(k===2)f.frozen=Math.max(f.frozen,1);else btDot(f,6,3);c.spell=k}},
+  magic:{tier:3,en:'Wild Magic',zh:'随机魔法',desc:{en:'A random strong spell, 25% chance each: double next hit, heal 30, freeze the foe, or poison 6 a round for 3 rounds.',zh:'随机强力魔法，四种各 25% 机会：下次双倍、回血 30、冰冻对方，或让对方每回合 −6 血（3 回合）。'},fx:(m,f,c)=>{const k=Math.floor(c.rng()*4);if(k===0)m.double=true;else if(k===1)btHeal(m,30);else if(k===2)f.frozen=Math.max(f.frozen,1);else btDot(f,6,3);c.spell=k}},
   rainbow:{tier:3,en:'Rainbow Shine',zh:'彩虹之光',desc:{en:'Heal 24 HP, remove bad effects and block the next hit.',zh:'回血 24 点，清除负面效果，并挡住下一次伤害。'},fx:m=>{btCleanse(m);btHeal(m,24);m.shield=Math.max(m.shield,1)}}
 };
 
@@ -86,7 +86,8 @@ function btResolve(a,b,ra,rb,rng=Math.random){
     if(s.frozen>0)s.frozen--;
     if(s.squeeze>0)s.squeeze--}
   for(const [me,foe,r,who] of S){
-    if(r.ok&&r.ch&&me.hp>0){const ctx={rng,spell:null};BT_SKILLS[me.skill].fx(me,foe,ctx);ev.push({t:'skill',who,skill:me.skill,spell:ctx.spell})}
+    if(r.ok&&r.ch&&me.hp>0){const ctx={rng,spell:null},m0=btSnap(me),f0=btSnap(foe);BT_SKILLS[me.skill].fx(me,foe,ctx);
+      ev.push({t:'skill',who,skill:me.skill,spell:ctx.spell,bonus:BT_SKILLS[me.skill].bonus||0,heal:me.hp-m0.hp,eff:btDiff(m0,btSnap(me),f0,btSnap(foe))})}
     if(!r.ok){me.streak=0;me.chNext=false}else if(r.ch){me.streak=0;me.chNext=false}else{me.streak++;if(me.streak>=BT.STREAK_FOR_CH)me.chNext=true}}
   for(const [s,,,who] of S)if(s.hp<=0&&s.skill==='rebirth'&&!s.revived){s.revived=true;s.hp=20;ev.push({t:'revive',who})}
   const over=a.hp<=0||b.hp<=0;
@@ -95,6 +96,14 @@ function btResolve(a,b,ra,rb,rng=Math.random){
   return{ev,over,winner}
 }
 function btOther(w){return w==='a'?'b':'a'}
+/* what a skill changed, for the UI: [{k:'shield',n}|{k:'double'}|{k:'reflect'}|{k:'cleanse'}|{k:'dot',n,t}|{k:'weak',n,t}|{k:'frozen'}|{k:'squeeze'}] */
+function btSnap(s){return{hp:s.hp,shield:s.shield,double:s.double,reflect:s.reflect,dot:s.dot&&{...s.dot},weak:s.weak&&{...s.weak},frozen:s.frozen,squeeze:s.squeeze}}
+function btDiff(m0,m1,f0,f1){const e=[];
+  if(m1.shield>m0.shield)e.push({k:'shield',n:m1.shield});if(m1.double&&!m0.double)e.push({k:'double'});if(m1.reflect&&!m0.reflect)e.push({k:'reflect'});
+  if((m0.dot&&!m1.dot)||(m0.weak&&!m1.weak)||(m0.frozen&&!m1.frozen)||(m0.squeeze&&!m1.squeeze))e.push({k:'cleanse'});
+  if(f1.dot&&(!f0.dot||f1.dot.n!==f0.dot.n||f1.dot.t!==f0.dot.t))e.push({k:'dot',n:f1.dot.n,t:f1.dot.t});
+  if(f1.weak&&(!f0.weak||f1.weak.n!==f0.weak.n||f1.weak.t!==f0.weak.t))e.push({k:'weak',n:f1.weak.n,t:f1.weak.t});
+  if(f1.frozen>f0.frozen)e.push({k:'frozen'});if(f1.squeeze>f0.squeeze)e.push({k:'squeeze',t:f1.squeeze});return e}
 
 /* bot accuracy: the player's recent accuracy at this subject/level, +/- 5%, default 70% */
 function btBotAccuracy(recentScores,rng=Math.random){
