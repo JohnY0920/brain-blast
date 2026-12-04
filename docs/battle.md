@@ -128,3 +128,13 @@ In a battle both characters stand in the middle, facing each other with a big VS
 - Home: tap your own buddy again (or "ⓘ My skill"), or tap any locked buddy, to open a card with HP, normal hit range, crit chance, challenge hit, skill effect and when it fires. In a battle, tap either fighter for the same card.
 - When a skill fires, a full-screen cut-in (1.5 s) shows the character, skill name and exactly what it did (for example "+18 HP", "Foe −5 HP a round, 3 rounds"), coloured by kind: green heal, purple weaken, gold boost, red attack. The engine's `skill` event carries `heal`, `bonus` and `eff` (the list of effects applied) for this.
 - Wild Magic picks one of its four spells with 25% chance each.
+
+## Online battles (real players)
+
+- Home has "🌐 Battle online". Three ways to start: random match, make a room (4-digit code), or join with a code.
+- Each player answers questions at their own subject and level; rules, HP, skills, rewards and unlocks are the same as against the computer. Online results are saved with `online: true`.
+- Privacy: in random matches a player shows up only as their buddy's name; with a room code the player's name is shown. There is no chat. Names from the other side are always written with `textContent` or `esc()`.
+- Transport: Supabase Realtime broadcast + presence on public channels (`src/online.js`; client bundle vendored at `public/vendor/supabase.js`, loaded only when you open online play). No database tables. The publishable key in `online.js` is meant to be public.
+- Lockstep: each round both sides send `{k:'ans', r, ok, ch}`. Both screens run `btResolve` with the host as side `a` and the same seeded random numbers (`netRng(room, round)`), so they agree without a server. The guest swaps `a`/`b` in the events for display.
+- Leaving: "Stop" sends `bye` and counts as a loss; the other player wins at once. If the other player disappears from presence, a 30 s countdown starts; if they come back, play continues; otherwise you win.
+- Testing: `?bbnet=local` swaps Supabase for a BroadcastChannel transport, so two tabs of one browser can play each other.

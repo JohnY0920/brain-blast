@@ -116,6 +116,10 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 #skillCut .scrain i{position:absolute;top:-10%;font-size:34px;font-style:normal;animation:scrain 1.4s linear forwards}@keyframes scrain{to{transform:translateY(120vh) rotate(260deg);opacity:.2}}
 .dmg.big{font-size:30px}
 @media(prefers-reduced-motion:reduce){#skillCut .scbox,#skillCut .scrain i,#skillCut .scbox svg{animation:none}}
+.battle.online{background:light-dark(#1c7ed6,#1971c2)}.netbtns{display:grid;gap:10px;margin:10px 0}.netjoin{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}.netjoin button{width:auto!important;min-width:0;padding-inline:26px;margin:0}.netjoin input{flex:1 1 140px;width:100%;min-width:0;font:700 22px Fredoka;letter-spacing:.3em;text-align:center;border-radius:14px;border:2px solid var(--line);padding:8px;background:var(--card);color:var(--ink)}
+.netjoin input::placeholder{letter-spacing:0;font:600 16px Fredoka,'Noto Sans SC'}
+.netcode{font:800 54px Fredoka;letter-spacing:.25em;text-align:center;color:light-dark(#1971c2,#74c0fc);margin:4px 0}.netmsg{text-align:center;font-size:15px}#netSheet.fail .netspin{display:none}
+.netspin{width:36px;height:36px;margin:6px auto 12px;border:4px solid var(--line);border-top-color:#1c7ed6;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .bproj{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}.bproj.bbig{font-size:52px;filter:drop-shadow(0 0 14px #ffd43b)}
 .bspark{position:fixed;z-index:89;pointer-events:none;font-size:18px;animation:sparkOut .7s ease-out forwards}
 @keyframes sparkOut{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
@@ -372,6 +376,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="go">
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
    <button class="big battle" id="battleBtn" data-zh="⚔ 电脑对战">⚔ Battle the computer</button>
+   <button class="big battle online" id="onlineBtn" data-zh="🌐 在线对战">🌐 Battle online</button>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
   </div>
@@ -460,6 +465,7 @@ td.n{text-align:right;white-space:nowrap}
  <p class="hint" data-zh="进度保存在这台设备上，不用注册。点卡片右上角的 × 可以删除玩家。">Progress is saved on this device. No sign-up needed. Tap the × on a card to remove a player.</p>
  <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="gCancel" data-zh="取消">Cancel</button><button class="big" id="gOk" data-zh="添加">Add</button></div>
 </div></div>
+<div class="rv" id="netSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Online battle"><h2 style="text-align:center;margin:0 0 8px">🌐 <span data-zh="在线对战">Online battle</span></h2><div id="netCode" class="netcode" hidden></div><p id="netMsg" class="netmsg"></p><div class="netspin" aria-hidden="true"></div><div style="text-align:center"><button class="ghost" id="netCancel" data-zh="取消">Cancel</button></div></div></div>
 <div class="rv" id="charSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Character"><div id="charBody"></div><div style="text-align:center"><button class="big" id="charOk" data-zh="好的">OK</button></div></div></div>
 <div class="rv" id="skillCut" hidden aria-hidden="true"></div>
 <div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
@@ -470,6 +476,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="geo_zh.js"></script>
 <script src="content_zh.js"></script>
 <script src="music.js"></script>
+<script src="online.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -873,7 +880,7 @@ document.addEventListener('keydown',e=>{if(!$('#vPlay').classList.contains('on')
   if(S.phase!=='ask')return;const q=S.qs[S.i];
   if(q.kind!=='pad'){if(/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();choose(+e.key-1)}return}
   const map={Backspace:'⌫',Enter:'ok','-':'−'};const k=map[e.key]||(/^[0-9./]$/.test(e.key)?e.key:null);if(k){e.preventDefault();padKey(k)}});
-function next(){if(S.mode==='battle'){sfx('click');stopSpeak();if(S.bt.over)battleFinish(false);else{S.slot++;ask()}return}
+function next(){if(S.mode==='battle'){if(S.bt&&S.bt.net&&S.bt.net.pending!=null)return;sfx('click');stopSpeak();if(S.bt.over)battleFinish(false);else{S.slot++;ask()}return}
   sfx('click');stopSpeak();const ok=S.res[S.slot]==='ok';
   if(S.qs.length>=MAXQ){finish();return}
   if(!ok&&S.challenge&&S.slot>=8){S.slot--;setTimeout(()=>banner(tr(`Back to question ${S.slot+1}!`,`回到第 ${S.slot+1} 题！`),'back'),100)}else S.slot++;
@@ -1022,33 +1029,43 @@ function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],
   ${lock?`<p class="hint">🔒 ${esc(unlockHint(id))}</p>`:''}${rows}</div></div>`}
 function showChar(id,lock){$('#charBody').innerHTML=charCard(id,true,lock);$('#charSheet').hidden=false;sfx('pop')}
 function battleDefLv(k,sid){const sb=subjOf(sid),rg=rangeOf(k.id,sid);let d=sb.noReward?lvNow(k.id,sid):rewardFrom(k.id,sid);return Math.min(rg[1],Math.max(rg[0],d))}
-function openBattle(lv){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');
+function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');if(online!==undefined)S.bOnline=!!online;const ON=S.bOnline;
   const sid=subjNow(),rg=rangeOf(k.id,sid),def=battleDefLv(k,sid);S.bLv=lv||S.bLv&&S.bSid===sid&&S.bKid===k.id&&S.bLv||def;S.bSid=sid;S.bKid=k.id;
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);if(!S.bFoe||S.bFoe===petOf(k))S.bFoe=P(pool);
   const lvs=[def-1,def,def+1].filter(v=>v>=rg[0]&&v<=rg[1]);
-  $('#bsBody').innerHTML=`<h2 id="bsTitle" style="text-align:center;margin:0 0 6px">⚔ ${tr('Battle the computer','电脑对战')}</h2>
+  $('#bsBody').innerHTML=`<h2 id="bsTitle" style="text-align:center;margin:0 0 6px">${ON?'🌐 '+tr('Battle online','在线对战'):'⚔ '+tr('Battle the computer','电脑对战')}</h2>
    <b>${tr('You','你')}</b> <span class="hint">${(st=>st.n?tr(`${st.pts} points \u00b7 ${st.w} wins`,`${st.pts} 积分 \u00b7 赢 ${st.w} 场`):'')(bStats(k.id))}</span>${charCard(petOf(k))}
    <div class="srow"><span>${esc(sName(subjOf(sid)))}</span><div class="chips" id="bsLv">${lvs.map(v=>`<button class="chip" data-blv="${v}" aria-pressed="${v===S.bLv}">${esc(lvName(sid,v))}${v===def?' ★':''}</button>`).join('')}</div></div>
    ${(g=>g.length?`<p class="bgoals">🎁 ${g.map(esc).join(' · ')}</p>`:'')(battleGoals(k.id))}
+   ${ON?`<p class="brules">${tr('Play a real person. Each of you answers questions at your own subject and level, so a younger and an older child can play fair. Same rules as the computer battle. In random matches you show up only as your buddy, not your name.','和真人对战。双方各答自己选的科目和级别，所以大孩子和小孩子也能公平对战。规则和电脑对战一样。随机匹配时只显示你的伙伴名字，不显示你的名字。')}</p>
+   <div class="netbtns"><button class="big battle" id="netRandom">🎲 ${tr('Random match','随机匹配')}</button><button class="big battle" id="netHost">🏠 ${tr('Make a room for a friend','创建房间，邀请朋友')}</button>
+   <div class="netjoin"><input id="netCodeIn" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="${tr('Room code','房间码')}" aria-label="${tr('Room code','房间码')}"><button class="big" id="netJoin">${tr('Join','加入')}</button></div></div>
+   <div class="row" style="justify-content:center;display:flex"><button class="ghost" id="bsCancel">${tr('Cancel','取消')}</button></div>`:`
    <b>${tr('Computer opponent','电脑对手')}</b>${charCard(S.bFoe)}
    <p class="brules">${tr('Each round you both answer your own question (15 s). Right: hit for about 10. Wrong or too slow: lose 6 HP. 3 right in a row: a challenge question, worth about 20 plus your skill. 100 HP each. The computer gets about as many right as you usually do.','每回合双方各答自己的题（15 秒）。答对打对方约 10 点；答错或超时自己 −6 血。连对 3 题出挑战题：打约 20 点并发动技能。双方各 100 血。电脑的正确率和你平时差不多。')}</p>
-   <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="bsCancel">${tr('Cancel','取消')}</button><button class="big battle" id="bsGo">${tr('Start battle','开始对战')}</button></div>`;
+   <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="bsCancel">${tr('Cancel','取消')}</button><button class="big battle" id="bsGo">${tr('Start battle','开始对战')}</button></div>`}`;
   $('#battleSheet').hidden=false}
 $('#battleSheet').addEventListener('click',e=>{if(e.target.id==='battleSheet'||e.target.id==='bsCancel'){sfx('click');$('#battleSheet').hidden=true;return}
   const l=e.target.closest('[data-blv]');if(l){sfx('click');S.bLv=+l.dataset.blv;document.querySelectorAll('#bsLv .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.blv===S.bLv));return}
-  if(e.target.id==='bsGo'){$('#battleSheet').hidden=true;startBattle()}});
-$('#battleBtn').addEventListener('click',()=>openBattle());
+  if(e.target.id==='bsGo'){$('#battleSheet').hidden=true;startBattle()}
+  if(e.target.id==='netRandom')netStart('random');if(e.target.id==='netHost')netStart('host');
+  if(e.target.id==='netJoin'){const c=$('#netCodeIn').value.trim();if(!/^\d{4}$/.test(c)){sfx('bad');$('#netCodeIn').focus();return}netStart('join',c)}});
+$('#battleSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCodeIn')$('#netJoin').click()});
+$('#battleBtn').addEventListener('click',()=>openBattle(undefined,false));$('#onlineBtn').addEventListener('click',()=>openBattle(undefined,true));
 function botAccuracy(kid,sid,lv){const rs=allRows().filter(r=>r.kid===kid&&r.subject===sid&&r.level===lv).slice(-10).map(r=>r.score);return btBotAccuracy(rs)}
-function startBattle(){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.id,sid),lvC=Math.min(subjOf(sid).lv[1],lv+1);
+function startBattle(net){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.id,sid),lvC=Math.min(subjOf(sid).lv[1],lv+1);if(net)S.bFoe=netCharOk(net.opp.char);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);
   S.mode='battle';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:BT.TSEC});
-  S.bt={me:btSide(petOf(k)),foe:btSide(S.bFoe),acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),timers:[]};
+  S.bt={me:btSide(petOf(k)),foe:btSide(S.bFoe),acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),timers:[],
+    net:net?{room:net.room,host:net.host,opp:net.opp,chan:net.chan,buf:{},mine:{},pending:null,goneT:null}:null};
+  if(net){net.h.peers=netPeers;net.h.msg=netMsg;net.h.state=st=>{if(st==='error'||st==='closed')netPeers([])}}
   $('#vPlay').classList.add('battle');$('#bhud').hidden=false;
   $('#buddy').innerHTML=kidSvg(k);$('#bMeAv').innerHTML='';$('#bMeAv').appendChild($('#buddy'));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 120 120"><use href="#${S.bFoe}"/></svg>`;
-  $('#bMeName').textContent=k.name;$('#bFoeName').textContent=tr('Computer · ','电脑 · ')+petName(S.bFoe);
+  $('#bMeName').textContent=k.name;$('#bFoeName').textContent=net?foeNm():tr('Computer · ','电脑 · ')+petName(S.bFoe);
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#buddy').innerHTML=kidSvg(k);$('#quitBtn').textContent=tr('Stop','停止');drawBHud();show('vPlay');
-  setTimeout(()=>{banner(tr('BATTLE!','对战开始！'),'ch');sfx('drumroll')},100);ask()}
+  setTimeout(()=>{banner(tr('BATTLE!','对战开始！'),'ch');sfx('drumroll')},100);
+  if(net&&net.opp.lvName)setTimeout(()=>banner(tr(`${foeNm()} is playing ${String(net.opp.lvName).slice(0,40)}`,`${foeNm()}在答：${String(net.opp.lvName).slice(0,40)}`),'back'),1600);ask()}
 function battlePickQ(){const B=S.bt,ch=B.me.chNext;let q=ch?B.cpool.shift():B.pool.shift();
   if(!q){if(ch)B.cpool=buildRound(S.sid,S.lvC);else B.pool=buildRound(S.sid,S.level);q=ch?B.cpool.shift():B.pool.shift()}
   S.tsec=B.me.squeeze>0?BT.SQUEEZE_SEC:BT.TSEC;if(ch)setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150);
@@ -1062,6 +1079,7 @@ function drawBHud(){const B=S.bt;for(const [s,w] of [[B.me,'Me'],[B.foe,'Foe']])
 function floatAt(el,text,cls=''){const d=document.createElement('div');d.className='dmg '+cls;d.textContent=text;el.appendChild(d);setTimeout(()=>d.remove(),1300)}
 function battleAsk(q){const B=S.bt;B.timers.forEach(clearTimeout);B.timers=[];$('#bFoeDone').classList.remove('on');$('#bFoeDone').textContent=tr('thinking...','思考中…');
   setTimeout(()=>$('#bFoeDone').classList.add('on'),400);
+  if(B.net){B.bot=null;if(B.net.buf[S.slot])$('#bFoeDone').textContent=tr('answered!','已作答！');drawBHud();return}
   B.bot=Object.assign(btBotAnswer(B.acc,B.foe,B.foe.chNext),{ch:B.foe.chNext});
   B.timers.push(setTimeout(()=>{if(S.phase==='ask')$('#bFoeDone').textContent=tr('answered!','已作答！')},B.bot.time*1000+4500));drawBHud()}
 const TYPEGLYPH={steady:'⭐',burst:'💥',crit:'⚡',tank:'🪨'};
@@ -1079,7 +1097,7 @@ function effLabels(e){const L=[];if(e.heal>0)L.push(['💚',tr(`+${e.heal} HP`,`
 function skillCut(e,mine){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill],ch=(mine?S.bt.me:S.bt.foe).char,el=$('#skillCut');
   el.className='rv skillcut k-'+kind+(mine?' mine':' theirs');
   el.innerHTML=`<div class="scbg"></div><div class="scrain">${Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i%5)*.09}s">${gl}</i>`).join('')}</div>
-   <div class="scbox"><svg viewBox="0 0 120 120"><use href="#${ch}"/></svg><div><small>${mine?tr('YOUR SKILL','你的技能'):tr('COMPUTER SKILL','电脑的技能')}</small><b>${gl} ${esc(tr(sk.en,sk.zh))}</b>
+   <div class="scbox"><svg viewBox="0 0 120 120"><use href="#${ch}"/></svg><div><small>${mine?tr('YOUR SKILL','你的技能'):S.bt&&S.bt.net?esc(foeNm())+tr("'S SKILL",'的技能'):tr('COMPUTER SKILL','电脑的技能')}</small><b>${gl} ${esc(tr(sk.en,sk.zh))}</b>
    <ul>${effLabels(e).map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div></div>`;
   el.hidden=false;clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},1500)}
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
@@ -1095,9 +1113,18 @@ function hudStatus(){const B=S.bt;if(!B)return;for(const [s,el] of [[B.me,$('#bM
   el.classList.toggle('powered',!!s.double);el.classList.toggle('frozen',s.frozen>0);el.classList.toggle('poisoned',!!s.dot);el.classList.toggle('weak',!!s.weak)}}
 function battleAfterGrade(ok,q){const B=S.bt;B.timers.forEach(clearTimeout);B.timers=[];
   if(ok&&q.ch)B.chOk++;
-  const r=btResolve(B.me,B.foe,{ok,ch:!!q.ch},{ok:B.bot.ok,ch:B.bot.ch});B.over=r.over;B.winner=r.winner;
-  $('#bFoeDone').textContent=B.bot.ok?tr('right ✓','答对 ✓'):tr('wrong ✗','答错 ✗');$('#bFoeDone').classList.add('on');
-  const who=w=>w==='a'?$('#bMeAv'):$('#bFoeAv'),tgt=w=>w==='a'?$('#bFoeAv'):$('#bMeAv'),nm=w=>w==='a'?tr('You','你'):tr('Computer','电脑');
+  if(B.net){const N=B.net,rd=S.slot;N.mine[rd]={ok:!!ok,ch:!!q.ch};N.chan.send({k:'ans',r:rd,ok:!!ok,ch:!!q.ch});
+    if(!N.buf[rd]){N.pending=rd;$('#nextBtn').disabled=true;$('#bFoeDone').textContent=tr('waiting for the other player...','等对方作答…');$('#bFoeDone').classList.add('on');return}
+    return battleResolveNet(rd)}
+  battleShow(btResolve(B.me,B.foe,{ok,ch:!!q.ch},{ok:B.bot.ok,ch:B.bot.ch}),B.bot.ok)}
+function battleResolveNet(rd){const B=S.bt,N=B.net,mine=N.mine[rd],th=N.buf[rd];N.pending=null;$('#nextBtn').disabled=false;
+  const r=btResolve(N.host?B.me:B.foe,N.host?B.foe:B.me,N.host?mine:th,N.host?th:mine,netRng(N.room,rd));
+  if(!N.host){r.ev.forEach(e=>{e.who=e.who==='a'?'b':'a'});r.winner=r.winner==='a'?'b':r.winner==='b'?'a':r.winner}
+  battleShow(r,th.ok)}
+const foeNm=()=>{const B=S.bt;return B&&B.net?String(B.net.opp.name||'?').slice(0,16):tr('Computer','电脑')};
+function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
+  $('#bFoeDone').textContent=foeOk?tr('right ✓','答对 ✓'):tr('wrong ✗','答错 ✗');$('#bFoeDone').classList.add('on');
+  const who=w=>w==='a'?$('#bMeAv'):$('#bFoeAv'),tgt=w=>w==='a'?$('#bFoeAv'):$('#bMeAv'),nm=w=>w==='a'?tr('You','你'):foeNm();
   const lines=[];let d=600;
   for(const e of r.ev){const at=d;d+=e.t==='skill'?2300:e.t==='hit'?950:600;
     setTimeout(()=>{
@@ -1122,15 +1149,16 @@ function battleAfterGrade(ok,q){const B=S.bt;B.timers.forEach(clearTimeout);B.ti
     else if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}: ${effLabels(e).map(x=>x[1]).join(', ')}.`,`${nm(e.who)}发动了「${sk.zh}」：${effLabels(e).map(x=>x[1]).join('，')}。`))}
     else if(e.t==='block')lines.push(tr(`${nm(e.who)} blocked a hit.`,`${nm(e.who)}挡住了一次攻击。`));
     else if(e.t==='reflect')lines.push(tr(`${nm(e.who)} bounced a hit back.`,`${nm(e.who)}把攻击反弹了回去。`));}
-  if(!B.bot.ok)lines.unshift(tr('The computer got its question wrong.','电脑这题答错了。'));
+  if(!foeOk)lines.unshift(B.net?tr(`${foeNm()} got their question wrong.`,`${foeNm()}这题答错了。`):tr('The computer got its question wrong.','电脑这题答错了。'));
   $('#fbSaid').textContent+=' '+lines.join(' ');
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');
   setTimeout(drawBHud,d)}
 function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)return;B.done=true;S.phase='done';stopTimer();stopSpeak();B.timers.forEach(clearTimeout);
+  if(B.net){const N=B.net;clearTimeout(N.goneT);if(forfeit)try{N.chan.send({k:'bye'})}catch(e){}setTimeout(()=>{try{N.chan.leave()}catch(e){}},forfeit?800:2500);$('#nextBtn').disabled=false}
   const k=kidOf(S.kid),res=forfeit?'lose':B.winner==='a'?'win':B.winner==='draw'?'draw':'lose';
   const before=bStats(k.id),todayWin=battles().some(b=>b.kid===k.id&&b.date===today()&&b.result==='win');
   const pts=B.me.correct+2*B.chOk+(res==='win'?10:0)+(res==='win'&&!todayWin?10:0);
-  const rec={id:'b'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:S.sid,lv:S.level,me:B.me.char,foe:B.foe.char,result:res,forfeit:!!forfeit,correct:B.me.correct,answered:B.me.answered,hp:B.me.hp,points:pts};
+  const rec={id:'b'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:S.sid,lv:S.level,me:B.me.char,foe:B.foe.char,result:res,forfeit:!!forfeit,online:!!B.net,correct:B.me.correct,answered:B.me.answered,hp:B.me.hp,points:pts};
   const all=store.get(BREC_KEY,[]);all.push(rec);store.set(BREC_KEY,all.slice(-2000));
   const after=bStats(k.id),have=owned(k.id),fresh=[];
   const regPool=PETS.filter(p=>!p[2]&&!have.includes(p[0])).map(p=>p[0]),freshReg=res==='win'&&after.w%2===0&&regPool.length?P(regPool):null;if(freshReg)fresh.push(freshReg);
@@ -1139,18 +1167,18 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
   if(fresh.length)grantAvatars(k.id,fresh);
   const lossRun=(()=>{let n=0;const bs=battles().filter(b=>b.kid===k.id&&b.sid===S.sid&&b.lv===S.level);for(let i=bs.length-1;i>=0&&bs[i].result==='lose';i--)n++;return n})();
   const rg=rangeOf(k.id,S.sid),up=S.level<rg[1]&&res==='win',down=S.level>rg[0]&&lossRun>=2;
-  const title=res==='win'?tr('YOU WIN!','你赢了！'):res==='draw'?tr('DRAW!','平局！'):forfeit?tr('You gave up','你认输了'):tr('Good fight!','虽败犹荣！');
+  const title=B.oppLeft?tr('The other player left. You win!','对方离开了，你赢了！'):res==='win'?tr('YOU WIN!','你赢了！'):res==='draw'?tr('DRAW!','平局！'):forfeit?tr('You gave up','你认输了'):tr('Good fight!','虽败犹荣！');
   const tierUp=after.tier&&after.tier!==before.tier;
   $('#bRes').innerHTML=`<h2>${title}</h2>
    <div class="vs"><svg viewBox="0 0 120 120" class="${res==='lose'?'lose':''}"><use href="#${B.me.char}"/></svg><b>VS</b><svg viewBox="0 0 120 120" class="${res==='win'?'lose':''}"><use href="#${B.foe.char}"/></svg></div>
-   <ul><li><span>${tr('Your HP','你的血量')}</span><b>${B.me.hp}/${B.me.max}</b></li><li><span>${tr('Computer HP','电脑血量')}</span><b>${B.foe.hp}/${B.foe.max}</b></li>
+   <ul><li><span>${tr('Your HP','你的血量')}</span><b>${B.me.hp}/${B.me.max}</b></li><li><span>${B.net?esc(foeNm())+tr(' HP','的血量'):tr('Computer HP','电脑血量')}</span><b>${B.foe.hp}/${B.foe.max}</b></li>
    <li><span>${tr('Right answers','答对')}</span><b>${B.me.correct}/${B.me.answered}</b></li><li><span>${tr('Points earned','获得积分')}</span><b>+${pts}</b></li>
    <li><span>${tr('Battles won','胜场')}</span><b>${after.w}${after.tier?' · '+esc(after.tier):''}</b></li></ul>
    ${(g=>g.length?`<p class="bgoals">🎁 ${g.map(esc).join(' · ')}</p>`:'')(battleGoals(k.id))}
    ${tierUp?`<p><b>${tr('New trophy: ','新奖杯：')}${esc(after.tier)} 🏆</b></p>`:after.next?`<p class="hint">${tr(`${after.next-after.w} more win${after.next-after.w>1?'s':''} to the next trophy.`,`再赢 ${after.next-after.w} 场拿下一个奖杯。`)}</p>`:''}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
     ${up?`<button class="big battle" data-again="${S.level+1}">${tr('Rematch one level up','升一级再战')} (${esc(lvName(S.sid,S.level+1))})</button>`:''}
-    <button class="big ${up?'ghost':'battle'}" data-again="${S.level}">${tr('Battle again','再战一场')}</button>
+    <button class="big ${up?'ghost':'battle'}" data-again="${S.level}"${B.net?' data-online="1"':''}>${B.net?tr('Play online again','再来一场在线对战'):tr('Battle again','再战一场')}</button>
     ${down?`<button class="ghost" data-again="${S.level-1}">${tr('Try one level down','降一级试试')}</button>`:''}
     <button class="ghost" id="bHome">${tr('Home','回首页')}</button></div>`;
   $('#vPlay').classList.remove('battle');$('#bhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
@@ -1163,8 +1191,29 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[];const reg
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
 if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve};
-$('#bRes').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again);return}
+$('#bRes').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
+/* ---------- online battles (transport in online.js) ---------- */
+let NETF=null;
+const netCharOk=c=>BT_CHARS[c]&&PETS.some(p=>p[0]===c)?c:'dino';
+function netMe(k,mode){const ch=petOf(k);return{id:S.netId||(S.netId=netId()),t:Date.now(),v:1,char:ch,name:mode==='random'?petName(ch):String(k.name).slice(0,16),lvName:`${sName(subjOf(S.bSid))} · ${lvName(S.bSid,S.bLv)}`}}
+const NETMSG={searching:['Looking for another player...','正在寻找对手…'],joining:['Connecting...','连接中…'],waitingFriend:['Tell your friend this room code. The battle starts when they join.','把房间码告诉朋友，朋友加入后自动开始。'],
+  net:['Could not reach the online server. Check the internet and try again.','连不上在线服务器，请检查网络后再试。'],code:['The room code has 4 digits.','房间码是 4 位数字。'],full:['That room is already full.','这个房间已经满了。'],nobody:['Nobody is in that room. Check the code with your friend.','这个房间没有人，请和朋友核对房间码。']};
+function netStart(mode,code){const k=kidOf(S.kid);if(!k)return;sfx('click');$('#battleSheet').hidden=true;NETF&&NETF.cancel();
+  $('#netCode').hidden=true;$('#netMsg').textContent=tr(...NETMSG.joining);$('#netSheet').classList.remove('fail');$('#netSheet').hidden=false;const t0=Date.now();
+  NETF=netFind(mode,netMe(k,mode),{status:x=>{$('#netMsg').textContent=tr(...(NETMSG[x]||NETMSG.joining))},code:c=>{$('#netCode').textContent=c;$('#netCode').hidden=false},
+    fail:x=>{NETF=null;$('#netSheet').classList.add('fail');$('#netMsg').textContent=tr(...(NETMSG[x]||NETMSG.net));sfx('bad')},
+    matched:m=>{NETF=null;$('#netSheet').hidden=true;sfx('unlock');startBattle(m)}},code)}
+$('#netCancel').addEventListener('click',()=>{sfx('click');NETF&&NETF.cancel();NETF=null;$('#netSheet').hidden=true});
+function netMsg(p){const B=S.bt;if(!B||!B.net||B.done||!p||typeof p!=='object')return;const N=B.net;
+  if(p.k==='ans'&&Number.isInteger(p.r)&&p.r>=0&&!N.buf[p.r]){N.buf[p.r]={ok:p.ok===true,ch:p.ch===true};
+    if(p.r===S.slot&&S.phase==='ask')$('#bFoeDone').textContent=tr('answered!','已作答！');if(N.pending===p.r)battleResolveNet(p.r)}
+  else if(p.k==='bye')netOppLeft()}
+function netPeers(list){const B=S.bt;if(!B||!B.net||B.done)return;const N=B.net,here=list.some(x=>x&&x.id===N.opp.id);
+  if(!here&&!N.goneT){N.goneT=setTimeout(netOppLeft,30000);banner(tr('The other player lost connection. Waiting 30 s...','对方掉线了，等待 30 秒…'),'back')}
+  else if(here&&N.goneT){clearTimeout(N.goneT);N.goneT=null;banner(tr('They are back!','对方回来了！'),'ch')}}
+function netOppLeft(){const B=S.bt;if(!B||!B.net||B.done)return;B.over=true;B.winner='a';B.oppLeft=true;battleFinish(false)}
+addEventListener('pagehide',()=>{const B=S.bt;if(B&&B.net&&!B.done)try{B.net.chan.send({k:'bye'})}catch(e){}});
 /* ---------- guest players ---------- */
 let gGrade=3,gSex='boy';
 function openGuest(){$('#gName').value='';gGrade=3;gSex='boy';renderGGrade();$('#guestSheet').hidden=false;setTimeout(()=>$('#gName').focus(),50)}
