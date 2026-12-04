@@ -60,6 +60,42 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .pet.locked{cursor:not-allowed}.pet.locked svg{filter:brightness(0) opacity(.22)}
 .pet.secret{background:#1d1745;color:#cbbcff}.pet.secret svg{filter:brightness(0) invert(1) opacity(.35)}.pet small{font-size:10px;line-height:1.2;text-align:center;font-weight:700}
 .gname{font:inherit;font-weight:700;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;grid-column:2/4;min-width:0}.kid{position:relative}.kid .gdel{position:absolute;top:6px;right:8px;min-width:30px;height:30px;border-radius:99px;background:#fff;color:#c92a2a;font-weight:800;display:grid;place-items:center;padding:0 8px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.kid .gdel.arm{background:#c92a2a;color:#fff}.hint.first{font-size:17px;margin:4px 0 14px}.kid.add{justify-content:center;border:3px dashed var(--line);background:transparent;color:var(--soft);font-weight:800;min-height:84px}.kid.add svg{width:28px;height:28px}
+.big.battle{background:linear-gradient(135deg,#7950f2,#e64980);box-shadow:0 6px 0 #5f3dc4}
+#vPlay.battle .dots{display:none}
+.bhud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:18px;background:linear-gradient(90deg,#e7f5ff,#f3f0ff)}
+.bhud[hidden]{display:none}
+.bside{display:flex;align-items:center;gap:8px;min-width:0;position:relative}.bside.foe{flex-direction:row-reverse;text-align:end}
+.bav{width:54px;height:54px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;position:relative}.bav svg{width:48px;height:48px}
+.bav.hit{animation:bhit .45s}.bav.heal{animation:bheal .6s}
+@keyframes bhit{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-6deg);filter:brightness(1.6) saturate(.3)}40%{transform:translateX(6px) rotate(5deg)}60%{transform:translateX(-4px)}}
+@keyframes bheal{50%{transform:scale(1.12);filter:drop-shadow(0 0 10px #51cf66)}}
+.binfo{min-width:0;flex:1}.binfo b{display:block;font:700 14px Fredoka,'Noto Sans SC';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp{position:relative;height:14px;border-radius:99px;background:#dee2e6;overflow:hidden;margin-top:3px}.hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#40c057,#94d82d);border-radius:99px;transition:width .5s}
+.foe .hp i{inset:0 0 0 auto}.hp i.mid{background:linear-gradient(90deg,#fab005,#ffd43b)}.hp i.low{background:linear-gradient(90deg,#fa5252,#ff8787)}
+.hp span{position:relative;display:block;text-align:center;font:700 10px/14px Fredoka;color:#1b1b1b}
+.bfx{display:flex;gap:3px;flex-wrap:wrap;min-height:18px;margin-top:3px}.foe .bfx{justify-content:flex-end}.bfx span{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;background:#fff}
+.bmid{text-align:center}.bmid b{display:block;font:800 20px Fredoka;color:#7950f2}.bmid span{font-size:12px;font-weight:700;color:var(--soft)}
+.bdone{position:absolute;top:-8px;left:30px;font-size:11px;font-weight:800;background:#7950f2;color:#fff;border-radius:99px;padding:1px 7px;opacity:0;transition:opacity .3s}.foe .bdone{left:auto;right:30px}.bdone.on{opacity:1}
+.dmg{position:absolute;left:50%;top:0;transform:translateX(-50%);font:800 22px Fredoka;color:#e03131;text-shadow:0 2px 0 #fff;pointer-events:none;animation:dmgUp 1.2s forwards;white-space:nowrap;z-index:5}.dmg.heal{color:#2b8a3e}.dmg.info{color:#5f3dc4;font-size:15px}
+@keyframes dmgUp{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
+.bcard{display:flex;gap:12px;align-items:center;text-align:start;background:#f8f9fa;border-radius:18px;padding:10px;margin:8px 0}.bcard svg{width:64px;height:64px;flex:none}.bcard p{margin:2px 0;font-size:13px}.bcard .tier{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:#e7f5ff;color:#1971c2}.bcard .tier.t3{background:#f3f0ff;color:#7048e8}.bcard .tier.t1{background:#fff9db;color:#a87f00}
+.brules{font-size:12px;color:var(--soft);margin:8px 0}
+.bres h2{font:800 40px Fredoka;margin:6px 0}.bres .vs{display:flex;justify-content:center;align-items:center;gap:18px}.bres .vs svg{width:96px;height:96px}.bres .vs .lose{filter:grayscale(.8);opacity:.7}
+.bres ul{list-style:none;padding:0;margin:10px auto;max-width:340px;text-align:start}.bres li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+.bstats{font-weight:700;margin:6px 0 14px;color:var(--ink)}
+.bproj{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}.bproj.bbig{font-size:52px;filter:drop-shadow(0 0 14px #ffd43b)}
+.bspark{position:fixed;z-index:89;pointer-events:none;font-size:18px;animation:sparkOut .7s ease-out forwards}
+@keyframes sparkOut{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+.brise{position:absolute;bottom:4px;font-size:16px;pointer-events:none;animation:riseUp 1.2s ease-out forwards}@keyframes riseUp{0%{opacity:0;transform:translateY(0)}25%{opacity:1}100%{opacity:0;transform:translateY(-60px)}}
+.bav.shielded{box-shadow:0 0 0 4px #74c0fc,0 0 16px 4px rgba(116,192,252,.8)}
+.bav.reflecting{box-shadow:0 0 0 4px #e599f7,0 0 16px 4px rgba(229,153,247,.8)}
+.bav.powered{animation:aura 1s infinite alternate}@keyframes aura{from{box-shadow:0 0 6px 2px #ffd43b}to{box-shadow:0 0 18px 6px #ffa94d}}
+.bav.frozen::after{content:'';position:absolute;inset:0;border-radius:16px;background:linear-gradient(135deg,rgba(208,235,255,.85),rgba(165,216,255,.55));border:2px solid #fff}
+.bav.poisoned svg{filter:hue-rotate(70deg) saturate(1.6)}
+.bav.weak svg{filter:grayscale(.6) brightness(.9)}
+.bhud.flash{animation:bflash .5s}@keyframes bflash{0%{background:#fff3bf}50%{background:#ffd43b}100%{}}
+.bhud.quake{animation:quake .4s}@keyframes quake{25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
+#battleSheet .rv-card{max-height:92vh;overflow:auto}#battleSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#battleSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#battleSheet .bcard b{font-size:15px}#battleSheet h2{font-size:24px}#battleSheet .srow{grid-template-columns:6em 1fr}
 .set-card{text-align:start}.set-card h2{text-align:center;margin:0 0 10px}.srow{display:grid;grid-template-columns:7.5em 1fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow .chips{grid-column:2/4}.srow input[type=range]{width:100%;accent-color:#2f9bff;height:30px}.srow b{min-width:3.2em;text-align:end}.set-card .big{display:block;margin:14px auto 0}.legend em{font-style:normal}
 .rv{position:fixed;inset:0;background:rgba(10,20,40,.62);display:grid;place-items:center;z-index:80;padding:16px}.rv[hidden]{display:none}
 .rv-card{position:relative;width:min(92vw,420px);background:var(--card);color:var(--ink);border-radius:28px;padding:22px 22px 26px;text-align:center;overflow:hidden;animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
@@ -301,12 +337,18 @@ td.n{text-align:right;white-space:nowrap}
   <div class="bq" id="bq"></div>
   <div class="go">
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
+   <button class="big battle" id="battleBtn" data-zh="⚔ 电脑对战">⚔ Battle the computer</button>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
   </div>
   </div>
  </section>
  <section class="view card" id="vPlay">
   <div class="hud"><div class="who" id="whoTag"></div><div class="dots" id="dots"></div><button class="ghost" id="quitBtn" data-zh="停止">Stop</button></div>
+  <div class="bhud" id="bhud" hidden>
+   <div class="bside me"><div class="bav" id="bMeAv"></div><div class="binfo"><b id="bMeName"></b><div class="hp"><i id="bMeHp"></i><span id="bMeHpT"></span></div><div class="bfx" id="bMeFx"></div></div></div>
+   <div class="bmid"><b>VS</b><span id="bRound"></span></div>
+   <div class="bside foe"><span class="bdone" id="bFoeDone"></span><div class="bav" id="bFoeAv"></div><div class="binfo"><b id="bFoeName"></b><div class="hp"><i id="bFoeHp"></i><span id="bFoeHpT"></span></div><div class="bfx" id="bFoeFx"></div></div></div>
+  </div>
   <div class="stage">
    <div class="buddy" id="buddy"></div>
    <div class="bubble" id="bubble">
@@ -340,8 +382,10 @@ td.n{text-align:right;white-space:nowrap}
    <button class="ghost" id="seeHist" data-zh="看我的成绩">See my scores</button>
   </div>
  </section>
+ <section class="view card res bres" id="vBattle"><div id="bRes"></div></section>
  <section class="view card" id="vHist">
   <h2 class="lbl" data-zh="成绩记录">Score history</h2>
+  <div class="bstats" id="bstats"></div>
   <div class="tabs" id="histTabs"></div>
   <div class="tabs" id="histSubj"></div>
   <div class="tiles" id="tiles"></div>
@@ -377,9 +421,12 @@ td.n{text-align:right;white-space:nowrap}
  <h2 id="gTitle" data-zh="添加玩家">Add a player</h2>
  <label class="srow"><span data-zh="名字">Name</span><input id="gName" maxlength="12" autocomplete="off" class="gname"></label>
  <div class="srow"><span data-zh="年级">Grade</span><div class="chips" id="gGrade"></div></div>
+ <div class="srow"><span data-zh="我是">I am a</span><div class="chips" id="gSex"></div></div>
  <p class="hint" data-zh="进度保存在这台设备上，不用注册。点卡片右上角的 × 可以删除玩家。">Progress is saved on this device. No sign-up needed. Tap the × on a card to remove a player.</p>
  <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="gCancel" data-zh="取消">Cancel</button><button class="big" id="gOk" data-zh="添加">Add</button></div>
 </div></div>
+<div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
+<script src="battle.js"></script>
 <script src="core.js"></script>
 <script src="banks.js"></script>
 <script src="music.js"></script>
@@ -388,7 +435,7 @@ td.n{text-align:right;white-space:nowrap}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KIDS=[];
-const GPETS=['cat','panda','robot','penguin','max','mia','leo','zoe'],GCOL=['#f08c00','#0ca678','#7950f2','#e64980','#1098ad','#5c940d'];
+const GPETS=['dino','bunny','cat','panda','robot','penguin','max','mia','leo','zoe','dad','mom'],GCOL=['#f08c00','#0ca678','#7950f2','#e64980','#1098ad','#5c940d'];
 function defFor(g){const c=(sid,v)=>{const sb=subjOf(sid);return Math.min(sb.kidMax||sb.lv[1],Math.max(sb.lv[0],v))},o={};
   const m={math:[g+2,g+2],life:[g,g+1],zh:[g-2,g-1],py:[1,2],ci:[1,2],spell:[g+1,g+2],fr:[1,2],jp:[1,3],sci:[g+1,g+1],geo:[g-2,g-1],biz:[1,9],theory:[g-1,g],ear:[g-1,g],sight:[g-1,g]};
   for(const k in m)o[k]=k==='biz'?[1,9]:[c(k,m[k][0]),c(k,m[k][1])];return o}
@@ -419,7 +466,10 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 /*OWL*/
 $('#owlHead').innerHTML=OWL;$('#owlDone').innerHTML=OWL;$('#hostMini').innerHTML=OWL;
 const PETS=[['dad','Dad'],['mom','Mom'],['max','Max'],['mia','Mia'],['leo','Leo'],['zoe','Zoe'],['dino','Dino'],['bunny','Bunny'],['cat','Kitty'],['panda','Panda'],['robot','Robot'],['penguin','Penguin'],
-  ['ghost','Galaxy Ghost','secret','Get 10/10 in the anime bonus round'],['alien','Space Alien','secret','Get 3 perfect rounds in one day'],['dragon','Golden Dragon','secret','Get 10 perfect rounds in total'],['ninja','Shadow Ninja','secret','Get a perfect round in under 90 seconds'],['lava','Lava Monster','secret','Get 5 perfect rounds in a row']];
+  ['ghost','Galaxy Ghost','secret','Get 10/10 in the anime bonus round'],['alien','Space Alien','secret','Get 3 perfect rounds in one day'],['dragon','Golden Dragon','secret','Get 10 perfect rounds in total'],['ninja','Shadow Ninja','secret','Get a perfect round in under 90 seconds'],['lava','Lava Monster','secret','Get 5 perfect rounds in a row'],
+  ['phoenix','Fire Phoenix','secret','Win 5 battles'],['wolf','Frost Wolf','secret','Win 10 battles'],['titan','Robo Titan','secret','Win 25 battles'],['wizard','Star Wizard','secret','Win a battle one level above your usual level'],['unicorn','Rainbow Unicorn','secret','Win a battle with 80 HP or more left']];
+const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽'};
+const petName=id=>{const p=PETS.find(x=>x[0]===id);return S.lang==='zh'?(PETZH[id]||(p&&p[1])||id):((p&&p[1])||id)};
 const MAXDAY=5,MAXWEEK=10,TSEC=20,MAXQ=18,MINSEC=8;
 const S={kid:store.get('mq_kid',''),prefs:store.get('mq_prefs',{}),music:store.get('mq_music',true),sfx:store.get('mq_sfx',true),qs:[],i:0,score:0,streak:0,phase:'home',results:[],typed:'',histKid:null,histSubj:'all'};
 S.lang=store.get('mq_lang','en')==='zh'?'zh':'en';S.vol=Object.assign({m:.7,s:.8},store.get('mq_vol',{}));S.rate=store.get('mq_rate',1);
@@ -636,7 +686,7 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
   store.set(sk,[...(reset?[]:old),...inRound].slice(-400));return out}
 function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
-function start(bonus){unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
+function start(bonus){S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle');$('#bhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
   const k=kidOf(S.kid),sid=bonus?'anime':subjNow(),lv=bonus?1:lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:buildRound(sid,lv),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus,tsec:TSEC});
@@ -644,7 +694,7 @@ function start(bonus){unlockAudio();shuffleVoice();if(S.music)musicStart();rot++
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
 function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='anime'?genAnime:subjOf(sid).gen)(lv)}
-function pickQ(){const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
+function pickQ(){if(S.mode==='battle')return battlePickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
   if(S.challenge&&(ch||S.inCh)){if(!S.inCh){S.inCh=true;setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150)}S.cCount++;S.tsec=Math.max(MINSEC,TSEC-2*S.cCount)}else S.tsec=TSEC;return q}
 function banner(t,cls=''){const c=document.createElement('div');c.className='combo '+cls;c.textContent=t;$('.stage').appendChild(c);setTimeout(()=>c.remove(),1700)}
 /* timer */
@@ -730,6 +780,7 @@ function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[
   setTimeout(()=>sfx('pop'),200);
   const qi=S.i,go=()=>{if(S.phase==='ask'&&S.i===qi&&!tmr)startTimer()};
   const intro=[q.ch?LL(`Challenge question ${S.slot+1}!`,`挑战题，第 ${S.slot+1} 题！`):LL(`Question ${S.slot+1}.`,`第 ${S.slot+1} 题。`),...linesOf(q.say)];
+  if(S.mode==='battle'){battleAsk(q);$('#qNum').textContent=tr(`Round ${S.slot+1}${q.ch?' \u00b7 CHALLENGE':''} \u00b7 ${S.tsec} s`,`第 ${S.slot+1} 回合${q.ch?' \u00b7 挑战题':''} \u00b7 ${S.tsec} 秒`)}
   Promise.race([say(intro),new Promise(r=>setTimeout(r,q.audio?9000:4500))]).then(()=>S.phase==='ask'&&S.i===qi?playQ(q):null).then(go)}
 const CHEERS=['Awesome!','You got it!','Brilliant!','Super smart!','Nailed it!','Fantastic!','Way to go!','Hooray!','Superstar!','Wow, perfect!'];
 const OOPS=['Not quite.','Good try!','Almost!','Oops, not this time.','Nice effort!'];
@@ -752,7 +803,8 @@ function grade(ok,saidText,timedOut,extra=''){
   if(ok){playOk();if(S.streak>=3){comboBanner(S.streak);setTimeout(()=>sfx('streak'),600)}}else{playBad();setTimeout(()=>sfx(timedOut?'timeup':'bad'),750)}
   const ansL=linesOf(q.sayAns),stepL=q.steps.map(s=>({text:q.kind==='pad'?sayExpr(s):s}));
   const line=ok?[LL(`${cheer} ${k.name}!`,`${cheer}${k.name}！`),...ansL]:[LL(`${cheer} The answer is`,`${cheer}答案是`),...ansL,...(q.stepsSay?linesOf(q.stepsSay):linesOf(stepL.map(s=>({text:s.text,lang:/[一-鿿]/.test(s.text)?'zh-CN':'en'}))))];
-  setTimeout(()=>{say(line).then(()=>{if(q.after&&S.phase==='feedback'&&S.qs[S.i]===q)q.after()})},ok?350:500)}
+  setTimeout(()=>{say(line).then(()=>{if(q.after&&S.phase==='feedback'&&S.qs[S.i]===q)q.after()})},ok?350:500);
+  if(S.mode==='battle')battleAfterGrade(ok,q)}
 function choose(i){if(S.phase!=='ask')return;const q=S.qs[S.i],ok=i===q.ans;
   document.querySelectorAll('#choices .choice').forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
   grade(ok,q.choices[i].t||(tr('option ','选项 ')+(i+1)))}
@@ -770,7 +822,8 @@ document.addEventListener('keydown',e=>{if(!$('#vPlay').classList.contains('on')
   if(S.phase!=='ask')return;const q=S.qs[S.i];
   if(q.kind!=='pad'){if(/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();choose(+e.key-1)}return}
   const map={Backspace:'⌫',Enter:'ok','-':'−'};const k=map[e.key]||(/^[0-9./]$/.test(e.key)?e.key:null);if(k){e.preventDefault();padKey(k)}});
-function next(){sfx('click');stopSpeak();const ok=S.res[S.slot]==='ok';
+function next(){if(S.mode==='battle'){sfx('click');stopSpeak();if(S.bt.over)battleFinish(false);else{S.slot++;ask()}return}
+  sfx('click');stopSpeak();const ok=S.res[S.slot]==='ok';
   if(S.qs.length>=MAXQ){finish();return}
   if(!ok&&S.challenge&&S.slot>=8){S.slot--;setTimeout(()=>banner(tr(`Back to question ${S.slot+1}!`,`回到第 ${S.slot+1} 题！`),'back'),100)}else S.slot++;
   if(S.slot>=10)finish();else ask()}
@@ -778,7 +831,7 @@ $('#nextBtn').addEventListener('click',next);
 $('#qVis').addEventListener('click',e=>{if(e.target.closest('#listenBtn'))$('#hearBtn').click()});
 $('#hearBtn').addEventListener('click',()=>{unlockAudio();const q=S.qs[S.i];if(!q)return;A();if(q.audio){stopSpeak();playQ(q)}else say(q.say)});
 $('#explainBtn').addEventListener('click',()=>{const q=S.qs[S.i];say([LL('The answer is','答案是'),...linesOf(q.sayAns),...(q.stepsSay?linesOf(q.stepsSay):q.steps.map(s=>({text:q.kind==='pad'?sayExpr(s):s})))])});
-$('#quitBtn').addEventListener('click',()=>{stopTimer();stopSpeak();S.phase='home';setTheme(homeTheme());renderHome();show('vHome')});
+$('#quitBtn').addEventListener('click',()=>{if(S.mode==='battle'&&S.phase!=='done'){const b=$('#quitBtn');if(!S.bt.quitArm){S.bt.quitArm=true;b.textContent=tr('Give up?','确定认输？');setTimeout(()=>{if(S.bt){S.bt.quitArm=false;b.textContent=tr('Stop','停止')}},3000);return}b.textContent=tr('Stop','停止');battleFinish(true);return}stopTimer();stopSpeak();S.phase='home';setTheme(homeTheme());renderHome();show('vHome')});
 /* ---------- results ---------- */
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#ffcf3a','#ff5d5d','#2f9bff','#22b357','#ff8fb5','#7950f2'];
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%6];
@@ -851,7 +904,8 @@ function openHist(){if(!KIDS.length){renderHome();show('vHome');openGuest();retu
 const dlabel=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(tr('en-US','zh-CN'),{month:'short',day:'numeric'})};
 let days=[];
 const lvLabel=(sid,v)=>lvName(sid,v);
-function renderHist(){const k=kidOf(S.histKid),all=allRows().filter(r=>r.kid===k.id),played=[...new Set(all.map(r=>r.subject))];
+function renderHist(){{const kk=kidOf(S.histKid),st=bStats(kk.id);$('#bstats').textContent=st.n?tr(`Battles: ${st.w} won, ${st.l} lost · ${st.pts} points${st.tier?' · '+st.tier+' trophy':''}`,`对战：赢 ${st.w} 场，输 ${st.l} 场 · ${st.pts} 积分${st.tier?' · '+st.tier+'奖杯':''}`):''}
+  const k=kidOf(S.histKid),all=allRows().filter(r=>r.kid===k.id),played=[...new Set(all.map(r=>r.subject))];
   if(S.histSubj!=='all'&&!played.includes(S.histSubj))S.histSubj='all';const rows=S.histSubj==='all'?all:all.filter(r=>r.subject===S.histSubj);
   $('#histTabs').innerHTML=KIDS.map(x=>`<button class="chip" data-hk="${x.id}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('');
   $('#histSubj').innerHTML=[['all',tr('All subjects','全部科目')],...SUBJ.filter(s=>played.includes(s.id)).map(s=>[s.id,sName(s)])].map(([id,n])=>`<button class="chip" data-hs="${id}" aria-pressed="${S.histSubj===id}">${esc(n)}</button>`).join('');
@@ -896,16 +950,151 @@ const ro=new ResizeObserver(drawChart);ro.observe(chart);
 /* ---------- nav + toggles ---------- */
 $('#navPlay').addEventListener('click',()=>{sfx('click');if(S.phase==='ask'||S.phase==='feedback')show('vPlay');else{renderHome();show('vHome')}});
 $('#navHist').addEventListener('click',()=>{S.histKid=S.histKid||S.kid;openHist()});
+/* ---------- battle vs the computer (rules: docs/battle.md, engine: battle.js) ---------- */
+const BREC_KEY='mq_battles';
+const battles=()=>store.get(BREC_KEY,[]).filter(b=>b&&KIDS.some(k=>k.id===b.kid));
+const TIERS=[[50,'Diamond','钻石'],[25,'Gold','金'],[10,'Silver','银'],[1,'Bronze','铜']];
+function bStats(kid){const bs=battles().filter(b=>b.kid===kid),w=bs.filter(b=>b.result==='win').length,l=bs.filter(b=>b.result==='lose').length;
+  const pts=bs.reduce((s,b)=>s+(b.points||0),0),t=TIERS.find(x=>w>=x[0]);return{n:bs.length,w,l,pts,tier:t?tr(t[1],t[2]):'',next:(TIERS.slice().reverse().find(x=>w<x[0])||[null])[0]}}
+const skillOf=id=>BT_SKILLS[(BT_CHARS[id]||BT_CHARS.dino)[1]];
+const typeOf=id=>BT_TYPES[(BT_CHARS[id]||BT_CHARS.dino)[0]];
+const TIERN=t=>t===1?tr('Starter','初始'):t===2?tr('Regular','普通'):tr('Secret','神秘');
+function charCard(id){const sk=skillOf(id),ty=typeOf(id),hp=btSide(id).max;
+  return`<div class="bcard"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><div><b>${esc(petName(id))}</b> <span class="tier t${sk.tier}">${TIERN(sk.tier)}</span>
+  <p>${esc(tr(ty.en,ty.zh))} · ${hp} ${tr('HP','血')}: ${esc(tr(ty.desc.en,ty.desc.zh))}</p><p><b>${esc(tr(sk.en,sk.zh))}</b>: ${esc(tr(sk.desc.en,sk.desc.zh))}</p></div></div>`}
+function battleDefLv(k,sid){const sb=subjOf(sid),rg=rangeOf(k.id,sid);let d=sb.noReward?lvNow(k.id,sid):rewardFrom(k.id,sid);return Math.min(rg[1],Math.max(rg[0],d))}
+function openBattle(lv){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');
+  const sid=subjNow(),rg=rangeOf(k.id,sid),def=battleDefLv(k,sid);S.bLv=lv||S.bLv&&S.bSid===sid&&S.bKid===k.id&&S.bLv||def;S.bSid=sid;S.bKid=k.id;
+  const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);if(!S.bFoe||S.bFoe===petOf(k))S.bFoe=P(pool);
+  const lvs=[def-1,def,def+1].filter(v=>v>=rg[0]&&v<=rg[1]);
+  $('#bsBody').innerHTML=`<h2 id="bsTitle" style="text-align:center;margin:0 0 6px">⚔ ${tr('Battle the computer','电脑对战')}</h2>
+   <b>${tr('You','你')}</b>${charCard(petOf(k))}
+   <div class="srow"><span>${esc(sName(subjOf(sid)))}</span><div class="chips" id="bsLv">${lvs.map(v=>`<button class="chip" data-blv="${v}" aria-pressed="${v===S.bLv}">${esc(lvName(sid,v))}${v===def?' ★':''}</button>`).join('')}</div></div>
+   <b>${tr('Computer opponent','电脑对手')}</b>${charCard(S.bFoe)}
+   <p class="brules">${tr('Each round you both answer your own question (15 s). Right: hit for 5. Wrong or too slow: lose 3 HP. 3 right in a row: a challenge question, worth 10 plus your skill. 100 HP each. The computer gets about as many right as you usually do.','每回合双方各答自己的题（15 秒）。答对打对方 5 点；答错或超时自己 −3 血。连对 3 题出挑战题：打 10 点并发动技能。双方各 100 血。电脑的正确率和你平时差不多。')}</p>
+   <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="bsCancel">${tr('Cancel','取消')}</button><button class="big battle" id="bsGo">${tr('Start battle','开始对战')}</button></div>`;
+  $('#battleSheet').hidden=false}
+$('#battleSheet').addEventListener('click',e=>{if(e.target.id==='battleSheet'||e.target.id==='bsCancel'){sfx('click');$('#battleSheet').hidden=true;return}
+  const l=e.target.closest('[data-blv]');if(l){sfx('click');S.bLv=+l.dataset.blv;document.querySelectorAll('#bsLv .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.blv===S.bLv));return}
+  if(e.target.id==='bsGo'){$('#battleSheet').hidden=true;startBattle()}});
+$('#battleBtn').addEventListener('click',()=>openBattle());
+function botAccuracy(kid,sid,lv){const rs=allRows().filter(r=>r.kid===kid&&r.subject===sid&&r.level===lv).slice(-10).map(r=>r.score);return btBotAccuracy(rs)}
+function startBattle(){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.id,sid),lvC=Math.min(subjOf(sid).lv[1],lv+1);
+  unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);
+  S.mode='battle';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:BT.TSEC});
+  S.bt={me:btSide(petOf(k)),foe:btSide(S.bFoe),acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),timers:[]};
+  $('#vPlay').classList.add('battle');$('#bhud').hidden=false;
+  $('#bMeAv').innerHTML=kidSvg(k);$('#bFoeAv').innerHTML=`<svg viewBox="0 0 120 120"><use href="#${S.bFoe}"/></svg>`;
+  $('#bMeName').textContent=k.name;$('#bFoeName').textContent=tr('Computer · ','电脑 · ')+petName(S.bFoe);
+  $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
+  $('#buddy').innerHTML=kidSvg(k);$('#quitBtn').textContent=tr('Stop','停止');drawBHud();show('vPlay');
+  setTimeout(()=>{banner(tr('BATTLE!','对战开始！'),'ch');sfx('drumroll')},100);ask()}
+function battlePickQ(){const B=S.bt,ch=B.me.chNext;let q=ch?B.cpool.shift():B.pool.shift();
+  if(!q){if(ch)B.cpool=buildRound(S.sid,S.lvC);else B.pool=buildRound(S.sid,S.level);q=ch?B.cpool.shift():B.pool.shift()}
+  S.tsec=B.me.squeeze>0?BT.SQUEEZE_SEC:BT.TSEC;if(ch)setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150);
+  return Object.assign({},q,{ch})}
+function fxTags(s){const t=[];if(s.shield)t.push('🛡️'+(s.shield>1?'×'+s.shield:''));if(s.reflect)t.push('🔁');if(s.double)t.push('⚡×2');
+  if(s.dot)t.push(`☠️−${s.dot.n}·${s.dot.t}`);if(s.weak)t.push(`⬇️−${s.weak.n}·${s.weak.t}`);if(s.frozen)t.push('❄️');if(s.squeeze)t.push('⏱️10s');
+  if(s.chNext)t.push('⭐'+tr('challenge','挑战'));else if(s.streak)t.push('🔥'+s.streak);return t.map(x=>`<span>${x}</span>`).join('')}
+function drawBHud(){const B=S.bt;for(const [s,w] of [[B.me,'Me'],[B.foe,'Foe']]){const pc=Math.max(0,s.hp)/s.max*100,bar=$('#b'+w+'Hp');
+  bar.style.width=pc+'%';bar.className=pc<=25?'low':pc<=50?'mid':'';$('#b'+w+'HpT').textContent=`${s.hp}/${s.max}`;$('#b'+w+'Fx').innerHTML=fxTags(s)}
+  $('#bRound').textContent=tr(`Round ${S.slot+1}`,`第 ${S.slot+1} 回合`);hudStatus()}
+function floatAt(el,text,cls=''){const d=document.createElement('div');d.className='dmg '+cls;d.textContent=text;el.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function battleAsk(q){const B=S.bt;B.timers.forEach(clearTimeout);B.timers=[];$('#bFoeDone').classList.remove('on');$('#bFoeDone').textContent=tr('thinking...','思考中…');
+  setTimeout(()=>$('#bFoeDone').classList.add('on'),400);
+  B.bot=Object.assign(btBotAnswer(B.acc,B.foe,B.foe.chNext),{ch:B.foe.chNext});
+  B.timers.push(setTimeout(()=>{if(S.phase==='ask')$('#bFoeDone').textContent=tr('answered!','已作答！')},B.bot.time*1000+4500));drawBHud()}
+const TYPEGLYPH={steady:'⭐',burst:'💥',crit:'⚡',tank:'🪨'};
+const SKFX={stomp:['💥','hit'],patch:['🔧','heal'],dazzle:['✨','debuff'],carrot:['🥕','heal'],scratch:['🐾','hit'],sip:['💧','heal'],
+  bamboo:['🎋','heal'],chill:['🌬️','debuff'],powerup:['⚡','buff'],poison:['🧪','debuff'],shield:['🛡️','buff'],care:['💖','heal'],
+  soulsteal:['👻','heal'],beam:['🛸','debuff'],fire:['🔥','debuff'],shadow:['🥷','buff'],magma:['🌋','buff'],rebirth:['🔥','heal'],
+  frost:['❄️','debuff'],fortress:['🏰','buff'],magic:['🪄','buff'],rainbow:['🌈','heal']};
+const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function fly(from,to,glyph,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate){burstAt(to,glyph);return}
+  const [x1,y1]=ctr(from),[x2,y2]=ctr(to),d=document.createElement('div');d.className='bproj'+(big?' bbig':'');d.textContent=glyph;document.body.appendChild(d);
+  const w=big?52:30,lift=big?-90:-50;
+  const a=d.animate([{transform:`translate(${x1-w/2}px,${y1-w/2}px) scale(.6) rotate(0deg)`},{transform:`translate(${(x1+x2)/2-w/2}px,${(y1+y2)/2-w/2+lift}px) scale(${big?1.4:1.1}) rotate(200deg)`},{transform:`translate(${x2-w/2}px,${y2-w/2}px) scale(1) rotate(400deg)`}],{duration:big?650:480,easing:'ease-in'});
+  a.onfinish=()=>{d.remove();burstAt(to,big?'💥':'✨',big?14:8)}}
+function burstAt(el,glyph,n=8){const [x,y]=ctr(el);for(let i=0;i<n;i++){const s=document.createElement('div');s.className='bspark';s.textContent=glyph;const a=i/n*Math.PI*2,r=40+Math.random()*30;
+  s.style.left=x-9+'px';s.style.top=y-9+'px';s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',Math.sin(a)*r+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),750)}}
+function riseOn(el,glyph,n=5){for(let i=0;i<n;i++)setTimeout(()=>{const r=document.createElement('span');r.className='brise';r.textContent=glyph;r.style.left=8+Math.random()*34+'px';el.appendChild(r);setTimeout(()=>r.remove(),1250)},i*120)}
+function hudStatus(){const B=S.bt;if(!B)return;for(const [s,el] of [[B.me,$('#bMeAv')],[B.foe,$('#bFoeAv')]]){el.classList.toggle('shielded',s.shield>0);el.classList.toggle('reflecting',!!s.reflect);
+  el.classList.toggle('powered',!!s.double);el.classList.toggle('frozen',s.frozen>0);el.classList.toggle('poisoned',!!s.dot);el.classList.toggle('weak',!!s.weak)}}
+function battleAfterGrade(ok,q){const B=S.bt;B.timers.forEach(clearTimeout);B.timers=[];
+  if(ok&&q.ch)B.chOk++;
+  const r=btResolve(B.me,B.foe,{ok,ch:!!q.ch},{ok:B.bot.ok,ch:B.bot.ch});B.over=r.over;B.winner=r.winner;
+  $('#bFoeDone').textContent=B.bot.ok?tr('right ✓','答对 ✓'):tr('wrong ✗','答错 ✗');$('#bFoeDone').classList.add('on');
+  const who=w=>w==='a'?$('#bMeAv'):$('#bFoeAv'),tgt=w=>w==='a'?$('#bFoeAv'):$('#bMeAv'),nm=w=>w==='a'?tr('You','你'):tr('Computer','电脑');
+  const lines=[];let d=600;
+  for(const e of r.ev){const at=d;d+=(e.t==='hit'||e.t==='skill')?950:600;
+    setTimeout(()=>{
+      if(e.t==='hit'){const el=tgt(e.who),side=e.who==='a'?B.me:B.foe,gl=e.ch?SKFX[side.skill][0]:TYPEGLYPH[side.type],big=e.ch||e.crit;fly(who(e.who),el,gl,big);sfx(big?'whoosh':'pop');
+        setTimeout(()=>{el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');floatAt(el,(e.crit?tr('CRIT ','暴击 '):'')+'−'+e.n);sfx(e.ch?'boom':'bonk');
+          if(big){const h=$('#bhud');h.classList.remove('flash','quake');void h.offsetWidth;h.classList.add(e.ch?'flash':'quake')}},big?650:480)}
+      else if(e.t==='wrong'){floatAt(who(e.who),'−'+e.n);sfx('deflate')}
+      else if(e.t==='dot'){floatAt(who(e.who),'☠️−'+e.n);riseOn(who(e.who),'🫧',3);sfx('slime')}
+      else if(e.t==='block'){floatAt(who(e.who),tr('Blocked!','挡住了！'),'info');burstAt(who(e.who),'🛡️',6);sfx('anvil')}
+      else if(e.t==='reflect'){floatAt(who(e.who),tr('Bounced!','反弹！'),'info');fly(who(e.who),tgt(e.who),'🔁',true);sfx('zap')}
+      else if(e.t==='frozen'){floatAt(who(e.who),tr('Frozen!','被冰冻！'),'info');sfx('freeze')}
+      else if(e.t==='double'){floatAt(who(e.who),'×2','info')}
+      else if(e.t==='revive'){floatAt(who(e.who),tr('Reborn!','复活！'),'heal');burstAt(who(e.who),'🔥',16);sfx('fanfare')}
+      else if(e.t==='skill'){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill];banner(`${gl} ${e.who==='a'?'':tr('Computer: ','电脑：')}${tr(sk.en,sk.zh)}!`,'ch');sfx('magic');
+        if(kind==='heal'){const el=who(e.who);riseOn(el,'💚');riseOn(el,gl,2);el.classList.remove('heal');void el.offsetWidth;el.classList.add('heal');setTimeout(()=>sfx('harp'),300)}
+        else if(kind==='debuff'){fly(who(e.who),tgt(e.who),gl,true);setTimeout(()=>sfx(e.skill==='frost'||e.skill==='chill'?'freeze':e.skill==='fire'?'thunder':'slime'),600)}
+        else{burstAt(who(e.who),gl,10);setTimeout(()=>sfx('crown'),250)}}
+      drawBHud()},at);
+    if(e.t==='hit')lines.push(tr(`${nm(e.who)} hit for ${e.n}${e.crit?' (critical!)':''}.`,`${nm(e.who)}打出 ${e.n} 点${e.crit?'（暴击！）':''}。`));
+    else if(e.t==='wrong')lines.push(tr(`${nm(e.who)} lost ${e.n} HP for a miss.`,`${nm(e.who)}答错，自己 −${e.n} 血。`));
+    else if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}.`,`${nm(e.who)}发动了「${sk.zh}」。`))}
+    else if(e.t==='block')lines.push(tr(`${nm(e.who)} blocked a hit.`,`${nm(e.who)}挡住了一次攻击。`));
+    else if(e.t==='reflect')lines.push(tr(`${nm(e.who)} bounced a hit back.`,`${nm(e.who)}把攻击反弹了回去。`));}
+  if(!B.bot.ok)lines.unshift(tr('The computer got its question wrong.','电脑这题答错了。'));
+  $('#fbSaid').textContent+=' '+lines.join(' ');
+  $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');
+  setTimeout(drawBHud,d)}
+function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)return;B.done=true;S.phase='done';stopTimer();stopSpeak();B.timers.forEach(clearTimeout);
+  const k=kidOf(S.kid),res=forfeit?'lose':B.winner==='a'?'win':B.winner==='draw'?'draw':'lose';
+  const before=bStats(k.id),todayWin=battles().some(b=>b.kid===k.id&&b.date===today()&&b.result==='win');
+  const pts=B.me.correct+2*B.chOk+(res==='win'?10:0)+(res==='win'&&!todayWin?10:0);
+  const rec={id:'b'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:S.sid,lv:S.level,me:B.me.char,foe:B.foe.char,result:res,forfeit:!!forfeit,correct:B.me.correct,answered:B.me.answered,hp:B.me.hp,points:pts};
+  const all=store.get(BREC_KEY,[]);all.push(rec);store.set(BREC_KEY,all.slice(-2000));
+  const after=bStats(k.id),have=owned(k.id),fresh=[];
+  if(res==='win'){if(after.w>=5&&!have.includes('phoenix'))fresh.push('phoenix');if(after.w>=10&&!have.includes('wolf'))fresh.push('wolf');if(after.w>=25&&!have.includes('titan'))fresh.push('titan');
+    if(S.level>B.def&&!have.includes('wizard'))fresh.push('wizard');if(B.me.hp>=80&&!have.includes('unicorn'))fresh.push('unicorn')}
+  if(fresh.length)grantAvatars(k.id,fresh);
+  const lossRun=(()=>{let n=0;const bs=battles().filter(b=>b.kid===k.id&&b.sid===S.sid&&b.lv===S.level);for(let i=bs.length-1;i>=0&&bs[i].result==='lose';i--)n++;return n})();
+  const rg=rangeOf(k.id,S.sid),up=S.level<rg[1]&&res==='win',down=S.level>rg[0]&&lossRun>=2;
+  const title=res==='win'?tr('YOU WIN!','你赢了！'):res==='draw'?tr('DRAW!','平局！'):forfeit?tr('You gave up','你认输了'):tr('Good fight!','虽败犹荣！');
+  const tierUp=after.tier&&after.tier!==before.tier;
+  $('#bRes').innerHTML=`<h2>${title}</h2>
+   <div class="vs"><svg viewBox="0 0 120 120" class="${res==='lose'?'lose':''}"><use href="#${B.me.char}"/></svg><b>VS</b><svg viewBox="0 0 120 120" class="${res==='win'?'lose':''}"><use href="#${B.foe.char}"/></svg></div>
+   <ul><li><span>${tr('Your HP','你的血量')}</span><b>${B.me.hp}/${B.me.max}</b></li><li><span>${tr('Computer HP','电脑血量')}</span><b>${B.foe.hp}/${B.foe.max}</b></li>
+   <li><span>${tr('Right answers','答对')}</span><b>${B.me.correct}/${B.me.answered}</b></li><li><span>${tr('Points earned','获得积分')}</span><b>+${pts}</b></li>
+   <li><span>${tr('Battles won','胜场')}</span><b>${after.w}${after.tier?' · '+esc(after.tier):''}</b></li></ul>
+   ${tierUp?`<p><b>${tr('New trophy: ','新奖杯：')}${esc(after.tier)} 🏆</b></p>`:after.next?`<p class="hint">${tr(`${after.next-after.w} more win${after.next-after.w>1?'s':''} to the next trophy.`,`再赢 ${after.next-after.w} 场拿下一个奖杯。`)}</p>`:''}
+   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    ${up?`<button class="big battle" data-again="${S.level+1}">${tr('Rematch one level up','升一级再战')} (${esc(lvName(S.sid,S.level+1))})</button>`:''}
+    <button class="big ${up?'ghost':'battle'}" data-again="${S.level}">${tr('Battle again','再战一场')}</button>
+    ${down?`<button class="ghost" data-again="${S.level-1}">${tr('Try one level down','降一级试试')}</button>`:''}
+    <button class="ghost" id="bHome">${tr('Home','回首页')}</button></div>`;
+  $('#vPlay').classList.remove('battle');$('#bhud').hidden=true;S.mode='normal';show('vBattle');
+  if(res==='win'){sfx('fanfare');confetti(120)}else sfx(res==='draw'?'pop':'bad');
+  say(LL(res==='win'?`You win, ${k.name}! Plus ${pts} points.`:res==='draw'?'It is a draw!':`Good fight, ${k.name}. You earned ${pts} points.`,res==='win'?`${k.name}赢了！获得 ${pts} 积分。`:res==='draw'?'平局！':`${k.name}，打得不错！获得 ${pts} 积分。`));
+  if(fresh.length)setTimeout(()=>queueReveal(fresh.map(id=>({id,sec:true,name:petName(id),t:tr(`SECRET buddy unlocked: ${petName(id)}!`,`解锁神秘伙伴：${petName(id)}！`)}))),1400)}
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve};
+$('#bRes').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again);return}
+  if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
 /* ---------- guest players ---------- */
-let gGrade=3;
-function openGuest(){$('#gName').value='';gGrade=3;renderGGrade();$('#guestSheet').hidden=false;setTimeout(()=>$('#gName').focus(),50)}
-function renderGGrade(){$('#gGrade').innerHTML=[1,2,3,4,5,6,7,8].map(g=>`<button class="chip" data-gg="${g}" aria-pressed="${gGrade===g}">${g}</button>`).join('')+`<button class="chip" data-gg="0" aria-pressed="${gGrade===0}">${tr('Adult','大人')}</button>`}
+let gGrade=3,gSex='boy';
+function openGuest(){$('#gName').value='';gGrade=3;gSex='boy';renderGGrade();$('#guestSheet').hidden=false;setTimeout(()=>$('#gName').focus(),50)}
+function renderGGrade(){const ad=gGrade===0;$('#gSex').innerHTML=[['boy',ad?tr('Man','男'):tr('Boy','男孩')],['girl',ad?tr('Woman','女'):tr('Girl','女孩')]].map(([v,n])=>`<button class="chip" data-sx="${v}" aria-pressed="${gSex===v}">${n}</button>`).join('');$('#gGrade').innerHTML=[1,2,3,4,5,6,7,8].map(g=>`<button class="chip" data-gg="${g}" aria-pressed="${gGrade===g}">${g}</button>`).join('')+`<button class="chip" data-gg="0" aria-pressed="${gGrade===0}">${tr('Adult','大人')}</button>`}
+$('#gSex').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;sfx('click');gSex=b.dataset.sx;renderGGrade()});
 $('#gGrade').addEventListener('click',e=>{const b=e.target.closest('[data-gg]');if(!b)return;sfx('click');gGrade=+b.dataset.gg;renderGGrade()});
 $('#gCancel').addEventListener('click',()=>{sfx('click');$('#guestSheet').hidden=true});
 $('#guestSheet').addEventListener('click',e=>{if(e.target.id==='guestSheet')$('#guestSheet').hidden=true});
 function addGuest(){const name=$('#gName').value.trim().slice(0,12);if(!name){$('#gName').focus();return}
-  const gs=settings().guests,used=gs.map(g=>g.pet),free=GPETS.filter(p=>!used.includes(p));
-  const g={id:'g_'+Date.now().toString(36),name,school:gGrade||8,adult:gGrade===0,pet:P(free.length?free:GPETS),color:GCOL[gs.length%GCOL.length]};
+  const gs=settings().guests,starters=BT_STARTERS[gGrade===0?(gSex==='boy'?'man':'woman'):gSex];
+  const g={id:'g_'+Date.now().toString(36),name,school:gGrade||8,adult:gGrade===0,pet:P(starters),color:GCOL[gs.length%GCOL.length]};
   saveSettings({guests:[...gs,g].slice(-8)});syncGuests();S.kid=g.id;store.set('mq_kid',S.kid);$('#guestSheet').hidden=true;sfx('unlock');renderHome();setTheme(homeTheme())}
 $('#gOk').addEventListener('click',addGuest);
 $('#gName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGuest()}});

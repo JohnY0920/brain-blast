@@ -1,0 +1,109 @@
+/* ===== Brain Blast battle engine (pure logic, no DOM) =====
+   Synchronous rounds: both sides answer their own question, then the round is resolved here.
+   See docs/battle.md for the rules. */
+const BT={HP:100,HIT:5,CH_HIT:10,WRONG:3,TSEC:15,SQUEEZE_SEC:10,STREAK_FOR_CH:3,RECONNECT_S:30,MAX_DROPS:2};
+
+/* character stat types */
+const BT_TYPES={
+  steady:{en:'Steady',zh:'稳定型',hp:100,hit:()=>5,desc:{en:'Always hits for 5.',zh:'每次稳定打 5 点。'}},
+  burst:{en:'Burst',zh:'爆发型',hp:100,hit:r=>3+Math.floor(r()*6),desc:{en:'Hits for 3 to 8: strong but unpredictable.',zh:'每次打 3–8 点，伤害高但不稳定。'}},
+  crit:{en:'Critical',zh:'暴击型',hp:100,hit:()=>5,crit:.2,desc:{en:'Hits for 5, with a 20% chance of double damage.',zh:'每次打 5 点，20% 机会暴击双倍。'}},
+  tank:{en:'Tank',zh:'坦克型',hp:110,hit:()=>4,desc:{en:'110 HP, hits for 4.',zh:'110 血，每次打 4 点。'}}
+};
+
+/* skills: fire when the owner answers a challenge question correctly.
+   fx(me,foe,ctx): ctx.bonus adds to this challenge hit; return nothing. */
+const BT_SKILLS={
+  /* starters: weak */
+  stomp:{tier:1,en:'Stomp',zh:'重踏',bonus:3,desc:{en:'Challenge hit +3.',zh:'挑战题伤害 +3。'},fx:()=>{}},
+  patch:{tier:1,en:'Quick Fix',zh:'快速修理',desc:{en:'Heal 5 HP.',zh:'回血 5 点。'},fx:m=>btHeal(m,5)},
+  dazzle:{tier:1,en:'Dazzle',zh:'眼花缭乱',desc:{en:'Foe hits 2 less for 2 rounds.',zh:'对方伤害 −2，持续 2 回合。'},fx:(m,f)=>btWeaken(f,2,2)},
+  carrot:{tier:1,en:'Carrot Snack',zh:'胡萝卜点心',desc:{en:'Heal 5 HP.',zh:'回血 5 点。'},fx:m=>btHeal(m,5)},
+  scratch:{tier:1,en:'Scratch',zh:'猫爪',bonus:3,desc:{en:'Challenge hit +3.',zh:'挑战题伤害 +3。'},fx:()=>{}},
+  sip:{tier:1,en:'Sip',zh:'小吸血',desc:{en:'Heal 3 HP.',zh:'回血 3 点。'},fx:m=>btHeal(m,3)},
+  /* regular: medium */
+  bamboo:{tier:2,en:'Bamboo Snack',zh:'竹子能量',desc:{en:'Heal 10 HP.',zh:'回血 10 点。'},fx:m=>btHeal(m,10)},
+  chill:{tier:2,en:'Chill',zh:'寒风',bonus:2,desc:{en:'Challenge hit +2, and the foe gets only 10 seconds for 2 rounds.',zh:'挑战题伤害 +2，并且对方接下来 2 回合只有 10 秒。'},fx:(m,f)=>{f.squeeze=Math.max(f.squeeze,2)}},
+  powerup:{tier:2,en:'Power Up',zh:'蓄力',desc:{en:'Your next hit does double damage.',zh:'下一次攻击双倍伤害。'},fx:m=>{m.double=true}},
+  poison:{tier:2,en:'Poison',zh:'中毒',desc:{en:'Foe loses 2 HP each round for 3 rounds.',zh:'对方每回合 −2 血，持续 3 回合。'},fx:(m,f)=>btDot(f,2,3)},
+  shield:{tier:2,en:'Shield',zh:'护盾',desc:{en:'Block the next hit and heal 4 HP.',zh:'挡住下一次伤害，并回血 4 点。'},fx:m=>{m.shield=Math.max(m.shield,1);btHeal(m,4)}},
+  care:{tier:2,en:'Caring Hug',zh:'温暖拥抱',desc:{en:'Heal 6 HP and remove bad effects.',zh:'回血 6 点，并清除负面效果。'},fx:m=>{btCleanse(m);btHeal(m,6)}},
+  /* secret: strong */
+  soulsteal:{tier:3,bonus:4,en:'Soul Steal',zh:'灵魂吸取',desc:{en:'Challenge hit +4 and heal 8 HP.',zh:'挑战题伤害 +4，并回血 8 点。'},fx:m=>btHeal(m,8)},
+  beam:{tier:3,en:'Shrink Ray',zh:'缩小光线',desc:{en:'Foe hits 3 less for 3 rounds and gets only 10 seconds for 2 rounds.',zh:'对方伤害 −3 持续 3 回合，并且 2 回合只有 10 秒。'},fx:(m,f)=>{btWeaken(f,3,3);f.squeeze=Math.max(f.squeeze,2)}},
+  fire:{tier:3,bonus:5,en:'Dragon Fire',zh:'龙焰',desc:{en:'Challenge hit +5, then the foe burns for 3 HP a round for 3 rounds.',zh:'挑战题伤害 +5，并让对方燃烧，每回合 −3 血，持续 3 回合。'},fx:(m,f)=>btDot(f,3,3)},
+  shadow:{tier:3,en:'Shadow Clone',zh:'影分身',desc:{en:'Block the next 2 hits.',zh:'挡住接下来 2 次伤害。'},fx:m=>{m.shield=Math.max(m.shield,2)}},
+  magma:{tier:3,en:'Magma Armor',zh:'熔岩铠甲',desc:{en:'Bounce the next hit back, and the foe burns for 2 HP a round for 3 rounds.',zh:'把下一次伤害反弹回去，并让对方每回合 −2 血，持续 3 回合。'},fx:(m,f)=>{m.reflect=true;btDot(f,2,3)}},
+  rebirth:{tier:3,en:'Rebirth',zh:'浴火重生',desc:{en:'Heal 10 HP. Once per battle, come back with 20 HP instead of being knocked out.',zh:'回血 10 点。每场一次：被打倒时以 20 血复活。'},fx:m=>btHeal(m,10)},
+  frost:{tier:3,bonus:3,en:'Frost Bite',zh:'冰霜之牙',desc:{en:'Challenge hit +3 and freeze the foe: their next hit does no damage.',zh:'挑战题伤害 +3，并冰冻对方：下一回合对方打不出伤害。'},fx:(m,f)=>{f.frozen=Math.max(f.frozen,1)}},
+  fortress:{tier:3,bonus:5,en:'Fortress',zh:'钢铁堡垒',desc:{en:'Challenge hit +5 and block the next hit.',zh:'挑战题伤害 +5，并挡住下一次伤害。'},fx:m=>{m.shield=Math.max(m.shield,1)}},
+  magic:{tier:3,en:'Wild Magic',zh:'随机魔法',desc:{en:'A random strong spell: double next hit, heal 15, freeze, or poison 3 a round.',zh:'随机强力魔法：下次双倍、回血 15、冰冻对方或让对方每回合 −3 血。'},fx:(m,f,c)=>{const k=Math.floor(c.rng()*4);if(k===0)m.double=true;else if(k===1)btHeal(m,15);else if(k===2)f.frozen=Math.max(f.frozen,1);else btDot(f,3,3);c.spell=k}},
+  rainbow:{tier:3,en:'Rainbow Shine',zh:'彩虹之光',desc:{en:'Heal 12 HP, remove bad effects and block the next hit.',zh:'回血 12 点，清除负面效果，并挡住下一次伤害。'},fx:m=>{btCleanse(m);btHeal(m,12);m.shield=Math.max(m.shield,1)}}
+};
+
+/* each character: stat type + skill. Starters are weak, regular medium, secret strong. */
+const BT_CHARS={
+  dino:['steady','stomp'],robot:['steady','patch'],leo:['steady','dazzle'],bunny:['steady','carrot'],cat:['steady','scratch'],mia:['steady','sip'],
+  panda:['tank','bamboo'],penguin:['steady','chill'],max:['steady','powerup'],zoe:['burst','poison'],dad:['tank','shield'],mom:['steady','care'],
+  ghost:['burst','soulsteal'],alien:['crit','beam'],dragon:['burst','fire'],ninja:['crit','shadow'],lava:['tank','magma'],
+  phoenix:['steady','rebirth'],wolf:['crit','frost'],titan:['tank','fortress'],wizard:['burst','magic'],unicorn:['steady','rainbow']
+};
+const BT_STARTERS={boy:['dino','robot','leo'],girl:['bunny','cat','mia'],man:['dad'],woman:['mom']};
+
+function btHeal(s,n){s.hp=Math.min(s.max,s.hp+n)}
+function btDot(s,n,t){s.dot={n:Math.max(n,s.dot?s.dot.n:0),t:Math.max(t,s.dot?s.dot.t:0)}}
+function btWeaken(s,n,t){s.weak={n:Math.max(n,s.weak?s.weak.n:0),t:Math.max(t,s.weak?s.weak.t:0)}}
+function btCleanse(s){s.dot=null;s.weak=null;s.frozen=0;s.squeeze=0}
+
+function btSide(charId,extra={}){
+  const [type,skill]=BT_CHARS[charId]||BT_CHARS.dino,T=BT_TYPES[type],hp=charId==='titan'?120:T.hp;
+  return Object.assign({char:charId,type,skill,hp,max:hp,streak:0,chNext:false,shield:0,double:false,reflect:false,dot:null,weak:null,frozen:0,squeeze:0,revived:false,
+    crit:T.crit||0,correct:0,answered:0},extra)}
+
+/* resolve one round. a,b: sides. ra/rb: {ok:boolean, ch:boolean}. rng: ()=>[0,1). Returns events for the UI.
+   Order: 1) damage is worked out from the start-of-round state, 2) damage lands (shields, reflect),
+   3) wrong answers cost HP, 4) ongoing effects tick, 5) challenge skills fire (their effects start next round),
+   6) rebirth check. Both players are treated the same way, so who is "a" never matters. */
+function btResolve(a,b,ra,rb,rng=Math.random){
+  const ev=[],S=[[a,b,ra,'a'],[b,a,rb,'b']];
+  const s0={a:{shield:a.shield,reflect:a.reflect,frozen:a.frozen,weak:a.weak,double:a.double},b:{shield:b.shield,reflect:b.reflect,frozen:b.frozen,weak:b.weak,double:b.double}};
+  const dmgOf={};
+  for(const [me,,r,who] of S){me.answered++;if(!r.ok){dmgOf[who]=0;continue}
+    me.correct++;const st=s0[who];let d=r.ch?BT.CH_HIT+(BT_SKILLS[me.skill].bonus||0):BT_TYPES[me.type].hit(rng),crit=false;
+    if(me.crit&&rng()<me.crit){d*=2;crit=true}
+    if(st.double){d*=2;me.double=false;ev.push({t:'double',who})}
+    if(st.weak&&st.weak.t>0)d=Math.max(1,d-st.weak.n);
+    if(st.frozen>0){ev.push({t:'frozen',who});d=0}
+    dmgOf[who]={d,crit,ch:!!r.ch}}
+  for(const [me,foe,r,who] of S){const x=dmgOf[who];if(!x||!x.d)continue;const fw=btOther(who);
+    if(s0[fw].shield>0&&foe.shield>0){foe.shield--;s0[fw].shield--;ev.push({t:'block',who:fw,n:x.d})}
+    else if(s0[fw].reflect&&foe.reflect){foe.reflect=false;me.hp-=x.d;ev.push({t:'reflect',who:fw,n:x.d})}
+    else{foe.hp-=x.d;ev.push({t:'hit',who,n:x.d,crit:x.crit,ch:x.ch})}}
+  for(const [me,,r,who] of S)if(!r.ok){me.hp-=BT.WRONG;ev.push({t:'wrong',who,n:BT.WRONG})}
+  for(const [s,,,who] of S){
+    if(s.dot&&s.dot.t>0){s.hp-=s.dot.n;ev.push({t:'dot',who,n:s.dot.n});s.dot.t--;if(!s.dot.t)s.dot=null}
+    if(s.weak){s.weak.t--;if(s.weak.t<=0)s.weak=null}
+    if(s.frozen>0)s.frozen--;
+    if(s.squeeze>0)s.squeeze--}
+  for(const [me,foe,r,who] of S){
+    if(r.ok&&r.ch&&me.hp>0){const ctx={rng,spell:null};BT_SKILLS[me.skill].fx(me,foe,ctx);ev.push({t:'skill',who,skill:me.skill,spell:ctx.spell})}
+    if(!r.ok){me.streak=0;me.chNext=false}else if(r.ch){me.streak=0;me.chNext=false}else{me.streak++;if(me.streak>=BT.STREAK_FOR_CH)me.chNext=true}}
+  for(const [s,,,who] of S)if(s.hp<=0&&s.skill==='rebirth'&&!s.revived){s.revived=true;s.hp=20;ev.push({t:'revive',who})}
+  const over=a.hp<=0||b.hp<=0;
+  const winner=!over?null:a.hp<=0&&b.hp<=0?(a.hp===b.hp?'draw':(a.hp>b.hp?'a':'b')):(a.hp<=0?'b':'a');
+  a.hp=Math.max(0,a.hp);b.hp=Math.max(0,b.hp);
+  return{ev,over,winner}
+}
+function btOther(w){return w==='a'?'b':'a'}
+
+/* bot accuracy: the player's recent accuracy at this subject/level, +/- 5%, default 70% */
+function btBotAccuracy(recentScores,rng=Math.random){
+  const base=recentScores.length?recentScores.reduce((s,x)=>s+x,0)/(recentScores.length*10):.7;
+  return Math.min(.95,Math.max(.35,base+(rng()-.5)*.1))}
+/* bot answer for one round: correct?, time in seconds (4-12; challenge slower) */
+function btBotAnswer(acc,side,ch,rng=Math.random){
+  let p=acc-(ch?.1:0)-(side.squeeze>0?.1:0);const tsec=side.squeeze>0?BT.SQUEEZE_SEC:BT.TSEC;
+  const time=(ch?6:4)+rng()*8;
+  return{ok:time<=tsec&&rng()<p,time:Math.min(time,tsec)}}
+
+if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer};
