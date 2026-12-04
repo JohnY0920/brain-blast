@@ -39,6 +39,16 @@ Note: Vercel's free Hobby plan is for non-commercial personal use. Move to Pro b
 | `build.mjs` | Inlines the art, copies files into `dist/`, stamps a cache version |
 | `tests/e2e_smoke.py` | Playwright smoke test (first run, add players, settings, a full round, history, delete) |
 
+## Chinese characters
+
+Chinese levels 1-6 follow the 马立平中文 (Ma Liping) curriculum: each level uses that grade's full
+总生字表 (about 1,370 characters in total), each with pinyin, an English meaning and an example word.
+Sources: the official grade lists at heritagechinese.com, plus the grade 2 and grade 3 unit 3 pages from the textbook.
+Grades 1-3 entries were written by hand; grades 4-6 started from CC-CEDICT and were reviewed and corrected.
+Level 2 also asks which meaning clue (radical, 意符) a character uses, from the textbook's Meaning Clues table.
+Wrong pinyin choices never include another valid reading of the same character.
+Data lives in `ZH_ML` and `ZH_RAD` in `src/banks.js`. The Adult level is chengyu (idioms).
+
 ## Settings
 
 Music and sound-effect volume, voice speed, and English or Chinese interface.

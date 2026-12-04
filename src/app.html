@@ -724,7 +724,7 @@ function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[
   if(q.kind==='pad'){pr.textContent='';qt.className='qtext'+(q.q.length>22?' long':'');qt.textContent=q.q;vis.innerHTML=''}
   else{pr.textContent=q.q;qt.className='qtext'+(q.bigLang==='zh'?' zh':'')+(q.big&&q.big.length>14?' long':'');qt.textContent=q.big||'';
     vis.innerHTML=q.vis||((q.audio||q.spell)?`<button class="listen" id="listenBtn">${LISTEN_SVG}<span>${q.spell?tr('Listen to the word','听单词'):tr('Tap to listen','点击收听')}</span></button>`:'')}
-  $('#fb').classList.remove('on');$('#ansArea').style.display='';mood('');dots();
+  $('#fb').classList.remove('on');$('#ansArea').style.display='';mood('');document.querySelectorAll('.stage .fx,.stage .combo').forEach(e=>e.remove());dots();
   $('#pad').classList.toggle('on',q.kind==='pad');const ch=$('#choices');ch.classList.toggle('on',q.kind!=='pad');ch.classList.toggle('wide',!!q.wide);
   if(q.kind!=='pad')ch.innerHTML=q.choices.map((c,i)=>`<button class="choice ${q.zhChoices?'zh':''}" data-i="${i}" style="animation-delay:${i*70}ms">${c.vis?c.vis+(c.t?`<small>${esc(c.t)}</small>`:''):esc(c.t)}</button>`).join('');
   setTimeout(()=>sfx('pop'),200);
