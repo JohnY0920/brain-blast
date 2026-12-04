@@ -301,7 +301,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="bq" id="bq"></div>
   <div class="go">
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
-   <div class="reward-note"><svg viewBox="0 0 300 140"><use href="#bill"/></svg><span id="rewardRule"></span></div>
+   <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
   </div>
   </div>
  </section>
@@ -333,7 +333,7 @@ td.n{text-align:right;white-space:nowrap}
   <svg class="bill" id="doneBill" viewBox="0 0 300 140" role="img" aria-label="One dollar"><use href="#bill"/></svg>
   <div class="bq" id="doneStars"></div>
   <div class="unl" id="doneUnlocks"></div>
-  <div class="bonus" id="doneBonus"><span data-zh="在 $1 级别连续 3 次满分！动漫加分题已解锁。">3 perfect rounds in a row at a $1 level! Anime trivia bonus unlocked.</span><button class="big" id="doneBonusBtn" data-zh="玩加分题">Play bonus round</button></div>
+  <div class="bonus" id="doneBonus"><span data-zh="在 ★ 级别连续 3 次满分！动漫加分题已解锁。">3 perfect rounds in a row at a ★ level! Anime trivia bonus unlocked.</span><button class="big" id="doneBonusBtn" data-zh="玩加分题">Play bonus round</button></div>
   <div class="go" style="justify-content:center">
    <button class="big" id="againBtn" data-zh="再玩一次">Play again</button>
    <button class="ghost" id="homeBtn" data-zh="返回选择">Change settings</button>
@@ -345,7 +345,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="tabs" id="histTabs"></div>
   <div class="tabs" id="histSubj"></div>
   <div class="tiles" id="tiles"></div>
-  <div class="legend"><span><i style="background:var(--sky)"></i><em data-zh="每日平均分">Daily average score</em></span><span><i style="background:var(--sun);height:10px;width:10px;border-radius:50%"></i><em data-zh="当天最好成绩">Best round that day</em></span><span><i style="background:#7cd18a;height:10px;width:10px;border-radius:50%"></i><em data-zh="赢得 $1">$1 earned</em></span></div>
+  <div class="legend"><span><i style="background:var(--sky)"></i><em data-zh="每日平均分">Daily average score</em></span><span><i style="background:var(--sun);height:10px;width:10px;border-radius:50%"></i><em data-zh="当天最好成绩">Best round that day</em></span></div>
   <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Scores by date"></svg></div>
   <div class="dad" id="payPanel">
    <h3 data-zh="零花钱发放">Allowance payouts</h3>
@@ -370,8 +370,6 @@ td.n{text-align:right;white-space:nowrap}
  <label class="srow"><span data-zh="音效">Sound effects</span><input type="range" id="volS" min="0" max="100" step="5"><b id="volSv"></b></label>
  <div class="srow"><span data-zh="朗读速度">Voice speed</span><div class="chips" id="rateChips"></div></div>
  <div class="srow"><span data-zh="语言">Language</span><div class="chips" id="langChips"></div></div>
- <div class="srow"><span data-zh="零花钱奖励">Allowance rewards</span><div class="chips" id="rewChips"></div></div>
- <p class="hint" id="rewHint" data-zh="打开后：在奖励级别或以上拿 10/10，存钱罐 +$1（每天最多 $5，每周最多 $10）。家长在「成绩」页面发放和记录。大人玩家没有存钱罐。">When on: a perfect 10/10 at the reward level or higher adds $1 to the piggy bank (up to $5 a day and $10 a week). Parents pay out and track it on the Scores page. Grown-up players have no piggy bank.</p>
  <p class="hint" data-zh="朗读音量跟着设备音量走。题目和解题步骤保持原来的语言，按钮、提示和表扬会换成中文。">Voice volume follows your device volume. Questions and steps stay in their own language; buttons, messages and cheers change.</p>
  <button class="big" id="setOk" data-zh="好了">Done</button>
 </div></div>
@@ -394,7 +392,7 @@ const GPETS=['cat','panda','robot','penguin','max','mia','leo','zoe'],GCOL=['#f0
 function defFor(g){const c=(sid,v)=>{const sb=subjOf(sid);return Math.min(sb.kidMax||sb.lv[1],Math.max(sb.lv[0],v))},o={};
   const m={math:[g+2,g+2],life:[g,g+1],zh:[g-2,g-1],py:[1,2],ci:[1,2],spell:[g+1,g+2],fr:[1,2],jp:[1,3],sci:[g+1,g+1],geo:[g-2,g-1],biz:[1,9],theory:[g-1,g],ear:[g-1,g],sight:[g-1,g]};
   for(const k in m)o[k]=k==='biz'?[1,9]:[c(k,m[k][0]),c(k,m[k][1])];return o}
-function syncGuests(){KIDS.splice(0);const ro=settings().rewardsOn;for(const g of settings().guests){KIDS.push({id:g.id,name:g.name,school:g.adult?0:g.school,adult:!!g.adult,noBank:!ro,pet:g.pet,color:g.color});DEF[g.id]=defFor(g.adult?8:g.school)}}
+function syncGuests(){KIDS.splice(0);const ro=false;for(const g of settings().guests){KIDS.push({id:g.id,name:g.name,school:g.adult?0:g.school,adult:!!g.adult,noBank:!ro,pet:g.pet,color:g.color});DEF[g.id]=defFor(g.adult?8:g.school)}}
 const NOBODY={id:'_',name:'',school:3,pet:'cat',color:'#888',noBank:true};
 const isAdult=id=>!!(KIDS.find(k=>k.id===id)||{}).adult;
 const rangeOf=(kid,sid)=>{const sb=subjOf(sid),km=sb.kidMax||sb.lv[1];return isAdult(kid)?[km,sb.lv[1]]:[sb.lv[0],km]};
@@ -588,8 +586,8 @@ const counts=(kid,sid,lv)=>!subjOf(sid).noReward&&lv>=rewardFrom(kid,sid);
 const lvName=(sid,v)=>{const sb=subjOf(sid);return sb.kidMax&&v>sb.kidMax?tr('Adult','大人'):sb.lab==='年级'?v+' 年级':tr(sb.lab+' '+v,v+(sb.lab==='Grade'?' 年级':' 级'))};
 function renderBQ(k,sid,lv){const bs=bonusState(k.id),sb=subjOf(sid),el=$('#bq');el.classList.toggle('ready',bs.unlocked);
   if(bs.unlocked){el.innerHTML=`${starsHTML(3)}<div class="txt"><b>${tr('Anime Bonus Round unlocked!','动漫加分题已解锁！')}</b><p>${tr(`${esc(k.name)} got 3 perfect rounds in a row. Time to play!`,`${esc(k.name)}连续 3 次满分，开玩吧！`)}</p></div><button class="big" id="bonusBtn">${tr('Play bonus round','玩加分题')}</button>`;return}
-  const ok=counts(k.id,sid,lv),note=ok?tr(`\u2714 ${esc(sb.name)} ${esc(lvName(sid,lv))} counts for a star`,`\u2714 ${esc(sb.zh)} ${esc(lvName(sid,lv))} 算星`):sb.noReward?tr(`\u2716 ${esc(sb.name)} does not count. Pick another subject.`,`\u2716 ${esc(sb.zh)}不算星，换个科目吧。`):tr(`\u2716 ${esc(lvName(sid,lv))} is too easy for a star. Pick ${esc(lvName(sid,rewardFrom(k.id,sid)))} or higher (green $1 tag).`,`\u2716 ${esc(lvName(sid,lv))}太简单，不算星。请选${esc(lvName(sid,rewardFrom(k.id,sid)))}或以上（绿色 $1 标签）。`);
-  el.innerHTML=`${starsHTML(bs.run)}<div class="txt"><b>${tr(`Anime Bonus Round: ${bs.run} of 3 stars`,`动漫加分题：${bs.run}/3 颗星`)}</b><p>${tr('Get 10/10 three rounds in a row at a green $1 level to unlock it. Any subject counts, except Tech &amp; business.','在绿色 $1 级别连续 3 次拿 10/10 就能解锁。除了科技与商业，哪个科目都算。')}</p><span class="note ${ok?'ok':'no'}">${note}</span></div>`}
+  const ok=counts(k.id,sid,lv),note=ok?tr(`\u2714 ${esc(sb.name)} ${esc(lvName(sid,lv))} counts for a star`,`\u2714 ${esc(sb.zh)} ${esc(lvName(sid,lv))} 算星`):sb.noReward?tr(`\u2716 ${esc(sb.name)} does not count. Pick another subject.`,`\u2716 ${esc(sb.zh)}不算星，换个科目吧。`):tr(`\u2716 ${esc(lvName(sid,lv))} is too easy for a star. Pick ${esc(lvName(sid,rewardFrom(k.id,sid)))} or higher (★ tag).`,`\u2716 ${esc(lvName(sid,lv))}太简单，不算星。请选${esc(lvName(sid,rewardFrom(k.id,sid)))}或以上（★ 标签）。`);
+  el.innerHTML=`${starsHTML(bs.run)}<div class="txt"><b>${tr(`Anime Bonus Round: ${bs.run} of 3 stars`,`动漫加分题：${bs.run}/3 颗星`)}</b><p>${tr('Get 10/10 three rounds in a row at a ★ level to unlock it. Any subject counts, except Tech &amp; business.','在 ★ 级别连续 3 次拿 10/10 就能解锁。除了科技与商业，哪个科目都算。')}</p><span class="note ${ok?'ok':'no'}">${note}</span></div>`}
 $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){sfx('unlock');start(true)}});
 /* ---------- home ---------- */
 function renderHome(){const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
@@ -605,14 +603,14 @@ function renderHome(){const none=!KIDS.length;$('#firstRun').style.display=none?
   $('#lvLbl').textContent=tr(`Pick a level (${sb.name})`,`选级别（${sb.zh}）`);
   const rg=rangeOf(k.id,sid),lvs=[];for(let g=rg[0];g<=rg[1];g++)lvs.push(g);
   const om=openMax(k.id,sid),LOCK='<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
-  $('#levels').innerHTML=lvs.map(g=>g>om?`<button class="chip" disabled title="${tr(`Get 10/10 at ${esc(lvName(sid,om))} to unlock`,`在${esc(lvName(sid,om))}拿 10/10 解锁`)}">${LOCK} ${esc(lvName(sid,g))}</button>`:`<button class="chip" data-g="${g}" aria-pressed="${lv===g}">${esc(lvName(sid,g))}${g>=rf&&!k.adult&&!k.noBank?'<span class="tag">$1</span>':''}</button>`).join('');
+  $('#levels').innerHTML=lvs.map(g=>g>om?`<button class="chip" disabled title="${tr(`Get 10/10 at ${esc(lvName(sid,om))} to unlock`,`在${esc(lvName(sid,om))}拿 10/10 解锁`)}">${LOCK} ${esc(lvName(sid,g))}</button>`:`<button class="chip" data-g="${g}" aria-pressed="${lv===g}">${esc(lvName(sid,g))}${g>=rf&&!k.adult?'<span class="tag">\u2605</span>':''}</button>`).join('');
   $('#lvHint').textContent=om<rg[1]?tr(`Get 10/10 at ${lvName(sid,om)} to unlock ${lvName(sid,om+1)}.`,`在${lvName(sid,om)}拿 10/10，解锁${lvName(sid,om+1)}。`):tr('All levels unlocked!','所有级别都已解锁！');
   $('#typeWrap').style.display=sid==='math'?'':'none';
   if(sid==='math'){const t=typeNow();$('#types').innerHTML=TYPES.map(x=>`<button class="chip" data-t="${x.id}" aria-pressed="${t===x.id}" ${x.from>lv?'disabled':''}>${esc(typeName(x.id))}</button>`).join('')}
   const got=earnedSince(k.id,today()),wk=earnedSince(k.id,weekStart()),bk=bank(k.id);
-  if(sb.noReward){$('#rewardRule').textContent=tr(`${sb.name} is just for fun: no $1 and it does not count toward the anime bonus. Piggy bank: $${bk.bal}.`,`${sb.zh}只是玩玩：没有 $1，也不算动漫加分星。存钱罐：$${bk.bal}。`);return}
-  if(k.noBank&&!k.adult){$('#rewardRule').textContent=tr(`Perfect rounds unlock buddies and count toward the anime bonus. Parents can turn on allowance rewards in Settings.`,`满分可以解锁伙伴，也算动漫加分星。家长可以在设置里打开零花钱奖励。`);return}
-  if(k.adult){$('#rewardRule').textContent=tr(`Grown-up mode: only the hardest levels. No piggy bank for ${k.name}, but perfect rounds still earn anime bonus stars.`,`大人模式：只有最难的级别。${k.name}没有存钱罐，但满分照样能拿动漫加分星。`);return}
+  if(sb.noReward){$('#rewardRule').textContent=tr(`${sb.name} is just for fun: it does not count toward the anime bonus.`,`${sb.zh}只是玩玩，不算动漫加分星。`);return}
+  if(k.noBank&&!k.adult){$('#rewardRule').textContent=tr(`10/10 at ${lvName(sid,rf)} or higher (★) earns a bonus star. 3 stars in a row unlock the anime bonus round. Every perfect round also unlocks a new buddy.`,`在${lvName(sid,rf)}或以上（★）拿 10/10 得一颗加分星，连续 3 颗解锁动漫加分题。每次满分还能解锁一个新伙伴。`);return}
+  if(k.adult){$('#rewardRule').textContent=tr(`Grown-up mode: only the hardest levels. Perfect rounds still earn anime bonus stars.`,`大人模式：只有最难的级别。满分照样能拿动漫加分星。`);return}
   $('#rewardRule').textContent=tr(`10/10 at ${lvName(sid,rf)} or higher puts $1 in ${k.name}'s piggy bank (up to $${MAXDAY} a day and $${MAXWEEK} a week). Today: $${Math.min(got,MAXDAY)} of $${MAXDAY}. This week: $${Math.min(wk,MAXWEEK)} of $${MAXWEEK}. Piggy bank: $${bk.bal}. Payout every $${payEvery()}.`,`在${lvName(sid,rf)}或以上拿 10/10，${k.name}的存钱罐 +$1（每天最多 $${MAXDAY}，每周最多 $${MAXWEEK}）。今天：$${Math.min(got,MAXDAY)}/$${MAXDAY}。本周：$${Math.min(wk,MAXWEEK)}/$${MAXWEEK}。存钱罐：$${bk.bal}。家长每满 $${payEvery()} 发一次。`)}
 let delArm=null;
 $('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();sfx('click');
@@ -813,7 +811,7 @@ function unlockStuff(k,perfect,omBefore){const out=[];if(!perfect)return;
 function finish(){S.phase='done';stopTimer();S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
   $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
   if(S.bonus){saveSettings({bonusTs:{...settings().bonusTs,[k.id]:Date.now()}});show('vDone');countUp(sc);
-    const msg=perfect?tr(`Anime master, ${k.name}! 10 out of 10!`,`动漫大师，${k.name}！10 题全对！`):tr(`Bonus round done, ${k.name}! You got ${sc} right.`,`加分题结束，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(' Get 3 more perfect rounds in a row at a $1 level to unlock the next bonus.',' 在 $1 级别再连续 3 次满分，就能解锁下一次加分题。');
+    const msg=perfect?tr(`Anime master, ${k.name}! 10 out of 10!`,`动漫大师，${k.name}！10 题全对！`):tr(`Bonus round done, ${k.name}! You got ${sc} right.`,`加分题结束，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(' Get 3 more perfect rounds in a row at a ★ level to unlock the next bonus.',' 在 ★ 级别再连续 3 次满分，就能解锁下一次加分题。');
     sfx(perfect?'fanfare':'good');confetti(perfect?120:50);setTimeout(()=>say(msg),500);unlockStuff(k,perfect,0);return}
   const sid=S.sid,rf=rewardFrom(k.id,sid),earned=earnedSince(k.id,today()),week=earnedSince(k.id,weekStart()),eligible=perfect&&S.level>=rf&&!k.adult&&!k.noBank,weekCap=eligible&&week>=MAXWEEK,capped=eligible&&(earned>=MAXDAY||weekCap),reward=eligible&&!capped;
   const before=bonusState(k.id).unlocked;
@@ -824,17 +822,17 @@ function finish(){S.phase='done';stopTimer();S.score=Math.max(0,10-S.wrong);cons
   {const bs=bonusState(k.id),q=counts(k.id,sid,S.level),ds=$('#doneStars');let t,p;
    if(bs.unlocked){t=tr('All 3 stars! Anime Bonus Round unlocked!','3 颗星集齐！动漫加分题已解锁！');p=tr('Tap "Play bonus round" below.','点下面的「玩加分题」。');ds.classList.add('ready')}
    else if(!q){t=tr(`Bonus stars: ${bs.run} of 3 (no change)`,`加分星：${bs.run}/3（没变化）`);p=subjOf(sid).noReward?tr(`${subjOf(sid).name} is just for fun, so it does not give bonus stars.`,`${subjOf(sid).zh}只是玩玩，不给加分星。`):tr(`${lvName(sid,S.level)} is a practice level. Play ${lvName(sid,rf)} or higher to earn stars.`,`${lvName(sid,S.level)}是练习级别。玩${lvName(sid,rf)}或以上才能拿星。`)}
-   else if(perfect){t=tr(`+1 bonus star! ${bs.run} of 3`,`+1 颗加分星！${bs.run}/3`);p=tr(`${3-bs.run} more perfect round${3-bs.run>1?'s':''} in a row at a $1 level to unlock the Anime Bonus Round.`,`在 $1 级别再连续 ${3-bs.run} 次满分，就能解锁动漫加分题。`);setTimeout(()=>sfx('coin'),700)}
+   else if(perfect){t=tr(`+1 bonus star! ${bs.run} of 3`,`+1 颗加分星！${bs.run}/3`);p=tr(`${3-bs.run} more perfect round${3-bs.run>1?'s':''} in a row at a ★ level to unlock the Anime Bonus Round.`,`在 ★ 级别再连续 ${3-bs.run} 次满分，就能解锁动漫加分题。`);setTimeout(()=>sfx('coin'),700)}
    else{t=tr('Bonus stars: 0 of 3','加分星：0/3');p=tr('Not 10/10 this time, so the stars start again. You can do it!','这次没拿 10/10，星星重新算。你可以的！')}
    ds.innerHTML=`${starsHTML(bs.unlocked?3:bs.run)}<div class="txt"><b>${esc(t)}</b><p>${esc(p)}</p></div>`}
   const sb=subjOf(sid),rfl=lvName(sid,rf);let msg;const zh=S.lang==='zh';
-  if(zh){if(k.adult&&perfect)msg=`满分，${k.name}！大人级天才。孩子们能赢你吗？`;else if(reward)msg=`满分，${k.name}！存钱罐 +$1，现在有 $${bk.bal}。`+(ready?`找家长领 $${Math.floor(bk.bal/pe)*pe} 吧！`:`再赢 $${pe-bk.bal}，家长就发 $${pe}！`)+(week+1>=MAXWEEK?` 本周已经 $${MAXWEEK}，一周最多就这么多。`:earned+1>=MAXDAY?` 今天已经 $${MAXDAY}，一天最多就这么多。`:'');else if(capped)msg=weekCap?`满分，${k.name}！本周已经赢满 $${MAXWEEK}，周一重新开始！`:`满分，${k.name}！今天已经赢满 $${MAXDAY}，明天再来！`;else if(k.adult)msg=sc>=8?`不错，${k.name}！大人级答对 ${sc}/10。`:`${sc}/10，${k.name}。孩子们快追上你了！`;else if(perfect&&(sb.noReward||k.noBank))msg=`满分，${k.name}！你真懂行。`;else if(perfect)msg=`满分，${k.name}！试试${rfl}或以上，就能给存钱罐赢 $1。`;else if(sc>=8)msg=`太棒了，${k.name}！差一点就满分。`;else if(sc>=5)msg=`做得好，${k.name}！每次练习都让大脑更强。`;else msg=`很努力，${k.name}！多练练，下次超过它。`}
+  if(zh){if(k.adult&&perfect)msg=`满分，${k.name}！大人级天才。孩子们能赢你吗？`;else if(reward)msg=`满分，${k.name}！存钱罐 +$1，现在有 $${bk.bal}。`+(ready?`找家长领 $${Math.floor(bk.bal/pe)*pe} 吧！`:`再赢 $${pe-bk.bal}，家长就发 $${pe}！`)+(week+1>=MAXWEEK?` 本周已经 $${MAXWEEK}，一周最多就这么多。`:earned+1>=MAXDAY?` 今天已经 $${MAXDAY}，一天最多就这么多。`:'');else if(capped)msg=weekCap?`满分，${k.name}！本周已经赢满 $${MAXWEEK}，周一重新开始！`:`满分，${k.name}！今天已经赢满 $${MAXDAY}，明天再来！`;else if(k.adult)msg=sc>=8?`不错，${k.name}！大人级答对 ${sc}/10。`:`${sc}/10，${k.name}。孩子们快追上你了！`;else if(perfect&&(sb.noReward||k.noBank))msg=`满分，${k.name}！你真懂行。`;else if(perfect)msg=`满分，${k.name}！试试${rfl}或以上（★），就能拿加分星。`;else if(sc>=8)msg=`太棒了，${k.name}！差一点就满分。`;else if(sc>=5)msg=`做得好，${k.name}！每次练习都让大脑更强。`;else msg=`很努力，${k.name}！多练练，下次超过它。`}
   else if(k.adult&&perfect)msg=`Perfect score, ${k.name}! Grown-up genius. Can the kids beat that?`;
   else if(reward)msg=`PERFECT, ${k.name}! +$1 in your piggy bank. You have $${bk.bal}. `+(ready?`Ask a parent for your $${Math.floor(bk.bal/pe)*pe} payout!`:`$${pe-bk.bal} more and your parent pays out $${pe}!`)+(week+1>=MAXWEEK?` That's $${MAXWEEK} this week, the most for one week.`:earned+1>=MAXDAY?` That's $${MAXDAY} today, the most for one day.`:'');
   else if(capped)msg=weekCap?`PERFECT, ${k.name}! You already won the $${MAXWEEK} max this week. New dollars start again on Monday!`:`PERFECT, ${k.name}! You already won the $${MAXDAY} max today. Come back tomorrow!`;
   else if(k.adult)msg=sc>=8?`Nice one, ${k.name}! ${sc} out of 10 at grown-up level.`:`${sc} out of 10, ${k.name}. The kids may be catching up!`;
   else if(perfect&&(sb.noReward||k.noBank))msg=`Perfect score, ${k.name}! You really know your stuff.`;
-  else if(perfect)msg=`Perfect score, ${k.name}! Try ${rfl} or higher to win $1 for your piggy bank.`;
+  else if(perfect)msg=`Perfect score, ${k.name}! Try ${rfl} or higher (★) to earn bonus stars.`;
   else if(sc>=8)msg=`Great job, ${k.name}! So close to perfect.`;
   else if(sc>=5)msg=`Nice work, ${k.name}! Every try makes your brain stronger.`;
   else msg=`Good effort, ${k.name}! Let's practise and beat it next time.`;
@@ -863,7 +861,7 @@ function renderHist(){const k=kidOf(S.histKid),all=allRows().filter(r=>r.kid===k
   days=[...by.entries()].sort((a,b)=>a[0]<b[0]?-1:1).slice(-30).map(([date,rs])=>({date,avg:rs.reduce((s,r)=>s+r.score,0)/rs.length,best:Math.max(...rs.map(r=>r.score)),reward:rs.some(r=>r.reward),n:rs.length}));
   drawChart();
   const recent=rows.slice(-25).reverse();
-  $('#tableWrap').innerHTML=recent.length?`<table class="stack"><thead><tr><th>${tr('Date','日期')}</th><th>${tr('Subject','科目')}</th><th>${tr('Level','级别')}</th><th>${tr('Score','分数')}</th><th>${tr('Reward','奖励')}</th></tr></thead><tbody>${recent.map(r=>`<tr><td>${esc(dlabel(r.date))}</td><td>${esc(sName(subjOf(r.subject)))}${r.subject==='math'?' · '+esc(typeName(r.type)):''}</td><td>${esc(lvLabel(r.subject,r.level))}</td><td class="n">${esc(r.score)}/10</td><td>${r.reward?'$1':''}</td></tr>`).join('')}</tbody></table>`:'';
+  $('#tableWrap').innerHTML=recent.length?`<table class="stack"><thead><tr><th>${tr('Date','日期')}</th><th>${tr('Subject','科目')}</th><th>${tr('Level','级别')}</th><th>${tr('Score','分数')}</th></tr></thead><tbody>${recent.map(r=>`<tr><td>${esc(dlabel(r.date))}</td><td>${esc(sName(subjOf(r.subject)))}${r.subject==='math'?' · '+esc(typeName(r.type)):''}</td><td>${esc(lvLabel(r.subject,r.level))}</td><td class="n">${esc(r.score)}/10</td></tr>`).join('')}</tbody></table>`:'';
   $('#payPanel').style.display=k.adult||k.noBank?'none':'';$('#lvPanel').style.display=k.adult||k.noBank?'none':'';
   const pe=payEvery(),due=Math.floor(bk.bal/pe)*pe;
   $('#payEvery').innerHTML=[5,10].map(v=>`<button class="chip" data-pe="${v}" aria-pressed="${pe===v}">$${v}</button>`).join('');
@@ -918,7 +916,6 @@ function applyLang(){document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
 function renderSet(){$('#volM').value=Math.round(S.vol.m*100);$('#volS').value=Math.round(S.vol.s*100);
   $('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关');
   $('#rateChips').innerHTML=RATES.map(([v,en,zh])=>`<button class="chip" data-rate="${v}" aria-pressed="${S.rate===v}">${tr(en,zh)}</button>`).join('');
-  $('#rewChips').innerHTML=[[false,'Off','关'],[true,'On','开']].map(([v,en,zh])=>`<button class="chip" data-rew="${v}" aria-pressed="${settings().rewardsOn===v}">${tr(en,zh)}</button>`).join('');
   $('#langChips').innerHTML=[['en','English'],['zh','中文']].map(([v,n])=>`<button class="chip" data-lang="${v}" aria-pressed="${S.lang===v}">${n}</button>`).join('')}
 function saveVol(){store.set('mq_vol',S.vol);store.set('mq_music',S.vol.m>0);store.set('mq_sfx',S.vol.s>0);S.music=S.vol.m>0;S.sfx=S.vol.s>0;A();if(S.music&&!musT)musicStart();musVol()}
 function toggles(){}
@@ -931,7 +928,6 @@ $('#volS').addEventListener('input',e=>{S.vol.s=+e.target.value/100;saveVol();re
 $('#volS').addEventListener('change',()=>sfx('good'));
 function renderSetVals(){$('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关')}
 $('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;S.rate=+b.dataset.rate;store.set('mq_rate',S.rate);renderSet();shuffleVoice();say(LL('This is how fast I will read.','我会用这个速度朗读。'))});
-$('#rewChips').addEventListener('click',e=>{const b=e.target.closest('[data-rew]');if(!b)return;sfx('click');saveSettings({rewardsOn:b.dataset.rew==='true'});syncGuests();renderSet();if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()});
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;store.set('mq_lang',S.lang);sfx('pop');applyLang();renderSet();
   if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()});
 document.addEventListener('pointerdown',()=>{unlockAudio();if(A()&&S.music&&!musT)musicStart()});
