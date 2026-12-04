@@ -97,6 +97,25 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 #vPlay.battle .stage{grid-template-columns:1fr}#vPlay.battle .stage>.buddy{display:none}#vPlay.battle .bubble::before{display:none}
 @media(max-width:600px){.fighter .bav{width:104px;height:104px}.fighter .bav>svg{width:92px;height:92px}.fighter .bav .buddy{width:104px;max-width:104px}.arena .bmid b{font-size:28px}}
 .bpill{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 14px Fredoka,'Noto Sans SC';background:light-dark(#f3f0ff,#2b2350);color:light-dark(#5f3dc4,#d0bfff);border-radius:99px;padding:6px 14px;margin-top:8px}
+.cstats{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.cstats li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px dashed var(--line);padding-top:4px}.cstats li b{text-align:end;font-size:13px}
+.bcard.locked svg{filter:brightness(0) opacity(.45)}.bgoals{font-size:12.5px;font-weight:700;color:light-dark(#9c36b5,#e599f7);margin:6px 0}
+#charSheet .rv-card{max-width:440px}#charSheet .bcard p{font-size:14px;line-height:1.4;margin:4px 0;font-weight:500}#charSheet .cstats li span{white-space:nowrap}#charSheet .bcard{align-items:flex-start}#charSheet .bcard svg{width:84px;height:84px}
+.fighter .bav{cursor:pointer}
+#skillCut{z-index:95;pointer-events:none;background:transparent;display:flex;align-items:center;justify-content:center}#skillCut[hidden]{display:none}
+#skillCut .scbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--kc1) 0%,var(--kc2) 55%,rgba(0,0,0,.75) 100%);animation:scbg 1.5s ease-out forwards}
+#skillCut.k-heal{--kc1:#b2f2bb;--kc2:#2b8a3e}#skillCut.k-debuff{--kc1:#e5dbff;--kc2:#5f3dc4}#skillCut.k-buff{--kc1:#fff3bf;--kc2:#e67700}#skillCut.k-hit{--kc1:#ffc9c9;--kc2:#c92a2a}
+@keyframes scbg{0%{opacity:0}12%{opacity:.92}80%{opacity:.92}100%{opacity:0}}
+#skillCut .scbox{position:relative;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.96);color:#17263a;border-radius:24px;padding:16px 22px;box-shadow:0 10px 40px rgba(0,0,0,.4);max-width:92vw;animation:scin 1.5s cubic-bezier(.2,.9,.3,1.3) forwards}
+#skillCut.theirs .scbox{animation-name:scinR;flex-direction:row-reverse;text-align:end}
+#skillCut .scbox svg{width:110px;height:110px;flex:none;animation:scpulse .5s ease-in-out 3 alternate}
+#skillCut .scbox small{display:block;font:800 12px Fredoka;letter-spacing:.1em;color:#868e96}#skillCut .scbox b{display:block;font:800 30px Fredoka,'Noto Sans SC';line-height:1.1}
+#skillCut .scbox ul{list-style:none;margin:6px 0 0;padding:0;font:700 15px Fredoka,'Noto Sans SC'}#skillCut .scbox li{margin:2px 0}
+@keyframes scin{0%{transform:translateX(-120vw) skewX(-12deg)}18%{transform:translateX(0) skewX(0)}82%{transform:translateX(0);opacity:1}100%{transform:translateX(30vw);opacity:0}}
+@keyframes scinR{0%{transform:translateX(120vw) skewX(12deg)}18%{transform:translateX(0) skewX(0)}82%{transform:translateX(0);opacity:1}100%{transform:translateX(-30vw);opacity:0}}
+@keyframes scpulse{to{transform:scale(1.15) rotate(-4deg)}}
+#skillCut .scrain i{position:absolute;top:-10%;font-size:34px;font-style:normal;animation:scrain 1.4s linear forwards}@keyframes scrain{to{transform:translateY(120vh) rotate(260deg);opacity:.2}}
+.dmg.big{font-size:30px}
+@media(prefers-reduced-motion:reduce){#skillCut .scbox,#skillCut .scrain i,#skillCut .scbox svg{animation:none}}
 .bproj{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}.bproj.bbig{font-size:52px;filter:drop-shadow(0 0 14px #ffd43b)}
 .bspark{position:fixed;z-index:89;pointer-events:none;font-size:18px;animation:sparkOut .7s ease-out forwards}
 @keyframes sparkOut{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
@@ -332,6 +351,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="brand"><div class="owl" id="owlHead"></div><div><h1>Brain Blast</h1></div></div>
   <button class="pill" id="navPlay" aria-pressed="true" data-zh="游戏">Play</button>
   <button class="pill" id="navHist" aria-pressed="false" data-zh="成绩">Scores</button>
+  <button class="pill" id="muteBtn" aria-pressed="false"></button>
   <button class="pill" id="setBtn" aria-pressed="false" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span data-zh="设置">Settings</span></button>
  </div>
 </header>
@@ -341,7 +361,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="kids" id="kids"></div>
   <p class="hint first" id="firstRun" data-zh="欢迎！先添加一个玩家：名字和年级就够了。不用注册，进度保存在这台设备上。">Welcome! Add a player to start: just a name and a grade. No sign-up, and progress is saved on this device.</p>
   <div id="homeMain">
-  <div class="pets"><span id="petLbl"></span><div class="chips" id="pets"></div></div>
+  <div class="pets"><span id="petLbl"></span> <button class="chip" id="petHelp" data-zh="ⓘ 我的技能">ⓘ My skill</button><div class="chips" id="pets"></div></div>
   <h2 class="lbl" data-zh="选科目">Pick a subject</h2>
   <div class="subjects" id="subjects"></div>
   <h2 class="lbl" id="lvLbl">Pick a level</h2>
@@ -440,6 +460,8 @@ td.n{text-align:right;white-space:nowrap}
  <p class="hint" data-zh="进度保存在这台设备上，不用注册。点卡片右上角的 × 可以删除玩家。">Progress is saved on this device. No sign-up needed. Tap the × on a card to remove a player.</p>
  <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="gCancel" data-zh="取消">Cancel</button><button class="big" id="gOk" data-zh="添加">Add</button></div>
 </div></div>
+<div class="rv" id="charSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Character"><div id="charBody"></div><div style="text-align:center"><button class="big" id="charOk" data-zh="好的">OK</button></div></div></div>
+<div class="rv" id="skillCut" hidden aria-hidden="true"></div>
 <div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
 <script src="battle.js"></script>
 <script src="core.js"></script>
@@ -490,7 +512,7 @@ const petName=id=>{const p=PETS.find(x=>x[0]===id);return S.lang==='zh'?(PETZH[i
 const MAXDAY=5,MAXWEEK=10,TSEC=20,MAXQ=18,MINSEC=8;
 const S={kid:store.get('mq_kid',''),prefs:store.get('mq_prefs',{}),music:store.get('mq_music',true),sfx:store.get('mq_sfx',true),qs:[],i:0,score:0,streak:0,phase:'home',results:[],typed:'',histKid:null,histSubj:'all'};
 S.lang=store.get('mq_lang','en')==='zh'?'zh':'en';S.vol=Object.assign({m:.7,s:.8},store.get('mq_vol',{}));S.rate=store.get('mq_rate',1);
-if(store.get('mq_music',true)===false)S.vol.m=0;if(store.get('mq_sfx',true)===false)S.vol.s=0;S.music=S.vol.m>0;S.sfx=S.vol.s>0;
+if(store.get('mq_music',true)===false)S.vol.m=0;if(store.get('mq_sfx',true)===false)S.vol.s=0;S.music=S.vol.m>0;S.sfx=S.vol.s>0;S.mute=store.get('mq_mute',false)===true;
 const tr=(en,zh)=>S.lang==='zh'?zh:en;
 const LL=(en,zh)=>S.lang==='zh'?{text:zh,lang:'zh-CN'}:L(en);
 const sName=s=>tr(s.name,s.zh);
@@ -512,7 +534,7 @@ const savePrefs=()=>store.set('mq_prefs',S.prefs);
 let ac=null,master,sfxG,musG,insG;const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=';let unlocked=false;
 function unlockAudio(){A();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(unlocked)return;unlocked=true;try{player.src=SILENT;const p=player.play();if(p&&p.catch)p.catch(()=>{unlocked=false})}catch(e){unlocked=false}}
-function A(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);sfxG=ac.createGain();sfxG.gain.value=S.vol.s*1.25;sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);insG=ac.createGain();insG.gain.value=1;insG.connect(master);setAudio(ac,insG,player)}
+function A(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination);sfxG=ac.createGain();sfxG.gain.value=S.vol.s*1.25;sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);insG=ac.createGain();insG.gain.value=1;insG.connect(master);setAudio(ac,insG,player)}
   if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
 const mtof=m=>440*2**((m-69)/12);
 function tone(f,t,d,type='sine',v=.18,dest){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
@@ -598,6 +620,10 @@ let tts=null;use('tts').then(t=>{tts=t});
 const LANGMAP={en:'en-US','zh-CN':'zh-CN','fr-FR':'fr-FR','ja-JP':'ja-JP'};
 const speakable=t=>String(t).replace(/♯/g,' sharp').replace(/♭/g,' flat').replace(/¢/g,' cents');
 const linesOf=x=>(Array.isArray(x)?x:x&&typeof x==='object'&&'text' in x?[x]:[{text:String(x),lang:S.lang==='zh'&&!/[A-Za-z]/.test(String(x))?'zh-CN':'en'}]).map(l=>({text:speakable(l.text),lang:l.lang||(/[\u3040-\u30ff]/.test(l.text)?'ja-JP':/[一-鿿]/.test(l.text)?'zh-CN':'en')}));
+const ICON_ON='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  ICON_OFF='<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function applyMute(){const b=$('#muteBtn');if(b){b.innerHTML=S.mute?ICON_OFF:ICON_ON;b.setAttribute('aria-pressed',String(S.mute));const t=S.mute?tr('Sound is off: tap to turn it on','声音已关：点一下打开'):tr('Sound is on: tap to turn it off','声音已开：点一下关闭');b.title=t;b.setAttribute('aria-label',t)}
+  try{player.muted=S.mute}catch(e){}if(ac&&master)master.gain.setTargetAtTime(S.mute?0:1,ac.currentTime,.03);if(S.mute)stopSpeak()}
 function stopSpeak(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 const CV=[['airy','Bright'],['buttery','Warm'],['rounded','Soft'],['glassy','Clear']];
 S.voice=store.get('mq_voice','');
@@ -605,7 +631,7 @@ const BAD=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester
 function voiceRank(v){let r=0;if(/Premium|Enhanced|Natural|Neural|Siri/i.test(v.name))r+=10;if(/Google|Microsoft .*Online/i.test(v.name))r+=6;if(/Samantha|Ava|Allison|Susan|Karen|Daniel|Moira|Tessa|Serena|Nicky|Aaron/i.test(v.name))r+=3;if(BAD.test(v.name))r-=30;if(v.localService)r+=1;return r}
 function devVoices(lang){try{const all=speechSynthesis.getVoices()||[],pre=(LANGMAP[lang]||lang).slice(0,2);return all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(pre)).sort((a,b)=>voiceRank(b)-voiceRank(a))}catch(e){return[]}}
 function pickVoice(lang){if(lang==='en'&&roundVoice.dv)return roundVoice.dv;const vs=devVoices(lang).filter(v=>!BAD.test(v.name));return vs[0]||null}
-async function say(x){const ls=linesOf(x).filter(l=>l.text.trim());if(!ls.length)return;duck(true);try{
+async function say(x){if(S.mute)return;const ls=linesOf(x).filter(l=>l.text.trim());if(!ls.length)return;duck(true);try{
   if(tts){const cv=roundVoice.cv;await tts.speak(ls.map(l=>({text:l.text,voice:cv,language:l.lang,rate:Math.min(1.5,Math.max(.7,(l.lang==='en'?.97:.88)*S.rate))})))}
   else if('speechSynthesis' in window){speechSynthesis.cancel();await new Promise(res=>{let left=ls.length;const done=()=>{if(--left<=0)res()};
     ls.forEach(l=>{const u=new SpeechSynthesisUtterance(l.text),v=pickVoice(l.lang);if(v)u.voice=v;u.lang=v?v.lang:(LANGMAP[l.lang]||l.lang);u.rate=Math.min(2,Math.max(.5,(l.lang==='en'?.95:.85)*S.rate));u.pitch=1;u.onend=u.onerror=done;speechSynthesis.speak(u)});setTimeout(res,25000)})}
@@ -665,8 +691,8 @@ function renderHome(){setTimeout(renderBPill,0);const none=!KIDS.length;$('#firs
   $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div>${true?`<span class="gdel" role="button" data-del="${x.id}" aria-label="${tr('Remove player','删除玩家')}">\u00d7</span>`:''}</button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
   const own=owned(k.id);
   $('#pets').innerHTML=PETS.map(([id,nm,sec,hint])=>own.includes(id)?`<button class="pet" data-pet="${id}" aria-pressed="${petOf(k)===id}" aria-label="${nm}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${nm}</span></button>`
-    :`<button class="pet locked ${sec?'secret':''}" disabled title="${sec?tr('Secret buddy','神秘伙伴'):tr('Get a perfect round to unlock a random buddy','拿一次满分，随机解锁一个伙伴')}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${sec?'???':tr('Locked','未解锁')}</span></button>`).join('');
-  $('#petLbl').textContent=tr(`${k.name}'s buddy (${own.length} of ${PETS.length} unlocked):`,`${k.name}的伙伴（已解锁 ${own.length}/${PETS.length}）：`);
+    :`<button class="pet locked ${sec?'secret':''}" data-info="${id}" title="${sec?tr('Secret buddy','神秘伙伴'):tr('Get a perfect round to unlock a random buddy','拿一次满分，随机解锁一个伙伴')}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${sec?'???':tr('Locked','未解锁')}</span></button>`).join('');
+  $('#petLbl').textContent=tr(`${k.name}'s buddy (${own.length} of ${PETS.length} unlocked). Tap your buddy again, or a locked one, to see its skill:`,`${k.name}的伙伴（已解锁 ${own.length}/${PETS.length}）。再点一下自己的伙伴，或点没解锁的伙伴，可以看技能：`);
   renderBQ(k,sid,lv);
   $('#subjects').innerHTML=SHOWN().map(s=>`<button class="subj" data-s="${s.id}" aria-pressed="${s.id===sid}" style="--sc:${s.c}"><i>${s.ic}</i><span><b>${tr(s.name,s.zh)}</b><small>${tr(s.zh,s.name)}</small></span></button>`).join('');
   $('#lvLbl').textContent=tr(`Pick a level (${sb.name})`,`选级别（${sb.zh}）`);
@@ -687,7 +713,11 @@ $('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');i
     clearTimeout(delArm);const id=d.dataset.del;saveSettings({guests:settings().guests.filter(g=>g.id!==id)});syncGuests();if(S.kid===id||!KIDS.some(k=>k.id===S.kid)){S.kid=(KIDS[0]||{}).id||'';store.set('mq_kid',S.kid)}renderHome();setTheme(homeTheme());return}
   if(e.target.closest('#addGuest')){A();sfx('pop');openGuest();return}
   const b=e.target.closest('[data-kid]');if(!b)return;A();sfx('pop');S.kid=b.dataset.kid;store.set('mq_kid',S.kid);renderHome();setTheme(homeTheme())});
-$('#pets').addEventListener('click',e=>{const b=e.target.closest('[data-pet]');if(!b)return;A();sfx('good');P2(S.kid).pet=b.dataset.pet;savePrefs();renderHome();setTheme(homeTheme())});
+$('#pets').addEventListener('click',e=>{const inf=e.target.closest('[data-info]');if(inf){A();showChar(inf.dataset.info,true);return}
+  const b=e.target.closest('[data-pet]');if(!b)return;A();sfx('good');const same=P2(S.kid).pet===b.dataset.pet;P2(S.kid).pet=b.dataset.pet;savePrefs();renderHome();setTheme(homeTheme());if(same)showChar(b.dataset.pet,false)});
+$('#charSheet').addEventListener('click',e=>{if(e.target.id==='charSheet'||e.target.id==='charOk'){sfx('click');$('#charSheet').hidden=true}});
+$('#bMeAv').addEventListener('click',()=>{if(S.bt)showChar(S.bt.me.char,false)});$('#bFoeAv').addEventListener('click',()=>{if(S.bt)showChar(S.bt.foe.char,false)});
+$('#petHelp').addEventListener('click',()=>{const k=kidOf(S.kid);if(k)showChar(petOf(k),false)});
 $('#subjects').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;A();sfx('pop');P2(S.kid).subj=b.dataset.s;savePrefs();renderHome()});
 $('#levels').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;sfx('click');const p=P2(S.kid);p.lv=p.lv||{};p.lv[subjNow()]=+b.dataset.g;savePrefs();renderHome()});
 $('#types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;sfx('click');P2(S.kid).type=b.dataset.t;savePrefs();renderHome()});
@@ -979,9 +1009,17 @@ function bStats(kid){const bs=battles().filter(b=>b.kid===kid),w=bs.filter(b=>b.
 const skillOf=id=>BT_SKILLS[(BT_CHARS[id]||BT_CHARS.dino)[1]];
 const typeOf=id=>BT_TYPES[(BT_CHARS[id]||BT_CHARS.dino)[0]];
 const TIERN=t=>t===1?tr('Starter','初始'):t===2?tr('Regular','普通'):tr('Secret','神秘');
-function charCard(id){const sk=skillOf(id),ty=typeOf(id),hp=btSide(id).max;
-  return`<div class="bcard"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><div><b>${esc(petName(id))}</b> <span class="tier t${sk.tier}">${TIERN(sk.tier)}</span>
-  <p>${esc(tr(ty.en,ty.zh))} · ${hp} ${tr('HP','血')}: ${esc(tr(ty.desc.en,ty.desc.zh))}</p><p><b>${esc(tr(sk.en,sk.zh))}</b>: ${esc(tr(sk.desc.en,sk.desc.zh))}</p></div></div>`}
+const HITTXT={steady:['9–11','9–11'],burst:['6–16 (any number equally likely)','6–16（每个数机会一样）'],crit:['9–11, 20% chance of ×2','9–11，20% 机会 ×2 暴击'],tank:['7–9','7–9']};
+const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜'};
+function unlockHint(id){const p=PETS.find(x=>x[0]===id);if(!p)return'';if(p[2])return tr(p[3],SECZH[id]||p[3]);return tr('Get a perfect round, or win 2 battles: each unlocks a random buddy.','拿一次满分，或者每赢 2 场对战，都会随机解锁一个伙伴。')}
+function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],skId=cd[1],sk=BT_SKILLS[skId],ty=BT_TYPES[tyId],hp=btSide(id).max,bon=sk.bonus||0;
+  const rows=full?`<ul class="cstats"><li><span>${tr('HP','血量')}</span><b>${hp}</b></li><li><span>${tr('Normal hit','普通攻击')}</span><b>${esc(tr(...HITTXT[tyId]))}</b></li>
+   <li><span>${tr('Challenge hit','挑战题攻击')}</span><b>18–22${bon?` +${bon}`:''}</b></li><li><span>${tr('Wrong answer','答错')}</span><b>−${BT.WRONG} ${tr('HP to yourself','自己扣血')}</b></li>
+   <li><span>${tr('Skill fires','技能何时发动')}</span><b>${tr('3 right in a row brings a challenge question; get it right and the skill fires','连续答对 3 题出现挑战题，答对就发动技能')}</b></li></ul>`:'';
+  return`<div class="bcard${lock?' locked':''}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><div><b>${lock&&sk.tier===3?'???':esc(petName(id))}</b> <span class="tier t${sk.tier}">${TIERN(sk.tier)}</span>
+  <p>${TYPEGLYPH[tyId]} ${esc(tr(ty.en,ty.zh))} · ${hp} ${tr('HP','血')}: ${esc(tr(ty.desc.en,ty.desc.zh))}</p><p>${SKFX[skId][0]} <b>${esc(tr(sk.en,sk.zh))}</b>: ${esc(tr(sk.desc.en,sk.desc.zh))}</p>
+  ${lock?`<p class="hint">🔒 ${esc(unlockHint(id))}</p>`:''}${rows}</div></div>`}
+function showChar(id,lock){$('#charBody').innerHTML=charCard(id,true,lock);$('#charSheet').hidden=false;sfx('pop')}
 function battleDefLv(k,sid){const sb=subjOf(sid),rg=rangeOf(k.id,sid);let d=sb.noReward?lvNow(k.id,sid):rewardFrom(k.id,sid);return Math.min(rg[1],Math.max(rg[0],d))}
 function openBattle(lv){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');
   const sid=subjNow(),rg=rangeOf(k.id,sid),def=battleDefLv(k,sid);S.bLv=lv||S.bLv&&S.bSid===sid&&S.bKid===k.id&&S.bLv||def;S.bSid=sid;S.bKid=k.id;
@@ -990,6 +1028,7 @@ function openBattle(lv){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio(
   $('#bsBody').innerHTML=`<h2 id="bsTitle" style="text-align:center;margin:0 0 6px">⚔ ${tr('Battle the computer','电脑对战')}</h2>
    <b>${tr('You','你')}</b> <span class="hint">${(st=>st.n?tr(`${st.pts} points \u00b7 ${st.w} wins`,`${st.pts} 积分 \u00b7 赢 ${st.w} 场`):'')(bStats(k.id))}</span>${charCard(petOf(k))}
    <div class="srow"><span>${esc(sName(subjOf(sid)))}</span><div class="chips" id="bsLv">${lvs.map(v=>`<button class="chip" data-blv="${v}" aria-pressed="${v===S.bLv}">${esc(lvName(sid,v))}${v===def?' ★':''}</button>`).join('')}</div></div>
+   ${(g=>g.length?`<p class="bgoals">🎁 ${g.map(esc).join(' · ')}</p>`:'')(battleGoals(k.id))}
    <b>${tr('Computer opponent','电脑对手')}</b>${charCard(S.bFoe)}
    <p class="brules">${tr('Each round you both answer your own question (15 s). Right: hit for about 10. Wrong or too slow: lose 6 HP. 3 right in a row: a challenge question, worth about 20 plus your skill. 100 HP each. The computer gets about as many right as you usually do.','每回合双方各答自己的题（15 秒）。答对打对方约 10 点；答错或超时自己 −6 血。连对 3 题出挑战题：打约 20 点并发动技能。双方各 100 血。电脑的正确率和你平时差不多。')}</p>
    <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="bsCancel">${tr('Cancel','取消')}</button><button class="big battle" id="bsGo">${tr('Start battle','开始对战')}</button></div>`;
@@ -1029,6 +1068,19 @@ const SKFX={stomp:['💥','hit'],patch:['🔧','heal'],dazzle:['✨','debuff'],c
   bamboo:['🎋','heal'],chill:['🌬️','debuff'],powerup:['⚡','buff'],poison:['🧪','debuff'],shield:['🛡️','buff'],care:['💖','heal'],
   soulsteal:['👻','heal'],beam:['🛸','debuff'],fire:['🔥','debuff'],shadow:['🥷','buff'],magma:['🌋','buff'],rebirth:['🔥','heal'],
   frost:['❄️','debuff'],fortress:['🏰','buff'],magic:['🪄','buff'],rainbow:['🌈','heal']};
+function effLabels(e){const L=[];if(e.heal>0)L.push(['💚',tr(`+${e.heal} HP`,`回血 +${e.heal}`)]);if(e.bonus)L.push(['💥',tr(`Challenge hit +${e.bonus}`,`挑战攻击 +${e.bonus}`)]);
+  for(const x of e.eff||[]){if(x.k==='shield')L.push(['🛡️',x.n>1?tr(`Blocks the next ${x.n} hits`,`挡住接下来 ${x.n} 次攻击`):tr('Blocks the next hit','挡住下一次攻击')]);
+    else if(x.k==='double')L.push(['⚡',tr('Next hit ×2','下一击 ×2')]);else if(x.k==='reflect')L.push(['🔁',tr('Bounces the next hit back','反弹下一次攻击')]);
+    else if(x.k==='cleanse')L.push(['✨',tr('Bad effects removed','清除负面效果')]);else if(x.k==='dot')L.push(['☠️',tr(`Foe −${x.n} HP a round, ${x.t} rounds`,`对方每回合 −${x.n} 血，${x.t} 回合`)]);
+    else if(x.k==='weak')L.push(['⬇️',tr(`Foe hits ${x.n} less, ${x.t} rounds`,`对方攻击 −${x.n}，${x.t} 回合`)]);else if(x.k==='frozen')L.push(['❄️',tr('Foe frozen: next hit does 0','对方被冰冻：下一击无伤害')]);
+    else if(x.k==='squeeze')L.push(['⏱️',tr(`Foe gets only 10 s, ${x.t} rounds`,`对方只有 10 秒，${x.t} 回合`)])}
+  return L}
+function skillCut(e,mine){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill],ch=(mine?S.bt.me:S.bt.foe).char,el=$('#skillCut');
+  el.className='rv skillcut k-'+kind+(mine?' mine':' theirs');
+  el.innerHTML=`<div class="scbg"></div><div class="scrain">${Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i%5)*.09}s">${gl}</i>`).join('')}</div>
+   <div class="scbox"><svg viewBox="0 0 120 120"><use href="#${ch}"/></svg><div><small>${mine?tr('YOUR SKILL','你的技能'):tr('COMPUTER SKILL','电脑的技能')}</small><b>${gl} ${esc(tr(sk.en,sk.zh))}</b>
+   <ul>${effLabels(e).map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div></div>`;
+  el.hidden=false;clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},1500)}
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function fly(from,to,glyph,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate){burstAt(to,glyph);return}
   const [x1,y1]=ctr(from),[x2,y2]=ctr(to),d=document.createElement('div');d.className='bproj'+(big?' bbig':'');d.textContent=glyph;document.body.appendChild(d);
@@ -1046,7 +1098,7 @@ function battleAfterGrade(ok,q){const B=S.bt;B.timers.forEach(clearTimeout);B.ti
   $('#bFoeDone').textContent=B.bot.ok?tr('right ✓','答对 ✓'):tr('wrong ✗','答错 ✗');$('#bFoeDone').classList.add('on');
   const who=w=>w==='a'?$('#bMeAv'):$('#bFoeAv'),tgt=w=>w==='a'?$('#bFoeAv'):$('#bMeAv'),nm=w=>w==='a'?tr('You','你'):tr('Computer','电脑');
   const lines=[];let d=600;
-  for(const e of r.ev){const at=d;d+=(e.t==='hit'||e.t==='skill')?950:600;
+  for(const e of r.ev){const at=d;d+=e.t==='skill'?2300:e.t==='hit'?950:600;
     setTimeout(()=>{
       if(e.t==='hit'){const el=tgt(e.who),side=e.who==='a'?B.me:B.foe,gl=e.ch?SKFX[side.skill][0]:TYPEGLYPH[side.type],big=e.ch||e.crit;fly(who(e.who),el,gl,big);sfx(big?'whoosh':'pop');
         setTimeout(()=>{el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');floatAt(el,(e.crit?tr('CRIT ','暴击 '):'')+'−'+e.n);sfx(e.ch?'boom':'bonk');
@@ -1058,14 +1110,15 @@ function battleAfterGrade(ok,q){const B=S.bt;B.timers.forEach(clearTimeout);B.ti
       else if(e.t==='frozen'){floatAt(who(e.who),tr('Frozen!','被冰冻！'),'info');sfx('freeze')}
       else if(e.t==='double'){floatAt(who(e.who),'×2','info')}
       else if(e.t==='revive'){floatAt(who(e.who),tr('Reborn!','复活！'),'heal');burstAt(who(e.who),'🔥',16);sfx('fanfare')}
-      else if(e.t==='skill'){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill];banner(`${gl} ${e.who==='a'?'':tr('Computer: ','电脑：')}${tr(sk.en,sk.zh)}!`,'ch');sfx('magic');
+      else if(e.t==='skill'){const [gl,kind]=SKFX[e.skill];skillCut(e,e.who==='a');sfx('magic');setTimeout(()=>sfx('thunder'),350);
+        setTimeout(()=>{if(e.heal>0)floatAt(who(e.who),'+'+e.heal,'heal big');effLabels(e).filter(([i])=>i!=='💚'&&i!=='💥').forEach(([i],n)=>setTimeout(()=>floatAt(['☠️','⬇️','❄️','⏱️'].includes(i)?tgt(e.who):who(e.who),i,'info big'),n*250));
         if(kind==='heal'){const el=who(e.who);riseOn(el,'💚');riseOn(el,gl,2);el.classList.remove('heal');void el.offsetWidth;el.classList.add('heal');setTimeout(()=>sfx('harp'),300)}
         else if(kind==='debuff'){fly(who(e.who),tgt(e.who),gl,true);setTimeout(()=>sfx(e.skill==='frost'||e.skill==='chill'?'freeze':e.skill==='fire'?'thunder':'slime'),600)}
-        else{burstAt(who(e.who),gl,10);setTimeout(()=>sfx('crown'),250)}}
+        else{burstAt(who(e.who),gl,16);setTimeout(()=>sfx('crown'),250)}drawBHud()},1600)}
       drawBHud()},at);
     if(e.t==='hit')lines.push(tr(`${nm(e.who)} hit for ${e.n}${e.crit?' (critical!)':''}.`,`${nm(e.who)}打出 ${e.n} 点${e.crit?'（暴击！）':''}。`));
     else if(e.t==='wrong')lines.push(tr(`${nm(e.who)} lost ${e.n} HP for a miss.`,`${nm(e.who)}答错，自己 −${e.n} 血。`));
-    else if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}.`,`${nm(e.who)}发动了「${sk.zh}」。`))}
+    else if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}: ${effLabels(e).map(x=>x[1]).join(', ')}.`,`${nm(e.who)}发动了「${sk.zh}」：${effLabels(e).map(x=>x[1]).join('，')}。`))}
     else if(e.t==='block')lines.push(tr(`${nm(e.who)} blocked a hit.`,`${nm(e.who)}挡住了一次攻击。`));
     else if(e.t==='reflect')lines.push(tr(`${nm(e.who)} bounced a hit back.`,`${nm(e.who)}把攻击反弹了回去。`));}
   if(!B.bot.ok)lines.unshift(tr('The computer got its question wrong.','电脑这题答错了。'));
@@ -1079,6 +1132,7 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
   const rec={id:'b'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:S.sid,lv:S.level,me:B.me.char,foe:B.foe.char,result:res,forfeit:!!forfeit,correct:B.me.correct,answered:B.me.answered,hp:B.me.hp,points:pts};
   const all=store.get(BREC_KEY,[]);all.push(rec);store.set(BREC_KEY,all.slice(-2000));
   const after=bStats(k.id),have=owned(k.id),fresh=[];
+  const regPool=PETS.filter(p=>!p[2]&&!have.includes(p[0])).map(p=>p[0]),freshReg=res==='win'&&after.w%2===0&&regPool.length?P(regPool):null;if(freshReg)fresh.push(freshReg);
   if(res==='win'){if(after.w>=5&&!have.includes('phoenix'))fresh.push('phoenix');if(after.w>=10&&!have.includes('wolf'))fresh.push('wolf');if(after.w>=25&&!have.includes('titan'))fresh.push('titan');
     if(S.level>B.def&&!have.includes('wizard'))fresh.push('wizard');if(B.me.hp>=80&&!have.includes('unicorn'))fresh.push('unicorn')}
   if(fresh.length)grantAvatars(k.id,fresh);
@@ -1091,6 +1145,7 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
    <ul><li><span>${tr('Your HP','你的血量')}</span><b>${B.me.hp}/${B.me.max}</b></li><li><span>${tr('Computer HP','电脑血量')}</span><b>${B.foe.hp}/${B.foe.max}</b></li>
    <li><span>${tr('Right answers','答对')}</span><b>${B.me.correct}/${B.me.answered}</b></li><li><span>${tr('Points earned','获得积分')}</span><b>+${pts}</b></li>
    <li><span>${tr('Battles won','胜场')}</span><b>${after.w}${after.tier?' · '+esc(after.tier):''}</b></li></ul>
+   ${(g=>g.length?`<p class="bgoals">🎁 ${g.map(esc).join(' · ')}</p>`:'')(battleGoals(k.id))}
    ${tierUp?`<p><b>${tr('New trophy: ','新奖杯：')}${esc(after.tier)} 🏆</b></p>`:after.next?`<p class="hint">${tr(`${after.next-after.w} more win${after.next-after.w>1?'s':''} to the next trophy.`,`再赢 ${after.next-after.w} 场拿下一个奖杯。`)}</p>`:''}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
     ${up?`<button class="big battle" data-again="${S.level+1}">${tr('Rematch one level up','升一级再战')} (${esc(lvName(S.sid,S.level+1))})</button>`:''}
@@ -1100,7 +1155,12 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
   $('#vPlay').classList.remove('battle');$('#bhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
   if(res==='win'){sfx('fanfare');confetti(120)}else sfx(res==='draw'?'pop':'bad');
   say(LL(res==='win'?`You win, ${k.name}! Plus ${pts} points.`:res==='draw'?'It is a draw!':`Good fight, ${k.name}. You earned ${pts} points.`,res==='win'?`${k.name}赢了！获得 ${pts} 积分。`:res==='draw'?'平局！':`${k.name}，打得不错！获得 ${pts} 积分。`));
-  if(fresh.length)setTimeout(()=>queueReveal(fresh.map(id=>({id,sec:true,name:petName(id),t:tr(`SECRET buddy unlocked: ${petName(id)}!`,`解锁神秘伙伴：${petName(id)}！`)}))),1400)}
+  if(fresh.length)setTimeout(()=>queueReveal(fresh.map(id=>id===freshReg?{id,sec:false,name:petName(id),t:tr(`New buddy unlocked: ${petName(id)}!`,`解锁新伙伴：${petName(id)}！`)}:{id,sec:true,name:petName(id),t:tr(`SECRET buddy unlocked: ${petName(id)}!`,`解锁神秘伙伴：${petName(id)}！`)})),1400)}
+function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[];const reg=PETS.some(p=>!p[2]&&!have.includes(p[0]));
+  if(reg){const n=2-(w%2);out.push(tr(`${n} more win${n>1?'s':''}: a random new buddy`,`再赢 ${n} 场：随机新伙伴`))}
+  for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
+  if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
+  if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
 if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve};
 $('#bRes').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -1120,7 +1180,7 @@ $('#gOk').addEventListener('click',addGuest);
 $('#gName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGuest()}});
 /* ---------- settings: volume, voice speed, language ---------- */
 const RATES=[[.8,'Slow','慢'],[1,'Normal','正常'],[1.2,'Fast','快']];
-function applyLang(){if(typeof QLANG!=='undefined')QLANG=S.lang;document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
+function applyLang(){if(typeof QLANG!=='undefined')QLANG=S.lang;applyMute();document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('[data-zh]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.textContent;e.textContent=S.lang==='zh'?e.dataset.zh:e.dataset.en})}
 function renderSet(){$('#volM').value=Math.round(S.vol.m*100);$('#volS').value=Math.round(S.vol.s*100);
   $('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关');
@@ -1137,6 +1197,7 @@ $('#volS').addEventListener('input',e=>{S.vol.s=+e.target.value/100;saveVol();re
 $('#volS').addEventListener('change',()=>sfx('good'));
 function renderSetVals(){$('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关')}
 $('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;S.rate=+b.dataset.rate;store.set('mq_rate',S.rate);renderSet();shuffleVoice();say([LL('This is how fast I will read.','我会用这个速度朗读。')])});
+$('#muteBtn').addEventListener('click',()=>{S.mute=!S.mute;store.set('mq_mute',S.mute);A();applyMute();if(!S.mute){sfx('pop');if(S.music&&!musT)musicStart()}});
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;store.set('mq_lang',S.lang);sfx('pop');applyLang();renderSet();
   if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()});
 document.addEventListener('pointerdown',()=>{unlockAudio();if(A()&&S.music&&!musT)musicStart()});
