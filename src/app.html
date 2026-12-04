@@ -530,7 +530,7 @@ const use=n=>(window.claude&&typeof window.claude.use==='function')?Promise.reso
 let tts=null;use('tts').then(t=>{tts=t});
 const LANGMAP={en:'en-US','zh-CN':'zh-CN','fr-FR':'fr-FR','ja-JP':'ja-JP'};
 const speakable=t=>String(t).replace(/♯/g,' sharp').replace(/♭/g,' flat').replace(/¢/g,' cents');
-const linesOf=x=>(Array.isArray(x)?x:[{text:String(x),lang:'en'}]).map(l=>({text:speakable(l.text),lang:l.lang||(/[\u3040-\u30ff]/.test(l.text)?'ja-JP':/[一-鿿]/.test(l.text)?'zh-CN':'en')}));
+const linesOf=x=>(Array.isArray(x)?x:x&&typeof x==='object'&&'text' in x?[x]:[{text:String(x),lang:'en'}]).map(l=>({text:speakable(l.text),lang:l.lang||(/[\u3040-\u30ff]/.test(l.text)?'ja-JP':/[一-鿿]/.test(l.text)?'zh-CN':'en')}));
 function stopSpeak(){try{tts&&tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 const CV=[['airy','Bright'],['buttery','Warm'],['rounded','Soft'],['glassy','Clear']];
 S.voice=store.get('mq_voice','');
@@ -927,11 +927,12 @@ $('#volM').addEventListener('input',e=>{S.vol.m=+e.target.value/100;saveVol();re
 $('#volS').addEventListener('input',e=>{S.vol.s=+e.target.value/100;saveVol();renderSetVals()});
 $('#volS').addEventListener('change',()=>sfx('good'));
 function renderSetVals(){$('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关')}
-$('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;S.rate=+b.dataset.rate;store.set('mq_rate',S.rate);renderSet();shuffleVoice();say(LL('This is how fast I will read.','我会用这个速度朗读。'))});
+$('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;S.rate=+b.dataset.rate;store.set('mq_rate',S.rate);renderSet();shuffleVoice();say([LL('This is how fast I will read.','我会用这个速度朗读。')])});
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;store.set('mq_lang',S.lang);sfx('pop');applyLang();renderSet();
   if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()});
 document.addEventListener('pointerdown',()=>{unlockAudio();if(A()&&S.music&&!musT)musicStart()});
 DEF._=defFor(3);syncGuests();applyLang();renderHome();setTheme(homeTheme());if(!KIDS.length)setTimeout(openGuest,400);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
 </script>
