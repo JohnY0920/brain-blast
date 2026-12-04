@@ -3,7 +3,7 @@
 A fun quiz game for kids: math, Chinese characters, spelling, French, Japanese, science,
 geography and flags, tech and business, music theory, ear training and sight reading.
 Questions are read aloud, with a 20-second timer, challenge questions, unlockable buddies,
-an anime trivia bonus round, and optional allowance rewards for parents.
+and an anime trivia bonus round.
 
 **Phase 1 (this version):** anyone can play right away. No sign-up. Players and progress are saved
 in the browser on that device. Works as a PWA (add to home screen, offline after first visit).
@@ -41,9 +41,14 @@ Note: Vercel's free Hobby plan is for non-commercial personal use. Move to Pro b
 
 ## Settings
 
-Music and sound-effect volume, voice speed, English or Chinese interface, and **allowance rewards**
-(off by default). With rewards on, a perfect 10/10 at a player's reward level adds $1 to their piggy bank
-(max $5 a day, $10 a week). Parents mark payouts on the Scores page. Grown-up players never earn money.
+Music and sound-effect volume, voice speed, and English or Chinese interface.
+
+## Stars and unlocks
+
+A perfect 10/10 at a player's star level or higher (levels marked ★) earns a bonus star;
+3 stars in a row unlock the anime trivia bonus round. Every perfect round unlocks a new buddy,
+and five secret buddies unlock through special achievements. There is no money or allowance feature
+in the web version (the payout code is still in `src/app.html` but switched off).
 
 ## Roadmap
 
