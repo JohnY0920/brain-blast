@@ -3,7 +3,7 @@
 A fun quiz game for kids: math, Chinese characters, spelling, French, Japanese, science,
 geography and flags, tech and business, music theory, ear training and sight reading.
 Questions are read aloud, with a 20-second timer, challenge questions, unlockable buddies,
-and an anime trivia bonus round.
+an anime trivia bonus round, and battles against the computer (see `docs/battle.md`).
 
 **Phase 1 (this version):** anyone can play right away. No sign-up. Players and progress are saved
 in the browser on that device. Works as a PWA (add to home screen, offline after first visit).
