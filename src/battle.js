@@ -8,7 +8,7 @@ const BT_TYPES={
   steady:{en:'Steady',zh:'稳定型',hp:100,hit:r=>9+Math.floor(r()*3),desc:{en:'Hits for 9 to 11.',zh:'每次打 9–11 点，很稳定。'}},
   burst:{en:'Burst',zh:'爆发型',hp:100,hit:r=>6+Math.floor(r()*11),desc:{en:'Hits for 6 to 16: strong but unpredictable.',zh:'每次打 6–16 点，伤害高但不稳定。'}},
   crit:{en:'Critical',zh:'暴击型',hp:100,hit:r=>9+Math.floor(r()*3),crit:.2,desc:{en:'Hits for 9 to 11, with a 20% chance of double damage.',zh:'每次打 9–11 点，20% 机会暴击双倍。'}},
-  tank:{en:'Tank',zh:'坦克型',hp:120,hit:r=>7+Math.floor(r()*3),desc:{en:'120 HP, hits for 7 to 9.',zh:'120 血，每次打 7–9 点。'}}
+  tank:{en:'Tank',zh:'坦克型',hp:120,hit:r=>7+Math.floor(r()*3),desc:{en:'Extra HP; hits for 7 to 9.',zh:'血更厚，每次打 7–9 点。'}}
 };
 
 /* skills: fire when the owner answers a challenge question correctly.

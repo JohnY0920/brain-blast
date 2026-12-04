@@ -1,5 +1,5 @@
-// Offline support: the page is fetched from the network first (so updates show up),
-// scripts, icons and fonts are served from cache when the network is unavailable.
+// Offline support: the page and scripts are fetched from the network first (so updates show up right away)
+// and served from cache only when offline. Fonts are cache-first.
 const CACHE = 'brain-blast-__VERSION__';
 const CORE = ['/', '/index.html', '/battle.js', '/core.js', '/banks.js', '/music.js', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
@@ -31,8 +31,17 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+  // Scripts: network first so a new deploy shows up right away; cache only when offline.
+  if (!isFont) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req, { ignoreSearch: true }))
+    );
+    return;
+  }
   e.respondWith(
-    caches.match(req, { ignoreSearch: !isFont }).then((hit) => hit || fetch(req).then((res) => {
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
     }))
