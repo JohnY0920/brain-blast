@@ -1201,7 +1201,8 @@ const NETMSG={searching:['Looking for another player...','正在寻找对手…'
   net:['Could not reach the online server. Check the internet and try again.','连不上在线服务器，请检查网络后再试。'],code:['The room code has 4 digits.','房间码是 4 位数字。'],full:['That room is already full.','这个房间已经满了。'],nobody:['Nobody is in that room. Check the code with your friend.','这个房间没有人，请和朋友核对房间码。']};
 function netStart(mode,code){const k=kidOf(S.kid);if(!k)return;sfx('click');$('#battleSheet').hidden=true;NETF&&NETF.cancel();
   $('#netCode').hidden=true;$('#netMsg').textContent=tr(...NETMSG.joining);$('#netSheet').classList.remove('fail');$('#netSheet').hidden=false;const t0=Date.now();
-  NETF=netFind(mode,netMe(k,mode),{status:x=>{$('#netMsg').textContent=tr(...(NETMSG[x]||NETMSG.joining))},code:c=>{$('#netCode').textContent=c;$('#netCode').hidden=false},
+  let netN=0,netS='joining';const netShow=()=>{$('#netMsg').textContent=tr(...(NETMSG[netS]||NETMSG.joining))+(netS==='searching'&&netN?tr(` (${netN} waiting now, you included)`,`（现在有 ${netN} 人在等，包括你）`):'')};
+  NETF=netFind(mode,netMe(k,mode),{status:x=>{netS=x;netShow()},count:n=>{netN=n;netShow()},code:c=>{$('#netCode').textContent=c;$('#netCode').hidden=false},
     fail:x=>{NETF=null;$('#netSheet').classList.add('fail');$('#netMsg').textContent=tr(...(NETMSG[x]||NETMSG.net));sfx('bad')},
     matched:m=>{NETF=null;$('#netSheet').hidden=true;sfx('unlock');startBattle(m)}},code)}
 $('#netCancel').addEventListener('click',()=>{sfx('click');NETF&&NETF.cancel();NETF=null;$('#netSheet').hidden=true});
