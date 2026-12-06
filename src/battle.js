@@ -38,6 +38,9 @@ const BT_SKILLS={
   frost:{tier:3,bonus:6,en:'Frost Bite',zh:'冰霜之牙',desc:{en:'Challenge hit +6 and freeze the foe: their next hit does no damage.',zh:'挑战题伤害 +6，并冰冻对方：下一回合对方打不出伤害。'},fx:(m,f)=>{f.frozen=Math.max(f.frozen,1)}},
   fortress:{tier:3,bonus:10,en:'Fortress',zh:'钢铁堡垒',desc:{en:'Challenge hit +10 and block the next hit.',zh:'挑战题伤害 +10，并挡住下一次伤害。'},fx:m=>{m.shield=Math.max(m.shield,1)}},
   magic:{tier:3,en:'Wild Magic',zh:'随机魔法',desc:{en:'A random strong spell, 25% chance each: double next hit, heal 30, freeze the foe, or poison 6 a round for 3 rounds.',zh:'随机强力魔法，四种各 25% 机会：下次双倍、回血 30、冰冻对方，或让对方每回合 −6 血（3 回合）。'},fx:(m,f,c)=>{const k=Math.floor(c.rng()*4);if(k===0)m.double=true;else if(k===1)btHeal(m,30);else if(k===2)f.frozen=Math.max(f.frozen,1);else btDot(f,6,3);c.spell=k}},
+  valor:{tier:2,bonus:4,en:'Valor',zh:'勇气之盾',desc:{en:'Challenge hit +4 and block the next hit.',zh:'挑战题伤害 +4，并挡住下一次伤害。'},fx:m=>{m.shield=Math.max(m.shield,1)}},
+  thunder:{tier:3,bonus:8,en:'Thunder Dash',zh:'雷电冲刺',desc:{en:'Challenge hit +8, and the foe gets only 10 seconds for 2 rounds.',zh:'挑战题伤害 +8，并且对方接下来 2 回合只有 10 秒。'},fx:(m,f)=>{f.squeeze=Math.max(f.squeeze,2)}},
+  meteor:{tier:3,en:'Meteor Boost',zh:'流星加速',desc:{en:'Your next hit does double damage, and heal 10 HP.',zh:'下一次攻击双倍伤害，并回血 10 点。'},fx:m=>{m.double=true;btHeal(m,10)}},
   rainbow:{tier:3,en:'Rainbow Shine',zh:'彩虹之光',desc:{en:'Heal 24 HP, remove bad effects and block the next hit.',zh:'回血 24 点，清除负面效果，并挡住下一次伤害。'},fx:m=>{btCleanse(m);btHeal(m,24);m.shield=Math.max(m.shield,1)}}
 };
 
@@ -46,7 +49,8 @@ const BT_CHARS={
   dino:['steady','stomp'],robot:['steady','patch'],leo:['steady','dazzle'],bunny:['steady','carrot'],cat:['steady','scratch'],mia:['steady','sip'],
   panda:['tank','bamboo'],penguin:['steady','chill'],max:['steady','powerup'],zoe:['burst','poison'],dad:['tank','shield'],mom:['steady','care'],
   ghost:['burst','soulsteal'],alien:['crit','beam'],dragon:['burst','fire'],ninja:['crit','shadow'],lava:['tank','magma'],
-  phoenix:['steady','rebirth'],wolf:['crit','frost'],titan:['tank','fortress'],wizard:['burst','magic'],unicorn:['steady','rainbow']
+  phoenix:['steady','rebirth'],wolf:['crit','frost'],titan:['tank','fortress'],wizard:['burst','magic'],unicorn:['steady','rainbow'],
+  knight:['steady','valor'],fox:['crit','thunder'],comet:['burst','meteor']
 };
 const BT_STARTERS={boy:['dino','robot','leo'],girl:['bunny','cat','mia'],man:['dad'],woman:['mom']};
 

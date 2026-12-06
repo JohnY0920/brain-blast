@@ -250,4 +250,42 @@
   <text x="34" y="46" font-family="Fredoka,sans-serif" font-weight="700" font-size="28" fill="#1f6b33">1</text>
   <text x="248" y="106" font-family="Fredoka,sans-serif" font-weight="700" font-size="28" fill="#1f6b33">1</text>
  </symbol>
+<symbol id="knight" viewBox="0 0 120 120">
+  <ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.13)"/>
+  <path d="M30 112V96q0-16 30-16t30 16v16z" fill="#4dabf7"/><path d="M54 82h12v30H54z" fill="#ffd43b"/><path d="M44 96h32" stroke="#ffd43b" stroke-width="6"/>
+  <path d="M60 4q14 6 10 22-6-10-10-10t-10 10q-4-16 10-22z" fill="#fa5252"/>
+  <path d="M28 58q0-34 32-34t32 34v14q0 10-10 10H38q-10 0-10-10z" fill="#ced4da" stroke="#868e96" stroke-width="2.5"/>
+  <path d="M60 24v58" stroke="#adb5bd" stroke-width="3"/>
+  <rect x="34" y="50" width="52" height="16" rx="8" fill="#343a40"/>
+  <circle cx="48" cy="58" r="4" fill="#fff"/><circle cx="72" cy="58" r="4" fill="#fff"/><circle cx="49" cy="58.5" r="2" fill="#1c7ed6"/><circle cx="73" cy="58.5" r="2" fill="#1c7ed6"/>
+  <path d="M42 72h36" stroke="#868e96" stroke-width="2.5" stroke-linecap="round"/><path d="M46 77h28" stroke="#868e96" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M86 84l18-4v18q0 10-9 14-9-4-9-14z" fill="#1c7ed6" stroke="#ffd43b" stroke-width="2.5"/><path d="M95 84v24M88 94h14" stroke="#ffd43b" stroke-width="2.5"/>
+  <path d="M14 30l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" fill="#ffd43b"/>
+ </symbol>
+
+<symbol id="fox" viewBox="0 0 120 120">
+  <ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.13)"/>
+  <path d="M86 108q26-6 22-34-10 12-24 16z" fill="#ff922b"/><path d="M100 98q8-4 8-18-4 6-10 8z" fill="#fff"/>
+  <path d="M34 112V96q0-14 26-14t26 14v16z" fill="#ff922b"/><path d="M48 112V92q12 6 24 0v20z" fill="#fff4e6"/>
+  <path d="M24 46L20 8l30 22zM96 46l4-38-30 22z" fill="#fd7e14"/><path d="M29 38l-2-20 14 11zM91 38l2-20-14 11z" fill="#343a40"/>
+  <path d="M22 54q0-30 38-30t38 30q0 20-38 30-38-10-38-30z" fill="#ff922b"/>
+  <path d="M28 60q14-2 32 24 18-26 32-24-4 18-32 26-28-8-32-26z" fill="#fff4e6"/>
+  <path d="M40 50q6-4 12 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M68 50q6-4 12 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="68" rx="5" ry="3.5" fill="#1b1b1b"/><path d="M55 74q5 4 10 0" stroke="#1b1b1b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M62 30l-8 12h6l-4 10 10-14h-6l4-8z" fill="#ffd43b" stroke="#e67700" stroke-width="1"/>
+  <path d="M10 70l6-8-1 6 5-1-6 8 1-6z M104 22l5-7-1 5 4-1-5 7 1-5z" fill="#ffd43b"/>
+ </symbol>
+
+<symbol id="comet" viewBox="0 0 120 120">
+  <ellipse cx="60" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.13)"/>
+  <path d="M30 112V96q0-16 30-16t30 16v16z" fill="#f1f3f5" stroke="#ced4da" stroke-width="2"/><rect x="48" y="92" width="24" height="12" rx="3" fill="#4dabf7"/><circle cx="54" cy="98" r="2" fill="#ff6b6b"/><circle cx="62" cy="98" r="2" fill="#ffd43b"/>
+  <circle cx="60" cy="52" r="34" fill="#f8f9fa" stroke="#ced4da" stroke-width="3"/>
+  <path d="M34 50q0-22 26-22t26 22q0 20-26 22-26-2-26-22z" fill="#1b2a4a"/>
+  <circle cx="50" cy="52" r="5" fill="#fff"/><circle cx="70" cy="52" r="5" fill="#fff"/><circle cx="51" cy="53" r="2.6" fill="#1b1b1b"/><circle cx="71" cy="53" r="2.6" fill="#1b1b1b"/>
+  <path d="M52 62q8 6 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M42 36q6-4 12-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <path d="M96 10q-10 4-16 16" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/><path d="M100 18q-8 4-12 12" stroke="#ff922b" stroke-width="3" stroke-linecap="round"/><circle cx="102" cy="10" r="6" fill="#ffd43b"/>
+  <path d="M14 40l1.5 3.5 3.5.5-3 2.5 1 3.5-3-2-3 2 1-3.5-3-2.5 3.5-.5z" fill="#b197fc"/><circle cx="20" cy="80" r="2" fill="#74c0fc"/><circle cx="102" cy="74" r="2" fill="#74c0fc"/>
+ </symbol>
+
 </svg>

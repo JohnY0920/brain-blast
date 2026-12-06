@@ -514,8 +514,9 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 $('#owlHead').innerHTML=OWL;$('#owlDone').innerHTML=OWL;$('#hostMini').innerHTML=OWL;
 const PETS=[['dad','Dad'],['mom','Mom'],['max','Max'],['mia','Mia'],['leo','Leo'],['zoe','Zoe'],['dino','Dino'],['bunny','Bunny'],['cat','Kitty'],['panda','Panda'],['robot','Robot'],['penguin','Penguin'],
   ['ghost','Galaxy Ghost','secret','Get 10/10 in the anime bonus round'],['alien','Space Alien','secret','Get 3 perfect rounds in one day'],['dragon','Golden Dragon','secret','Get 10 perfect rounds in total'],['ninja','Shadow Ninja','secret','Get a perfect round in under 90 seconds'],['lava','Lava Monster','secret','Get 5 perfect rounds in a row'],
-  ['phoenix','Fire Phoenix','secret','Win 5 battles'],['wolf','Frost Wolf','secret','Win 10 battles'],['titan','Robo Titan','secret','Win 25 battles'],['wizard','Star Wizard','secret','Win a battle one level above your usual level'],['unicorn','Rainbow Unicorn','secret','Win a battle with 80 HP or more left']];
-const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽'};
+  ['phoenix','Fire Phoenix','secret','Win 5 battles'],['wolf','Frost Wolf','secret','Win 10 battles'],['titan','Robo Titan','secret','Win 25 battles'],['wizard','Star Wizard','secret','Win a battle one level above your usual level'],['unicorn','Rainbow Unicorn','secret','Win a battle with 80 HP or more left'],
+  ['knight','Brave Knight','secret','Win your first battle'],['fox','Lightning Fox','secret','Win 3 battles in a row'],['comet','Comet Kid','secret','Win an online battle against a real player']];
+const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽',knight:'勇敢骑士',fox:'闪电狐',comet:'彗星小子'};
 const petName=id=>{const p=PETS.find(x=>x[0]===id);return S.lang==='zh'?(PETZH[id]||(p&&p[1])||id):((p&&p[1])||id)};
 const MAXDAY=5,MAXWEEK=10,TSEC=20,MAXQ=18,MINSEC=8;
 const S={kid:store.get('mq_kid',''),prefs:store.get('mq_prefs',{}),music:store.get('mq_music',true),sfx:store.get('mq_sfx',true),qs:[],i:0,score:0,streak:0,phase:'home',results:[],typed:'',histKid:null,histSubj:'all'};
@@ -1018,8 +1019,8 @@ const skillOf=id=>BT_SKILLS[(BT_CHARS[id]||BT_CHARS.dino)[1]];
 const typeOf=id=>BT_TYPES[(BT_CHARS[id]||BT_CHARS.dino)[0]];
 const TIERN=t=>t===1?tr('Starter','初始'):t===2?tr('Regular','普通'):tr('Secret','神秘');
 const HITTXT={steady:['9–11','9–11'],burst:['6–16 (any number equally likely)','6–16（每个数机会一样）'],crit:['9–11, 20% chance of ×2','9–11，20% 机会 ×2 暴击'],tank:['7–9','7–9']};
-const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜'};
-function unlockHint(id){const p=PETS.find(x=>x[0]===id);if(!p)return'';if(p[2])return tr(p[3],SECZH[id]||p[3]);return tr('Get a perfect round, or win 2 battles: each unlocks a random buddy.','拿一次满分，或者每赢 2 场对战，都会随机解锁一个伙伴。')}
+const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜',knight:'赢下第一场对战',fox:'对战连胜 3 场',comet:'在线对战赢一次真人'};
+function unlockHint(id){const p=PETS.find(x=>x[0]===id);if(!p)return'';if(p[2])return tr(p[3],SECZH[id]||p[3]);return tr('Get a perfect round: each one unlocks a random buddy.','每拿一次满分，随机解锁一个伙伴。')}
 function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],skId=cd[1],sk=BT_SKILLS[skId],ty=BT_TYPES[tyId],hp=btSide(id).max,bon=sk.bonus||0;
   const rows=full?`<ul class="cstats"><li><span>${tr('HP','血量')}</span><b>${hp}</b></li><li><span>${tr('Normal hit','普通攻击')}</span><b>${esc(tr(...HITTXT[tyId]))}</b></li>
    <li><span>${tr('Challenge hit','挑战题攻击')}</span><b>18–22${bon?` +${bon}`:''}</b></li><li><span>${tr('Wrong answer','答错')}</span><b>−${BT.WRONG} ${tr('HP to yourself','自己扣血')}</b></li>
@@ -1083,7 +1084,7 @@ function battleAsk(q){const B=S.bt;B.timers.forEach(clearTimeout);B.timers=[];$(
   B.bot=Object.assign(btBotAnswer(B.acc,B.foe,B.foe.chNext),{ch:B.foe.chNext});
   B.timers.push(setTimeout(()=>{if(S.phase==='ask')$('#bFoeDone').textContent=tr('answered!','已作答！')},B.bot.time*1000+4500));drawBHud()}
 const TYPEGLYPH={steady:'⭐',burst:'💥',crit:'⚡',tank:'🪨'};
-const SKFX={stomp:['💥','hit'],patch:['🔧','heal'],dazzle:['✨','debuff'],carrot:['🥕','heal'],scratch:['🐾','hit'],sip:['💧','heal'],
+const SKFX={valor:['🛡️','buff'],thunder:['⚡','debuff'],meteor:['☄️','buff'],stomp:['💥','hit'],patch:['🔧','heal'],dazzle:['✨','debuff'],carrot:['🥕','heal'],scratch:['🐾','hit'],sip:['💧','heal'],
   bamboo:['🎋','heal'],chill:['🌬️','debuff'],powerup:['⚡','buff'],poison:['🧪','debuff'],shield:['🛡️','buff'],care:['💖','heal'],
   soulsteal:['👻','heal'],beam:['🛸','debuff'],fire:['🔥','debuff'],shadow:['🥷','buff'],magma:['🌋','buff'],rebirth:['🔥','heal'],
   frost:['❄️','debuff'],fortress:['🏰','buff'],magic:['🪄','buff'],rainbow:['🌈','heal']};
@@ -1154,15 +1155,15 @@ function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');
   setTimeout(drawBHud,d)}
 function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)return;B.done=true;S.phase='done';stopTimer();stopSpeak();B.timers.forEach(clearTimeout);
-  if(B.net){const N=B.net;clearTimeout(N.goneT);if(forfeit)try{N.chan.send({k:'bye'})}catch(e){}setTimeout(()=>{try{N.chan.leave()}catch(e){}},forfeit?800:2500);$('#nextBtn').disabled=false}
+  if(B.net){const N=B.net;clearTimeout(N.goneT);if(forfeit)try{N.chan.send({k:'bye'})}catch(e){}try{N.chan.leave()}catch(e){}$('#nextBtn').disabled=false}
   const k=kidOf(S.kid),res=forfeit?'lose':B.winner==='a'?'win':B.winner==='draw'?'draw':'lose';
   const before=bStats(k.id),todayWin=battles().some(b=>b.kid===k.id&&b.date===today()&&b.result==='win');
   const pts=B.me.correct+2*B.chOk+(res==='win'?10:0)+(res==='win'&&!todayWin?10:0);
   const rec={id:'b'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:S.sid,lv:S.level,me:B.me.char,foe:B.foe.char,result:res,forfeit:!!forfeit,online:!!B.net,correct:B.me.correct,answered:B.me.answered,hp:B.me.hp,points:pts};
   const all=store.get(BREC_KEY,[]);all.push(rec);store.set(BREC_KEY,all.slice(-2000));
   const after=bStats(k.id),have=owned(k.id),fresh=[];
-  const regPool=PETS.filter(p=>!p[2]&&!have.includes(p[0])).map(p=>p[0]),freshReg=res==='win'&&after.w%2===0&&regPool.length?P(regPool):null;if(freshReg)fresh.push(freshReg);
-  if(res==='win'){if(after.w>=5&&!have.includes('phoenix'))fresh.push('phoenix');if(after.w>=10&&!have.includes('wolf'))fresh.push('wolf');if(after.w>=25&&!have.includes('titan'))fresh.push('titan');
+  const freshReg=null,streak=winStreak(k.id);
+  if(res==='win'){if(!have.includes('knight'))fresh.push('knight');if(streak>=3&&!have.includes('fox'))fresh.push('fox');if(B.net&&!B.oppLeft&&!have.includes('comet'))fresh.push('comet');if(after.w>=5&&!have.includes('phoenix'))fresh.push('phoenix');if(after.w>=10&&!have.includes('wolf'))fresh.push('wolf');if(after.w>=25&&!have.includes('titan'))fresh.push('titan');
     if(S.level>B.def&&!have.includes('wizard'))fresh.push('wizard');if(B.me.hp>=80&&!have.includes('unicorn'))fresh.push('unicorn')}
   if(fresh.length)grantAvatars(k.id,fresh);
   const lossRun=(()=>{let n=0;const bs=battles().filter(b=>b.kid===k.id&&b.sid===S.sid&&b.lv===S.level);for(let i=bs.length-1;i>=0&&bs[i].result==='lose';i--)n++;return n})();
@@ -1185,8 +1186,11 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
   if(res==='win'){sfx('fanfare');confetti(120)}else sfx(res==='draw'?'pop':'bad');
   say(LL(res==='win'?`You win, ${k.name}! Plus ${pts} points.`:res==='draw'?'It is a draw!':`Good fight, ${k.name}. You earned ${pts} points.`,res==='win'?`${k.name}赢了！获得 ${pts} 积分。`:res==='draw'?'平局！':`${k.name}，打得不错！获得 ${pts} 积分。`));
   if(fresh.length)setTimeout(()=>queueReveal(fresh.map(id=>id===freshReg?{id,sec:false,name:petName(id),t:tr(`New buddy unlocked: ${petName(id)}!`,`解锁新伙伴：${petName(id)}！`)}:{id,sec:true,name:petName(id),t:tr(`SECRET buddy unlocked: ${petName(id)}!`,`解锁神秘伙伴：${petName(id)}！`)})),1400)}
-function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[];const reg=PETS.some(p=>!p[2]&&!have.includes(p[0]));
-  if(reg){const n=2-(w%2);out.push(tr(`${n} more win${n>1?'s':''}: a random new buddy`,`再赢 ${n} 场：随机新伙伴`))}
+function winStreak(kid){const bs=battles().filter(b=>b.kid===kid);let n=0;for(let i=bs.length-1;i>=0&&bs[i].result==='win';i--)n++;return n}
+function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStreak(kid);
+  if(!have.includes('knight'))out.push(tr('Win your first battle: secret buddy','赢下第一场对战：神秘伙伴'));
+  if(!have.includes('fox')){const n=3-Math.min(2,st);out.push(tr(`${n} more win${n>1?'s':''} in a row: secret buddy`,`再连胜 ${n} 场：神秘伙伴`))}
+  if(!have.includes('comet'))out.push(tr('Beat a real player online: secret buddy','在线赢一次真人：神秘伙伴'));
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}

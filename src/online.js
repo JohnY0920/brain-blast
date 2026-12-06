@@ -21,11 +21,19 @@ function netChannel(name,meta,h){const onPeers=l=>h.peers&&h.peers(l),onMsg=p=>h
       else if(d.t==='bye'){peers.delete(d.id);emit()}else if(d.t==='m')onMsg(d.p)};
     const iv=setInterval(()=>{hb();emit()},1000);setTimeout(()=>{onState('ok');hb();emit()},50);
     return{send:p=>bc.postMessage({t:'m',p}),track:m=>{meta=m;hb();emit()},leave:()=>{alive=false;clearInterval(iv);bc.postMessage({t:'bye',id:meta.id});bc.close()}}}
-  const ch=netClient.channel(name,{config:{presence:{key:meta.id},broadcast:{self:false}}});let left=false;
+  const ch=netClient.channel(name,{config:{presence:{key:meta.id},broadcast:{self:false}}});let left=false,done=null;
   ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();onPeers(Object.values(st).map(a=>a[0]).filter(Boolean))});
   ch.on('broadcast',{event:'m'},({payload})=>onMsg(payload));
   ch.subscribe(status=>{if(left)return;if(status==='SUBSCRIBED'){ch.track(meta);onState('ok')}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')onState('error');else if(status==='CLOSED')onState('closed')});
-  return{send:p=>ch.send({type:'broadcast',event:'m',payload:p}),track:m=>{meta=m;ch.track(m)},leave:()=>{left=true;try{ch.untrack();netClient.removeChannel(ch)}catch(e){}}}}
+  const w={send:p=>{if(!left)ch.send({type:'broadcast',event:'m',payload:p})},track:m=>{meta=m;if(!left)ch.track(m)},
+    leave:()=>{if(done)return done;left=true;if(netOpen.get(name)===w)netOpen.delete(name);
+      done=(async()=>{try{await ch.untrack()}catch(e){}try{await netClient.removeChannel(ch)}catch(e){}})();return done}};
+  netOpen.set(name,w);return w}
+/* supabase-js hands back the existing channel object when a topic is still registered, so a channel must be fully
+   removed before the same topic (the lobby) is joined again; otherwise a late leave() kills the new subscription. */
+const netOpen=new Map();
+async function netFresh(name){if(netLocal)return;const old=netOpen.get(name);if(old)await old.leave();
+  for(const c of netClient.getChannels())if(c.topic==='realtime:'+name){try{await netClient.removeChannel(c)}catch(e){}}}
 
 /* Find an opponent.
    mode 'random': everyone waiting in the lobby is paired in order of arrival.
@@ -42,17 +50,17 @@ function netFind(mode,me,cb,code){let done=false,lobby=null,room=null,waitT=null
           cb.matched({room:rm,host:pair.host,opp:o,h:hh,chan:{send:p=>lob.send({...p,room:rm}),leave:()=>lob.leave()}})}return}
       const inv=list.find(p=>p.id!==id&&p.want==='pair'&&typeof p.room==='string'&&p.room.split('-').slice(2).includes(id));
       if(inv){pair={opp:inv,host:inv.room.startsWith('bb-r-'+id+'-'),room:inv.room};cb.status('joining');lobby.track({...me,want:'pair',room:pair.room});
-        waitT=setTimeout(()=>{if(done||!pair)return;pair=null;cb.status('searching');lobby.track({...me,want:'random',t:Date.now()})},10000);return}
+        waitT=setTimeout(()=>{if(done||!pair)return;pair=null;cb.status('searching');(me.t=Date.now(),lobby.track({...me,want:'random'}))},10000);return}
       const w=list.filter(p=>p.want==='random').sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1)),i=w.findIndex(p=>p.id===id);if(i<0)return;
-      const o=w[i^1];if(!o)return;const host=i%2===0,hs=host?me:o,g=host?o:me;pair={opp:o,host,room:`bb-r-${hs.id}-${g.id}`};cb.status('joining');
+      const o=w[i^1];if(!o)return;const host=i%2===0,hs=host?me:o,g=host?o:me;pair={opp:o,host,room:`bb-r-${hs.id}-${g.id}-${hs.t}`};cb.status('joining');
       lobby.track({...me,want:'pair',room:pair.room});
-      waitT=setTimeout(()=>{if(done||!pair)return;pair=null;cb.status('searching');lobby.track({...me,want:'random',t:Date.now()})},10000)};
-    lobby=netChannel(NET_CFG.lobby,{...me,want:'random'},h)};
-  netReady().then(()=>{if(done)return;
+      waitT=setTimeout(()=>{if(done||!pair)return;pair=null;cb.status('searching');(me.t=Date.now(),lobby.track({...me,want:'random'}))},10000)};
+    netFresh(NET_CFG.lobby).then(()=>{if(!done)lobby=netChannel(NET_CFG.lobby,{...me,want:'random'},h)})};
+  netReady().then(async()=>{if(done)return;
     if(mode==='random'){cb.status('searching');joinLobby();return}
     const c=mode==='host'?String(1000+Math.floor(Math.random()*9000)):String(code||'').trim();if(!/^\d{4}$/.test(c)){cb.fail('code');return}
     if(mode==='host')cb.code(c);cb.status(mode==='host'?'waitingFriend':'joining');
-    const name='bb-code-'+c,h={};h.peers=list=>{if(done)return;const ps=list.slice().sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
+    const name='bb-code-'+c,h={};await netFresh(name);if(done)return;h.peers=list=>{if(done)return;const ps=list.slice().sort((a,b)=>a.t-b.t||(a.id<b.id?-1:1));
         if(ps.length>2&&ps.findIndex(p=>p.id===id)>1){stop();cb.fail('full');return}
         if(ps.length>=2){const i=ps.findIndex(p=>p.id===id);if(i>1)return;done=true;clearTimeout(waitT);const r=room;room=null;cb.matched({room:name+'-'+ps[0].id,host:i===0,opp:ps[i===0?1:0],chan:r,h})}};
     h.state=st=>{if(st==='error')cb.fail('net')};room=netChannel(name,me,h);
