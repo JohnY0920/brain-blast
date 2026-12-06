@@ -29,9 +29,12 @@ async def main():
                 rounds+=1;await pg.wait_for_timeout(150)
             await pg.wait_for_timeout(1500)
             print('game',game,'rounds',rounds,'result:',(await pg.text_content('#bRes h2')),'| stats',(await pg.inner_text('#bRes ul')).replace('\n',' '))
+            # a win can unlock a buddy; close every unlock card (they can queue) before going on
+            await pg.wait_for_timeout(1200)
+            for _ in range(4):
+                if await pg.is_visible('#reveal'): await pg.click('#rvOk');await pg.wait_for_timeout(500)
             if game==0:
                 await pg.screenshot(path='tests/out_battle_result.png')
-                if await pg.is_visible('#reveal'): await pg.click('#rvOk')
                 await pg.click('[data-again]');await pg.wait_for_timeout(300);await pg.click('#bsGo')
         # forfeit
         await pg.click('[data-again]');await pg.wait_for_timeout(300);await pg.click('#bsGo');await pg.wait_for_timeout(600)

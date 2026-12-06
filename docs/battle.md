@@ -59,6 +59,9 @@ Skills fire on a correct challenge answer. Starters are weak, regular characters
 | Robo Titan 机甲泰坦 | Secret | Tank (140 HP) | Fortress: challenge hit +10, block next hit |
 | Star Wizard 星空法师 | Secret | Burst | Wild Magic: random: double next hit, heal 30, freeze, or poison 6 x3 |
 | Rainbow Unicorn 彩虹独角兽 | Secret | Steady | Rainbow Shine: heal 24, remove bad effects, block next hit |
+| Brave Knight 勇敢骑士 | Secret (medium skill) | Steady | Valor: challenge hit +4, block next hit |
+| Lightning Fox 闪电狐 | Secret | Critical | Thunder Dash: challenge hit +8, foe has 10 s for 2 rounds |
+| Comet Kid 彗星小子 | Secret | Burst | Meteor Boost: next hit double, heal 10 |
 
 Stacking: the same effect does not stack; it keeps the stronger value and the longer duration.
 
@@ -66,17 +69,17 @@ Stacking: the same effect does not stack; it keeps the stronger value and the lo
 
 `node` simulation, 3,000 battles per pairing vs the three starters, both sides 75% accurate (re-run after any change):
 
-- Starters 48-50% win rate, regular 47-58%, secret 59-73%.
+- Starters 48-50% win rate, regular 47-58%, secret 59-73%. Brave Knight about 55% (a first-win reward, so medium strength); Lightning Fox about 65%; Comet Kid about 63%.
 - Accuracy matters more than the character: an 80%-accurate player beats a 70%-accurate one about 68% of the time.
 - Average battle: about 9.5 rounds (2-3 minutes).
 
 ## Starting characters
 
-When a player is added they pick boy or girl and get one starter at random: boy → Dino / Robot / Leo, girl → Bunny / Kitty / Mia (grown-ups: Dad / Mom). Other regular characters unlock at random: one for each perfect round, and one for every 2 battle wins (2nd, 4th, 6th win...). The battle setup and result screens list the next battle rewards.
+When a player is added they pick boy or girl and get one starter at random: boy → Dino / Robot / Leo, girl → Bunny / Kitty / Mia (grown-ups: Dad / Mom). Other regular characters unlock at random, one for each perfect round. Battle wins do not hand out random characters; each battle character has its own goal (table below). The battle setup and result screens list the next battle goals.
 
-## Secret characters (10)
+## Secret characters (13)
 
-Shown as "???" (dark silhouette). Tapping one shows its stats, skill and how to unlock it. Existing five unlock from practice rounds; five new ones unlock from battles:
+Shown as "???" (dark silhouette). Tapping one shows its stats, skill and how to unlock it. Five unlock from practice rounds; eight unlock from battles:
 
 | Secret | How to unlock |
 |---|---|
@@ -90,6 +93,9 @@ Shown as "???" (dark silhouette). Tapping one shows its stats, skill and how to 
 | Robo Titan | win 25 battles |
 | Star Wizard | win a battle one level above your usual level |
 | Rainbow Unicorn | win a battle with 80 HP or more left |
+| Brave Knight | win your first battle |
+| Lightning Fox | win 3 battles in a row (a loss or draw resets the run) |
+| Comet Kid | win an online battle against a real player (not by the other player leaving) |
 
 ## Computer opponent
 
