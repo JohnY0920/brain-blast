@@ -120,6 +120,10 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .netjoin input::placeholder{letter-spacing:0;font:600 16px Fredoka,'Noto Sans SC'}
 .netcode{font:800 54px Fredoka;letter-spacing:.25em;text-align:center;color:light-dark(#1971c2,#74c0fc);margin:4px 0}.netmsg{text-align:center;font-size:15px}#netSheet.fail .netspin{display:none}
 .netspin{width:36px;height:36px;margin:6px auto 12px;border:4px solid var(--line);border-top-color:#1c7ed6;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.acct{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:0 0 12px;text-align:start}.acct b{font-size:15px}.acct .hint{margin:4px 0 8px;font-size:13px}
+.acctrow{display:grid;grid-template-columns:1fr auto;gap:8px}.acctrow input{min-width:0;width:100%;font:600 16px Fredoka,'Noto Sans SC';border-radius:12px;border:2px solid var(--line);padding:8px 10px;background:var(--card);color:var(--ink)}
+.acctrow button{width:auto!important;margin:0;padding-inline:18px;font-size:16px}.acctbtns{display:flex;gap:8px;flex-wrap:wrap}.acctmsg:empty{display:none}
+.cloudhint[hidden]{display:none}.cloudhint{display:block;width:100%;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1.5px dashed light-dark(#e8590c,#ffa94d);background:light-dark(#fff4e6,#3a2a1a);color:light-dark(#9a3b00,#ffd8a8);font:600 13.5px Fredoka,'Noto Sans SC';text-align:start;cursor:pointer}
 .bproj{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}.bproj.bbig{font-size:52px;filter:drop-shadow(0 0 14px #ffd43b)}
 .bspark{position:fixed;z-index:89;pointer-events:none;font-size:18px;animation:sparkOut .7s ease-out forwards}
 @keyframes sparkOut{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
@@ -363,6 +367,7 @@ td.n{text-align:right;white-space:nowrap}
  <section class="view on card" id="vHome">
   <h2 class="lbl" data-zh="谁来玩？">Who is playing?</h2>
   <div class="kids" id="kids"></div>
+  <button class="cloudhint" id="cloudHint" hidden></button>
   <p class="hint first" id="firstRun" data-zh="欢迎！先添加一个玩家：名字和年级就够了。不用注册，进度保存在这台设备上。">Welcome! Add a player to start: just a name and a grade. No sign-up, and progress is saved on this device.</p>
   <div id="homeMain">
   <div class="pets"><span id="petLbl"></span> <button class="chip" id="petHelp" data-zh="ⓘ 我的技能">ⓘ My skill</button><div class="chips" id="pets"></div></div>
@@ -450,6 +455,7 @@ td.n{text-align:right;white-space:nowrap}
 <div class="rv" id="reveal" hidden><div class="rv-card" id="rvCard"><div class="rv-rays"></div><div class="rv-stage" id="rvStage"></div><h2 id="rvTitle"></h2><p id="rvName"></p><button class="big" id="rvOk" data-zh="太棒了！">Awesome!</button></div></div>
 <div class="rv" id="setSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="setTitle">
  <h2 id="setTitle" data-zh="设置">Settings</h2>
+ <div class="acct" id="acct"></div>
  <label class="srow"><span data-zh="背景音乐">Music</span><input type="range" id="volM" min="0" max="100" step="5"><b id="volMv"></b></label>
  <label class="srow"><span data-zh="音效">Sound effects</span><input type="range" id="volS" min="0" max="100" step="5"><b id="volSv"></b></label>
  <div class="srow"><span data-zh="朗读速度">Voice speed</span><div class="chips" id="rateChips"></div></div>
@@ -477,6 +483,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="content_zh.js"></script>
 <script src="music.js"></script>
 <script src="online.js"></script>
+<script src="sync.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -509,7 +516,7 @@ const SUBJ=[
 const subjOf=id=>SUBJ.find(s=>s.id===id)||SUBJ[0];
 const DEF={};
 const typeName=id=>S.lang==='zh'&&TYPEZH[id]?TYPEZH[id]:(TYPES.find(t=>t.id===id)||{name:String(id)}).name;
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(window.bbSyncDirty)window.bbSyncDirty(k)}};
 /*OWL*/
 $('#owlHead').innerHTML=OWL;$('#owlDone').innerHTML=OWL;$('#hostMini').innerHTML=OWL;
 const PETS=[['dad','Dad'],['mom','Mom'],['max','Max'],['mia','Mia'],['leo','Leo'],['zoe','Zoe'],['dino','Dino'],['bunny','Bunny'],['cat','Kitty'],['panda','Panda'],['robot','Robot'],['penguin','Penguin'],
@@ -662,7 +669,7 @@ function allRows(){const m=new Map();for(const r of[...local,...remote]){const c
 function rowsOf(snap){const arr=Array.isArray(snap)?snap:(snap&&(snap.docs||snap.items||snap.rows))||[];return arr.map(d=>d&&typeof d.data==='function'?d.data():(d&&d.data&&typeof d.data==='object'?d.data:d))}
 function cleanPay(r){if(!r||!KIDS.some(k=>k.id===r.kid))return null;const a=Number(r.amount),ts=Number(r.ts);if(!(a>0&&a<=1000)||!isFinite(ts))return null;return{id:String(r.id),kid:r.kid,amount:a,ts}}
 const payouts=()=>(remotePay||localPay).map(cleanPay).filter(Boolean).sort((a,b)=>a.ts-b.ts);
-const settings=()=>{const s=remoteSet||localSet||{};return{payEvery:Number(s.payEvery)===10?10:5,reward:(s.reward&&typeof s.reward==='object')?s.reward:{},bonusTs:(s.bonusTs&&typeof s.bonusTs==='object')?s.bonusTs:{},avatars:(s.avatars&&typeof s.avatars==='object')?s.avatars:{},rewardsOn:s.rewardsOn===true,guests:(Array.isArray(s.guests)?s.guests:[]).filter(g=>g&&/^g_[a-z0-9]{3,16}$/.test(g.id)&&typeof g.name==='string'&&g.name.trim()).slice(0,8).map(g=>({id:g.id,name:g.name.trim().slice(0,12),school:Math.min(8,Math.max(1,Math.round(Number(g.school))||1)),adult:g.adult===true,pet:GPETS.includes(g.pet)?g.pet:'cat',color:GCOL.includes(g.color)?g.color:GCOL[0]}))}};
+const settings=()=>{const s=remoteSet||localSet||{};return{payEvery:Number(s.payEvery)===10?10:5,reward:(s.reward&&typeof s.reward==='object')?s.reward:{},bonusTs:(s.bonusTs&&typeof s.bonusTs==='object')?s.bonusTs:{},avatars:(s.avatars&&typeof s.avatars==='object')?s.avatars:{},rewardsOn:s.rewardsOn===true,removed:(Array.isArray(s.removed)?s.removed:[]).filter(x=>typeof x==='string').slice(-50),guests:(Array.isArray(s.guests)?s.guests:[]).filter(g=>g&&/^g_[a-z0-9]{3,16}$/.test(g.id)&&!(Array.isArray(s.removed)&&s.removed.includes(g.id))&&typeof g.name==='string'&&g.name.trim()).slice(0,8).map(g=>({id:g.id,name:g.name.trim().slice(0,12),school:Math.min(8,Math.max(1,Math.round(Number(g.school))||1)),adult:g.adult===true,pet:GPETS.includes(g.pet)?g.pet:'cat',color:GCOL.includes(g.color)?g.color:GCOL[0]}))}};
 function saveSettings(ch){const s=Object.assign(settings(),ch);localSet=s;store.set('mq_settings',s);if(remoteSet)remoteSet=s;dbSet('settings/main',{id:'main',...s})}
 const payEvery=()=>settings().payEvery;
 const rewardFrom=(kid,subj)=>{if(subjOf(subj).noReward)return 99;if(isAdult(kid))return rangeOf(kid,subj)[0];const v=Number(((settings().reward||{})[kid]||{})[subj]),sb=subjOf(subj);return v>=sb.lv[0]&&v<=sb.lv[1]?v:DEF[kid][subj][1]};
@@ -680,6 +687,33 @@ use('db').then(d=>{db=d;if(!d)return;dbState='Connecting to saved scores...';
   try{db.collection('rounds').onSnapshot(snap=>{clearTimeout(t);remote=rowsOf(snap);dbState='Scores are saved to your Claude account and sync across devices.';
     const ids=new Set(remote.map(r=>r&&r.id));for(const r of local)if(!ids.has(r.id))dbSet('rounds/'+r.id,r);refresh()},()=>{clearTimeout(t);dbState='Saved scores are unavailable right now; showing this device.';refresh()})}catch(e){clearTimeout(t)}});
 const DBZH={'Progress is saved on this device. Sign-in to sync across devices is coming soon.':'进度保存在这台设备上。登录同步功能即将推出。','Saving scores on this device only.':'成绩只保存在这台设备上。','Connecting to saved scores...':'正在连接已保存的成绩…','Could not reach saved scores; showing scores from this device.':'连不上已保存的成绩，先显示这台设备上的。','Scores are saved to your Claude account and sync across devices.':'成绩保存在你的 Claude 账号里，多台设备同步。','Saved scores are unavailable right now; showing this device.':'已保存的成绩暂时不可用，先显示这台设备上的。'};
+/* ---------- cloud save (sync.js) ---------- */
+window.bbReloadData=()=>{local=store.get('mq_rounds',[]);localSet=store.get('mq_settings',{});S.prefs=store.get('mq_prefs',{});S.kid=store.get('mq_kid',S.kid)||S.kid;
+  syncGuests();if(!KIDS.some(k=>k.id===S.kid))S.kid=(KIDS[0]||{}).id||'';if(S.phase==='home'||!S.phase)refresh()};
+let ACCT={user:null,busy:false,last:0,err:''},acctStep='email',acctEmail='',acctMsg='';
+const maskEmail=e=>{const [a,b]=String(e||'').split('@');return b?a.slice(0,2)+'***@'+b:String(e||'')};
+function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
+  if(u){const t=ACCT.last?new Date(ACCT.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+    el.innerHTML=`<b>☁ ${tr('Cloud save is on','云端保存已开启')}</b><p class="hint">${tr('Signed in as','已登录：')} ${esc(maskEmail(u.email))}<br>${ACCT.busy?tr('Saving...','保存中…'):ACCT.err?'⚠ '+tr('Could not save just now; will try again.','刚才没保存成功，稍后会自动重试。'):t?tr(`Last saved ${t}`,`上次保存 ${t}`):''}</p>
+      <div class="acctbtns"><button class="chip" id="acctSync">${tr('Save now','立即保存')}</button><button class="chip" id="acctOut">${tr('Sign out','退出登录')}</button></div>`;}
+  else if(acctStep==='code'){el.innerHTML=`<b>☁ ${tr('Enter the code','输入验证码')}</b><p class="hint">${tr(`We emailed a 6-digit code to ${esc(acctEmail)}. Check spam if you do not see it.`,`验证码已发到 ${esc(acctEmail)}。没看到的话，请看看垃圾邮件。`)}</p>
+      <div class="acctrow"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" aria-label="${tr('Code','验证码')}"><button class="big" id="acctVerify">${tr('Sign in','登录')}</button></div>
+      <p class="hint acctmsg">${esc(acctMsg)}</p><button class="chip" id="acctBack">${tr('Use a different email','换一个邮箱')}</button>`}
+  else{el.innerHTML=`<b>☁ ${tr('Save progress to the cloud','云端保存进度')}</b><p class="hint">${tr('Right now progress is kept only in this browser. A parent can sign in with an email code (no password) so progress, players and unlocked buddies are kept safe and show up on every device.','现在进度只保存在这个浏览器里。家长用邮箱验证码登录（不用密码）后，进度、玩家和解锁的伙伴都会保存在云端，在任何设备上都能接着玩。')}</p>
+      <div class="acctrow"><input id="acctEmail" type="email" inputmode="email" autocomplete="email" placeholder="${tr('Parent email','家长邮箱')}" aria-label="${tr('Parent email','家长邮箱')}" value="${esc(acctEmail)}"><button class="big" id="acctSend">${tr('Send code','发送验证码')}</button></div>
+      <p class="hint acctmsg">${esc(acctMsg)}</p>`}}
+window.bbSyncUI=st=>{ACCT=st;renderAcct();renderCloudHint()};
+function renderCloudHint(){const h=$('#cloudHint');if(!h)return;h.hidden=!!ACCT.user||!KIDS.length;h.textContent=tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
+$('#cloudHint').addEventListener('click',()=>{A();renderSet();$('#setSheet').hidden=false;sfx('pop');setTimeout(()=>{const i=$('#acctEmail');i&&i.focus()},200)});
+$('#acct').addEventListener('click',async e=>{const id=e.target.id;
+  if(id==='acctSend'){const em=$('#acctEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){acctMsg=tr('Please enter a valid email.','请输入正确的邮箱。');renderAcct();return}
+    acctEmail=em;acctMsg=tr('Sending...','发送中…');renderAcct();try{await syncSendCode(em);acctStep='code';acctMsg=''}catch(er){acctMsg=tr('Could not send the code: ','验证码发送失败：')+String(er&&er.message||er).slice(0,120)}renderAcct();const c=$('#acctCode');c&&c.focus()}
+  else if(id==='acctVerify'){const code=$('#acctCode').value.trim();if(!/^\d{6}$/.test(code)){acctMsg=tr('The code has 6 digits.','验证码是 6 位数字。');renderAcct();return}
+    acctMsg=tr('Signing in...','登录中…');renderAcct();try{await syncVerify(acctEmail,code);acctStep='email';acctMsg='';sfx('unlock')}catch(er){acctMsg=tr('That code did not work. Check it, or send a new one.','验证码不对，请检查一下，或者重新发送。');sfx('bad')}renderAcct()}
+  else if(id==='acctBack'){acctStep='email';acctMsg='';renderAcct()}
+  else if(id==='acctSync'){syncNow()}
+  else if(id==='acctOut'){try{await syncSignOut()}catch(er){}acctStep='email';renderAcct();renderCloudHint()}});
+$('#acct').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acctEmail')$('#acctSend').click();if(e.target.id==='acctCode')$('#acctVerify').click()});
 function refresh(){syncGuests();if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()}
 /* ---------- bonus quest display ---------- */
 const STAR_SVG=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="${on?'#ffcf3a':'#fff'}" stroke="${on?'#e0a800':'#e2c66d'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
@@ -694,7 +728,7 @@ $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){sfx('unl
 /* ---------- home ---------- */
 function renderBPill(){const el=$('#bPill');if(!el||!KIDS.length)return;const st=bStats(S.kid);el.hidden=false;
   el.innerHTML=st.n?`<span>\u2b50 ${st.pts} ${tr('points','积分')}</span><span>\u2694 ${tr(`${st.w} won \u00b7 ${st.l} lost`,`赢 ${st.w} \u00b7 输 ${st.l}`)}</span>${st.tier?`<span>\ud83c\udfc6 ${esc(st.tier)}</span>`:''}${st.next?`<span>${tr(`${st.next-st.w} more win${st.next-st.w>1?'s':''} to the next trophy`,`再赢 ${st.next-st.w} 场得下一个奖杯`)}</span>`:''}`:`<span>\u2694 ${tr('Battle the computer to earn points and trophies!','和电脑对战，赢积分和奖杯！')}</span>`}
-function renderHome(){setTimeout(renderBPill,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
+function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
   if(none){$('#kids').innerHTML=`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`;return}
   if(!KIDS.some(x=>x.id===S.kid))S.kid=KIDS[0].id;const k=kidOf(S.kid),sid=subjNow(),sb=subjOf(sid),lv=lvNow(k.id,sid),rf=rewardFrom(k.id,sid);
   $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div>${true?`<span class="gdel" role="button" data-del="${x.id}" aria-label="${tr('Remove player','删除玩家')}">\u00d7</span>`:''}</button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
@@ -719,7 +753,7 @@ function renderHome(){setTimeout(renderBPill,0);const none=!KIDS.length;$('#firs
 let delArm=null;
 $('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();sfx('click');
     if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent=tr('Remove?','删除？');clearTimeout(delArm);delArm=setTimeout(()=>renderHome(),4000);return}
-    clearTimeout(delArm);const id=d.dataset.del;saveSettings({guests:settings().guests.filter(g=>g.id!==id)});syncGuests();if(S.kid===id||!KIDS.some(k=>k.id===S.kid)){S.kid=(KIDS[0]||{}).id||'';store.set('mq_kid',S.kid)}renderHome();setTheme(homeTheme());return}
+    clearTimeout(delArm);const id=d.dataset.del;saveSettings({guests:settings().guests.filter(g=>g.id!==id),removed:[...settings().removed,id]});syncGuests();if(S.kid===id||!KIDS.some(k=>k.id===S.kid)){S.kid=(KIDS[0]||{}).id||'';store.set('mq_kid',S.kid)}renderHome();setTheme(homeTheme());return}
   if(e.target.closest('#addGuest')){A();sfx('pop');openGuest();return}
   const b=e.target.closest('[data-kid]');if(!b)return;A();sfx('pop');S.kid=b.dataset.kid;store.set('mq_kid',S.kid);renderHome();setTheme(homeTheme())});
 $('#pets').addEventListener('click',e=>{const inf=e.target.closest('[data-info]');if(inf){A();showChar(inf.dataset.info,true);return}
@@ -1237,7 +1271,7 @@ $('#gName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 const RATES=[[.8,'Slow','慢'],[1,'Normal','正常'],[1.2,'Fast','快']];
 function applyLang(){if(typeof QLANG!=='undefined')QLANG=S.lang;applyMute();document.documentElement.lang=S.lang==='zh'?'zh-CN':'en';
   document.querySelectorAll('[data-zh]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.textContent;e.textContent=S.lang==='zh'?e.dataset.zh:e.dataset.en})}
-function renderSet(){$('#volM').value=Math.round(S.vol.m*100);$('#volS').value=Math.round(S.vol.s*100);
+function renderSet(){renderAcct();$('#volM').value=Math.round(S.vol.m*100);$('#volS').value=Math.round(S.vol.s*100);
   $('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关');
   $('#rateChips').innerHTML=RATES.map(([v,en,zh])=>`<button class="chip" data-rate="${v}" aria-pressed="${S.rate===v}">${tr(en,zh)}</button>`).join('');
   $('#langChips').innerHTML=[['en','English'],['zh','中文']].map(([v,n])=>`<button class="chip" data-lang="${v}" aria-pressed="${S.lang===v}">${n}</button>`).join('')}

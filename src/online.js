@@ -8,7 +8,7 @@ const netLocal=/[?&]bbnet=local\b/.test(location.search);
 let netClient=null;
 function netLoadLib(){return new Promise((ok,bad)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='/vendor/supabase.js';s.onload=ok;s.onerror=()=>bad(new Error('load'));document.head.appendChild(s)})}
 async function netReady(){if(netLocal)return true;await netLoadLib();
-  if(!netClient)netClient=window.supabase.createClient(NET_CFG.url,NET_CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:20}}});return true}
+  if(!netClient)netClient=await sbGet();return true}
 const netId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 
 /* A channel with presence (who is here) and messages. h.peers(list of presence metas, mine included), h.msg(payload),
