@@ -696,8 +696,8 @@ function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
   if(u){const t=ACCT.last?new Date(ACCT.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
     el.innerHTML=`<b>☁ ${tr('Cloud save is on','云端保存已开启')}</b><p class="hint">${tr('Signed in as','已登录：')} ${esc(maskEmail(u.email))}<br>${ACCT.busy?tr('Saving...','保存中…'):ACCT.err?'⚠ '+tr('Could not save just now; will try again.','刚才没保存成功，稍后会自动重试。'):t?tr(`Last saved ${t}`,`上次保存 ${t}`):''}</p>
       <div class="acctbtns"><button class="chip" id="acctSync">${tr('Save now','立即保存')}</button><button class="chip" id="acctOut">${tr('Sign out','退出登录')}</button></div>`;}
-  else if(acctStep==='code'){el.innerHTML=`<b>☁ ${tr('Enter the code','输入验证码')}</b><p class="hint">${tr(`We emailed a 6-digit code to ${esc(acctEmail)}. Check spam if you do not see it.`,`验证码已发到 ${esc(acctEmail)}。没看到的话，请看看垃圾邮件。`)}</p>
-      <div class="acctrow"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" aria-label="${tr('Code','验证码')}"><button class="big" id="acctVerify">${tr('Sign in','登录')}</button></div>
+  else if(acctStep==='code'){el.innerHTML=`<b>☁ ${tr('Enter the code','输入验证码')}</b><p class="hint">${tr(`We emailed a code to ${esc(acctEmail)}. Check spam if you do not see it.`,`验证码已发到 ${esc(acctEmail)}。没看到的话，请看看垃圾邮件。`)}</p>
+      <div class="acctrow"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678" aria-label="${tr('Code','验证码')}"><button class="big" id="acctVerify">${tr('Sign in','登录')}</button></div>
       <p class="hint acctmsg">${esc(acctMsg)}</p><button class="chip" id="acctBack">${tr('Use a different email','换一个邮箱')}</button>`}
   else{el.innerHTML=`<b>☁ ${tr('Save progress to the cloud','云端保存进度')}</b><p class="hint">${tr('Right now progress is kept only in this browser. A parent can sign in with an email code (no password) so progress, players and unlocked buddies are kept safe and show up on every device.','现在进度只保存在这个浏览器里。家长用邮箱验证码登录（不用密码）后，进度、玩家和解锁的伙伴都会保存在云端，在任何设备上都能接着玩。')}</p>
       <div class="acctrow"><input id="acctEmail" type="email" inputmode="email" autocomplete="email" placeholder="${tr('Parent email','家长邮箱')}" aria-label="${tr('Parent email','家长邮箱')}" value="${esc(acctEmail)}"><button class="big" id="acctSend">${tr('Send code','发送验证码')}</button></div>
@@ -708,7 +708,7 @@ $('#cloudHint').addEventListener('click',()=>{A();renderSet();$('#setSheet').hid
 $('#acct').addEventListener('click',async e=>{const id=e.target.id;
   if(id==='acctSend'){const em=$('#acctEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){acctMsg=tr('Please enter a valid email.','请输入正确的邮箱。');renderAcct();return}
     acctEmail=em;acctMsg=tr('Sending...','发送中…');renderAcct();try{await syncSendCode(em);acctStep='code';acctMsg=''}catch(er){acctMsg=tr('Could not send the code: ','验证码发送失败：')+String(er&&er.message||er).slice(0,120)}renderAcct();const c=$('#acctCode');c&&c.focus()}
-  else if(id==='acctVerify'){const code=$('#acctCode').value.trim();if(!/^\d{6}$/.test(code)){acctMsg=tr('The code has 6 digits.','验证码是 6 位数字。');renderAcct();return}
+  else if(id==='acctVerify'){const code=$('#acctCode').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(code)){acctMsg=tr('Enter the number code from the email.','请输入邮件里的数字验证码。');renderAcct();return}
     acctMsg=tr('Signing in...','登录中…');renderAcct();try{await syncVerify(acctEmail,code);acctStep='email';acctMsg='';sfx('unlock')}catch(er){acctMsg=tr('That code did not work. Check it, or send a new one.','验证码不对，请检查一下，或者重新发送。');sfx('bad')}renderAcct()}
   else if(id==='acctBack'){acctStep='email';acctMsg='';renderAcct()}
   else if(id==='acctSync'){syncNow()}
