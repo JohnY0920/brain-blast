@@ -6,16 +6,20 @@ Keep the tables here in sync with the numbers in `DG` and `DG_TIERS`.
 
 ## Dungeons
 
-Every visible subject has three dungeons, one per difficulty (11 subjects, 33 dungeons). Bosses use 3 art templates (slime, golem, dragon) in the subject's colour; names are in `DG_BOSSES`.
+Every visible subject has five dungeons, one per difficulty (11 subjects, 55 dungeons). Bosses use 3 art templates (slime, golem, dragon) in the subject's colour; names are in `DG_BOSSES`.
 
-| Difficulty | Boss HP | Boss hit | Special move | Special moves, in order |
-|---|---|---|---|---|
-| 1 Easy | 70 × team size | 9 | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
-| 2 Hard | 68 × team size | 10 | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
-| 3 Expert | 72 × team size | 11 | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; plus Twin Strike (teams of 3+) and Enraged below 30% HP |
+| Difficulty | Questions | Boss HP | Boss hit | Fury | Special move | Special moves, in order |
+|---|---|---|---|---|---|---|
+| 1 Easy | ★ | 66 × team size | 8 | up to +30% | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
+| 2 Hard | ★ + 1 | 70 × team size | 9 | up to +40% | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
+| 3 Expert | ★ + 2 | 74 × team size | 10 | up to +50% | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; Twin Strike (teams of 3+) |
+| 4 Master | ★ + 2 | 80 × team size | 11 | up to +60% | every 2 rounds | 9-move cycle with two Ground Smashes; Twin Strike |
+| 5 Legend | ★ + 3 | 84 × team size | 12 | up to +70% | every 2 rounds | 9-move cycle, Ground Smash first; Twin Strike |
 
-- Hard opens after you clear Easy in that subject, Expert after Hard.
-- Question level: each player answers their own questions. Easy uses the player's ★ level for the subject (the same default as battles), Hard uses ★ + 1, Expert ★ + 2 (never above the subject's top level for that player). Challenge questions are one level higher.
+**Fury**: the boss hits harder as it loses HP: hit × (1 + fury × share of HP lost). The HUD shows its current hit (⚔), and it shouts when it passes 50% and 75% lost. Master and Legend bosses are darker versions of the Expert boss ("Shadow …", "Legendary …").
+
+- Each difficulty opens after you clear the one before it in that subject.
+- Question level: each player answers their own questions. the Questions column is relative to the player's ★ level for the subject (the same default as battles), never above the subject's top level for that player. Challenge questions are one level higher.
 - Every question has a time limit (15 seconds, 10 after Hurry Up). In dungeons and battles the clock starts as soon as the question is on screen; questions you have to listen to (spelling, ear training) start it after the sound plays.
 - A run counts as a clear only if the team beats the boss and the player got at least half of their own answers right (stored as `carried` otherwise), so a child cannot just let the computer teammates win.
 
@@ -46,8 +50,7 @@ The HUD always shows the boss's next special move and how many rounds away it is
 | Regenerate | Normal hit; the boss heals 10% of its HP |
 | Hurry Up | Normal hit; next round everyone gets only 10 seconds |
 | Silence | Normal hit; next round no skills can fire |
-| Twin Strike (Expert, teams of 3+) | Normal hits land on 2 different members |
-| Enraged (Expert) | Below 30% HP the boss hits 50% harder for the rest of the fight |
+| Twin Strike (Expert and up, teams of 3+) | Normal hits land on 2 different members |
 
 ## Skills in a dungeon
 
@@ -108,19 +111,17 @@ Room code only (no random matching), 2 to 5 players. Code in `src/app.html` ("on
 
 Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; then a friend closes their tab and the computer takes over).
 
-## Balance (simulated, teams of regular buddies, 3,000 runs each)
+## Balance (simulated, teams of regular buddies, 1,500 runs each)
 
-Win rate (average rounds) by accuracy, team size and difficulty. Difficulty also raises the question level, so real accuracy drops at Hard and Expert. Expert is meant to need about 80% accuracy.
+Win rate by accuracy, team size and difficulty. Difficulty also raises the question level, so real accuracy drops as difficulty goes up. Roughly: Expert needs about 80% accuracy, Master about 85 to 90%, Legend 90% and a full team.
 
-| Accuracy | Team | Easy | Hard | Expert |
-|---|---|---|---|---|
-| 60% | 3 | 86% | 21% | 3% |
-| 70% | 2 | 94% | 47% | 35% |
-| 70% | 3 | 99% | 68% | 25% |
-| 70% | 5 | 100% | 92% | 87% |
-| 80% | 2 | 100% | 84% | 74% |
-| 80% | 3 | 100% | 97% | 70% |
-| 80% | 5 | 100% | 100% | 100% |
+| Accuracy | Team | Easy | Hard | Expert | Master | Legend |
+|---|---|---|---|---|---|---|
+| 70% | 3 | 99% | 61% | 30% | 6% | 2% |
+| 80% | 3 | 100% | 95% | 75% | 37% | 12% |
+| 80% | 5 | 100% | 100% | 100% | 97% | 90% |
+| 90% | 3 | 100% | 100% | 99% | 88% | 60% |
+| 90% | 5 | 100% | 100% | 100% | 100% | 100% |
 
 ## Saved data
 
