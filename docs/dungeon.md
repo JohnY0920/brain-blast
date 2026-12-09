@@ -6,16 +6,17 @@ Keep the tables here in sync with the numbers in `DG` and `DG_TIERS`.
 
 ## Dungeons
 
-Three subjects for now: Math, Spelling, Geography & flags. Each has three dungeons, one per difficulty.
+Every visible subject has three dungeons, one per difficulty (11 subjects, 33 dungeons). Bosses use 3 art templates (slime, golem, dragon) in the subject's colour; names are in `DG_BOSSES`.
 
-| Difficulty | Boss (Math / Spelling / Geography) | Boss HP | Boss hit | Special moves, in order |
+| Difficulty | Boss HP | Boss hit | Special move | Special moves, in order |
 |---|---|---|---|---|
-| 1 Easy | Number Slime / Letter Slime / Map Slime | 70 × team size | 8 | Ground Smash, Hurry Up |
-| 2 Hard | Fraction Golem / Word Golem / Mountain Golem | 78 × team size | 10 | Rock Shield, Ground Smash, Hurry Up |
-| 3 Expert | Equation Dragon / Grammar Dragon / Globe Dragon | 90 × team size | 12 | Rock Shield, Ground Smash, Silence, Hurry Up; Enraged below 30% HP |
+| 1 Easy | 70 × team size | 9 | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
+| 2 Hard | 68 × team size | 10 | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
+| 3 Expert | 72 × team size | 11 | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; plus Twin Strike (teams of 3+) and Enraged below 30% HP |
 
 - Hard opens after you clear Easy in that subject, Expert after Hard.
 - Question level: each player answers their own questions. Easy uses the player's ★ level for the subject (the same default as battles), Hard uses ★ + 1, Expert ★ + 2 (never above the subject's top level for that player). Challenge questions are one level higher.
+- Every question has a time limit (15 seconds, 10 after Hurry Up). In dungeons and battles the clock starts as soon as the question is on screen; questions you have to listen to (spelling, ear training) start it after the sound plays.
 - A run counts as a clear only if the team beats the boss and the player got at least half of their own answers right (stored as `carried` otherwise), so a child cannot just let the computer teammates win.
 
 ## A round
@@ -25,8 +26,8 @@ Every round each team member answers their own question (15 seconds; 10 after Hu
 1. Every member who answered right hits the boss: the normal hit or challenge hit of their character type, as in battles (crits and "next hit ×2" too). A boss shield soaks up damage first.
 2. A wrong answer or running out of time costs that member 5 HP.
 3. A right challenge answer fires the member's skill, unless the boss used Silence last round.
-4. The boss acts. Every 3rd round it uses its next special move; otherwise it hits one random standing member.
-5. Ongoing effects tick: poison on the boss, team auras.
+4. The boss acts. On its special-move rounds (every 3rd round on Easy, every 2nd on Hard and Expert) it uses its next special move; otherwise it hits one random standing member (two on Expert with 3+ players).
+5. Ongoing effects tick: poison on the boss, Curse on members, team auras.
 6. Anyone at 0 HP is knocked out. The run ends when the boss is at 0 (win), everyone is knocked out (lose), or after 15 rounds (lose).
 
 Knocked-out members keep answering: 2 right in a row brings them back with 30 HP.
@@ -37,20 +38,26 @@ The HUD always shows the boss's next special move and how many rounds away it is
 
 | Move | Effect |
 |---|---|
-| Ground Smash | Hits every standing member for 80% of the boss hit (instead of the normal hit) |
+| Crushing Blow | Instead of the normal hit: hits the standing member with the least HP for 1.8 × the boss hit |
+| Ground Smash | Instead of the normal hit: hits every standing member for 80% of the boss hit |
+| Life Drain | Instead of the normal hit: hits one member; the boss heals 1.5 × the damage dealt |
 | Rock Shield | Normal hit, then a shield that soaks up the next 10 damage per team member |
+| Curse | Normal hit; every standing member loses 4 HP a round for 3 rounds (a cleanse removes it) |
+| Regenerate | Normal hit; the boss heals 10% of its HP |
 | Hurry Up | Normal hit; next round everyone gets only 10 seconds |
 | Silence | Normal hit; next round no skills can fire |
+| Twin Strike (Expert, teams of 3+) | Normal hits land on 2 different members |
 | Enraged (Expert) | Below 30% HP the boss hits 50% harder for the rest of the fight |
 
 ## Skills in a dungeon
 
-Battle skills are reused and turned into team effects:
+Battle skills are reused. Only the three team characters' skills (Battle Song, Blessing, Starfall) reach the whole team; every other heal, shield or cleanse goes to **one** member the caster picks (themselves included). The pick screen shows each standing teammate with their HP; after 8 seconds (or for computer teammates) it goes to the member with the lowest share of HP. Self-only skills (Soul Steal, Rebirth, Meteor Boost, Wild Magic, Power Up, Magma Armor) never ask.
 
 | Battle effect | In a dungeon |
 |---|---|
-| Heal | The caster heals the full amount; every other standing member heals 60% of it |
-| Block the next hit | Caster gets the block (2 for Shadow Clone); every other standing member gets 1 |
+| Heal | The picked member heals the full amount (team skills: everyone) |
+| Block the next hit | The picked member gets the blocks (team skills: everyone) |
+| Remove bad effects | Cleans the picked member's Curse (team skills: everyone) |
 | Next hit ×2, bounce back | Caster only |
 | Poison, weaken | On the boss (weaken lowers the boss hit) |
 | Freeze | The boss skips its next attack |
@@ -69,9 +76,17 @@ Unlocked by clearing dungeons. In battles they are ordinary characters (type + s
 | Book Owl | Clear Spelling Expert | Tank · Caring Hug | −25% damage taken in Spelling dungeons |
 | Compass Scout | Clear Geography Hard | Critical · Valor | +25% damage in Geography dungeons |
 | Globe Turtle | Clear Geography Expert | Tank · Bamboo Snack | −25% damage taken in Geography dungeons |
-| Melody Bard | Clear 3 different dungeons | Steady · Battle Song (+4, heal 12) | Aura: every team member hits 2 harder |
-| Sun Cleric | Clear 6 different dungeons | Tank · Blessing (heal 18, cleanse, block) | Aura: the team heals 3 HP every round |
-| Star Sage | Clear all 9 dungeons | Burst · Starfall (+10, weaken 4 and poison 5 for 3 rounds) | Aura: the boss hits everyone 3 less |
+| Ink Brush | Clear Chinese characters Expert | Steady · Caring Hug | +20% damage, −20% damage taken in that subject |
+| Chef Pierre | Clear French Expert | Tank · Bamboo Snack | same, French |
+| Little Samurai | Clear Japanese Expert | Critical · Frost Bite | same, Japanese |
+| Lab Whiz | Clear Science Expert | Burst · Poison | same, Science |
+| Tiny Tycoon | Clear Tech & business Expert | Steady · Power Up | same, Tech & business |
+| Maestro | Clear Music theory Expert | Critical · Chill | same, Music theory |
+| Rhythm Drummer | Clear Ear training Expert | Burst · Thunder Dash | same, Ear training |
+| Piano Pal | Clear Sight reading Expert | Steady · Shield | same, Sight reading |
+| Melody Bard | Clear 3 different dungeons | Steady · Battle Song (+4, team heal 12) | Aura: every team member hits 2 harder |
+| Sun Cleric | Clear 8 different dungeons | Tank · Blessing (team heal 18, cleanse, block) | Aura: the team heals 3 HP every round |
+| Star Sage | Clear 15 different dungeons | Burst · Starfall (+10, weaken 4 and poison 5 for 3 rounds) | Aura: the boss hits everyone 3 less |
 
 Auras of the same kind do not stack (the strongest one counts).
 
@@ -93,20 +108,19 @@ Room code only (no random matching), 2 to 5 players. Code in `src/app.html` ("on
 
 Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; then a friend closes their tab and the computer takes over).
 
-## Balance (simulated, team of bots, 3,000 runs each)
+## Balance (simulated, teams of regular buddies, 3,000 runs each)
 
-Win rate by accuracy, team size and difficulty (difficulty also raises the question level, so real accuracy drops at Hard and Expert):
+Win rate (average rounds) by accuracy, team size and difficulty. Difficulty also raises the question level, so real accuracy drops at Hard and Expert. Expert is meant to need about 80% accuracy.
 
 | Accuracy | Team | Easy | Hard | Expert |
 |---|---|---|---|---|
-| 60% | 2 | 82% | 30% | 10% |
-| 60% | 3 | 93% | 35% | 23% |
-| 70% | 2 | 97% | 70% | 40% |
-| 70% | 3 | 100% | 82% | 66% |
-| 70% | 5 | 100% | 91% | 84% |
-| 80% | 3 | 100% | 99% | 97% |
-
-Fights last about 9 to 14 rounds.
+| 60% | 3 | 86% | 21% | 3% |
+| 70% | 2 | 94% | 47% | 35% |
+| 70% | 3 | 99% | 68% | 25% |
+| 70% | 5 | 100% | 92% | 87% |
+| 80% | 2 | 100% | 84% | 74% |
+| 80% | 3 | 100% | 97% | 70% |
+| 80% | 5 | 100% | 100% | 100% |
 
 ## Saved data
 

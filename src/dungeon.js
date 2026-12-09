@@ -1,39 +1,61 @@
 /* ===== Brain Blast dungeon engine (pure logic, no DOM; needs battle.js) =====
    A team of 1 to 5 fights one boss. Every round each member answers their own question (own subject level),
    then the round is resolved here. See docs/dungeon.md for the rules and numbers. */
-const DG={ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,SPECIAL_EVERY:3,TEAM_HEAL:.6,MAX:5,SHIELD_PER:10,SMASH:.8,ENRAGE:1.5,DEF:.25,ATK:.25};
-const DG_SUBJ=['math','spell','geo'];
-/* hp is per team member; atk is the boss's normal hit; cycle is the special move order (every 3rd round) */
+const DG={ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,MAX:5,SHIELD_PER:10,SMASH:.8,FOCUS:1.8,DRAIN_HEAL:1.5,CURSE:[4,3],REGEN:.1,ENRAGE:1.5,DEF:.25,ATK:.25,SUBJ_BOTH:.2};
+const DG_SUBJ=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight'];
+/* hp is per team member; atk is the boss's normal hit; every: a special move every N rounds, in cycle order;
+   twin: normal attacks hit 2 different members (teams of 3 or more); enrage: below this share of HP the boss hits 50% harder */
 const DG_TIERS=[
-  {tier:1,hp:70,atk:8,cycle:['smash','rush']},
-  {tier:2,hp:78,atk:10,cycle:['shield','smash','rush']},
-  {tier:3,hp:90,atk:12,cycle:['shield','smash','silence','rush'],enrage:.3}];
+  {tier:1,hp:70,atk:9,every:3,cycle:['focus','smash','rush']},
+  {tier:2,hp:68,atk:10,every:2,cycle:['shield','drain','smash','curse','rush']},
+  {tier:3,hp:72,atk:11,every:2,cycle:['curse','focus','shield','smash','drain','silence','regen','rush'],twin:true,enrage:.3}];
 const DG_BOSSES={
   math:[['slime','Number Slime','数字史莱姆'],['golem','Fraction Golem','分数石巨人'],['drake','Equation Dragon','方程巨龙']],
+  zh:[['slime','Ink Slime','墨水史莱姆'],['golem','Stroke Golem','笔画石巨人'],['drake','Brush Dragon','毛笔巨龙']],
   spell:[['slime','Letter Slime','字母史莱姆'],['golem','Word Golem','单词石巨人'],['drake','Grammar Dragon','语法巨龙']],
-  geo:[['slime','Map Slime','地图史莱姆'],['golem','Mountain Golem','高山石巨人'],['drake','Globe Dragon','地球巨龙']]};
+  fr:[['slime','Croissant Slime','可颂史莱姆'],['golem','Accent Golem','重音石巨人'],['drake','Verb Dragon','动词巨龙']],
+  jp:[['slime','Kana Slime','假名史莱姆'],['golem','Kanji Golem','汉字石巨人'],['drake','Sakura Dragon','樱花巨龙']],
+  sci:[['slime','Goo Slime','黏液史莱姆'],['golem','Crystal Golem','水晶石巨人'],['drake','Volcano Dragon','火山巨龙']],
+  geo:[['slime','Map Slime','地图史莱姆'],['golem','Mountain Golem','高山石巨人'],['drake','Globe Dragon','地球巨龙']],
+  biz:[['slime','Coin Slime','金币史莱姆'],['golem','Market Golem','市场石巨人'],['drake','Startup Dragon','创业巨龙']],
+  theory:[['slime','Note Slime','音符史莱姆'],['golem','Chord Golem','和弦石巨人'],['drake','Symphony Dragon','交响巨龙']],
+  ear:[['slime','Echo Slime','回声史莱姆'],['golem','Drum Golem','鼓声石巨人'],['drake','Thunder Dragon','雷鸣巨龙']],
+  sight:[['slime','Staff Slime','五线谱史莱姆'],['golem','Tempo Golem','节拍石巨人'],['drake','Clef Dragon','谱号巨龙']]};
 const DG_SPECIALS={
   smash:{gl:'💥',en:'Ground Smash',zh:'震地猛击',desc:{en:'Hits every team member at once.',zh:'同时攻击所有队员。'}},
+  focus:{gl:'🎯',en:'Crushing Blow',zh:'重击弱者',desc:{en:'A huge hit (×1.8) on the member with the least HP.',zh:'对血量最少的队员造成重击（×1.8）。'}},
+  drain:{gl:'🩸',en:'Life Drain',zh:'生命吸取',desc:{en:'Hits one member and heals the boss by 1.5 times that much.',zh:'攻击一名队员，并给自己回复 1.5 倍的血。'}},
+  curse:{gl:'☠️',en:'Curse',zh:'诅咒',desc:{en:'Everyone loses 4 HP a round for 3 rounds (a cleanse removes it).',zh:'全队每回合 −4 血，持续 3 回合（净化技能可以解除）。'}},
   shield:{gl:'🛡️',en:'Rock Shield',zh:'岩石护盾',desc:{en:'Blocks the next 10 damage per team member.',zh:'挡住接下来的伤害（每个队员 10 点）。'}},
+  regen:{gl:'💚',en:'Regenerate',zh:'再生',desc:{en:'The boss heals 10% of its HP.',zh:'Boss 回复 10% 的血。'}},
   rush:{gl:'⏱️',en:'Hurry Up',zh:'催促',desc:{en:'Next round everyone gets only 10 seconds.',zh:'下一回合每人只有 10 秒。'}},
   silence:{gl:'🤐',en:'Silence',zh:'沉默',desc:{en:'Next round no skills can fire.',zh:'下一回合不能发动技能。'}},
+  twin:{gl:'⚔️',en:'Twin Strike',zh:'双重攻击',desc:{en:'Normal attacks hit 2 members (teams of 3 or more).',zh:'普通攻击同时打 2 名队员（3 人以上的队伍）。'}},
   enrage:{gl:'😡',en:'Enraged',zh:'狂暴',desc:{en:'Below 30% HP the boss hits 50% harder.',zh:'血量低于 30% 后，Boss 伤害 +50%。'}}};
 /* passives: subject characters work only in their own subject's dungeons; aura characters help the whole team */
 const DG_PASSIVE={
   pi:{subj:'math',atk:DG.ATK},abacus:{subj:'math',def:DG.DEF},
   quill:{subj:'spell',atk:DG.ATK},owl:{subj:'spell',def:DG.DEF},
   scout:{subj:'geo',atk:DG.ATK},turtle:{subj:'geo',def:DG.DEF},
+  brush:{subj:'zh',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},chef:{subj:'fr',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},samurai:{subj:'jp',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},
+  chemist:{subj:'sci',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},tycoon:{subj:'biz',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},maestro:{subj:'theory',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},
+  drummer:{subj:'ear',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},pianist:{subj:'sight',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},
   bard:{aura:'might',n:2},cleric:{aura:'regen',n:3},sage:{aura:'ward',n:3}};
 /* how each dungeon character is unlocked: [kind, subject or count, tier] */
 const DG_UNLOCK={pi:['tier','math',2],abacus:['tier','math',3],quill:['tier','spell',2],owl:['tier','spell',3],scout:['tier','geo',2],turtle:['tier','geo',3],
-  bard:['clears',3],cleric:['clears',6],sage:['clears',9]};
+  brush:['tier','zh',3],chef:['tier','fr',3],samurai:['tier','jp',3],chemist:['tier','sci',3],tycoon:['tier','biz',3],maestro:['tier','theory',3],drummer:['tier','ear',3],pianist:['tier','sight',3],
+  bard:['clears',3],cleric:['clears',8],sage:['clears',15]};
+/* skills: only these reach the whole team. Heals, shields and cleanses of every other skill go to ONE member the
+   caster picks (themselves included). SELF skills always help only the caster. */
+const DG_TEAM_SKILLS=['anthem','blessing','starfall'];
+const DG_SELF_SKILLS=['soulsteal','rebirth','meteor','magic','powerup','magma'];
 
 function dgMember(id,char,name,bot){return Object.assign(btSide(char),{id,name,bot:!!bot,down:false,up:0})}
 function dgStart(subj,tier,members){const T=DG_TIERS[tier-1],n=members.length,[key,en,zh]=DG_BOSSES[subj][tier-1],hp=T.hp*n;
   return{subj,tier,round:0,rushAt:0,silenceAt:0,team:members,
     boss:{key,en,zh,hp,max:hp,atk:T.atk,shield:0,dot:null,weak:null,frozen:0,enraged:false}}}
 /* the boss's special move in a given round (1-based), or null */
-function dgSpecialAt(st,round){if(round%DG.SPECIAL_EVERY)return null;const c=DG_TIERS[st.tier-1].cycle;return c[(round/DG.SPECIAL_EVERY-1)%c.length]}
+function dgSpecialAt(st,round){const T=DG_TIERS[st.tier-1];if(round%T.every)return null;return T.cycle[(round/T.every-1)%T.cycle.length]}
 /* what the boss does next: {k, in} (in = rounds from now, 1 = this coming round) */
 function dgNext(st){for(let r=st.round+1;r<=DG.ROUNDS;r++){const k=dgSpecialAt(st,r);if(k)return{k,in:r-st.round}}return null}
 const dgAlive=st=>st.team.filter(m=>!m.down);
@@ -42,10 +64,18 @@ const dgPass=(st,m)=>{const p=DG_PASSIVE[m.char];return p&&p.subj===st.subj?p:nu
 /* this round's limits, for the UI and the bots */
 const dgRush=st=>st.rushAt===st.round+1;
 const dgSilenced=st=>st.silenceAt===st.round+1;
+/* what a skill does, measured on a test copy: {heal, shield, cleanse} */
+function dgSkillKind(skill){const me=btSide('dino'),foe=btSide('dino');me.skill=skill;me.hp=0;me.max=999;me.dot={n:1,t:1};const m0=btSnap(me),f0=btSnap(foe);
+  BT_SKILLS[skill].fx(me,foe,{rng:()=>0,spell:null});const e=btDiff(m0,btSnap(me),f0,btSnap(foe));
+  return{heal:me.hp,shield:e.some(x=>x.k==='shield'),cleanse:e.some(x=>x.k==='cleanse')}}
+/* does this skill ask the caster to pick a teammate? */
+function dgNeedsTarget(skill){if(DG_TEAM_SKILLS.includes(skill)||DG_SELF_SKILLS.includes(skill))return false;const k=dgSkillKind(skill);return k.heal>0||k.shield||k.cleanse}
+/* default pick (computer teammates, or nobody picked in time): the standing member with the lowest share of HP */
+function dgAutoTarget(st,m){const up=dgAlive(st).filter(x=>x.hp>0);if(!up.length)return m.id;return up.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max||(b.dot?1:0)-(a.dot?1:0))[0].id}
 
-/* resolve one round. ans: {memberId:{ok,ch}} (missing = wrong). Returns {ev,over,result:'win'|'lose'|null,special}.
+/* resolve one round. ans: {memberId:{ok,ch,tgt}} (missing = wrong). Returns {ev,over,result:'win'|'lose'|null,special}.
    Order: 1) the team hits the boss, 2) wrong answers cost HP, 3) skills fire (unless silenced),
-   4) the boss acts (normal hit or its special move), 5) ongoing effects tick, 6) knock-outs and the result. */
+   4) the boss acts (normal hit and/or its special move), 5) ongoing effects tick, 6) knock-outs and the result. */
 function dgResolve(st,ans,rng=Math.random){
   st.round++;const ev=[],B=st.boss,T=DG_TIERS[st.tier-1],silenced=st.silenceAt===st.round,might=dgAura(st,'might'),ward=dgAura(st,'ward');
   for(const m of st.team){const r=ans[m.id]||{ok:false,ch:false};m.answered++;
@@ -59,26 +89,33 @@ function dgResolve(st,ans,rng=Math.random){
     B.hp-=d;ev.push({t:'hit',who:m.id,n:d,crit,ch:!!r.ch,ab})}
   for(const m of st.team){const r=ans[m.id]||{};if(!m.down&&!r.ok){m.hp-=DG.WRONG;ev.push({t:'wrong',who:m.id,n:DG.WRONG})}}
   for(const m of st.team){const r=ans[m.id]||{};if(m.down)continue;
-    if(r.ok&&r.ch){if(silenced)ev.push({t:'silenced',who:m.id});else if(m.hp>0)dgSkill(st,m,rng,ev)}
+    if(r.ok&&r.ch){if(silenced)ev.push({t:'silenced',who:m.id});else if(m.hp>0)dgSkill(st,m,r.tgt,rng,ev)}
     if(!r.ok||r.ch){m.streak=0;m.chNext=false}else{m.streak++;if(m.streak>=BT.STREAK_FOR_CH)m.chNext=true}}
   const special=dgSpecialAt(st,st.round);
   if(B.hp>0){
     if(T.enrage&&!B.enraged&&B.hp<=B.max*T.enrage){B.enraged=true;ev.push({t:'enrage'})}
     let atk=Math.round(B.atk*(B.enraged?DG.ENRAGE:1));if(B.weak&&B.weak.t>0)atk=Math.max(1,atk-B.weak.n);atk=Math.max(1,atk-ward);
     if(B.frozen>0){B.frozen--;ev.push({t:'bfrozen'})}
-    else{const up=dgAlive(st).filter(m=>m.hp>0);
+    else{const up=()=>dgAlive(st).filter(m=>m.hp>0);
       if(special)ev.push({t:'special',k:special});
-      if(special==='smash')for(const m of up)dgHurt(st,m,Math.round(atk*DG.SMASH),ev,true);
-      else if(up.length){const m=up[Math.floor(rng()*up.length)];dgHurt(st,m,atk,ev,false)}
+      if(special==='smash')for(const m of up())dgHurt(st,m,Math.round(atk*DG.SMASH),ev,true);
+      else if(special==='focus'){const u=up();if(u.length){const m=u.slice().sort((a,b)=>a.hp-b.hp)[0];dgHurt(st,m,Math.round(atk*DG.FOCUS),ev,true)}}
+      else if(special==='drain'){const u=up();if(u.length){const m=u[Math.floor(rng()*u.length)],h0=m.hp;dgHurt(st,m,atk,ev,false);
+        const took=Math.max(0,h0-m.hp);if(took){const g=Math.round(took*DG.DRAIN_HEAL);B.hp=Math.min(B.max,B.hp+g);ev.push({t:'bheal',n:g})}}}
+      else{const u=up();const n=Math.min(T.twin&&st.team.length>=3?2:1,u.length);
+        for(let i=0;i<n;i++){const j=Math.floor(rng()*u.length);dgHurt(st,u[j],atk,ev,false);u.splice(j,1)}}
       if(special==='shield'){B.shield=DG.SHIELD_PER*st.team.length;ev.push({t:'bshield',n:B.shield})}
+      if(special==='curse')for(const m of dgAlive(st)){m.dot={n:DG.CURSE[0],t:DG.CURSE[1]};ev.push({t:'cursed',who:m.id})}
+      if(special==='regen'){const g=Math.round(B.max*DG.REGEN);B.hp=Math.min(B.max,B.hp+g);ev.push({t:'bheal',n:g})}
       if(special==='rush')st.rushAt=st.round+1;
       if(special==='silence')st.silenceAt=st.round+1}}
   if(B.dot&&B.dot.t>0&&B.hp>0){B.hp-=B.dot.n;ev.push({t:'bdot',n:B.dot.n});B.dot.t--;if(!B.dot.t)B.dot=null}
   if(B.weak){B.weak.t--;if(B.weak.t<=0)B.weak=null}
+  for(const m of dgAlive(st))if(m.dot&&m.dot.t>0&&!ev.some(e=>e.t==='cursed'&&e.who===m.id)){m.hp-=m.dot.n;ev.push({t:'dot',who:m.id,n:m.dot.n});m.dot.t--;if(!m.dot.t)m.dot=null}
   const regen=dgAura(st,'regen');if(regen&&B.hp>0)for(const m of dgAlive(st))if(m.hp>0&&m.hp<m.max){m.hp=Math.min(m.max,m.hp+regen);ev.push({t:'regen',who:m.id,n:regen})}
   for(const m of st.team)if(!m.down&&m.hp<=0){
     if(m.skill==='rebirth'&&!m.revived){m.revived=true;m.hp=20;ev.push({t:'revive',who:m.id})}
-    else{m.down=true;m.hp=0;m.up=0;m.streak=0;m.chNext=false;m.shield=0;m.double=false;m.reflect=false;ev.push({t:'down',who:m.id})}}
+    else{m.down=true;m.hp=0;m.up=0;m.streak=0;m.chNext=false;m.shield=0;m.double=false;m.reflect=false;m.dot=null;ev.push({t:'down',who:m.id})}}
   B.hp=Math.max(0,B.hp);
   const result=B.hp<=0?'win':!dgAlive(st).length?'lose':st.round>=DG.ROUNDS?'lose':null;
   return{ev,over:!!result,result,special}}
@@ -88,23 +125,25 @@ function dgHurt(st,m,d,ev,aoe){const p=dgPass(st,m);if(p&&p.def)d=Math.max(1,Mat
   if(m.reflect){m.reflect=false;st.boss.hp-=d;ev.push({t:'reflect',who:m.id,n:d});return}
   m.hp-=d;ev.push({t:'bhit',who:m.id,n:d,aoe})}
 
-/* A battle skill, turned into a team effect: heals reach the whole team (others get 60%), shields cover everyone once,
-   debuffs land on the boss (freeze = it skips its next attack; "only 10 seconds" = its shield breaks). */
-function dgSkill(st,m,rng,ev){const sk=BT_SKILLS[m.skill],me=btSide(m.char),foe=btSide('dino');me.hp=0;me.max=999;me.dot={n:1,t:1};
+/* A battle skill in a dungeon. Heals, shields and cleanses go to the picked teammate (tgt), or to everyone for the
+   team skills; boss debuffs land on the boss (freeze = it skips its next attack; "only 10 seconds" = its shield breaks). */
+function dgSkill(st,m,tgt,rng,ev){const sk=BT_SKILLS[m.skill],me=btSide(m.char),foe=btSide('dino');me.hp=0;me.max=999;me.dot={n:1,t:1};
   const ctx={rng,spell:null},m0=btSnap(me),f0=btSnap(foe);sk.fx(me,foe,ctx);
-  const heal=me.hp,eff=btDiff(m0,btSnap(me),f0,btSnap(foe));
-  const B=st.boss,out=[];let team=0;
-  if(heal>0){m.hp=Math.min(m.max,m.hp+heal);team=Math.round(heal*DG.TEAM_HEAL);for(const o of dgAlive(st))if(o!==m&&o.hp>0)o.hp=Math.min(o.max,o.hp+team)}
+  const heal=me.hp,eff=btDiff(m0,btSnap(me),f0,btSnap(foe)),B=st.boss,out=[],team=DG_TEAM_SKILLS.includes(m.skill);
+  const self=DG_SELF_SKILLS.includes(m.skill),up=dgAlive(st).filter(x=>x.hp>0);
+  let to=self?m:(st.team.find(x=>x.id===tgt&&!x.down&&x.hp>0)||st.team.find(x=>x.id===dgAutoTarget(st,m)));if(!to)to=m;
+  const who=team?up:[to];
+  if(heal>0)for(const o of who)o.hp=Math.min(o.max,o.hp+heal);
   for(const x of eff){
-    if(x.k==='shield'){m.shield=Math.max(m.shield,x.n);for(const o of dgAlive(st))if(o!==m)o.shield=Math.max(o.shield,1);out.push(x)}
+    if(x.k==='shield'){for(const o of who)o.shield=Math.max(o.shield,x.n);out.push(x)}
+    else if(x.k==='cleanse'){for(const o of who)o.dot=null;out.push(x)}
     else if(x.k==='double'){m.double=true;out.push(x)}
     else if(x.k==='reflect'){m.reflect=true;out.push(x)}
     else if(x.k==='dot'){B.dot={n:Math.max(x.n,B.dot?B.dot.n:0),t:Math.max(x.t,B.dot?B.dot.t:0)};out.push(x)}
     else if(x.k==='weak'){B.weak={n:Math.max(x.n,B.weak?B.weak.n:0),t:Math.max(x.t,B.weak?B.weak.t:0)};out.push(x)}
     else if(x.k==='frozen'){B.frozen=Math.max(B.frozen,1);out.push(x)}
-    else if(x.k==='squeeze'){if(B.shield>0){B.shield=0;out.push({k:'break'})}}
-    else if(x.k==='cleanse')out.push(x)}
-  ev.push({t:'skill',who:m.id,skill:m.skill,spell:ctx.spell,bonus:sk.bonus||0,heal,team,eff:out})}
+    else if(x.k==='squeeze'){if(B.shield>0){B.shield=0;out.push({k:'break'})}}}
+  ev.push({t:'skill',who:m.id,skill:m.skill,spell:ctx.spell,bonus:sk.bonus||0,heal,team,to:team?null:to.id,eff:out})}
 
 /* which dungeon characters a player has now earned. clears: [{sid,tier}] (wins only, any number of repeats) */
 function dgEarned(clears){const best={},seen=new Set();for(const c of clears){best[c.sid]=Math.max(best[c.sid]||0,c.tier);seen.add(c.sid+':'+c.tier)}
@@ -112,4 +151,4 @@ function dgEarned(clears){const best={},seen=new Set();for(const c of clears){be
 /* highest tier a player may enter for a subject: 1 + best cleared tier */
 function dgOpenTier(clears,sid){let b=0;for(const c of clears)if(c.sid===sid)b=Math.max(b,c.tier);return Math.min(3,b+1)}
 
-if(typeof module!=='undefined')module.exports={DG,DG_SUBJ,DG_TIERS,DG_BOSSES,DG_SPECIALS,DG_PASSIVE,DG_UNLOCK,dgMember,dgStart,dgSpecialAt,dgNext,dgResolve,dgEarned,dgOpenTier,dgRush,dgSilenced};
+if(typeof module!=='undefined')module.exports={DG,DG_SUBJ,DG_TIERS,DG_BOSSES,DG_SPECIALS,DG_PASSIVE,DG_UNLOCK,DG_TEAM_SKILLS,DG_SELF_SKILLS,dgMember,dgStart,dgSpecialAt,dgNext,dgResolve,dgEarned,dgOpenTier,dgRush,dgSilenced,dgNeedsTarget,dgAutoTarget};
