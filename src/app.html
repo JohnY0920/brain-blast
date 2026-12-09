@@ -1659,7 +1659,7 @@ function statSend(){const p=parentCfg();if(p.stats===false||STAT.secs<U_TICK)ret
   Object.assign(STAT,{t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')statSend()});addEventListener('pagehide',statSend);
 /* Vercel Web Analytics (page views); it only loads on the live site */
-if(PROD){const sc=document.createElement('script');sc.defer=true;sc.src='/_vercel/insights/script.js';document.head.appendChild(sc)}
+if(PROD){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};const sc=document.createElement('script');sc.defer=true;sc.src='/_vercel/insights/script.js';document.head.appendChild(sc)}
 setTimeout(()=>{if(!$('#vHome').classList.contains('on'))return;const st=limitState(S.kid);if(st&&st.k!=='ok')showLock(st)},800);
 /* ---------- online battles (transport in online.js) ---------- */
 let NETF=null;
