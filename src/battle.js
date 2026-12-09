@@ -41,6 +41,10 @@ const BT_SKILLS={
   valor:{tier:2,bonus:4,en:'Valor',zh:'勇气之盾',desc:{en:'Challenge hit +4 and block the next hit.',zh:'挑战题伤害 +4，并挡住下一次伤害。'},fx:m=>{m.shield=Math.max(m.shield,1)}},
   thunder:{tier:3,bonus:8,en:'Thunder Dash',zh:'雷电冲刺',desc:{en:'Challenge hit +8, and the foe gets only 10 seconds for 2 rounds.',zh:'挑战题伤害 +8，并且对方接下来 2 回合只有 10 秒。'},fx:(m,f)=>{f.squeeze=Math.max(f.squeeze,2)}},
   meteor:{tier:3,en:'Meteor Boost',zh:'流星加速',desc:{en:'Your next hit does double damage, and heal 10 HP.',zh:'下一次攻击双倍伤害，并回血 10 点。'},fx:m=>{m.double=true;btHeal(m,10)}},
+  /* dungeon reward skills (team effects in dungeons) */
+  anthem:{tier:3,bonus:4,en:'Battle Song',zh:'战歌',desc:{en:'Challenge hit +4 and heal 12 HP. In a dungeon the heal reaches the whole team.',zh:'挑战题伤害 +4，并回血 12 点。在地下城里全队都回血。'},fx:m=>btHeal(m,12)},
+  blessing:{tier:3,en:'Blessing',zh:'祝福',desc:{en:'Heal 18 HP, remove bad effects and block the next hit. In a dungeon the whole team is healed and shielded.',zh:'回血 18 点，清除负面效果，并挡住下一次伤害。在地下城里全队回血并获得护盾。'},fx:m=>{btCleanse(m);btHeal(m,18);m.shield=Math.max(m.shield,1)}},
+  starfall:{tier:3,bonus:10,en:'Starfall',zh:'星辰坠落',desc:{en:'Challenge hit +10; the foe hits 4 less and burns for 5 HP a round, both for 3 rounds.',zh:'挑战题伤害 +10；对方攻击 −4，并每回合 −5 血，都持续 3 回合。'},fx:(m,f)=>{btWeaken(f,4,3);btDot(f,5,3)}},
   rainbow:{tier:3,en:'Rainbow Shine',zh:'彩虹之光',desc:{en:'Heal 24 HP, remove bad effects and block the next hit.',zh:'回血 24 点，清除负面效果，并挡住下一次伤害。'},fx:m=>{btCleanse(m);btHeal(m,24);m.shield=Math.max(m.shield,1)}}
 };
 
@@ -50,7 +54,9 @@ const BT_CHARS={
   panda:['tank','bamboo'],penguin:['steady','chill'],max:['steady','powerup'],zoe:['burst','poison'],dad:['tank','shield'],mom:['steady','care'],
   ghost:['burst','soulsteal'],alien:['crit','beam'],dragon:['burst','fire'],ninja:['crit','shadow'],lava:['tank','magma'],
   phoenix:['steady','rebirth'],wolf:['crit','frost'],titan:['tank','fortress'],wizard:['burst','magic'],unicorn:['steady','rainbow'],
-  knight:['steady','valor'],fox:['crit','thunder'],comet:['burst','meteor']
+  knight:['steady','valor'],fox:['crit','thunder'],comet:['burst','meteor'],
+  pi:['burst','powerup'],abacus:['tank','shield'],quill:['crit','chill'],owl:['tank','care'],scout:['crit','valor'],turtle:['tank','bamboo'],
+  bard:['steady','anthem'],cleric:['tank','blessing'],sage:['burst','starfall']
 };
 const BT_STARTERS={boy:['dino','robot','leo'],girl:['bunny','cat','mia'],man:['dad'],woman:['mom']};
 
@@ -119,4 +125,4 @@ function btBotAnswer(acc,side,ch,rng=Math.random){
   const time=(ch?6:4)+rng()*8;
   return{ok:time<=tsec&&rng()<p,time:Math.min(time,tsec)}}
 
-if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer};
+if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer,btSnap,btDiff};

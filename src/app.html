@@ -96,6 +96,26 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .arena .bdone{top:0;left:auto;right:8px}.fighter.foe .bdone{right:8px}
 #vPlay.battle .stage{grid-template-columns:1fr}#vPlay.battle .stage>.buddy{display:none}#vPlay.battle .bubble::before{display:none}
 @media(max-width:600px){.fighter .bav{width:104px;height:104px}.fighter .bav>svg{width:92px;height:92px}.fighter .bav .buddy{width:104px;max-width:104px}.arena .bmid b{font-size:28px}}
+.big.battle.dungeon{background:linear-gradient(135deg,#343a40,#7950f2 60%,#e8590c);box-shadow:0 6px 0 #212529}
+.dhud{margin:0 0 12px;padding:12px;border-radius:24px;color:#fff;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--bc,#7950f2) 45%,transparent),transparent 65%),linear-gradient(180deg,#2b2350,#151030)}
+.dhud[hidden]{display:none}.dhud.quake{animation:quake .5s}
+.dboss{display:flex;align-items:center;gap:12px}.dbav.bav{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}.dbav.bav>svg{width:124px;height:124px;animation:bob 2.6s ease-in-out infinite}
+.dbav.enraged>svg{filter:drop-shadow(0 0 10px #fa5252) saturate(1.4)}
+.dbinfo{flex:1;min-width:0}.dbinfo b{display:block;font:800 19px Fredoka,'Noto Sans SC'}.dhud .hp{background:rgba(255,255,255,.18)}.dhud .hp span{color:#fff;text-shadow:0 1px 2px #000}.hp.boss{height:20px}.hp.boss span{line-height:20px;font-size:12px}
+.dhud .bfx span{background:rgba(255,255,255,.16);color:#fff}.dnext{margin:6px 0 0;font-size:13px;font-weight:700;color:#ffd43b;line-height:1.35}.dnext:empty{display:none}
+.dteam{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}.dmem{width:86px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.dmav.bav{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.14)}.dmav.bav>svg{width:54px;height:54px}.dmem.me .dmav{box-shadow:0 0 0 3px #ffd43b}
+.dmem b{font:700 12px Fredoka,'Noto Sans SC';max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmem .hp{width:100%;height:12px}.dmem .hp span{font-size:9.5px;line-height:12px}
+.dmem .bfx{justify-content:center;min-height:0}.dmem .bfx span{font-size:9.5px;padding:0 4px}
+.dmem.down .dmav>svg{filter:grayscale(1) opacity(.5);transform:rotate(80deg)}
+.dans{position:absolute;top:-4px;right:-4px;font:800 12px/18px Fredoka;min-width:18px;text-align:center;background:#7950f2;color:#fff;border-radius:99px;padding:0 4px;opacity:0;transition:opacity .3s}.dans.on{opacity:1}
+.dround{text-align:center;font:700 12px Fredoka;opacity:.8;margin-top:6px}
+.dgboss{display:flex;gap:12px;align-items:center;text-align:start;background:linear-gradient(180deg,#2b2350,#151030);color:#fff;border-radius:18px;padding:10px 12px;margin:10px 0}.dgboss svg{width:96px;height:96px;flex:none}
+.dgboss p{margin:2px 0;font-size:13px}.dgboss ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.4}
+.dglv{text-align:center;margin:6px 0;font-size:14px}.dgteam{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.dgteam figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:96px}.dgteam svg{width:56px;height:56px}.dgteam figcaption{font-size:11px;font-weight:700;text-align:center}
+#dgSubj,#dgTier{justify-content:center;margin:4px 0}
+.bres .vs svg{max-width:22vw}
+@media(max-width:600px){.dbav.bav{width:96px;height:96px}.dbav.bav>svg{width:92px;height:92px}.dmem{width:64px}.dmav.bav{width:48px;height:48px}.dmav.bav>svg{width:44px;height:44px}.dmem b{max-width:64px;font-size:11px}}
 .bpill{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 14px Fredoka,'Noto Sans SC';background:light-dark(#f3f0ff,#2b2350);color:light-dark(#5f3dc4,#d0bfff);border-radius:99px;padding:6px 14px;margin-top:8px}
 .cstats{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.cstats li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px dashed var(--line);padding-top:4px}.cstats li b{text-align:end;font-size:13px}
 .bcard.locked svg{filter:brightness(0) opacity(.45)}.bgoals{font-size:12.5px;font-weight:700;color:light-dark(#9c36b5,#e599f7);margin:6px 0}
@@ -136,7 +156,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .bav.weak svg{filter:grayscale(.6) brightness(.9)}
 .bhud.flash{animation:bflash .5s}@keyframes bflash{0%{background:#fff3bf}50%{background:#ffd43b}100%{}}
 .bhud.quake{animation:quake .4s}@keyframes quake{25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
-#battleSheet .rv-card{max-height:92vh;overflow:auto}#battleSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#battleSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#battleSheet .bcard b{font-size:15px}#battleSheet h2{font-size:24px}#battleSheet .srow{grid-template-columns:6em 1fr}
+#battleSheet .rv-card,#dgSheet .rv-card{max-height:92vh;overflow:auto}#dgSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#dgSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#dgSheet h2{font-size:24px}#dgSheet .bgoals{font-size:12.5px;font-weight:700}#dgSheet .dglv{font-size:14px}#dgSheet .dgboss p{font-size:13px}#battleSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#battleSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#battleSheet .bcard b{font-size:15px}#battleSheet h2{font-size:24px}#battleSheet .srow{grid-template-columns:6em 1fr}
 .set-card{text-align:start}.set-card h2{text-align:center;margin:0 0 10px}.srow{display:grid;grid-template-columns:7.5em 1fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow .chips{grid-column:2/4}.srow input[type=range]{width:100%;accent-color:#2f9bff;height:30px}.srow b{min-width:3.2em;text-align:end}.set-card .big{display:block;margin:14px auto 0}.legend em{font-style:normal}
 .rv{position:fixed;inset:0;background:rgba(10,20,40,.62);display:grid;place-items:center;z-index:80;padding:16px}.rv[hidden]{display:none}
 .rv-card{position:relative;width:min(92vw,420px);background:var(--card);color:var(--ink);border-radius:28px;padding:22px 22px 26px;text-align:center;overflow:hidden;animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
@@ -382,6 +402,7 @@ td.n{text-align:right;white-space:nowrap}
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
    <button class="big battle" id="battleBtn" data-zh="⚔ 电脑对战">⚔ Battle the computer</button>
    <button class="big battle online" id="onlineBtn" data-zh="🌐 在线对战">🌐 Battle online</button>
+   <button class="big battle dungeon" id="dungeonBtn" data-zh="🏰 地下城组队">🏰 Dungeon raid</button>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
   </div>
@@ -393,6 +414,10 @@ td.n{text-align:right;white-space:nowrap}
    <div class="fighter me"><div class="bav" id="bMeAv"></div><b id="bMeName"></b><div class="hp"><i id="bMeHp"></i><span id="bMeHpT"></span></div><div class="bfx" id="bMeFx"></div></div>
    <div class="bmid"><b>VS</b><span id="bRound"></span></div>
    <div class="fighter foe"><span class="bdone" id="bFoeDone"></span><div class="bav" id="bFoeAv"></div><b id="bFoeName"></b><div class="hp"><i id="bFoeHp"></i><span id="bFoeHpT"></span></div><div class="bfx" id="bFoeFx"></div></div>
+  </div>
+  <div class="dhud" id="dhud" hidden>
+   <div class="dboss"><div class="bav dbav" id="dBossAv"></div><div class="dbinfo"><b id="dBossName"></b><div class="hp boss"><i id="dBossHp"></i><span id="dBossHpT"></span></div><div class="bfx" id="dBossFx"></div><p class="dnext" id="dNext"></p></div></div>
+   <div class="dteam" id="dTeam"></div><div class="dround" id="dRound"></div>
   </div>
   <div class="stage">
    <div class="buddy" id="buddy"></div>
@@ -474,8 +499,10 @@ td.n{text-align:right;white-space:nowrap}
 <div class="rv" id="netSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Online battle"><h2 style="text-align:center;margin:0 0 8px">🌐 <span data-zh="在线对战">Online battle</span></h2><div id="netCode" class="netcode" hidden></div><p id="netMsg" class="netmsg"></p><div class="netspin" aria-hidden="true"></div><div style="text-align:center"><button class="ghost" id="netCancel" data-zh="取消">Cancel</button></div></div></div>
 <div class="rv" id="charSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Character"><div id="charBody"></div><div style="text-align:center"><button class="big" id="charOk" data-zh="好的">OK</button></div></div></div>
 <div class="rv" id="skillCut" hidden aria-hidden="true"></div>
+<div class="rv" id="dgSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="dgTitle"><div id="dgBody"></div></div></div>
 <div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
 <script src="battle.js"></script>
+<script src="dungeon.js"></script>
 <script src="core.js"></script>
 <script src="geo_data.js"></script>
 <script src="banks.js"></script>
@@ -522,8 +549,10 @@ $('#owlHead').innerHTML=OWL;$('#owlDone').innerHTML=OWL;$('#hostMini').innerHTML
 const PETS=[['dad','Dad'],['mom','Mom'],['max','Max'],['mia','Mia'],['leo','Leo'],['zoe','Zoe'],['dino','Dino'],['bunny','Bunny'],['cat','Kitty'],['panda','Panda'],['robot','Robot'],['penguin','Penguin'],
   ['ghost','Galaxy Ghost','secret','Get 10/10 in the anime bonus round'],['alien','Space Alien','secret','Get 3 perfect rounds in one day'],['dragon','Golden Dragon','secret','Get 10 perfect rounds in total'],['ninja','Shadow Ninja','secret','Get a perfect round in under 90 seconds'],['lava','Lava Monster','secret','Get 5 perfect rounds in a row'],
   ['phoenix','Fire Phoenix','secret','Win 5 battles'],['wolf','Frost Wolf','secret','Win 10 battles'],['titan','Robo Titan','secret','Win 25 battles'],['wizard','Star Wizard','secret','Win a battle one level above your usual level'],['unicorn','Rainbow Unicorn','secret','Win a battle with 80 HP or more left'],
-  ['knight','Brave Knight','secret','Win your first battle'],['fox','Lightning Fox','secret','Win 3 battles in a row'],['comet','Comet Kid','secret','Win an online battle against a real player']];
-const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽',knight:'勇敢骑士',fox:'闪电狐',comet:'彗星小子'};
+  ['knight','Brave Knight','secret','Win your first battle'],['fox','Lightning Fox','secret','Win 3 battles in a row'],['comet','Comet Kid','secret','Win an online battle against a real player'],
+  ['pi','Captain Pi','secret','Clear the Math dungeon on Hard'],['abacus','Abacus Knight','secret','Clear the Math dungeon on Expert'],['quill','Inky Quill','secret','Clear the Spelling dungeon on Hard'],['owl','Book Owl','secret','Clear the Spelling dungeon on Expert'],
+  ['scout','Compass Scout','secret','Clear the Geography dungeon on Hard'],['turtle','Globe Turtle','secret','Clear the Geography dungeon on Expert'],['bard','Melody Bard','secret','Clear 3 different dungeons'],['cleric','Sun Cleric','secret','Clear 6 different dungeons'],['sage','Star Sage','secret','Clear all 9 dungeons']];
+const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽',knight:'勇敢骑士',fox:'闪电狐',comet:'彗星小子',pi:'派船长',abacus:'算盘骑士',quill:'墨水鸟',owl:'书本猫头鹰',scout:'指南针童子军',turtle:'地球龟',bard:'旋律诗人',cleric:'太阳牧师',sage:'星辰贤者'};
 const petName=id=>{const p=PETS.find(x=>x[0]===id);return S.lang==='zh'?(PETZH[id]||(p&&p[1])||id):((p&&p[1])||id)};
 const MAXDAY=5,MAXWEEK=10,TSEC=20,MAXQ=18,MINSEC=8;
 const S={kid:store.get('mq_kid',''),prefs:store.get('mq_prefs',{}),music:store.get('mq_music',true),sfx:store.get('mq_sfx',true),qs:[],i:0,score:0,streak:0,phase:'home',results:[],typed:'',histKid:null,histSubj:'all'};
@@ -779,7 +808,7 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
 function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
-function start(bonus){battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle');$('#bhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
+function start(bonus){battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
   const k=kidOf(S.kid),sid=bonus?'anime':subjNow(),lv=bonus?1:lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:buildRound(sid,lv),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus,tsec:TSEC});
@@ -787,7 +816,7 @@ function start(bonus){battleRestoreBuddy();S.mode='normal';$('#quitBtn').textCon
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
 function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='anime'?genAnime:subjOf(sid).gen)(lv)}
-function pickQ(){if(S.mode==='battle')return battlePickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
+function pickQ(){if(S.mode==='battle')return battlePickQ();if(S.mode==='dungeon')return dungeonPickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
   if(S.challenge&&(ch||S.inCh)){if(!S.inCh){S.inCh=true;setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150)}S.cCount++;S.tsec=Math.max(MINSEC,TSEC-2*S.cCount)}else S.tsec=TSEC;return q}
 function banner(t,cls=''){const c=document.createElement('div');c.className='combo '+cls;c.textContent=t;$('.stage').appendChild(c);setTimeout(()=>c.remove(),1700)}
 /* timer */
@@ -873,6 +902,7 @@ function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[
   setTimeout(()=>sfx('pop'),200);
   const qi=S.i,go=()=>{if(S.phase==='ask'&&S.i===qi&&!tmr)startTimer()};
   const intro=[q.ch?LL(`Challenge question ${S.slot+1}!`,`挑战题，第 ${S.slot+1} 题！`):LL(`Question ${S.slot+1}.`,`第 ${S.slot+1} 题。`),...linesOf(q.say)];
+  if(S.mode==='dungeon'){dungeonAsk(q);$('#qNum').textContent=tr(`Round ${S.slot+1}${q.ch?' \u00b7 CHALLENGE':''} \u00b7 ${S.tsec} s`,`第 ${S.slot+1} 回合${q.ch?' \u00b7 挑战题':''} \u00b7 ${S.tsec} 秒`)}
   if(S.mode==='battle'){battleAsk(q);$('#qNum').textContent=tr(`Round ${S.slot+1}${q.ch?' \u00b7 CHALLENGE':''} \u00b7 ${S.tsec} s`,`第 ${S.slot+1} 回合${q.ch?' \u00b7 挑战题':''} \u00b7 ${S.tsec} 秒`)}
   Promise.race([say(intro),new Promise(r=>setTimeout(r,q.audio?9000:4500))]).then(()=>S.phase==='ask'&&S.i===qi?playQ(q):null).then(go)}
 const CHEERS=['Awesome!','You got it!','Brilliant!','Super smart!','Nailed it!','Fantastic!','Way to go!','Hooray!','Superstar!','Wow, perfect!'];
@@ -897,7 +927,7 @@ function grade(ok,saidText,timedOut,extra=''){
   const ansL=linesOf(q.sayAns),stepL=q.steps.map(s=>({text:q.kind==='pad'?sayExpr(s):s}));
   const line=ok?[LL(`${cheer} ${k.name}!`,`${cheer}${k.name}！`),...ansL]:[LL(`${cheer} The answer is`,`${cheer}答案是`),...ansL,...(q.stepsSay?linesOf(q.stepsSay):linesOf(stepL.map(s=>({text:s.text,lang:/[一-鿿]/.test(s.text)?'zh-CN':'en'}))))];
   setTimeout(()=>{say(line).then(()=>{if(q.after&&S.phase==='feedback'&&S.qs[S.i]===q)q.after()})},ok?350:500);
-  if(S.mode==='battle')battleAfterGrade(ok,q)}
+  if(S.mode==='battle')battleAfterGrade(ok,q);if(S.mode==='dungeon')dungeonAfterGrade(ok,q)}
 function choose(i){if(S.phase!=='ask')return;const q=S.qs[S.i],ok=i===q.ans;
   document.querySelectorAll('#choices .choice').forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
   grade(ok,q.choices[i].t||(tr('option ','选项 ')+(i+1)))}
@@ -915,7 +945,8 @@ document.addEventListener('keydown',e=>{if(!$('#vPlay').classList.contains('on')
   if(S.phase!=='ask')return;const q=S.qs[S.i];
   if(q.kind!=='pad'){if(/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();choose(+e.key-1)}return}
   const map={Backspace:'⌫',Enter:'ok','-':'−'};const k=map[e.key]||(/^[0-9./]$/.test(e.key)?e.key:null);if(k){e.preventDefault();padKey(k)}});
-function next(){if(S.mode==='battle'){if(S.bt&&S.bt.net&&S.bt.net.pending!=null)return;sfx('click');stopSpeak();if(S.bt.over)battleFinish(false);else{S.slot++;ask()}return}
+function next(){if(S.mode==='dungeon'){if(S.dg.wait)return;sfx('click');stopSpeak();if(S.dg.over)dungeonFinish(false);else{S.slot++;ask()}return}
+  if(S.mode==='battle'){if(S.bt&&S.bt.net&&S.bt.net.pending!=null)return;sfx('click');stopSpeak();if(S.bt.over)battleFinish(false);else{S.slot++;ask()}return}
   sfx('click');stopSpeak();const ok=S.res[S.slot]==='ok';
   if(S.qs.length>=MAXQ){finish();return}
   if(!ok&&S.challenge&&S.slot>=8){S.slot--;setTimeout(()=>banner(tr(`Back to question ${S.slot+1}!`,`回到第 ${S.slot+1} 题！`),'back'),100)}else S.slot++;
@@ -924,7 +955,8 @@ $('#nextBtn').addEventListener('click',next);
 $('#qVis').addEventListener('click',e=>{if(e.target.closest('#listenBtn'))$('#hearBtn').click()});
 $('#hearBtn').addEventListener('click',()=>{unlockAudio();const q=S.qs[S.i];if(!q)return;A();if(q.audio){stopSpeak();playQ(q)}else say(q.say)});
 $('#explainBtn').addEventListener('click',()=>{const q=S.qs[S.i];say([LL('The answer is','答案是'),...linesOf(q.sayAns),...(q.stepsSay?linesOf(q.stepsSay):q.steps.map(s=>({text:q.kind==='pad'?sayExpr(s):s})))])});
-$('#quitBtn').addEventListener('click',()=>{if(S.mode==='battle'&&S.phase!=='done'){const b=$('#quitBtn');if(!S.bt.quitArm){S.bt.quitArm=true;b.textContent=tr('Give up?','确定认输？');setTimeout(()=>{if(S.bt){S.bt.quitArm=false;b.textContent=tr('Stop','停止')}},3000);return}b.textContent=tr('Stop','停止');battleFinish(true);return}stopTimer();stopSpeak();S.phase='home';setTheme(homeTheme());renderHome();show('vHome')});
+$('#quitBtn').addEventListener('click',()=>{if(S.mode==='dungeon'&&S.phase!=='done'){const b=$('#quitBtn');if(!S.dg.quitArm){S.dg.quitArm=true;b.textContent=tr('Leave?','确定离开？');setTimeout(()=>{if(S.dg){S.dg.quitArm=false;b.textContent=tr('Leave','离开')}},3000);return}dungeonFinish(true);return}
+  if(S.mode==='battle'&&S.phase!=='done'){const b=$('#quitBtn');if(!S.bt.quitArm){S.bt.quitArm=true;b.textContent=tr('Give up?','确定认输？');setTimeout(()=>{if(S.bt){S.bt.quitArm=false;b.textContent=tr('Stop','停止')}},3000);return}b.textContent=tr('Stop','停止');battleFinish(true);return}stopTimer();stopSpeak();S.phase='home';setTheme(homeTheme());renderHome();show('vHome')});
 /* ---------- results ---------- */
 function confetti(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#ffcf3a','#ff5d5d','#2f9bff','#22b357','#ff8fb5','#7950f2'];
   for(let i=0;i<n;i++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%6];
@@ -1053,14 +1085,14 @@ const skillOf=id=>BT_SKILLS[(BT_CHARS[id]||BT_CHARS.dino)[1]];
 const typeOf=id=>BT_TYPES[(BT_CHARS[id]||BT_CHARS.dino)[0]];
 const TIERN=t=>t===1?tr('Starter','初始'):t===2?tr('Regular','普通'):tr('Secret','神秘');
 const HITTXT={steady:['9–11','9–11'],burst:['6–16 (any number equally likely)','6–16（每个数机会一样）'],crit:['9–11, 20% chance of ×2','9–11，20% 机会 ×2 暴击'],tank:['7–9','7–9']};
-const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜',knight:'赢下第一场对战',fox:'对战连胜 3 场',comet:'在线对战赢一次真人'};
+const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜',knight:'赢下第一场对战',fox:'对战连胜 3 场',comet:'在线对战赢一次真人',pi:'通关数学地下城「困难」',abacus:'通关数学地下城「专家」',quill:'通关英文拼写地下城「困难」',owl:'通关英文拼写地下城「专家」',scout:'通关地理地下城「困难」',turtle:'通关地理地下城「专家」',bard:'通关 3 个不同的地下城',cleric:'通关 6 个不同的地下城',sage:'通关全部 9 个地下城'};
 function unlockHint(id){const p=PETS.find(x=>x[0]===id);if(!p)return'';if(p[2])return tr(p[3],SECZH[id]||p[3]);return tr('Get a perfect round: each one unlocks a random buddy.','每拿一次满分，随机解锁一个伙伴。')}
 function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],skId=cd[1],sk=BT_SKILLS[skId],ty=BT_TYPES[tyId],hp=btSide(id).max,bon=sk.bonus||0;
   const rows=full?`<ul class="cstats"><li><span>${tr('HP','血量')}</span><b>${hp}</b></li><li><span>${tr('Normal hit','普通攻击')}</span><b>${esc(tr(...HITTXT[tyId]))}</b></li>
    <li><span>${tr('Challenge hit','挑战题攻击')}</span><b>18–22${bon?` +${bon}`:''}</b></li><li><span>${tr('Wrong answer','答错')}</span><b>−${BT.WRONG} ${tr('HP to yourself','自己扣血')}</b></li>
    <li><span>${tr('Skill fires','技能何时发动')}</span><b>${tr('3 right in a row brings a challenge question; get it right and the skill fires','连续答对 3 题出现挑战题，答对就发动技能')}</b></li></ul>`:'';
   return`<div class="bcard${lock?' locked':''}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><div><b>${lock&&sk.tier===3?'???':esc(petName(id))}</b> <span class="tier t${sk.tier}">${TIERN(sk.tier)}</span>
-  <p>${TYPEGLYPH[tyId]} ${esc(tr(ty.en,ty.zh))} · ${hp} ${tr('HP','血')}: ${esc(tr(ty.desc.en,ty.desc.zh))}</p><p>${SKFX[skId][0]} <b>${esc(tr(sk.en,sk.zh))}</b>: ${esc(tr(sk.desc.en,sk.desc.zh))}</p>
+  <p>${TYPEGLYPH[tyId]} ${esc(tr(ty.en,ty.zh))} · ${hp} ${tr('HP','血')}: ${esc(tr(ty.desc.en,ty.desc.zh))}</p><p>${SKFX[skId][0]} <b>${esc(tr(sk.en,sk.zh))}</b>: ${esc(tr(sk.desc.en,sk.desc.zh))}</p>${DG_PASSIVE[id]?`<p>🏰 ${esc(dgPassText(id))}</p>`:''}
   ${lock?`<p class="hint">🔒 ${esc(unlockHint(id))}</p>`:''}${rows}</div></div>`}
 function showChar(id,lock){$('#charBody').innerHTML=charCard(id,true,lock);$('#charSheet').hidden=false;sfx('pop')}
 function battleDefLv(k,sid){const sb=subjOf(sid),rg=rangeOf(k.id,sid);let d=sb.noReward?lvNow(k.id,sid):rewardFrom(k.id,sid);return Math.min(rg[1],Math.max(rg[0],d))}
@@ -1094,7 +1126,7 @@ function startBattle(net){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.
   S.bt={me:btSide(petOf(k)),foe:btSide(S.bFoe),acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),timers:[],
     net:net?{room:net.room,host:net.host,opp:net.opp,chan:net.chan,buf:{},mine:{},pending:null,goneT:null}:null};
   if(net){net.h.peers=netPeers;net.h.msg=netMsg;net.h.state=st=>{if(st==='error'||st==='closed')netPeers([])}}
-  $('#vPlay').classList.add('battle');$('#bhud').hidden=false;
+  $('#vPlay').classList.add('battle');$('#vPlay').classList.remove('dungeon');$('#dhud').hidden=true;$('#bhud').hidden=false;
   $('#buddy').innerHTML=kidSvg(k);$('#bMeAv').innerHTML='';$('#bMeAv').appendChild($('#buddy'));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 120 120"><use href="#${S.bFoe}"/></svg>`;
   $('#bMeName').textContent=k.name;$('#bFoeName').textContent=net?foeNm():tr('Computer · ','电脑 · ')+petName(S.bFoe);
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
@@ -1121,7 +1153,7 @@ const TYPEGLYPH={steady:'⭐',burst:'💥',crit:'⚡',tank:'🪨'};
 const SKFX={valor:['🛡️','buff'],thunder:['⚡','debuff'],meteor:['☄️','buff'],stomp:['💥','hit'],patch:['🔧','heal'],dazzle:['✨','debuff'],carrot:['🥕','heal'],scratch:['🐾','hit'],sip:['💧','heal'],
   bamboo:['🎋','heal'],chill:['🌬️','debuff'],powerup:['⚡','buff'],poison:['🧪','debuff'],shield:['🛡️','buff'],care:['💖','heal'],
   soulsteal:['👻','heal'],beam:['🛸','debuff'],fire:['🔥','debuff'],shadow:['🥷','buff'],magma:['🌋','buff'],rebirth:['🔥','heal'],
-  frost:['❄️','debuff'],fortress:['🏰','buff'],magic:['🪄','buff'],rainbow:['🌈','heal']};
+  frost:['❄️','debuff'],fortress:['🏰','buff'],magic:['🪄','buff'],rainbow:['🌈','heal'],anthem:['🎵','heal'],blessing:['☀️','heal'],starfall:['🌠','debuff']};
 function effLabels(e){const L=[];if(e.heal>0)L.push(['💚',tr(`+${e.heal} HP`,`回血 +${e.heal}`)]);if(e.bonus)L.push(['💥',tr(`Challenge hit +${e.bonus}`,`挑战攻击 +${e.bonus}`)]);
   for(const x of e.eff||[]){if(x.k==='shield')L.push(['🛡️',x.n>1?tr(`Blocks the next ${x.n} hits`,`挡住接下来 ${x.n} 次攻击`):tr('Blocks the next hit','挡住下一次攻击')]);
     else if(x.k==='double')L.push(['⚡',tr('Next hit ×2','下一击 ×2')]);else if(x.k==='reflect')L.push(['🔁',tr('Bounces the next hit back','反弹下一次攻击')]);
@@ -1229,8 +1261,160 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
 if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve};
-$('#bRes').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
+$('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
+  const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
+/* ---------- dungeon raids (rules: docs/dungeon.md, engine: dungeon.js) ---------- */
+const DREC_KEY='mq_dungeons';/* a run counts as a clear only when the player got at least half of their own answers right (result 'carried' otherwise) */
+const dRuns=kid=>store.get(DREC_KEY,[]).filter(r=>r&&r.kid===kid);
+const dClears=kid=>dRuns(kid).filter(r=>r.result==='win').map(r=>({sid:r.sid,tier:r.tier}));
+const dgLevel=(k,sid,tier)=>Math.min(rangeOf(k.id,sid)[1],battleDefLv(k,sid)+tier-1);
+const dgBossName=(sid,tier)=>{const b=DG_BOSSES[sid][tier-1];return tr(b[1],b[2])};
+const dgTierName=t=>[tr('Easy','简单'),tr('Hard','困难'),tr('Expert','专家')][t-1];
+const dgSpecName=k=>tr(DG_SPECIALS[k].en,DG_SPECIALS[k].zh);
+function dgPassText(id){const p=DG_PASSIVE[id];if(!p)return'';const sb=p.subj&&subjOf(p.subj);
+  if(p.atk)return tr(`Dungeon power: hits ${Math.round(p.atk*100)}% harder in ${sb.name} dungeons.`,`地下城能力：在${sb.zh}地下城伤害 +${Math.round(p.atk*100)}%。`);
+  if(p.def)return tr(`Dungeon power: takes ${Math.round(p.def*100)}% less damage in ${sb.name} dungeons.`,`地下城能力：在${sb.zh}地下城受到的伤害 −${Math.round(p.def*100)}%。`);
+  if(p.aura==='might')return tr(`Team aura: everyone on the team hits ${p.n} harder.`,`团队光环：全队每次攻击 +${p.n}。`);
+  if(p.aura==='regen')return tr(`Team aura: the whole team heals ${p.n} HP every round.`,`团队光环：全队每回合回血 ${p.n} 点。`);
+  if(p.aura==='ward')return tr(`Team aura: the boss hits everyone ${p.n} less.`,`团队光环：Boss 对每个人的伤害 −${p.n}。`);return''}
+function dgGoals(kid){const cl=dClears(kid),have=owned(kid),out=[];
+  for(const id of Object.keys(DG_UNLOCK)){if(have.includes(id))continue;const u=DG_UNLOCK[id];
+    if(u[0]==='tier'){const sb=subjOf(u[1]);out.push(tr(`Clear ${sb.name} ${dgTierName(u[2])}: ${petName(id)}`,`通关${sb.zh}「${dgTierName(u[2])}」：${petName(id)}`))}
+    else{const n=u[1]-new Set(cl.map(c=>c.sid+':'+c.tier)).size;if(n>0)out.push(tr(`Clear ${n} more different dungeon${n>1?'s':''}: ${petName(id)}`,`再通关 ${n} 个不同的地下城：${petName(id)}`))}}
+  return out}
+const DGS={sid:null,tier:1,mates:[]};
+function openDungeon(){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');
+  const cur=subjNow();if(!DGS.sid||!DG_SUBJ.includes(DGS.sid))DGS.sid=DG_SUBJ.includes(cur)?cur:'math';
+  const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);DGS.mates=[];while(DGS.mates.length<2){const c=P(pool);if(!DGS.mates.includes(c))DGS.mates.push(c)}
+  DGS.tier=dgOpenTier(dClears(k.id),DGS.sid);renderDgSheet();$('#dgSheet').hidden=false}
+function renderDgSheet(){const k=kidOf(S.kid),sid=DGS.sid,cl=dClears(k.id),open=dgOpenTier(cl,sid);if(DGS.tier>open)DGS.tier=open;
+  const tier=DGS.tier,T=DG_TIERS[tier-1],sb=subjOf(sid),lv=dgLevel(k,sid,tier),done=t=>cl.some(c=>c.sid===sid&&c.tier===t),bk=DG_BOSSES[sid][tier-1][0];
+  const moves=[...new Set(T.cycle)].map(m=>`<li>${DG_SPECIALS[m].gl} <b>${esc(dgSpecName(m))}</b>: ${esc(tr(DG_SPECIALS[m].desc.en,DG_SPECIALS[m].desc.zh))}</li>`).join('')+(T.enrage?`<li>${DG_SPECIALS.enrage.gl} <b>${esc(dgSpecName('enrage'))}</b>: ${esc(tr(DG_SPECIALS.enrage.desc.en,DG_SPECIALS.enrage.desc.zh))}</li>`:'');
+  const goals=dgGoals(k.id);
+  $('#dgBody').innerHTML=`<h2 id="dgTitle" style="text-align:center;margin:0 0 6px">🏰 ${tr('Dungeon raid','地下城')}</h2>
+   <div class="chips" id="dgSubj">${DG_SUBJ.map(s=>`<button class="chip" data-dgs="${s}" aria-pressed="${s===sid}">${esc(subjOf(s).ic)} ${esc(sName(subjOf(s)))}</button>`).join('')}</div>
+   <div class="chips" id="dgTier">${[1,2,3].map(t=>`<button class="chip" data-dgt="${t}" aria-pressed="${t===tier}"${t>open?' disabled':''}>${t>open?'🔒 ':done(t)?'✓ ':''}${esc(dgTierName(t))}</button>`).join('')}</div>
+   ${open<3?`<p class="hint" style="text-align:center;margin:2px 0">${tr(`Clear ${dgTierName(open)} to open ${dgTierName(open+1)}.`,`通关「${dgTierName(open)}」解锁「${dgTierName(open+1)}」。`)}</p>`:''}
+   <div class="dgboss" style="--bc:${sb.c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg><div><b>${esc(dgBossName(sid,tier))}</b>
+    <p>❤️ ${T.hp} ${tr('HP per team member','血 × 队员人数')} · ⚔ ${T.atk} ${tr('per hit','每次攻击')}</p><ul>${moves}</ul></div></div>
+   <p class="dglv">${tr('Your questions','你的题目')}: <b>${esc(sName(sb))} · ${esc(lvName(sid,lv))}</b></p>
+   <div class="dgteam"><figure><svg viewBox="0 0 120 120"><use href="#${petOf(k)}"/></svg><figcaption>${esc(k.name)}</figcaption></figure>${DGS.mates.map(c=>`<figure><svg viewBox="0 0 120 120"><use href="#${c}"/></svg><figcaption>${tr('Computer','电脑')} · ${esc(petName(c))}</figcaption></figure>`).join('')}</div>
+   <p class="brules">${tr(`Each round everyone answers their own question (15 s). Right: hit the boss. Wrong: lose ${DG.WRONG} HP. 3 right in a row: a challenge that fires your skill; heals and shields reach the whole team. Knocked out? 2 right in a row gets you back up. Win within ${DG.ROUNDS} rounds, getting at least half of your own answers right.`,`每回合每人答自己的题（15 秒）。答对攻击 Boss；答错自己 −${DG.WRONG} 血。连对 3 题出挑战题，答对发动技能，回血和护盾作用于全队。被打倒了？连对 2 题就能站起来。要在 ${DG.ROUNDS} 回合内打败 Boss，而且你自己要答对至少一半。`)}</p>
+   ${goals.length?`<p class="bgoals">🎁 ${goals.slice(0,2).map(esc).join(' · ')}</p>`:''}
+   <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="dgCancel">${tr('Cancel','取消')}</button><button class="big battle dungeon" id="dgGo">${tr('Enter the dungeon','进入地下城')}</button></div>`}
+$('#dgSheet').addEventListener('click',e=>{if(e.target.id==='dgSheet'||e.target.id==='dgCancel'){sfx('click');$('#dgSheet').hidden=true;return}
+  const s=e.target.closest('[data-dgs]');if(s){sfx('click');DGS.sid=s.dataset.dgs;DGS.tier=dgOpenTier(dClears(S.kid),DGS.sid);renderDgSheet();return}
+  const t=e.target.closest('[data-dgt]');if(t&&!t.disabled){sfx('click');DGS.tier=+t.dataset.dgt;renderDgSheet();return}
+  if(e.target.closest('#dgGo')){$('#dgSheet').hidden=true;startDungeon()}});
+$('#dungeonBtn').addEventListener('click',openDungeon);
+const dgMeM=()=>S.dg.st.team.find(m=>m.id===S.dg.me);
+function startDungeon(){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,lv=dgLevel(k,sid,tier),lvC=Math.min(subjOf(sid).lv[1],lv+1);
+  unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);battleRestoreBuddy();
+  S.mode='dungeon';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:DG.TSEC});
+  const team=[dgMember('me',petOf(k),k.name,false),...DGS.mates.map((c,i)=>dgMember('bot'+i,c,petName(c),true))];
+  S.dg={st:dgStart(sid,tier,team),me:'me',acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false};
+  $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;
+  const bk=DG_BOSSES[sid][tier-1][0];$('#dhud').style.setProperty('--bc',subjOf(sid).c);
+  $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg>`;$('#dBossName').textContent=dgBossName(sid,tier);
+  $('#dTeam').innerHTML=team.map(m=>`<div class="dmem${m.id===S.dg.me?' me':''}" data-mid="${m.id}"><div class="bav dmav"><svg viewBox="0 0 120 120"><use href="#${m.char}"/></svg><span class="dans"></span></div><b>${esc(m.bot?tr('Computer','电脑'):m.name)}</b><div class="hp"><i></i><span></span></div><div class="bfx"></div></div>`).join('');
+  $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
+  $('#quitBtn').textContent=tr('Leave','离开');drawDHud();show('vPlay');
+  setTimeout(()=>{banner(tr('RAID!','开战！'),'ch');sfx('drumroll')},100);ask()}
+const dMemEl=id=>document.querySelector(`#dTeam [data-mid="${id}"]`);
+const dMemAv=id=>{const e=dMemEl(id);return e&&e.querySelector('.dmav')};
+function dBossTags(B){const t=[];if(B.shield>0)t.push('🛡️'+B.shield);if(B.dot)t.push(`☠️−${B.dot.n}·${B.dot.t}`);if(B.weak)t.push(`⬇️−${B.weak.n}·${B.weak.t}`);if(B.frozen)t.push('❄️');if(B.enraged)t.push('😡');return t.map(x=>`<span>${x}</span>`).join('')}
+function drawDHud(){const D=S.dg;if(!D)return;const st=D.st,B=st.boss,pc=B.hp/B.max*100,bar=$('#dBossHp');
+  bar.style.width=pc+'%';bar.className=pc<=25?'low':pc<=50?'mid':'';$('#dBossHpT').textContent=`${B.hp}/${B.max}`;$('#dBossFx').innerHTML=dBossTags(B);
+  const av=$('#dBossAv');av.classList.toggle('frozen',B.frozen>0);av.classList.toggle('shielded',B.shield>0);av.classList.toggle('poisoned',!!B.dot);av.classList.toggle('enraged',B.enraged);
+  const nx=dgNext(st),now=[];if(dgRush(st))now.push('⏱️ '+tr('Only 10 seconds this round!','这回合只有 10 秒！'));if(dgSilenced(st))now.push('🤐 '+tr('No skills this round!','这回合不能发动技能！'));
+  $('#dNext').innerHTML=[...now.map(esc),nx?esc(`${DG_SPECIALS[nx.k].gl} ${dgSpecName(nx.k)}: `)+(nx.in===1?tr('<b>this round</b>','<b>本回合</b>'):tr(`in ${nx.in} rounds`,`${nx.in} 回合后`)):''].filter(Boolean).join('<br>');
+  for(const m of st.team){const el=dMemEl(m.id);if(!el)continue;const p=Math.max(0,m.hp)/m.max*100,i=el.querySelector('.hp i');i.style.width=p+'%';i.className=p<=25?'low':p<=50?'mid':'';
+    el.querySelector('.hp span').textContent=m.down?tr(`down · ${m.up}/${DG.REVIVE_STREAK}`,`倒下 · ${m.up}/${DG.REVIVE_STREAK}`):`${m.hp}/${m.max}`;el.classList.toggle('down',m.down);
+    el.querySelector('.bfx').innerHTML=fxTags(m);const a=el.querySelector('.dmav');a.classList.toggle('shielded',m.shield>0);a.classList.toggle('reflecting',!!m.reflect);a.classList.toggle('powered',!!m.double)}
+  $('#dRound').textContent=tr(`Round ${Math.min(st.round+1,DG.ROUNDS)} of ${DG.ROUNDS}`,`第 ${Math.min(st.round+1,DG.ROUNDS)} 回合 / 共 ${DG.ROUNDS} 回合`)}
+function dungeonPickQ(){const D=S.dg,me=dgMeM(),ch=me.chNext&&!me.down;let q=ch?D.cpool.shift():D.pool.shift();
+  if(!q){if(ch)D.cpool=buildRound(S.sid,S.lvC);else D.pool=buildRound(S.sid,S.level);q=ch?D.cpool.shift():D.pool.shift()}
+  S.tsec=dgRush(D.st)?DG.RUSH_SEC:DG.TSEC;if(ch)setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150);
+  if(me.down)setTimeout(()=>banner(tr(`Knocked out: ${DG.REVIVE_STREAK} right in a row to get back up!`,`被打倒了：连对 ${DG.REVIVE_STREAK} 题就能站起来！`),'back'),150);
+  return Object.assign({},q,{ch})}
+function dungeonAsk(q){const D=S.dg,st=D.st,rush=dgRush(st);D.timers.forEach(clearTimeout);D.timers=[];D.bots={};
+  document.querySelectorAll('#dTeam .dans').forEach(e=>{e.classList.remove('on');e.textContent=''});
+  for(const m of st.team){if(!m.bot)continue;const ch=m.chNext&&!m.down,a=btBotAnswer(D.acc,{squeeze:rush?1:0},ch);D.bots[m.id]={ok:a.ok,ch};
+    D.timers.push(setTimeout(()=>{if(S.phase!=='ask')return;const e=dMemEl(m.id);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}},a.time*1000+4500))}
+  drawDHud()}
+function dungeonAfterGrade(ok,q){const D=S.dg;D.timers.forEach(clearTimeout);D.timers=[];if(ok&&q.ch)D.chOk++;
+  const ans=Object.assign({},D.bots,{[D.me]:{ok:!!ok,ch:!!q.ch}});dungeonShow(dgResolve(D.st,ans),ans)}
+function dgSkillCut(e,m){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill],el=$('#skillCut'),mine=m.id===S.dg.me;
+  const L=effLabels(e).map(([i,t])=>i==='💚'&&e.team?[i,tr(`+${e.heal} HP, team +${e.team}`,`回血 +${e.heal}，队友 +${e.team}`)]:[i,t]);
+  for(const x of e.eff)if(x.k==='break')L.push(['💥',tr("Boss shield broken",'打破了 Boss 的护盾')]);
+  if(e.eff.some(x=>x.k==='shield'))L.push(['🛡️',tr('Team shielded','全队获得护盾')]);
+  el.className='rv skillcut k-'+kind+(mine?' mine':' theirs');
+  el.innerHTML=`<div class="scbg"></div><div class="scrain">${Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i%5)*.09}s">${gl}</i>`).join('')}</div>
+   <div class="scbox"><svg viewBox="0 0 120 120"><use href="#${m.char}"/></svg><div><small>${mine?tr('YOUR SKILL','你的技能'):esc(m.bot?tr('Computer','电脑')+' · '+petName(m.char):m.name)}</small><b>${gl} ${esc(tr(sk.en,sk.zh))}</b>
+   <ul>${L.map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div></div>`;
+  el.hidden=false;clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},1500)}
+function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result;
+  const mem=id=>st.team.find(m=>m.id===id),boss=$('#dBossAv'),nm=id=>id===D.me?tr('You','你'):(mem(id).bot?tr('Computer','电脑')+' '+petName(mem(id).char):mem(id).name);
+  for(const m of st.team){if(m.bot||m.id!==D.me){const e=dMemEl(m.id);if(e){const s=e.querySelector('.dans');const a=ans[m.id];s.textContent=a&&a.ok?'✓':'✗';s.classList.add('on')}}}
+  let d=500,dmg=0,hurt=0;const lines=[];
+  for(const e of r.ev){const at=d;d+=e.t==='skill'?2300:e.t==='special'?1300:e.t==='hit'||e.t==='bhit'?700:450;
+    if(e.t==='hit')dmg+=e.n;if(e.t==='bhit'&&e.who===D.me)hurt+=e.n;
+    setTimeout(()=>{const av=e.who?dMemAv(e.who):null,m=e.who?mem(e.who):null;
+      if(e.t==='hit'){const gl=e.ch?SKFX[m.skill][0]:TYPEGLYPH[m.type],big=e.ch||e.crit;fly(av,boss,gl,big);sfx(big?'whoosh':'pop');
+        setTimeout(()=>{boss.classList.remove('hit');void boss.offsetWidth;boss.classList.add('hit');if(e.ab)floatAt(boss,'🛡️−'+e.ab,'info');floatAt(boss,(e.crit?tr('CRIT ','暴击 '):'')+'−'+e.n);sfx(e.ch?'boom':'bonk')},big?650:480)}
+      else if(e.t==='wrong'){floatAt(av,'−'+e.n);sfx('deflate')}
+      else if(e.t==='climb')floatAt(av,`↑${e.n}/${DG.REVIVE_STREAK}`,'info');
+      else if(e.t==='up'){floatAt(av,tr('Back up!','站起来了！'),'heal');burstAt(av,'✨',10);sfx('fanfare')}
+      else if(e.t==='double')floatAt(av,'×2','info');
+      else if(e.t==='silenced'){floatAt(av,'🤐','info big');sfx('bad')}
+      else if(e.t==='skill'){const [gl,kind]=SKFX[e.skill];dgSkillCut(e,m);sfx('magic');setTimeout(()=>sfx('thunder'),350);
+        setTimeout(()=>{if(e.heal>0){floatAt(av,'+'+e.heal,'heal big');if(e.team)for(const o of st.team)if(o!==m&&!o.down){const oa=dMemAv(o.id);floatAt(oa,'+'+e.team,'heal');riseOn(oa,'💚',2)}}
+          if(e.eff.some(x=>['dot','weak','frozen','break'].includes(x.k)))fly(av,boss,gl,true);else if(kind!=='heal')burstAt(av,gl,12);
+          if(kind==='heal'){riseOn(av,'💚');setTimeout(()=>sfx('harp'),300)}drawDHud()},1600)}
+      else if(e.t==='enrage'){floatAt(boss,tr('😡 Enraged!','😡 狂暴了！'),'info big');sfx('thunder');const h=$('#dhud');h.classList.remove('quake');void h.offsetWidth;h.classList.add('quake')}
+      else if(e.t==='special'){banner(`${DG_SPECIALS[e.k].gl} ${dgSpecName(e.k)}!`,'ch');sfx(e.k==='smash'?'boom':'magic');if(e.k==='smash'){const h=$('#dhud');h.classList.remove('quake');void h.offsetWidth;h.classList.add('quake')}}
+      else if(e.t==='bhit'){fly(boss,av,'💥',e.aoe);setTimeout(()=>{av.classList.remove('hit');void av.offsetWidth;av.classList.add('hit');floatAt(av,'−'+e.n);sfx('bonk')},e.aoe?650:480)}
+      else if(e.t==='block'){floatAt(av,tr('Blocked!','挡住了！'),'info');burstAt(av,'🛡️',6);sfx('anvil')}
+      else if(e.t==='reflect'){floatAt(av,tr('Bounced!','反弹！'),'info');fly(av,boss,'🔁',true);sfx('zap')}
+      else if(e.t==='bshield'){floatAt(boss,'🛡️+'+e.n,'info big');burstAt(boss,'🛡️',10);sfx('anvil')}
+      else if(e.t==='bfrozen'){floatAt(boss,tr('Frozen! No attack','被冰冻！无法攻击'),'info');sfx('freeze')}
+      else if(e.t==='bdot'){floatAt(boss,'☠️−'+e.n);riseOn(boss,'🫧',3);sfx('slime')}
+      else if(e.t==='regen')floatAt(av,'+'+e.n,'heal');
+      else if(e.t==='revive'){floatAt(av,tr('Reborn!','复活！'),'heal');burstAt(av,'🔥',16);sfx('fanfare')}
+      else if(e.t==='down'){floatAt(av,tr('Knocked out!','被打倒！'),'info');sfx('deflate')}
+      drawDHud()},at);
+    if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}.`,`${nm(e.who)}发动了「${sk.zh}」。`))}
+    else if(e.t==='special')lines.push(tr(`The boss used ${DG_SPECIALS[e.k].en}.`,`Boss 使出了「${DG_SPECIALS[e.k].zh}」。`));
+    else if(e.t==='down')lines.push(tr(`${nm(e.who)} ${e.who===D.me?'were':'was'} knocked out.`,`${nm(e.who)}被打倒了。`));
+    else if(e.t==='up')lines.push(tr(`${nm(e.who)} got back up!`,`${nm(e.who)}重新站起来了！`))}
+  lines.unshift(tr(`The team hit the boss for ${dmg}.`,`全队对 Boss 造成 ${dmg} 点伤害。`)+(hurt?tr(` The boss hit you for ${hurt}.`,` Boss 打了你 ${hurt} 点。`):''));
+  $('#fbSaid').textContent+=' '+lines.join(' ');
+  $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');setTimeout(drawDHud,d)}
+function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;S.phase='done';stopTimer();stopSpeak();D.timers.forEach(clearTimeout);
+  const k=kidOf(S.kid),st=D.st,me=dgMeM(),res=forfeit?'lose':D.result==='win'?'win':'lose',cl0=dClears(k.id),before=dgEarned(cl0),open0=dgOpenTier(cl0,st.subj),firstClear=res==='win'&&!cl0.some(c=>c.sid===st.subj&&c.tier===st.tier);
+  const tried=me.correct*2>=me.answered,rec={id:'d'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:st.subj,tier:st.tier,lv:S.level,result:res==='win'&&!tried?'carried':res,forfeit:!!forfeit,online:!!D.net,n:st.team.length,rounds:st.round,correct:me.correct,answered:me.answered,char:me.char};
+  const all=store.get(DREC_KEY,[]);all.push(rec);store.set(DREC_KEY,all.slice(-2000));
+  const cl1=dClears(k.id),have=owned(k.id),fresh=dgEarned(cl1).filter(id=>!before.includes(id)&&!have.includes(id)),open1=dgOpenTier(cl1,st.subj);
+  if(fresh.length)grantAvatars(k.id,fresh);
+  const B=st.boss,title=res==='win'?tr('DUNGEON CLEARED!','地下城通关！'):forfeit?tr('You left the dungeon','你离开了地下城'):st.team.every(m=>m.down)?tr('The team was knocked out','全队被打倒了'):tr('Out of rounds!','回合用完了！');
+  const sb=subjOf(st.subj),bk=DG_BOSSES[st.subj][st.tier-1][0];
+  $('#bRes').innerHTML=`<h2>${title}</h2>
+   <div class="vs" style="--bc:${sb.c};--bc2:#17263a">${st.team.map(m=>`<svg viewBox="0 0 120 120" class="${m.down?'lose':''}"><use href="#${m.char}"/></svg>`).join('')}<b>VS</b><svg viewBox="0 0 160 160" class="${res==='win'?'lose':''}"><use href="#boss_${bk}"/></svg></div>
+   <ul><li><span>${esc(dgBossName(st.subj,st.tier))}</span><b>${B.hp}/${B.max} ${tr('HP','血')}</b></li><li><span>${tr('Rounds','回合')}</span><b>${st.round}/${DG.ROUNDS}</b></li>
+   <li><span>${tr('Your right answers','你答对')}</span><b>${me.correct}/${me.answered}</b></li><li><span>${tr('Dungeons cleared','通关地下城')}</span><b>${new Set(cl1.map(c=>c.sid+':'+c.tier)).size}/9</b></li></ul>
+   ${res==='win'&&!tried?`<p><b>${tr('The team won, but it only counts as a clear when you get at least half of your own answers right. Try again!','队伍赢了，但你自己要答对至少一半才算通关。再来一次吧！')}</b></p>`:''}
+   ${res==='win'&&open1>open0?`<p><b>🔓 ${tr(`${esc(sName(sb))} ${dgTierName(open1)} is open!`,`${esc(sName(sb))}「${dgTierName(open1)}」已解锁！`)}</b></p>`:''}
+   ${(g=>g.length?`<p class="bgoals">🎁 ${g.slice(0,3).map(esc).join(' · ')}</p>`:'')(dgGoals(k.id))}
+   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    ${res==='win'&&tried&&st.tier<3?`<button class="big battle dungeon" data-dgtier="${st.tier+1}" data-dgsid="${st.subj}">${tr('Next difficulty','下一个难度')}: ${esc(dgTierName(st.tier+1))}</button>`:''}
+    <button class="big ${res==='win'&&tried&&st.tier<3?'ghost':'battle dungeon'}" data-dgtier="${st.tier}" data-dgsid="${st.subj}">${tr('Raid again','再打一次')}</button>
+    <button class="ghost" id="bHome">${tr('Home','回首页')}</button></div>`;
+  $('#vPlay').classList.remove('battle','dungeon');$('#dhud').hidden=true;S.mode='normal';show('vBattle');
+  if(res==='win'){sfx('fanfare');confetti(140)}else sfx('bad');
+  say(LL(res==='win'?`Dungeon cleared! Well done, ${k.name}!`:`Good try, ${k.name}. Train up and raid again!`,res==='win'?`地下城通关！${k.name}，干得好！`:`${k.name}，不错的尝试，再来一次吧！`));
+  if(fresh.length)setTimeout(()=>queueReveal(fresh.map(id=>({id,sec:true,name:petName(id),t:tr(`DUNGEON buddy unlocked: ${petName(id)}!`,`解锁地下城伙伴：${petName(id)}！`)}))),1400);
+  if(firstClear&&!fresh.length)setTimeout(()=>banner(tr('First clear!','首次通关！'),'ch'),600)}
 /* ---------- online battles (transport in online.js) ---------- */
 let NETF=null;
 const netCharOk=c=>BT_CHARS[c]&&PETS.some(p=>p[0]===c)?c:'dino';
