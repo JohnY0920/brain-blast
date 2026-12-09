@@ -69,18 +69,18 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .bav.hit{animation:bhit .45s}.bav.heal{animation:bheal .6s}
 @keyframes bhit{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-6deg);filter:brightness(1.6) saturate(.3)}40%{transform:translateX(6px) rotate(5deg)}60%{transform:translateX(-4px)}}
 @keyframes bheal{50%{transform:scale(1.12);filter:drop-shadow(0 0 10px #51cf66)}}
-.binfo{min-width:0;flex:1}.binfo b{display:block;font:700 14px Fredoka,'Noto Sans SC';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.binfo{min-width:0;flex:1}.binfo b{display:block;font:700 14px Fredoka,'Noto Sans SC',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hp{position:relative;height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px}.hp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#40c057,#94d82d);border-radius:99px;transition:width .5s}
 .foe .hp i{inset:0 0 0 auto}.hp i.mid{background:linear-gradient(90deg,#fab005,#ffd43b)}.hp i.low{background:linear-gradient(90deg,#fa5252,#ff8787)}
-.hp span{position:relative;display:block;text-align:center;font:700 10px/14px Fredoka;color:light-dark(#1b1b1b,#fff);text-shadow:0 1px 2px light-dark(transparent,#000)}
+.hp span{position:relative;display:block;text-align:center;font:700 10px/14px Fredoka,sans-serif;color:light-dark(#1b1b1b,#fff);text-shadow:0 1px 2px light-dark(transparent,#000)}
 .bfx{display:flex;gap:3px;flex-wrap:wrap;min-height:18px;margin-top:3px}.foe .bfx{justify-content:flex-end}.bfx span{font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--card);color:var(--ink)}
-.bmid{text-align:center}.bmid b{display:block;font:800 20px Fredoka;color:#7950f2}.bmid span{font-size:12px;font-weight:700;color:var(--soft)}
+.bmid{text-align:center}.bmid b{display:block;font:800 20px Fredoka,sans-serif;color:#7950f2}.bmid span{font-size:12px;font-weight:700;color:var(--soft)}
 .bdone{position:absolute;top:-8px;left:30px;font-size:11px;font-weight:800;background:#7950f2;color:#fff;border-radius:99px;padding:1px 7px;opacity:0;transition:opacity .3s}.foe .bdone{left:auto;right:30px}.bdone.on{opacity:1}
-.dmg{position:absolute;left:50%;top:0;transform:translateX(-50%);font:800 22px Fredoka;color:#e03131;text-shadow:0 2px 0 #fff;pointer-events:none;animation:dmgUp 1.2s forwards;white-space:nowrap;z-index:5}.dmg.heal{color:#2b8a3e}.dmg.info{color:#5f3dc4;font-size:15px}
+.dmg{position:absolute;left:50%;top:0;transform:translateX(-50%);font:800 22px Fredoka,sans-serif;color:#e03131;text-shadow:0 2px 0 #fff;pointer-events:none;animation:dmgUp 1.2s forwards;white-space:nowrap;z-index:5}.dmg.heal{color:#2b8a3e}.dmg.info{color:#5f3dc4;font-size:15px}
 @keyframes dmgUp{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-46px) scale(1)}}
 .bcard{display:flex;gap:12px;align-items:center;text-align:start;background:var(--chip);color:var(--ink);border-radius:18px;padding:10px;margin:8px 0}.bcard svg{width:64px;height:64px;flex:none}.bcard p{margin:2px 0;font-size:13px}.bcard .tier{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:light-dark(#e7f5ff,#1c4a7a);color:light-dark(#1971c2,#a5d8ff)}.bcard .tier.t3{background:light-dark(#f3f0ff,#3b2a7a);color:light-dark(#7048e8,#d0bfff)}.bcard .tier.t1{background:light-dark(#fff9db,#4a3d10);color:light-dark(#a87f00,#ffe066)}
 .brules{font-size:12px;color:var(--soft);margin:8px 0}
-.bres h2{font:800 40px Fredoka;margin:6px 0}.bres .vs{display:flex;justify-content:center;align-items:center;gap:18px}.bres .vs svg{width:96px;height:96px}.bres .vs .lose{filter:grayscale(.8);opacity:.7}
+.bres h2{font:800 40px Fredoka,sans-serif;margin:6px 0}.bres .vs{display:flex;justify-content:center;align-items:center;gap:18px}.bres .vs svg{width:96px;height:96px}.bres .vs .lose{filter:grayscale(.8);opacity:.7}
 .bres ul{list-style:none;padding:0;margin:10px auto;max-width:340px;text-align:start}.bres li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
 .bstats{font-weight:700;margin:6px 0 14px;color:var(--ink)}
 .arena{grid-template-columns:1fr auto 1fr;align-items:end;padding:14px 12px 10px;border-radius:24px;background:radial-gradient(ellipse at 50% 100%,light-dark(#ffe8cc,#4a3418),transparent 60%),linear-gradient(180deg,light-dark(#e7f5ff,#1b3a5c),light-dark(#f3f0ff,#2b2350));position:relative}
@@ -88,7 +88,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .fighter .bav{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 50% 70%,light-dark(#fff,rgba(255,255,255,.18)),light-dark(rgba(255,255,255,.4),rgba(255,255,255,.06)) 60%,transparent 70%)}
 .fighter .bav>svg{width:132px;height:132px}.fighter .bav .buddy{max-width:150px;width:150px}
 .fighter.foe .bav>svg{transform:scaleX(-1);animation:bob 2.4s ease-in-out infinite}
-.fighter b{font:700 15px Fredoka,'Noto Sans SC';max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter b{font:700 15px Fredoka,'Noto Sans SC',sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fighter .hp{width:min(100%,190px);height:16px}.fighter .hp span{line-height:16px;font-size:11px}
 .fighter .bfx{justify-content:center}
 .arena .bmid{align-self:center}.arena .bmid b{font-size:40px;color:#e64980;text-shadow:3px 3px 0 #ffd43b;animation:vsPulse 1.6s ease-in-out infinite}
@@ -102,22 +102,22 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .dhud[hidden]{display:none}.dhud.quake{animation:quake .5s}
 .dboss{display:flex;align-items:center;gap:12px}.dbav.bav{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}.dbav.bav>svg{width:124px;height:124px;animation:bob 2.6s ease-in-out infinite}
 .dgboss[data-tier="4"] svg,.dbav[data-tier="4"]>svg{filter:brightness(.7) hue-rotate(200deg) drop-shadow(0 0 8px #845ef7)}.dgboss[data-tier="5"] svg,.dbav[data-tier="5"]>svg{filter:brightness(.8) saturate(1.5) drop-shadow(0 0 12px #fcc419)}.dbav.enraged>svg{filter:drop-shadow(0 0 10px #fa5252) saturate(1.4)}
-.dbinfo{flex:1;min-width:0}.dbinfo b{display:block;font:800 19px Fredoka,'Noto Sans SC'}.dhud .hp{background:rgba(255,255,255,.18)}.dhud .hp span{color:#fff;text-shadow:0 1px 2px #000}.hp.boss{height:20px}.hp.boss span{line-height:20px;font-size:12px}
+.dbinfo{flex:1;min-width:0}.dbinfo b{display:block;font:800 19px Fredoka,'Noto Sans SC',sans-serif}.dhud .hp{background:rgba(255,255,255,.18)}.dhud .hp span{color:#fff;text-shadow:0 1px 2px #000}.hp.boss{height:20px}.hp.boss span{line-height:20px;font-size:12px}
 .dhud .bfx span{background:rgba(255,255,255,.16);color:#fff}.dnext{margin:6px 0 0;font-size:13px;font-weight:700;color:#ffd43b;line-height:1.35}.dnext:empty{display:none}
 .dteam{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}.dmem{width:86px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 .dmav.bav{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.14)}.dmav.bav>svg{width:54px;height:54px}.dmem.me .dmav{box-shadow:0 0 0 3px #ffd43b}
-.dmem b{font:700 12px Fredoka,'Noto Sans SC';max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmem .hp{width:100%;height:12px}.dmem .hp span{font-size:9.5px;line-height:12px}
+.dmem b{font:700 12px Fredoka,'Noto Sans SC',sans-serif;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmem .hp{width:100%;height:12px}.dmem .hp span{font-size:9.5px;line-height:12px}
 .dmem .bfx{justify-content:center;min-height:0}.dmem .bfx span{font-size:9.5px;padding:0 4px}
 .dmem.down .dmav>svg{filter:grayscale(1) opacity(.5);transform:rotate(80deg)}
-.dans{position:absolute;top:-4px;right:-4px;font:800 12px/18px Fredoka;min-width:18px;text-align:center;background:#7950f2;color:#fff;border-radius:99px;padding:0 4px;opacity:0;transition:opacity .3s}.dans.on{opacity:1}
-.dround{text-align:center;font:700 12px Fredoka;opacity:.8;margin-top:6px}
+.dans{position:absolute;top:-4px;right:-4px;font:800 12px/18px Fredoka,sans-serif;min-width:18px;text-align:center;background:#7950f2;color:#fff;border-radius:99px;padding:0 4px;opacity:0;transition:opacity .3s}.dans.on{opacity:1}
+.dround{text-align:center;font:700 12px Fredoka,sans-serif;opacity:.8;margin-top:6px}
 .dgboss{display:flex;gap:12px;align-items:center;text-align:start;background:linear-gradient(180deg,#2b2350,#151030);color:#fff;border-radius:18px;padding:10px 12px;margin:10px 0}.dgboss svg{width:96px;height:96px;flex:none}
 .dgboss p{margin:2px 0;font-size:13px}.dgboss ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.4}
 .dglv{text-align:center;margin:6px 0;font-size:14px}.dgteam{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.dgteam figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:96px}.dgteam svg{width:56px;height:56px}.dgteam figcaption{font-size:11px;font-weight:700;text-align:center}
 #dgSubj,#dgTier{justify-content:center;margin:4px 0}
 .bres .vs svg{max-width:22vw}
 @media(max-width:600px){.dbav.bav{width:96px;height:96px}.dbav.bav>svg{width:92px;height:92px}.dmem{width:64px}.dmav.bav{width:48px;height:48px}.dmav.bav>svg{width:44px;height:44px}.dmem b{max-width:64px;font-size:11px}}
-.bpill{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 14px Fredoka,'Noto Sans SC';background:light-dark(#f3f0ff,#2b2350);color:light-dark(#5f3dc4,#d0bfff);border-radius:99px;padding:6px 14px;margin-top:8px}
+.bpill{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 14px Fredoka,'Noto Sans SC',sans-serif;background:light-dark(#f3f0ff,#2b2350);color:light-dark(#5f3dc4,#d0bfff);border-radius:99px;padding:6px 14px;margin-top:8px}
 .cstats{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.cstats li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px dashed var(--line);padding-top:4px}.cstats li b{text-align:end;font-size:13px}
 .bcard.locked svg{filter:brightness(0) opacity(.45)}.bgoals{font-size:12.5px;font-weight:700;color:light-dark(#9c36b5,#e599f7);margin:6px 0}
 #charSheet .rv-card{max-width:440px}#charSheet .bcard p{font-size:14px;line-height:1.4;margin:4px 0;font-weight:500}#charSheet .cstats li span{white-space:nowrap}#charSheet .bcard{align-items:flex-start}#charSheet .bcard svg{width:84px;height:84px}
@@ -129,22 +129,22 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 #skillCut .scbox{position:relative;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.96);color:#17263a;border-radius:24px;padding:16px 22px;box-shadow:0 10px 40px rgba(0,0,0,.4);max-width:92vw;animation:scin 1.5s cubic-bezier(.2,.9,.3,1.3) forwards}
 #skillCut.theirs .scbox{animation-name:scinR;flex-direction:row-reverse;text-align:end}
 #skillCut .scbox svg{width:110px;height:110px;flex:none;animation:scpulse .5s ease-in-out 3 alternate}
-#skillCut .scbox small{display:block;font:800 12px Fredoka;letter-spacing:.1em;color:#868e96}#skillCut .scbox b{display:block;font:800 30px Fredoka,'Noto Sans SC';line-height:1.1}
-#skillCut .scbox ul{list-style:none;margin:6px 0 0;padding:0;font:700 15px Fredoka,'Noto Sans SC'}#skillCut .scbox li{margin:2px 0}
+#skillCut .scbox small{display:block;font:800 12px Fredoka,sans-serif;letter-spacing:.1em;color:#868e96}#skillCut .scbox b{display:block;font:800 30px Fredoka,'Noto Sans SC',sans-serif;line-height:1.1}
+#skillCut .scbox ul{list-style:none;margin:6px 0 0;padding:0;font:700 15px Fredoka,'Noto Sans SC',sans-serif}#skillCut .scbox li{margin:2px 0}
 @keyframes scin{0%{transform:translateX(-120vw) skewX(-12deg)}18%{transform:translateX(0) skewX(0)}82%{transform:translateX(0);opacity:1}100%{transform:translateX(30vw);opacity:0}}
 @keyframes scinR{0%{transform:translateX(120vw) skewX(12deg)}18%{transform:translateX(0) skewX(0)}82%{transform:translateX(0);opacity:1}100%{transform:translateX(-30vw);opacity:0}}
 @keyframes scpulse{to{transform:scale(1.15) rotate(-4deg)}}
 #skillCut .scrain i{position:absolute;top:-10%;font-size:34px;font-style:normal;animation:scrain 1.4s linear forwards}@keyframes scrain{to{transform:translateY(120vh) rotate(260deg);opacity:.2}}
 .dmg.big{font-size:30px}
 @media(prefers-reduced-motion:reduce){#skillCut .scbox,#skillCut .scrain i,#skillCut .scbox svg{animation:none}}
-.battle.online{background:light-dark(#1c7ed6,#1971c2)}.netbtns{display:grid;gap:10px;margin:10px 0}.netjoin{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}.netjoin button{width:auto!important;min-width:0;padding-inline:26px;margin:0}.netjoin input{flex:1 1 140px;width:100%;min-width:0;font:700 22px Fredoka;letter-spacing:.3em;text-align:center;border-radius:14px;border:2px solid var(--line);padding:8px;background:var(--card);color:var(--ink)}
-.netjoin input::placeholder{letter-spacing:0;font:600 16px Fredoka,'Noto Sans SC'}
-.netcode{font:800 54px Fredoka;letter-spacing:.25em;text-align:center;color:light-dark(#1971c2,#74c0fc);margin:4px 0}.netmsg{text-align:center;font-size:15px}#netSheet.fail .netspin{display:none}
+.battle.online{background:light-dark(#1c7ed6,#1971c2)}.netbtns{display:grid;gap:10px;margin:10px 0}.netjoin{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch}.netjoin button{width:auto!important;min-width:0;padding-inline:26px;margin:0}.netjoin input{flex:1 1 140px;width:100%;min-width:0;font:700 22px Fredoka,sans-serif;letter-spacing:.3em;text-align:center;border-radius:14px;border:2px solid var(--line);padding:8px;background:var(--card);color:var(--ink)}
+.netjoin input::placeholder{letter-spacing:0;font:600 16px Fredoka,'Noto Sans SC',sans-serif}
+.netcode{font:800 54px Fredoka,sans-serif;letter-spacing:.25em;text-align:center;color:light-dark(#1971c2,#74c0fc);margin:4px 0}.netmsg{text-align:center;font-size:15px}#netSheet.fail .netspin{display:none}
 .netspin{width:36px;height:36px;margin:6px auto 12px;border:4px solid var(--line);border-top-color:#1c7ed6;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .acct{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:0 0 12px;text-align:start}.acct b{font-size:15px}.acct .hint{margin:4px 0 8px;font-size:13px}
-.acctrow{display:grid;grid-template-columns:1fr auto;gap:8px}.acctrow input{min-width:0;width:100%;font:600 16px Fredoka,'Noto Sans SC';border-radius:12px;border:2px solid var(--line);padding:8px 10px;background:var(--card);color:var(--ink)}
+.acctrow{display:grid;grid-template-columns:1fr auto;gap:8px}.acctrow input{min-width:0;width:100%;font:600 16px Fredoka,'Noto Sans SC',sans-serif;border-radius:12px;border:2px solid var(--line);padding:8px 10px;background:var(--card);color:var(--ink)}
 .acctrow button{width:auto!important;margin:0;padding-inline:18px;font-size:16px}.acctbtns{display:flex;gap:8px;flex-wrap:wrap}.acctmsg:empty{display:none}
-.cloudhint[hidden]{display:none}.cloudhint{display:block;width:100%;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1.5px dashed light-dark(#e8590c,#ffa94d);background:light-dark(#fff4e6,#3a2a1a);color:light-dark(#9a3b00,#ffd8a8);font:600 13.5px Fredoka,'Noto Sans SC';text-align:start;cursor:pointer}
+.cloudhint[hidden]{display:none}.cloudhint{display:block;width:100%;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1.5px dashed light-dark(#e8590c,#ffa94d);background:light-dark(#fff4e6,#3a2a1a);color:light-dark(#9a3b00,#ffd8a8);font:600 13.5px Fredoka,'Noto Sans SC',sans-serif;text-align:start;cursor:pointer}
 .bproj{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}.bproj.bbig{font-size:52px;filter:drop-shadow(0 0 14px #ffd43b)}
 .bspark{position:fixed;z-index:89;pointer-events:none;font-size:18px;animation:sparkOut .7s ease-out forwards}
 @keyframes sparkOut{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
@@ -157,7 +157,16 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .bav.weak svg{filter:grayscale(.6) brightness(.9)}
 .bhud.flash{animation:bflash .5s}@keyframes bflash{0%{background:#fff3bf}50%{background:#ffd43b}100%{}}
 .bhud.quake{animation:quake .4s}@keyframes quake{25%{transform:translate(-5px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
-#battleSheet .rv-card,#dgSheet .rv-card{max-height:92vh;overflow:auto}#dgLobby .rv-card p{font-size:14px;line-height:1.35;margin:4px 0;font-weight:500}#dgLobby h2{font-size:24px}#dgLobby .netmsg{font-size:15px}.dgpick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.dgpick .chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;min-width:84px}.dgpick svg{width:52px;height:52px}.dgpick b{font-size:13px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dgpick span{font-size:12px;font-weight:700}.dgpick .sug{box-shadow:0 0 0 3px #ffd43b}#dgPick{z-index:90}#dgPick p{font-size:15px;line-height:1.35;margin:6px 0;font-weight:600}#dgPick p.hint{font-size:12.5px;font-weight:500}#dgSubj .chip{font-size:13px;padding:5px 10px;min-height:0}#dgPick h2{font-size:24px;margin:0}.secmore{align-self:center;font-size:13px}.seclist{text-align:start;margin:6px 0;padding-left:4px;list-style:none;font-size:14px;line-height:1.5;max-height:55vh;overflow:auto}#secSheet .rv-card{max-height:92vh;overflow:auto}.dgon{text-align:center;margin:16px 0 2px;font:800 17px Fredoka,'Noto Sans SC'}#dgSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#dgSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#dgSheet h2{font-size:24px}#dgSheet .bgoals{font-size:12.5px;font-weight:700}#dgSheet .dglv{font-size:14px}#dgSheet .dgboss p{font-size:13px}#battleSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#battleSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#battleSheet .bcard b{font-size:15px}#battleSheet h2{font-size:24px}#battleSheet .srow{grid-template-columns:6em 1fr}
+#battleSheet .rv-card,#dgSheet .rv-card{max-height:92vh;overflow:auto}#dgLobby .rv-card p{font-size:14px;line-height:1.35;margin:4px 0;font-weight:500}#dgLobby h2{font-size:24px}#dgLobby .netmsg{font-size:15px}.dgpick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.dgpick .chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;min-width:84px}.dgpick svg{width:52px;height:52px}.dgpick b{font-size:13px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dgpick span{font-size:12px;font-weight:700}.dgpick .sug{box-shadow:0 0 0 3px #ffd43b}#dgPick{z-index:90}#dgPick p{font-size:15px;line-height:1.35;margin:6px 0;font-weight:600}#dgPick p.hint{font-size:12.5px;font-weight:500}#dgSubj .chip{font-size:13px;padding:5px 10px;min-height:0}#dgPick h2{font-size:24px;margin:0}.secmore{align-self:center;font-size:13px}.seclist{text-align:start;margin:6px 0;padding-left:4px;list-style:none;font-size:14px;line-height:1.5;max-height:55vh;overflow:auto}#secSheet .rv-card{max-height:92vh;overflow:auto}.parbtn{display:block;width:100%;margin:0 0 12px;padding:10px 12px;font-size:15px;text-align:start}
+#parSheet .rv-card,#lockSheet .rv-card{max-height:92vh;overflow:auto;text-align:start}#parSheet h2,#lockSheet h2{text-align:center;font-size:24px;margin:0 0 8px}#parSheet h3{font:800 16px Fredoka,'Noto Sans SC',sans-serif;margin:14px 0 6px}
+#parSheet p,#lockSheet p{font-size:14px;line-height:1.4;margin:6px 0;font-weight:500}#parSheet input[type=password],#parSheet #parQ,#lockSheet input{display:block;margin:8px auto;font:700 24px Fredoka,sans-serif;letter-spacing:8px;text-align:center;width:9em;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.linkish{display:block;margin:10px auto 0;background:none;border:0;color:var(--soft);text-decoration:underline;font-size:13px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.pstats div{background:var(--chip);border-radius:14px;padding:8px;text-align:center}.pstats b{display:block;font:800 24px Fredoka,sans-serif}.pstats span{font-size:11.5px;color:var(--soft)}
+.pbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:130px;align-items:end}.pbars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.pbars i{display:block;width:70%;min-height:2px;background:linear-gradient(180deg,#7a4dff,#4dabf7);border-radius:6px 6px 2px 2px}.pbars b{font-size:11px}.pbars span{font-size:10px;color:var(--soft)}
+.pheat{display:grid;grid-template-columns:16px repeat(24,1fr);gap:2px;align-items:center}.pheat i{display:block;aspect-ratio:1;border-radius:3px;background:#7a4dff}.pheat span{font-size:10px;color:var(--soft)}.pheat em{font-size:9px;font-style:normal;color:var(--soft)}
+.plist{list-style:none;padding:0;margin:0}.plist li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}.plist .pmode{color:var(--soft);font-size:13px}
+.lockic{font-size:64px;text-align:center}.lockpar{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}.lockpar summary{cursor:pointer;font-weight:800;color:var(--soft)}#lockSheet .chips{justify-content:center}#lockSheet{z-index:95}
+.dgon{text-align:center;margin:16px 0 2px;font:800 17px Fredoka,'Noto Sans SC',sans-serif}#dgSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#dgSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#dgSheet h2{font-size:24px}#dgSheet .bgoals{font-size:12.5px;font-weight:700}#dgSheet .dglv{font-size:14px}#dgSheet .dgboss p{font-size:13px}#battleSheet .rv-card p{font-size:13px;line-height:1.35;margin:3px 0;font-weight:500}#battleSheet .rv-card .brules{font-size:12.5px;color:var(--soft);text-align:start}#battleSheet .bcard b{font-size:15px}#battleSheet h2{font-size:24px}#battleSheet .srow{grid-template-columns:6em 1fr}
 .set-card{text-align:start}.set-card h2{text-align:center;margin:0 0 10px}.srow{display:grid;grid-template-columns:7.5em 1fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.srow .chips{grid-column:2/4}.srow input[type=range]{width:100%;accent-color:#2f9bff;height:30px}.srow b{min-width:3.2em;text-align:end}.set-card .big{display:block;margin:14px auto 0}.legend em{font-style:normal}
 .rv{position:fixed;inset:0;background:rgba(10,20,40,.62);display:grid;place-items:center;z-index:80;padding:16px}.rv[hidden]{display:none}
 .rv-card{position:relative;width:min(92vw,420px);background:var(--card);color:var(--ink);border-radius:28px;padding:22px 22px 26px;text-align:center;overflow:hidden;animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
@@ -210,7 +219,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .streak span{width:18px;height:18px;border-radius:50%;background:var(--line)}.streak span.on{background:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 40%,transparent)}
 /* play */
 .hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.hud .who{display:flex;align-items:center;gap:8px;font:700 18px Fredoka,'Noto Sans SC'}
+.hud .who{display:flex;align-items:center;gap:8px;font:700 18px Fredoka,'Noto Sans SC',sans-serif}
 .hud .who svg{width:40px;height:40px}
 .dots{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .dot{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;transition:transform .3s}
@@ -288,7 +297,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 @keyframes dance{25%{transform:rotate(-12deg) translateY(-10px)}75%{transform:rotate(12deg) translateY(-10px)}}
 .burst{position:absolute;left:50%;top:40%;width:22px;height:22px;margin:-11px;pointer-events:none;animation:burst .9s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.4);opacity:0}}
-.combo{position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:var(--sun);color:#3b2a00;font:700 26px Fredoka;padding:4px 18px;border-radius:99px;box-shadow:0 5px 0 #e0a800;white-space:nowrap;animation:combo 1.6s ease forwards;z-index:5;pointer-events:none}
+.combo{position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:var(--sun);color:#3b2a00;font:700 26px Fredoka,sans-serif;padding:4px 18px;border-radius:99px;box-shadow:0 5px 0 #e0a800;white-space:nowrap;animation:combo 1.6s ease forwards;z-index:5;pointer-events:none}
 @keyframes combo{0%{transform:translateX(-50%) scale(.2)}20%{transform:translateX(-50%) scale(1.2)}35%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
 .bubble{background:var(--chip);border-radius:28px;padding:18px 22px;position:relative}
 .bubble.pop{animation:pop .4s cubic-bezier(.3,1.6,.6,1)}
@@ -297,7 +306,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .qn{font-weight:800;color:var(--soft);font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .qn .host{width:34px;height:36px}
 .timer{position:relative;width:52px;height:52px;display:inline-grid;place-items:center;margin-left:auto}
-.timer svg{position:absolute;inset:0;width:100%;height:100%}.timer b{font:700 19px Fredoka}
+.timer svg{position:absolute;inset:0;width:100%;height:100%}.timer b{font:700 19px Fredoka,sans-serif}
 .timer.warn b{color:var(--coral)}.timer.warn{animation:pulse .5s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
 .prompt{font:600 clamp(19px,2.6vw,24px)/1.25 Fredoka,'Noto Sans SC',sans-serif;margin:8px 0 4px}
@@ -314,8 +323,8 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .ans{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .pad{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,420px)}
 .pad.on{display:grid}
-.pad .disp{grid-column:1/-1;background:var(--chip);border-radius:14px;padding:8px 14px;font:700 32px Fredoka;min-height:56px;text-align:right}
-.pad button{background:var(--chip);border-radius:14px;font:700 28px Fredoka;min-height:62px;box-shadow:0 4px 0 var(--line)}
+.pad .disp{grid-column:1/-1;background:var(--chip);border-radius:14px;padding:8px 14px;font:700 32px Fredoka,sans-serif;min-height:56px;text-align:right}
+.pad button{background:var(--chip);border-radius:14px;font:700 28px Fredoka,sans-serif;min-height:62px;box-shadow:0 4px 0 var(--line)}
 .pad .ok{grid-column:span 2;background:var(--sky);color:#fff;box-shadow:0 4px 0 #1c6fc2}
 .choices{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,640px)}
 .choices.on{display:grid}
@@ -337,13 +346,13 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 /* results */
 .res{text-align:center}
 .res .score{font:700 clamp(64px,14vw,120px) Fredoka;color:var(--sky)}
-.res .msg{font:600 26px Fredoka;margin:6px 0 16px}
+.res .msg{font:600 26px Fredoka,sans-serif;margin:6px 0 16px}
 .res .buddies{display:flex;justify-content:center;align-items:flex-end;gap:10px}
 .res .buddies .buddy{width:130px}
 .bill{display:none;margin:18px auto;max-width:360px;animation:wob 1.2s ease-in-out infinite}
 .bill.on{display:block}
 @keyframes wob{50%{transform:rotate(-3deg) scale(1.03)}}
-.flycoin{position:fixed;width:34px;height:34px;border-radius:50%;background:#e2b33c;border:3px solid #b8871c;z-index:60;font:800 14px Fredoka;color:#5a3d00;display:grid;place-items:center;pointer-events:none;animation:fly 1.1s ease-in forwards}
+.flycoin{position:fixed;width:34px;height:34px;border-radius:50%;background:#e2b33c;border:3px solid #b8871c;z-index:60;font:800 14px Fredoka,sans-serif;color:#5a3d00;display:grid;place-items:center;pointer-events:none;animation:fly 1.1s ease-in forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.5);opacity:.2}}
 /* history */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -362,7 +371,7 @@ td.n{text-align:right;white-space:nowrap}
 .dad{margin-top:18px;background:var(--chip);border-radius:20px;padding:16px 18px}.dad h3{font-size:24px;margin-bottom:8px}.dad .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800}
 .dad .big{font-size:20px;padding:8px 22px;background:var(--good);box-shadow:0 5px 0 #168a40}.dad .big:disabled{opacity:.4;cursor:not-allowed}.dad .big.confirm{background:var(--coral);box-shadow:0 5px 0 #c63c3c}
 #payStatus{font-size:18px;font-weight:700;margin:10px 0}#payLog{margin:12px 0 0;padding-left:20px;color:var(--soft)}#payLog li{margin:4px 0}#payLog button{color:var(--sky);font-weight:800;min-height:32px;margin-left:8px}
-.lvtab td{padding:4px 6px}.lvtab .step{display:inline-flex;align-items:center;gap:6px}.lvtab .step button{width:40px;height:40px;border-radius:12px;background:var(--card);font:700 22px Fredoka}
+.lvtab td{padding:4px 6px}.lvtab .step{display:inline-flex;align-items:center;gap:6px}.lvtab .step button{width:40px;height:40px;border-radius:12px;background:var(--card);font:700 22px Fredoka,sans-serif}
 .lvtab .step b{min-width:5.5em;text-align:center}
 .cf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:90;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -480,9 +489,12 @@ td.n{text-align:right;white-space:nowrap}
 </main>
 <div class="rv" id="reveal" hidden><div class="rv-card" id="rvCard"><div class="rv-rays"></div><div class="rv-stage" id="rvStage"></div><h2 id="rvTitle"></h2><p id="rvName"></p><button class="big" id="rvOk" data-zh="太棒了！">Awesome!</button></div></div>
 <div class="rv" id="secSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Secret buddies"><div id="secBody"></div></div></div>
+<div class="rv" id="parSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Parent area"><div id="parBody"></div></div></div>
+<div class="rv" id="lockSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Time limit"><div id="lockBody"></div></div></div>
 <div class="rv" id="setSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="setTitle">
  <h2 id="setTitle" data-zh="设置">Settings</h2>
  <div class="acct" id="acct"></div>
+ <button class="ghost parbtn" id="parentBtn" data-zh="👪 家长专区：游戏时间和时长限制">👪 Parent area: play time and limits</button>
  <label class="srow"><span data-zh="背景音乐">Music</span><input type="range" id="volM" min="0" max="100" step="5"><b id="volMv"></b></label>
  <label class="srow"><span data-zh="音效">Sound effects</span><input type="range" id="volS" min="0" max="100" step="5"><b id="volSv"></b></label>
  <div class="srow"><span data-zh="朗读速度">Voice speed</span><div class="chips" id="rateChips"></div></div>
@@ -712,7 +724,7 @@ function bank(kid){const earned=allRows().filter(r=>r.kid===kid&&r.reward).lengt
 function bonusState(kid){const since=Number(settings().bonusTs[kid])||0,rs=allRows().filter(r=>r.kid===kid&&r.ts>since&&!subjOf(r.subject).noReward&&r.level>=rewardFrom(kid,r.subject));let run=0,unlocked=false;for(const r of rs){run=r.score===10?run+1:0;if(run>=3)unlocked=true}return{run:Math.min(run,3),unlocked}}
 function dbSet(path,v){if(!db)return;try{Promise.resolve(db.doc(path).set(v)).catch(()=>{})}catch(e){}}
 function dbDel(path){if(!db)return;try{Promise.resolve(db.doc(path).delete()).catch(()=>{})}catch(e){}}
-function saveRound(r){local.push(r);if(local.length>3000)local=local.slice(-3000);store.set('mq_rounds',local);dbSet('rounds/'+r.id,r)}
+function saveRound(r){STAT.rounds++;local.push(r);if(local.length>3000)local=local.slice(-3000);store.set('mq_rounds',local);dbSet('rounds/'+r.id,r)}
 function addPayout(kid,amount){const r={id:'p'+Date.now().toString(36),kid,amount,ts:Date.now()};localPay.push(r);store.set('mq_payouts',localPay);if(remotePay)remotePay=[...remotePay,r];dbSet('payouts/'+r.id,r)}
 function undoPayout(id){localPay=localPay.filter(p=>p.id!==id);store.set('mq_payouts',localPay);if(remotePay)remotePay=remotePay.filter(p=>p&&p.id!==id);dbDel('payouts/'+id)}
 use('db').then(d=>{db=d;if(!d)return;dbState='Connecting to saved scores...';
@@ -723,7 +735,7 @@ use('db').then(d=>{db=d;if(!d)return;dbState='Connecting to saved scores...';
     const ids=new Set(remote.map(r=>r&&r.id));for(const r of local)if(!ids.has(r.id))dbSet('rounds/'+r.id,r);refresh()},()=>{clearTimeout(t);dbState='Saved scores are unavailable right now; showing this device.';refresh()})}catch(e){clearTimeout(t)}});
 const DBZH={'Progress is saved on this device. Sign-in to sync across devices is coming soon.':'进度保存在这台设备上。登录同步功能即将推出。','Saving scores on this device only.':'成绩只保存在这台设备上。','Connecting to saved scores...':'正在连接已保存的成绩…','Could not reach saved scores; showing scores from this device.':'连不上已保存的成绩，先显示这台设备上的。','Scores are saved to your Claude account and sync across devices.':'成绩保存在你的 Claude 账号里，多台设备同步。','Saved scores are unavailable right now; showing this device.':'已保存的成绩暂时不可用，先显示这台设备上的。'};
 /* ---------- cloud save (sync.js) ---------- */
-window.bbReloadData=()=>{local=store.get('mq_rounds',[]);localSet=store.get('mq_settings',{});S.prefs=store.get('mq_prefs',{});S.kid=store.get('mq_kid',S.kid)||S.kid;
+window.bbReloadData=()=>{local=store.get('mq_rounds',[]);usage=store.get('mq_usage',{});localSet=store.get('mq_settings',{});S.prefs=store.get('mq_prefs',{});S.kid=store.get('mq_kid',S.kid)||S.kid;
   syncGuests();if(!KIDS.some(k=>k.id===S.kid))S.kid=(KIDS[0]||{}).id||'';if(S.phase==='home'||!S.phase)refresh()};
 let ACCT={user:null,busy:false,last:0,err:''},acctStep='email',acctEmail='',acctMsg='';
 const maskEmail=e=>{const [a,b]=String(e||'').split('@');return b?a.slice(0,2)+'***@'+b:String(e||'')};
@@ -820,7 +832,7 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
 function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
-function start(bonus){battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
+function start(bonus){if(limitGate())return;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
   const k=kidOf(S.kid),sid=bonus?'anime':subjNow(),lv=bonus?1:lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:buildRound(sid,lv),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus,tsec:TSEC});
@@ -1109,7 +1121,7 @@ function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],
   ${lock?`<p class="hint">🔒 ${esc(unlockHint(id))}</p>`:''}${rows}</div></div>`}
 function showChar(id,lock){$('#charBody').innerHTML=charCard(id,true,lock);$('#charSheet').hidden=false;sfx('pop')}
 function battleDefLv(k,sid){const sb=subjOf(sid),rg=rangeOf(k.id,sid);let d=sb.noReward?lvNow(k.id,sid):rewardFrom(k.id,sid);return Math.min(rg[1],Math.max(rg[0],d))}
-function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');if(online!==undefined)S.bOnline=!!online;const ON=S.bOnline;
+function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;unlockAudio();sfx('pop');if(online!==undefined)S.bOnline=!!online;const ON=S.bOnline;
   const sid=subjNow(),rg=rangeOf(k.id,sid),def=battleDefLv(k,sid);S.bLv=lv||S.bLv&&S.bSid===sid&&S.bKid===k.id&&S.bLv||def;S.bSid=sid;S.bKid=k.id;
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);if(!S.bFoe||S.bFoe===petOf(k))S.bFoe=P(pool);
   const lvs=[def-1,def,def+1].filter(v=>v>=rg[0]&&v<=rg[1]);
@@ -1233,7 +1245,7 @@ function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
   $('#fbSaid').textContent+=' '+lines.join(' ');
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');
   setTimeout(drawBHud,d)}
-function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)return;B.done=true;S.phase='done';stopTimer();stopSpeak();B.timers.forEach(clearTimeout);
+function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)return;B.done=true;STAT.battles++;if(B.net)STAT.online++;S.phase='done';stopTimer();stopSpeak();B.timers.forEach(clearTimeout);
   if(B.net){const N=B.net;clearTimeout(N.goneT);if(forfeit)try{N.chan.send({k:'bye'})}catch(e){}try{N.chan.leave()}catch(e){}$('#nextBtn').disabled=false}
   const k=kidOf(S.kid),res=forfeit?'lose':B.winner==='a'?'win':B.winner==='draw'?'draw':'lose';
   const before=bStats(k.id),todayWin=battles().some(b=>b.kid===k.id&&b.date===today()&&b.result==='win');
@@ -1300,7 +1312,7 @@ function dgGoals(kid,sid){const cl=dClears(kid),have=owned(kid),out=[];
     else{const n=u[1]-new Set(cl.map(c=>c.sid+':'+c.tier)).size;if(n>0)out.push(tr(`Clear ${n} more different dungeon${n>1?'s':''}: ${petName(id)}`,`再通关 ${n} 个不同的地下城：${petName(id)}`))}}
   return out}
 const DGS={sid:null,tier:1,mates:[]};
-function openDungeon(){const k=kidOf(S.kid);if(!KIDS.length)return;unlockAudio();sfx('pop');
+function openDungeon(){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;unlockAudio();sfx('pop');
   const cur=subjNow();if(!DGS.sid||!DG_SUBJ.includes(DGS.sid))DGS.sid=DG_SUBJ.includes(cur)?cur:'math';
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);DGS.mates=[];while(DGS.mates.length<2){const c=P(pool);if(!DGS.mates.includes(c))DGS.mates.push(c)}
   DGS.tier=dgOpenTier(dClears(k.id),DGS.sid);renderDgSheet();$('#dgSheet').hidden=false}
@@ -1435,7 +1447,7 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
   lines.unshift(tr(`The team hit the boss for ${dmg}.`,`全队对 Boss 造成 ${dmg} 点伤害。`)+(hurt?tr(` The boss hit you for ${hurt}.`,` Boss 打了你 ${hurt} 点。`):''));
   $('#fbSaid').textContent+=' '+lines.join(' ');
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');setTimeout(drawDHud,d)}
-function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;(D.anim||[]).forEach(clearTimeout);clearTimeout(skillCut.t);$('#skillCut').hidden=true;clearTimeout(D.pickT);$('#dgPick').hidden=true;S.phase='done';stopTimer();stopSpeak();D.timers.forEach(clearTimeout);
+function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;STAT.dungeons++;if(D.net)STAT.online++;(D.anim||[]).forEach(clearTimeout);clearTimeout(skillCut.t);$('#skillCut').hidden=true;clearTimeout(D.pickT);$('#dgPick').hidden=true;S.phase='done';stopTimer();stopSpeak();D.timers.forEach(clearTimeout);
   if(D.net){const N=D.net;clearTimeout(N.goneT);clearTimeout(N.deadT);try{N.chan.send({k:'bye',id:D.me})}catch(e){}try{N.chan.leave()}catch(e){}$('#nextBtn').disabled=false;DGN=null}
   const k=kidOf(S.kid),st=D.st,me=dgMeM(),res=forfeit?'lose':D.result==='win'?'win':'lose',cl0=dClears(k.id),before=dgEarned(cl0),open0=dgOpenTier(cl0,st.subj),firstClear=res==='win'&&!cl0.some(c=>c.sid===st.subj&&c.tier===st.tier);
   const tried=me.correct*2>=me.answered,rec={id:'d'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:st.subj,tier:st.tier,lv:S.level,result:res==='win'&&!tried?'carried':res,forfeit:!!forfeit,online:!!D.net,n:st.team.length,rounds:st.round,correct:me.correct,answered:me.answered,char:me.char};
@@ -1525,6 +1537,130 @@ function dgHostTry(rd,force){const D=S.dg;if(!D||!D.net||!D.net.host||D.done)ret
 function dgApplyRes(rd){const D=S.dg,N=D.net,p=N.res[rd];if(!p)return;delete N.res[rd];D.st=p.st;D.wait=false;$('#nextBtn').disabled=false;
   const late=p.ans&&p.ans[D.me]&&p.ans[D.me].late;if(late)$('#fbSaid').textContent+=' '+tr('Your answer came too late and counted as a miss.','你的答案太晚了，算作答错。');
   dungeonShow({ev:p.ev,over:p.over,result:p.result},p.ans||{})}
+/* ---------- parent tools: play-time tracking, parent report, time limits, anonymous stats (docs/parent.md) ---------- */
+const UKEY='mq_usage',PKEY='mq_parent',U_TICK=15,PROD=/(^|\.)brainblast\.online$|\.vercel\.app$/.test(location.hostname);
+const devId=(k=>{try{let d=localStorage.getItem(k);if(!d){d='d'+Math.random().toString(36).slice(2,10);localStorage.setItem(k,d)}return d}catch(e){return'd0'}});
+const UDEV=devId('bb_dev');
+let usage=store.get(UKEY,{}),uLastInput=Date.now(),uDirtyAt=0,uWarned={};
+const parentCfg=()=>{const p=store.get(PKEY,{});p.lim=p.lim||{};p.extra=p.extra||{};p.ok=p.ok||{};return p};
+function saveParent(p){p.ts=Date.now();store.set(PKEY,p)}
+for(const t of['pointerdown','keydown'])addEventListener(t,()=>{uLastInput=Date.now()},{passive:true,capture:true});
+const dayStr=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const dayAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayStr(d)};
+/* one kid's play time on one day, summed over all their devices: {s, h:{hour:secs}, sub:{subject:secs}, m:{mode:secs}} */
+function uDay(kid,date){const o={s:0,h:{},sub:{},m:{}};for(const dv in usage){const e=usage[dv]&&usage[dv][kid]&&usage[dv][kid][date];if(!e)continue;o.s+=e.s||0;
+  for(const f of['h','sub','m'])for(const k in e[f]||{})o[f][k]=(o[f][k]||0)+(e[f][k]||0)}return o}
+const uMin=s=>Math.round(s/60);
+/* counts active time only: the page is visible and someone touched it in the last 90 seconds */
+function uTick(){if(document.visibilityState!=='visible'||!KIDS.length||!S.kid||Date.now()-uLastInput>90000)return;
+  const v=document.querySelector('.view.on'),play=v&&v.id==='vPlay',d=today(),hr=new Date().getHours();
+  const D=(usage[UDEV]=usage[UDEV]||{}),K=(D[S.kid]=D[S.kid]||{}),e=(K[d]=K[d]||{s:0,h:{},sub:{},m:{}}),sub=play?S.sid:'menu',mode=play?S.mode:'menu';
+  e.s+=U_TICK;e.h[hr]=(e.h[hr]||0)+U_TICK;e.sub[sub]=(e.sub[sub]||0)+U_TICK;e.m[mode]=(e.m[mode]||0)+U_TICK;
+  const cut=dayAdd(-120);for(const k in D)for(const dd in D[k])if(dd<cut)delete D[k][dd];
+  try{localStorage.setItem(UKEY,JSON.stringify(usage))}catch(err){}
+  if(Date.now()-uDirtyAt>180000&&window.bbSyncDirty){uDirtyAt=Date.now();window.bbSyncDirty(UKEY)}
+  STAT.secs+=U_TICK;limitTick()}
+setInterval(uTick,U_TICK*1000);
+/* ---- time limits ---- */
+const hmOf=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+function limitState(kid){const p=parentCfg(),L=p.lim[kid];if(!L)return null;const now=new Date(),hm=now.getHours()*60+now.getMinutes(),d=today();
+  if(L.from&&L.to&&p.ok[kid]!==d+'q'){const f=hmOf(L.from),t=hmOf(L.to),inQ=f<t?(hm>=f&&hm<t):(hm>=f||hm<t);if(inQ)return{k:'quiet',from:L.from,to:L.to}}
+  if(L.min){const used=uMin(uDay(kid,d).s),extra=(p.extra[kid]&&p.extra[kid][d])||0,left=L.min+extra-used;return left<=0?{k:'time',used,left:0}:{k:'ok',left}}
+  return null}
+/* call before starting any round, battle or raid: true = blocked (the lock screen is shown) */
+function limitGate(){const st=limitState(S.kid);if(st&&st.k!=='ok'){showLock(st);return true}return false}
+function limitTick(){const st=limitState(S.kid);if(!st)return;const k=S.kid+today(),v=document.querySelector('.view.on'),play=v&&v.id==='vPlay';
+  if(st.k==='ok'){if(st.left<=5&&!uWarned[k+'5']){uWarned[k+'5']=1;if(play)banner(tr(`${st.left} min left today`,`今天还剩 ${st.left} 分钟`),'back');else showLockWarn(st.left)}return}
+  if(play){if(!uWarned[k+'end']){uWarned[k+'end']=1;banner(tr('Time is up: finish this round','时间到了：把这一局打完'),'back')}return}
+  if($('#lockSheet').hidden)showLock(st)}
+function showLockWarn(left){banner(tr(`${left} min left today`,`今天还剩 ${left} 分钟`),'back')}
+function showLock(st){const k=kidOf(S.kid);if(!k)return;stopSpeak();
+  const others=KIDS.filter(x=>x.id!==k.id&&!(s=>s&&s.k!=='ok')(limitState(x.id)));
+  $('#lockBody').innerHTML=`<div class="lockic">${st.k==='quiet'?'🌙':'⏰'}</div>
+   <h2>${st.k==='quiet'?tr('Quiet time','休息时间'):tr(`Time's up for today, ${esc(k.name)}!`,`${esc(k.name)}，今天的时间用完了！`)}</h2>
+   <p>${st.k==='quiet'?tr(`Brain Blast rests from ${st.from} to ${st.to}. See you later!`,`${st.from} 到 ${st.to} 是休息时间，待会儿见！`):tr(`You played ${st.used} minutes today. Great work! Come back tomorrow.`,`你今天玩了 ${st.used} 分钟，真棒！明天再来吧。`)}</p>
+   ${others.length?`<p class="hint">${tr('Someone else playing?','换别人玩？')}</p><div class="chips">${others.map(x=>`<button class="chip" data-lkid="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`:''}
+   <details class="lockpar"><summary>${tr('Grown-ups','家长')}</summary>
+    <input id="lockPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="${tr('Parent PIN','家长密码')}" aria-label="${tr('Parent PIN','家长密码')}" autocomplete="off">
+    <div class="chips">${st.k==='quiet'?`<button class="chip" data-lact="quiet">${tr('Allow play now','现在允许玩')}</button>`:`<button class="chip" data-lact="15">+15 ${tr('min','分钟')}</button><button class="chip" data-lact="30">+30 ${tr('min','分钟')}</button>`}</div>
+    <p class="hint" id="lockMsg"></p></details>`;
+  $('#lockSheet').hidden=false;show('vHome')}
+$('#lockSheet').addEventListener('click',async e=>{const kb=e.target.closest('[data-lkid]');if(kb){sfx('click');S.kid=kb.dataset.lkid;store.set('mq_kid',S.kid);$('#lockSheet').hidden=true;renderHome();return}
+  const a=e.target.closest('[data-lact]');if(!a)return;if(!await pinOk($('#lockPin').value)){$('#lockMsg').textContent=tr('That PIN is not right.','密码不对。');sfx('bad');return}
+  const p=parentCfg(),d=today(),kid=S.kid;if(a.dataset.lact==='quiet')p.ok[kid]=d+'q';else{p.extra[kid]=p.extra[kid]||{};for(const x in p.extra[kid])if(x<dayAdd(-7))delete p.extra[kid][x];p.extra[kid][d]=(p.extra[kid][d]||0)+Number(a.dataset.lact)}
+  saveParent(p);uWarned={};sfx('good');$('#lockSheet').hidden=true});
+/* ---- parent PIN (stored as a SHA-256 hash; it keeps children out of the settings, it is not account security) ---- */
+async function pinHash(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bb-pin:'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function pinOk(pin){const p=parentCfg();if(!p.pin||!/^\d{4}$/.test(pin||''))return false;try{return(await pinHash(pin))===p.pin}catch(e){return false}}
+/* ---- parent area ---- */
+let PAR={kid:null,open:false,step:'gate',pin1:''};
+function openParent(){sfx('pop');PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:''};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
+function renderParent(){const el=$('#parBody'),p=parentCfg();
+  if(!PAR.open){const forgot=PAR.step==='forgot';PAR.q=PAR.q||[23+Math.floor(Math.random()*60),13+Math.floor(Math.random()*40)];
+    el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
+     <p>${forgot?tr(`Grown-up check: what is ${PAR.q[0]} × ${PAR.q[1]}? Then pick a new PIN.`,`家长验证：${PAR.q[0]} × ${PAR.q[1]} 等于多少？答对后设新密码。`):PAR.step==='new'?tr('Create a 4-digit parent PIN. Children need it to change limits or add time.','设一个 4 位家长密码。改时长限制或加时间都要用它。'):PAR.step==='again'?tr('Type the same PIN again.','再输一次同样的密码。'):tr('Enter your parent PIN.','输入家长密码。')}</p>
+     ${forgot?`<input id="parQ" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${tr('Answer','答案')}">`:''}
+     <input id="parPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="••••" aria-label="${tr('Parent PIN','家长密码')}">
+     <p class="hint" id="parMsg"></p>
+     <div class="row" style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="parClose">${tr('Close','关闭')}</button><button class="big" id="parGo">${tr('OK','确定')}</button></div>
+     ${PAR.step==='gate'?`<button class="linkish" id="parForgot">${tr('Forgot the PIN?','忘记密码？')}</button>`:''}`;
+    setTimeout(()=>{const i=$(forgot?'#parQ':'#parPin');i&&i.focus()},50);return}
+  const k=kidOf(PAR.kid)||KIDS[0];if(!k){el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2><p>${tr('Add a player first.','请先添加玩家。')}</p><button class="big" id="parClose">${tr('Close','关闭')}</button>`;return}
+  const L=p.lim[k.id]||{},days=Array.from({length:7},(_,i)=>dayAdd(i-6)),dd=days.map(d=>uDay(k.id,d)),max=Math.max(10,...dd.map(x=>uMin(x.s)));
+  const wk=dd.reduce((a,x)=>a+x.s,0),t=uDay(k.id,today()),st=limitState(k.id);
+  const heat=Array.from({length:7},()=>Array(24).fill(0));for(let i=0;i<28;i++){const ds=dayAdd(-i),dw=(new Date(Date.now()-i*864e5).getDay()+6)%7,u=uDay(k.id,ds);for(const h in u.h)heat[dw][h]+=u.h[h]}
+  const hmax=Math.max(1,...heat.flat()),wdn=S.lang==='zh'?['一','二','三','四','五','六','日']:['M','T','W','T','F','S','S'];
+  const sub={},mode={};for(const x of dd){for(const s in x.sub)if(s!=='menu')sub[s]=(sub[s]||0)+x.sub[s];for(const m in x.m)mode[m]=(mode[m]||0)+x.m[m]}
+  const subs=Object.entries(sub).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const recs=(arr,f)=>arr.filter(r=>r&&r.kid===k.id&&r.date>=days[0]).length,nR=recs(local),nB=recs(battles()),nD=recs(store.get('mq_dungeons',[]));
+  const modeName={normal:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),menu:tr('Menus','菜单')};
+  el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
+   <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
+   <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
+   ${st&&st.k==='ok'?`<p class="hint">${tr(`${st.left} min left today.`,`今天还剩 ${st.left} 分钟。`)}</p>`:st?`<p class="hint">${st.k==='quiet'?tr('Quiet time now.','现在是休息时间。'):tr('Today’s time is used up.','今天的时间已用完。')}</p>`:''}
+   <h3>${tr('Last 7 days','近 7 天')}</h3>
+   <div class="pbars">${dd.map((x,i)=>`<div><i style="height:${Math.round(uMin(x.s)/max*100)}%"></i><b>${uMin(x.s)}</b><span>${days[i].slice(5).replace('-','/')}</span></div>`).join('')}</div>
+   <h3>${tr('When they play (last 4 weeks)','什么时候玩（近 4 周）')}</h3>
+   <div class="pheat">${heat.map((row,i)=>`<span>${wdn[i]}</span>${row.map((v,h)=>`<i title="${wdn[i]} ${h}:00 · ${uMin(v)} min" style="opacity:${v?.15+.85*v/hmax:.06}"></i>`).join('')}`).join('')}<span></span>${Array.from({length:24},(_,h)=>`<em>${h%6?'':h}</em>`).join('')}</div>
+   <h3>${tr('What they play (last 7 days)','玩了什么（近 7 天）')}</h3>
+   <ul class="plist">${subs.length?subs.map(([s,v])=>{const sb=subjOf(s);return`<li><span>${esc(sb?sName(sb):s)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`}).join(''):`<li><span>${tr('No play time yet.','还没有游戏时间。')}</span></li>`}
+    ${Object.entries(mode).filter(([m])=>m!=='menu').map(([m,v])=>`<li class="pmode"><span>${esc(modeName[m]||m)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`).join('')}
+    <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
+   <h3>${tr('Daily limit','每日时长')}</h3>
+   <div class="chips" id="parMin">${[0,15,30,45,60,90,120].map(m=>`<button class="chip" data-pmin="${m}" aria-pressed="${(L.min||0)===m}">${m?m+' '+tr('min','分钟'):tr('No limit','不限')}</button>`).join('')}</div>
+   <h3>${tr('Quiet hours','休息时间')}</h3>
+   <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
+   <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
+   <label class="srow"><span>${tr('Share anonymous usage stats (no names or emails)','分享匿名使用统计（不含名字和邮箱）')}</span><input type="checkbox" id="parStats"${p.stats===false?'':' checked'}></label>
+   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="ghost" id="parPinNew">${tr('Change PIN','修改密码')}</button><button class="big" id="parClose">${tr('Done','完成')}</button></div>`}
+$('#parSheet').addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='parSheet'||t.closest('#parClose')){sfx('click');$('#parSheet').hidden=true;PAR.open=false;return}
+  if(t.closest('#parForgot')){PAR.step='forgot';renderParent();return}
+  if(t.closest('#parGo')){const pin=$('#parPin').value,msg=$('#parMsg');
+    if(PAR.step==='forgot'){if(Number($('#parQ').value)!==PAR.q[0]*PAR.q[1]){msg.textContent=tr('Not quite. Try again.','不对，再试一次。');sfx('bad');return}PAR.step='new';PAR.q=null;renderParent();return}
+    if(!/^\d{4}$/.test(pin)){msg.textContent=tr('The PIN has 4 digits.','密码是 4 位数字。');sfx('bad');return}
+    if(PAR.step==='new'){PAR.pin1=pin;PAR.step='again';renderParent();return}
+    if(PAR.step==='again'){if(pin!==PAR.pin1){PAR.step='new';renderParent();$('#parMsg').textContent=tr('The two PINs did not match. Start again.','两次不一样，请重新设置。');return}
+      const p=parentCfg();p.pin=await pinHash(pin);saveParent(p);PAR.open=true;sfx('good');renderParent();return}
+    if(await pinOk(pin)){PAR.open=true;sfx('good');renderParent()}else{msg.textContent=tr('That PIN is not right.','密码不对。');sfx('bad')}return}
+  const kb=t.closest('[data-pkid]');if(kb){PAR.kid=kb.dataset.pkid;sfx('click');renderParent();return}
+  const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
+  const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
+  if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}});
+$('#parSheet').addEventListener('change',e=>{if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
+$('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
+$('#parentBtn').addEventListener('click',openParent);
+/* ---- anonymous product stats: one row per visit (random device id, times, counts; no names or emails) ---- */
+const STAT={dev:devId('bb_sdev'),t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0};
+function statSend(){const p=parentCfg();if(p.stats===false||STAT.secs<U_TICK)return;if(!PROD&&!/[?&]bbstats\b/.test(location.search))return;
+  const body={dev:STAT.dev,started_at:STAT.t0,ended_at:new Date().toISOString(),active_secs:STAT.secs,kids:KIDS.length,signed_in:!!(ACCT&&ACCT.user),lang:S.lang,
+    rounds:STAT.rounds,battles:STAT.battles,dungeons:STAT.dungeons,online:STAT.online,app:'web'};
+  try{fetch(NET_CFG.url+'/rest/v1/bb_sessions',{method:'POST',keepalive:true,headers:{apikey:NET_CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).catch(()=>{})}catch(err){}
+  Object.assign(STAT,{t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0})}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')statSend()});addEventListener('pagehide',statSend);
+/* Vercel Web Analytics (page views); it only loads on the live site */
+if(PROD){const sc=document.createElement('script');sc.defer=true;sc.src='/_vercel/insights/script.js';document.head.appendChild(sc)}
+setTimeout(()=>{if(!$('#vHome').classList.contains('on'))return;const st=limitState(S.kid);if(st&&st.k!=='ok')showLock(st)},800);
 /* ---------- online battles (transport in online.js) ---------- */
 let NETF=null;
 const netCharOk=c=>BT_CHARS[c]&&PETS.some(p=>p[0]===c)?c:'dino';

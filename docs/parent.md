@@ -1,0 +1,56 @@
+# Parent tools and usage stats
+
+Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
+
+## Play-time tracking (`mq_usage`, synced)
+
+- Every 15 seconds, if the page is visible and someone touched it in the last 90 seconds, 15 seconds are added to the current player's day.
+- Each day records total seconds, seconds per hour of day, per subject (`menu` = home screens) and per mode (`normal` practice, `battle`, `dungeon`, `menu`).
+- Shape: `{deviceId: {kidId: {"YYYY-MM-DD": {s, h:{hour:secs}, sub:{subject:secs}, m:{mode:secs}}}}}`. The device id is the local-only key `bb_dev`; it is never synced on its own.
+- Each device only adds to its own bucket. The cloud merge keeps the bigger copy of each device-day, and the report adds devices up, so a child playing on two signed-in devices is counted once per device and never twice.
+- Days older than 120 days are dropped.
+
+## Parent area (Settings → 👪 Parent area)
+
+- Protected by a 4-digit parent PIN, stored as a SHA-256 hash in `mq_parent.pin`. It keeps children out of the settings; it is not account security.
+- Forgot the PIN: answer a two-digit × two-digit multiplication, then set a new PIN.
+- Report for each player:
+  - minutes today, in the last 7 days and per day;
+  - a 7-day bar chart;
+  - a weekday × hour heat map of the last 4 weeks;
+  - minutes per subject and per mode for the last 7 days;
+  - counts of practice rounds, battles and dungeon raids.
+- Limits for each player:
+  - daily limit: none, 15, 30, 45, 60, 90 or 120 minutes;
+  - quiet hours: none, 20:00–07:00, 21:00–07:00 or 22:00–07:00.
+- Switch: "Share anonymous usage stats", on by default.
+
+## Limits
+
+- Starting a practice round, battle or dungeon checks the current player's limit. If time is up, or it is quiet time, a lock screen appears instead.
+- The lock screen also appears on the home screen when time runs out.
+- During a round the game is never cut off mid-question. The player sees "5 min left" and "Time is up: finish this round", and the lock comes when they go back home or try to start again.
+- From the lock screen:
+  - another player whose time is not used up can take over;
+  - a grown-up can enter the PIN to add 15 or 30 minutes for today, or to allow play during quiet hours today.
+- Stored in `mq_parent` (synced; the newer copy wins, and extra time granted on either side is kept): `{pin, ts, stats, lim:{kidId:{min, from, to}}, extra:{kidId:{date:minutes}}, ok:{kidId:'YYYY-MM-DDq'}}`.
+- Known gap: limits live in the browser, so clearing site data removes them. When signed in, they come back from the cloud on the next sync.
+
+## Anonymous product stats (Supabase table `bb_sessions`)
+
+- Setup: run `docs/analytics.sql` once in the Supabase SQL Editor. It holds the table, an insert-only policy and example queries for daily, weekly and monthly actives, minutes by hour of day, what they play, and returning devices.
+- One row is sent when the page is hidden or closed, if the visit had at least 15 active seconds. The row holds:
+  - a random device id (`bb_sdev`, different from `bb_dev` and not linked to any account);
+  - start and end time and active seconds;
+  - the number of players;
+  - signed in or not;
+  - UI language;
+  - counts of rounds, battles, dungeon raids and online games.
+- It never sends names, emails, account ids or answers.
+- Sent only from the live site (brainblast.online or *.vercel.app), or with `?bbstats` for tests, and only while the parent switch is on.
+- Read the data in the SQL Editor. The API key in the app can only insert.
+
+## Vercel Web Analytics
+
+- On the live site the page loads `/_vercel/insights/script.js` (page views and visitors).
+- Turn it on in Vercel → project → Analytics → Enable. Until then that script returns 404, which is harmless.
