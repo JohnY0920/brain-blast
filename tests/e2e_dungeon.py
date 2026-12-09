@@ -6,6 +6,8 @@ async def play(pg,right,shots=''):
     rounds=0
     while rounds<40:
         if await pg.is_visible('#vBattle'):break
+        if await pg.is_visible('#dgPick'):
+            await pg.click('#dgPick [data-pick]');await pg.wait_for_timeout(200);continue
         if await pg.is_visible('#fb.on'):
             if rounds==4 and shots: await pg.wait_for_timeout(1500);await pg.screenshot(path=f'tests/out_dungeon_{shots}.png')
             await pg.wait_for_timeout(200);await pg.click('#nextBtn');await pg.wait_for_timeout(120);continue

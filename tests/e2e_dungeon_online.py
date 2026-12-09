@@ -8,6 +8,8 @@ async def answer_loop(pg,tag,right=True,stop_after=None):
     while rounds<60:
         if await pg.is_visible('#vBattle'):break
         if stop_after is not None and rounds>=stop_after:return rounds
+        if await pg.is_visible('#dgPick'):
+            await pg.click('#dgPick [data-pick]');await pg.wait_for_timeout(200);continue
         if await pg.is_visible('#fb.on'):
             if not await pg.is_disabled('#nextBtn'):
                 await pg.wait_for_timeout(150);await pg.click('#nextBtn')
