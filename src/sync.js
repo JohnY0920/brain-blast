@@ -1,10 +1,10 @@
 /* Cloud save. A parent signs in with an email code (Supabase Auth, no password). All progress for that
    account is one JSON row in table bb_progress (row-level security: each account can read and write only its
    own row). Device-only settings (volume, language, mute, voice speed) stay on the device.
-   Merging never loses records: rounds and battles are joined by id, players by id (removed players are
+   Merging never loses records: rounds, battles and dungeon runs are joined by id, players by id (removed players are
    remembered so they do not come back), unlocked buddies are joined, the newer setting wins otherwise.
    Loaded after online.js (uses NET_CFG, netLoadLib). The app sets window.bbReloadData. */
-const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_prefs','mq_kid'];
+const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_dungeons','mq_prefs','mq_kid'];
 const SYNC_AUTH_KEY='bb-auth';
 let sbc=null,syncUser=null,syncT=null,syncBusy=false,syncAgain=false,syncLast=0,syncErr='';
 async function sbGet(){if(sbc)return sbc;await netLoadLib();
@@ -24,7 +24,7 @@ function syncMergeSettings(r,l){r=r&&typeof r==='object'?r:{};l=l&&typeof l==='o
 function syncMergePrefs(r,l){r=r&&typeof r==='object'?r:{};l=l&&typeof l==='object'?l:{};const o={};for(const k of new Set([...Object.keys(r),...Object.keys(l)]))o[k]=Object.assign({},r[k]||{},l[k]||{});return o}
 function syncMerge(remote,local){remote=remote||{};local=local||{};return{
   mq_settings:syncMergeSettings(remote.mq_settings,local.mq_settings),
-  mq_rounds:byId(remote.mq_rounds,local.mq_rounds,3000),mq_battles:byId(remote.mq_battles,local.mq_battles,2000),
+  mq_rounds:byId(remote.mq_rounds,local.mq_rounds,3000),mq_battles:byId(remote.mq_battles,local.mq_battles,2000),mq_dungeons:byId(remote.mq_dungeons,local.mq_dungeons,2000),
   mq_prefs:syncMergePrefs(remote.mq_prefs,local.mq_prefs),mq_kid:local.mq_kid||remote.mq_kid||''}}
 const syncLocal=()=>{const o={};for(const k of SYNC_KEYS)o[k]=syncRead(k);return o};
 /* pull the account's row, merge with this device, write both sides */
