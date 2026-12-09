@@ -79,6 +79,20 @@ Auras of the same kind do not stack (the strongest one counts).
 
 Solo raids put the player with 2 computer teammates (random regular buddies). Their accuracy follows the player's recent scores at that subject and level, like the battle bot.
 
+## Online team raids
+
+Room code only (no random matching), 2 to 5 players. Code in `src/app.html` ("online team raids"), transport `netChannel` from `src/online.js` on channel `bb-dg-NNNN` (`?bbnet=local` for tests).
+
+- The host makes a room from the dungeon sheet; the subject and difficulty selected there are used. The host may pick only difficulties they have opened; friends can join any raid.
+- Each player answers at their own level for that subject and difficulty.
+- The host runs the rules. Players send `{k:'ans', r, id, ok, ch}` for each round. When every player still in the room has answered (or 45 seconds after the host answered), the host resolves the round and sends `{k:'res', r, ev, ans, st}`. Everyone shows the same events and takes the host's state.
+- A player who is gone from the room for 15 seconds (or sends `bye`) is played by the computer for the rest of the raid. If the host leaves, the raid ends for everyone.
+- An answer that arrives after the host has resolved the round counts as a miss.
+- Friends see each other's names (the player name), so the code should be shared only with people the child knows. There is no chat.
+- Each player saves their own run (`online: true`); the half-right rule applies to each player.
+
+Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; then a friend closes their tab and the computer takes over).
+
 ## Balance (simulated, team of bots, 3,000 runs each)
 
 Win rate by accuracy, team size and difficulty (difficulty also raises the question level, so real accuracy drops at Hard and Expert):
