@@ -57,7 +57,7 @@ const BT_CHARS={
   knight:['steady','valor'],fox:['crit','thunder'],comet:['burst','meteor'],
   pi:['burst','powerup'],abacus:['tank','shield'],quill:['crit','chill'],owl:['tank','care'],scout:['crit','valor'],turtle:['tank','bamboo'],
   bard:['steady','anthem'],cleric:['tank','blessing'],sage:['burst','starfall'],
-  brush:['steady','care'],chef:['tank','bamboo'],samurai:['crit','frost'],chemist:['burst','poison'],tycoon:['steady','powerup'],maestro:['crit','chill'],drummer:['burst','thunder'],pianist:['steady','shield']
+  brush:['steady','care'],chef:['tank','bamboo'],samurai:['crit','frost'],chemist:['burst','poison'],tycoon:['steady','powerup'],maestro:['crit','chill'],drummer:['burst','thunder'],pianist:['steady','shield'],captain:['steady','valor']
 };
 const BT_STARTERS={boy:['dino','robot','leo'],girl:['bunny','cat','mia'],man:['dad'],woman:['mom']};
 

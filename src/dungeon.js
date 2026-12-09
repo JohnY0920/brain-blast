@@ -1,17 +1,17 @@
 /* ===== Brain Blast dungeon engine (pure logic, no DOM; needs battle.js) =====
    A team of 1 to 5 fights one boss. Every round each member answers their own question (own subject level),
    then the round is resolved here. See docs/dungeon.md for the rules and numbers. */
-const DG={TIERS:5,ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,MAX:5,SHIELD_PER:10,SMASH:.8,FOCUS:1.8,DRAIN_HEAL:1.5,CURSE:[4,3],REGEN:.1,ENRAGE:1.5,DEF:.25,ATK:.25,SUBJ_BOTH:.2};
+const DG={COMBO:.2,CROWD:.05,TIERS:5,ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,MAX:5,SHIELD_PER:10,SMASH:.8,FOCUS:1.8,DRAIN_HEAL:1.5,CURSE:[4,3],REGEN:.1,ENRAGE:1.5,DEF:.25,ATK:.25,SUBJ_BOTH:.2};
 const DG_SUBJ=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight'];
 /* hp is per team member; atk is the boss's normal hit; every: a special move every N rounds, in cycle order;
    twin: normal attacks hit 2 different members (teams of 3 or more);
    fury: the boss hits harder as it loses HP: hit × (1 + fury × share of HP lost), so at the end it hits up to (1 + fury) times as hard */
 const DG_TIERS=[
-  {tier:1,hp:66,atk:8,every:3,fury:.3,cycle:['focus','smash','rush']},
-  {tier:2,hp:70,atk:9,every:2,fury:.4,cycle:['shield','drain','smash','curse','rush']},
-  {tier:3,hp:74,atk:10,every:2,fury:.5,cycle:['curse','focus','shield','smash','drain','silence','regen','rush'],twin:true},
-  {tier:4,hp:80,atk:11,every:2,fury:.6,cycle:['curse','smash','shield','focus','drain','silence','regen','rush','smash'],twin:true},
-  {tier:5,hp:84,atk:12,every:2,fury:.7,cycle:['smash','curse','focus','shield','drain','smash','silence','regen','rush'],twin:true}];
+  {tier:1,hp:72,atk:8,every:3,fury:.3,cycle:['focus','smash','rush']},
+  {tier:2,hp:77,atk:9,every:2,fury:.4,cycle:['shield','drain','smash','curse','rush']},
+  {tier:3,hp:81,atk:10,every:2,fury:.5,cycle:['curse','focus','shield','smash','drain','silence','regen','rush'],twin:true},
+  {tier:4,hp:88,atk:11,every:2,fury:.6,cycle:['curse','smash','shield','focus','drain','silence','regen','rush','smash'],twin:true},
+  {tier:5,hp:92,atk:12,every:2,fury:.7,cycle:['smash','curse','focus','shield','drain','smash','silence','regen','rush'],twin:true}];
 /* bosses for difficulties 4 and 5 are darker versions of the difficulty-3 boss */
 const DG_TIER_PREFIX=[null,null,null,['Shadow ','暗影'],['Legendary ','传说']];
 const DG_BOSSES={
@@ -45,11 +45,11 @@ const DG_PASSIVE={
   brush:{subj:'zh',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},chef:{subj:'fr',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},samurai:{subj:'jp',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},
   chemist:{subj:'sci',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},tycoon:{subj:'biz',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},maestro:{subj:'theory',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},
   drummer:{subj:'ear',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},pianist:{subj:'sight',atk:DG.SUBJ_BOTH,def:DG.SUBJ_BOTH},
-  bard:{aura:'might',n:2},cleric:{aura:'regen',n:3},sage:{aura:'ward',n:3}};
+  bard:{aura:'might',n:2},cleric:{aura:'regen',n:3},sage:{aura:'ward',n:3},captain:{aura:'combo',n:.15}};
 /* how each dungeon character is unlocked: [kind, subject or count, tier] */
 const DG_UNLOCK={pi:['tier','math',2],abacus:['tier','math',3],quill:['tier','spell',2],owl:['tier','spell',3],scout:['tier','geo',2],turtle:['tier','geo',3],
   brush:['tier','zh',3],chef:['tier','fr',3],samurai:['tier','jp',3],chemist:['tier','sci',3],tycoon:['tier','biz',3],maestro:['tier','theory',3],drummer:['tier','ear',3],pianist:['tier','sight',3],
-  bard:['clears',3],cleric:['clears',8],sage:['clears',15]};
+  bard:['clears',3],cleric:['clears',8],sage:['clears',15],captain:['team',1]};
 /* skills: only these reach the whole team. Heals, shields and cleanses of every other skill go to ONE member the
    caster picks (themselves included). SELF skills always help only the caster. */
 const DG_TEAM_SKILLS=['anthem','blessing','starfall'];
@@ -57,7 +57,9 @@ const DG_SELF_SKILLS=['soulsteal','rebirth','meteor','magic','powerup','magma'];
 
 function dgMember(id,char,name,bot){return Object.assign(btSide(char),{id,name,bot:!!bot,down:false,up:0})}
 function dgBoss(subj,tier){const b=DG_BOSSES[subj][Math.min(tier,3)-1],p=DG_TIER_PREFIX[tier-1];return p?[b[0],p[0]+b[1],p[1]+b[2]]:b}
-function dgStart(subj,tier,members){const T=DG_TIERS[tier-1],n=members.length,[key,en,zh]=dgBoss(subj,tier),hp=T.hp*n;
+/* boss HP: per-member HP × team size, plus 5% for every member beyond 3 (bigger teams share hits and heal each other) */
+const dgBossHp=(tier,n)=>Math.round(DG_TIERS[tier-1].hp*n*(1+DG.CROWD*Math.max(0,n-3)));
+function dgStart(subj,tier,members){const T=DG_TIERS[tier-1],n=members.length,[key,en,zh]=dgBoss(subj,tier),hp=dgBossHp(tier,n);
   return{subj,tier,round:0,rushAt:0,silenceAt:0,team:members,
     boss:{key,en,zh,hp,max:hp,atk:T.atk,shield:0,dot:null,weak:null,frozen:0,fury:0}}}
 /* the boss's current hit, before weaken and auras */
@@ -86,13 +88,16 @@ function dgAutoTarget(st,m){const up=dgAlive(st).filter(x=>x.hp>0);if(!up.length
    4) the boss acts (normal hit and/or its special move), 5) ongoing effects tick, 6) knock-outs and the result. */
 function dgResolve(st,ans,rng=Math.random){
   st.round++;const ev=[],B=st.boss,T=DG_TIERS[st.tier-1],silenced=st.silenceAt===st.round,might=dgAura(st,'might'),ward=dgAura(st,'ward');
+  /* team combo: 2+ standing members and every one of them answered right this round */
+  const standing=st.team.filter(m=>!m.down),combo=standing.length>=2&&standing.every(m=>(ans[m.id]||{}).ok),cboost=combo?DG.COMBO+dgAura(st,'combo'):0;
+  if(combo)ev.push({t:'combo',n:Math.round(cboost*100)});
   for(const m of st.team){const r=ans[m.id]||{ok:false,ch:false};m.answered++;
     if(m.down){if(r.ok){m.up++;if(m.up>=DG.REVIVE_STREAK){m.down=false;m.up=0;m.hp=DG.REVIVE_HP;ev.push({t:'up',who:m.id})}else ev.push({t:'climb',who:m.id,n:m.up})}else m.up=0;continue}
     if(!r.ok)continue;m.correct++;
     let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5)+(BT_SKILLS[m.skill].bonus||0):BT_TYPES[m.type].hit(rng),crit=false;
     if(m.crit&&rng()<m.crit){d*=2;crit=true}
     if(m.double){d*=2;m.double=false;ev.push({t:'double',who:m.id})}
-    const p=dgPass(st,m);if(p&&p.atk)d=Math.round(d*(1+p.atk));d+=might;
+    const p=dgPass(st,m);if(p&&p.atk)d=Math.round(d*(1+p.atk));if(cboost)d=Math.round(d*(1+cboost));d+=might;
     let ab=0;if(B.shield>0&&B.hp>0){ab=Math.min(B.shield,d);B.shield-=ab;d-=ab}
     B.hp-=d;ev.push({t:'hit',who:m.id,n:d,crit,ch:!!r.ch,ab})}
   for(const m of st.team){const r=ans[m.id]||{};if(!m.down&&!r.ok){m.hp-=DG.WRONG;ev.push({t:'wrong',who:m.id,n:DG.WRONG})}}
@@ -153,10 +158,10 @@ function dgSkill(st,m,tgt,rng,ev){const sk=BT_SKILLS[m.skill],me=btSide(m.char),
     else if(x.k==='squeeze'){if(B.shield>0){B.shield=0;out.push({k:'break'})}}}
   ev.push({t:'skill',who:m.id,skill:m.skill,spell:ctx.spell,bonus:sk.bonus||0,heal,team,to:team?null:to.id,eff:out})}
 
-/* which dungeon characters a player has now earned. clears: [{sid,tier}] (wins only, any number of repeats) */
-function dgEarned(clears){const best={},seen=new Set();for(const c of clears){best[c.sid]=Math.max(best[c.sid]||0,c.tier);seen.add(c.sid+':'+c.tier)}
-  return Object.keys(DG_UNLOCK).filter(id=>{const u=DG_UNLOCK[id];return u[0]==='tier'?(best[u[1]]||0)>=u[2]:seen.size>=u[1]})}
+/* which dungeon characters a player has now earned. clears: [{sid,tier,team}] (team = cleared online with real teammates) (wins only, any number of repeats) */
+function dgEarned(clears){const best={},seen=new Set();let team=0;for(const c of clears){best[c.sid]=Math.max(best[c.sid]||0,c.tier);seen.add(c.sid+':'+c.tier);if(c.team)team++}
+  return Object.keys(DG_UNLOCK).filter(id=>{const u=DG_UNLOCK[id];return u[0]==='tier'?(best[u[1]]||0)>=u[2]:u[0]==='team'?team>=u[1]:seen.size>=u[1]})}
 /* highest tier a player may enter for a subject: 1 + best cleared tier */
 function dgOpenTier(clears,sid){let b=0;for(const c of clears)if(c.sid===sid)b=Math.max(b,c.tier);return Math.min(DG.TIERS,b+1)}
 
-if(typeof module!=='undefined')module.exports={DG,DG_SUBJ,DG_TIERS,DG_BOSSES,DG_SPECIALS,DG_PASSIVE,DG_UNLOCK,DG_TEAM_SKILLS,DG_SELF_SKILLS,dgMember,dgStart,dgBoss,dgBossAtk,dgSpecialAt,dgNext,dgResolve,dgEarned,dgOpenTier,dgRush,dgSilenced,dgNeedsTarget,dgAutoTarget};
+if(typeof module!=='undefined')module.exports={DG,DG_SUBJ,DG_TIERS,DG_BOSSES,DG_SPECIALS,DG_PASSIVE,DG_UNLOCK,DG_TEAM_SKILLS,DG_SELF_SKILLS,dgMember,dgStart,dgBossHp,dgBoss,dgBossAtk,dgSpecialAt,dgNext,dgResolve,dgEarned,dgOpenTier,dgRush,dgSilenced,dgNeedsTarget,dgAutoTarget};
