@@ -10,11 +10,15 @@ Every visible subject has five dungeons, one per difficulty (11 subjects, 55 dun
 
 | Difficulty | Questions | Boss HP | Boss hit | Fury | Special move | Special moves, in order |
 |---|---|---|---|---|---|---|
-| 1 Easy | ★ | 66 × team size | 8 | up to +30% | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
-| 2 Hard | ★ + 1 | 70 × team size | 9 | up to +40% | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
-| 3 Expert | ★ + 2 | 74 × team size | 10 | up to +50% | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; Twin Strike (teams of 3+) |
-| 4 Master | ★ + 2 | 80 × team size | 11 | up to +60% | every 2 rounds | 9-move cycle with two Ground Smashes; Twin Strike |
-| 5 Legend | ★ + 3 | 84 × team size | 12 | up to +70% | every 2 rounds | 9-move cycle, Ground Smash first; Twin Strike |
+| 1 Easy | ★ | 72 × team size | 8 | up to +30% | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
+| 2 Hard | ★ + 1 | 77 × team size | 9 | up to +40% | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
+| 3 Expert | ★ + 2 | 81 × team size | 10 | up to +50% | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; Twin Strike (teams of 3+) |
+| 4 Master | ★ + 2 | 88 × team size | 11 | up to +60% | every 2 rounds | 9-move cycle with two Ground Smashes; Twin Strike |
+| 5 Legend | ★ + 3 | 92 × team size | 12 | up to +70% | every 2 rounds | 9-move cycle, Ground Smash first; Twin Strike |
+
+**Team size**: boss HP is the table value × team size, plus 5% for every member beyond 3 (bigger teams share the boss's hits and heal each other).
+
+**Team Combo**: when at least 2 members are standing and every standing member answers right in the same round, all of that round's hits do +20% damage (Team Captain's aura adds 15% more).
 
 **Fury**: the boss hits harder as it loses HP: hit × (1 + fury × share of HP lost). The HUD shows its current hit (⚔), and it shouts when it passes 50% and 75% lost. Master and Legend bosses are darker versions of the Expert boss ("Shadow …", "Legendary …").
 
@@ -91,6 +95,8 @@ Unlocked by clearing dungeons. In battles they are ordinary characters (type + s
 | Sun Cleric | Clear 8 different dungeons | Tank · Blessing (team heal 18, cleanse, block) | Aura: the team heals 3 HP every round |
 | Star Sage | Clear 15 different dungeons | Burst · Starfall (+10, weaken 4 and poison 5 for 3 rounds) | Aura: the boss hits everyone 3 less |
 
+| Team Captain | Clear any dungeon online with at least one friend | Steady · Valor | Aura: Team Combo +15% more (+35% in all) |
+
 Auras of the same kind do not stack (the strongest one counts).
 
 ## Solo play
@@ -113,15 +119,19 @@ Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; then a friend clos
 
 ## Balance (simulated, teams of regular buddies, 1,500 runs each)
 
-Win rate by accuracy, team size and difficulty. Difficulty also raises the question level, so real accuracy drops as difficulty goes up. Roughly: Expert needs about 80% accuracy, Master about 85 to 90%, Legend 90% and a full team.
+Win rate by accuracy, team size and difficulty (includes Team Combo). Difficulty also raises the question level, so real accuracy drops as difficulty goes up. Roughly: Expert needs about 80% accuracy, Master 85 to 90%, Legend 90%.
 
 | Accuracy | Team | Easy | Hard | Expert | Master | Legend |
 |---|---|---|---|---|---|---|
-| 70% | 3 | 99% | 61% | 30% | 6% | 2% |
-| 80% | 3 | 100% | 95% | 75% | 37% | 12% |
-| 80% | 5 | 100% | 100% | 100% | 97% | 90% |
-| 90% | 3 | 100% | 100% | 99% | 88% | 60% |
+| 70% | 3 | 99% | 63% | 33% | 9% | 2% |
+| 70% | 5 | 100% | 61% | 58% | 32% | 14% |
+| 80% | 2 | 100% | 84% | 82% | 60% | 37% |
+| 80% | 3 | 100% | 96% | 79% | 47% | 18% |
+| 80% | 5 | 100% | 98% | 98% | 88% | 77% |
+| 90% | 3 | 100% | 100% | 99% | 93% | 73% |
 | 90% | 5 | 100% | 100% | 100% | 100% | 100% |
+
+Teams of 2 are spared Twin Strike, which is why they can beat teams of 3 at the top difficulties.
 
 ## Saved data
 

@@ -12,7 +12,9 @@ async def answer_loop(pg,tag,right=True,stop_after=None):
             await pg.click('#dgPick [data-pick]');await pg.wait_for_timeout(200);continue
         if await pg.is_visible('#fb.on'):
             if not await pg.is_disabled('#nextBtn'):
-                await pg.wait_for_timeout(150);await pg.click('#nextBtn')
+                await pg.wait_for_timeout(150)
+                try: await pg.click('#nextBtn',timeout=3000)
+                except Exception: print(tag,'next not clickable; view:',await pg.evaluate("()=>[document.querySelector('.view.on')?.id,window.__bb.S.phase,getComputedStyle(document.querySelector('#nextBtn')).display,document.querySelector('#fb').className]"))
             await pg.wait_for_timeout(200);continue
         q=await pg.evaluate('()=>{const S=window.__bb.S,q=S.qs[S.i];return q&&S.phase==="ask"?{kind:q.kind,ans:q.ans}:null}')
         if not q: await pg.wait_for_timeout(150);continue
@@ -48,6 +50,7 @@ async def main():
         for n,pg in (('A',A),('B',B),('C',C)):print(n,await pg.text_content('#bRes h2'),'|',(await pg.inner_text('#bRes ul')).replace('\n',' '))
         bossA=await A.evaluate('()=>window.__bb.S.dg.st.boss.hp');bossB=await B.evaluate('()=>window.__bb.S.dg.st.boss.hp');print('boss hp A/B',bossA,bossB)
         await A.screenshot(path='tests/out_dgo_result.png')
+        print('team captain unlocked (A):',await A.evaluate("()=>Object.values(JSON.parse(localStorage.getItem('mq_settings')).avatars||{}).some(v=>v.includes('captain'))"))
         # 2) a friend leaves mid-raid
         for pg in (A,B,C):
             if await pg.is_visible('#reveal'): await pg.click('#rvOk')

@@ -569,8 +569,8 @@ const PETS=[['dad','Dad'],['mom','Mom'],['max','Max'],['mia','Mia'],['leo','Leo'
   ['pi','Captain Pi','secret','Clear the Math dungeon on Hard'],['abacus','Abacus Knight','secret','Clear the Math dungeon on Expert'],['quill','Inky Quill','secret','Clear the Spelling dungeon on Hard'],['owl','Book Owl','secret','Clear the Spelling dungeon on Expert'],
   ['scout','Compass Scout','secret','Clear the Geography dungeon on Hard'],['turtle','Globe Turtle','secret','Clear the Geography dungeon on Expert'],['bard','Melody Bard','secret','Clear 3 different dungeons'],['cleric','Sun Cleric','secret','Clear 8 different dungeons'],['sage','Star Sage','secret','Clear 15 different dungeons'],
   ['brush','Ink Brush','secret','Clear the Chinese characters dungeon on Expert'],['chef','Chef Pierre','secret','Clear the French dungeon on Expert'],['samurai','Little Samurai','secret','Clear the Japanese dungeon on Expert'],['chemist','Lab Whiz','secret','Clear the Science dungeon on Expert'],
-  ['tycoon','Tiny Tycoon','secret','Clear the Tech & business dungeon on Expert'],['maestro','Maestro','secret','Clear the Music theory dungeon on Expert'],['drummer','Rhythm Drummer','secret','Clear the Ear training dungeon on Expert'],['pianist','Piano Pal','secret','Clear the Sight reading dungeon on Expert']];
-const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽',knight:'勇敢骑士',fox:'闪电狐',comet:'彗星小子',pi:'派船长',abacus:'算盘骑士',quill:'墨水鸟',owl:'书本猫头鹰',scout:'指南针童子军',turtle:'地球龟',bard:'旋律诗人',cleric:'太阳牧师',sage:'星辰贤者',brush:'毛笔侠',chef:'皮埃尔大厨',samurai:'小武士',chemist:'实验小博士',tycoon:'小大亨',maestro:'小指挥家',drummer:'节奏鼓手',pianist:'钢琴小伙伴'};
+  ['tycoon','Tiny Tycoon','secret','Clear the Tech & business dungeon on Expert'],['maestro','Maestro','secret','Clear the Music theory dungeon on Expert'],['drummer','Rhythm Drummer','secret','Clear the Ear training dungeon on Expert'],['pianist','Piano Pal','secret','Clear the Sight reading dungeon on Expert'],['captain','Team Captain','secret','Clear a dungeon online with friends']];
+const PETZH={dad:'爸爸',mom:'妈妈',max:'Max',mia:'Mia',leo:'Leo',zoe:'Zoe',dino:'小恐龙',bunny:'小兔子',cat:'小猫咪',panda:'熊猫',robot:'机器人',penguin:'企鹅',ghost:'星空幽灵',alien:'太空外星人',dragon:'金龙',ninja:'影子忍者',lava:'熔岩怪',phoenix:'火凤凰',wolf:'冰霜狼',titan:'机甲泰坦',wizard:'星空法师',unicorn:'彩虹独角兽',knight:'勇敢骑士',fox:'闪电狐',comet:'彗星小子',pi:'派船长',abacus:'算盘骑士',quill:'墨水鸟',owl:'书本猫头鹰',scout:'指南针童子军',turtle:'地球龟',bard:'旋律诗人',cleric:'太阳牧师',sage:'星辰贤者',brush:'毛笔侠',chef:'皮埃尔大厨',samurai:'小武士',chemist:'实验小博士',tycoon:'小大亨',maestro:'小指挥家',drummer:'节奏鼓手',pianist:'钢琴小伙伴',captain:'队长'};
 const petName=id=>{const p=PETS.find(x=>x[0]===id);return S.lang==='zh'?(PETZH[id]||(p&&p[1])||id):((p&&p[1])||id)};
 const MAXDAY=5,MAXWEEK=10,TSEC=20,MAXQ=18,MINSEC=8;
 const S={kid:store.get('mq_kid',''),prefs:store.get('mq_prefs',{}),music:store.get('mq_music',true),sfx:store.get('mq_sfx',true),qs:[],i:0,score:0,streak:0,phase:'home',results:[],typed:'',histKid:null,histSubj:'all'};
@@ -1110,7 +1110,7 @@ const skillOf=id=>BT_SKILLS[(BT_CHARS[id]||BT_CHARS.dino)[1]];
 const typeOf=id=>BT_TYPES[(BT_CHARS[id]||BT_CHARS.dino)[0]];
 const TIERN=t=>t===1?tr('Starter','初始'):t===2?tr('Regular','普通'):tr('Secret','神秘');
 const HITTXT={steady:['9–11','9–11'],burst:['6–16 (any number equally likely)','6–16（每个数机会一样）'],crit:['9–11, 20% chance of ×2','9–11，20% 机会 ×2 暴击'],tank:['7–9','7–9']};
-const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜',knight:'赢下第一场对战',fox:'对战连胜 3 场',comet:'在线对战赢一次真人',pi:'通关数学地下城「困难」',abacus:'通关数学地下城「专家」',quill:'通关英文拼写地下城「困难」',owl:'通关英文拼写地下城「专家」',scout:'通关地理地下城「困难」',turtle:'通关地理地下城「专家」',bard:'通关 3 个不同的地下城',cleric:'通关 8 个不同的地下城',sage:'通关 15 个不同的地下城',brush:'通关中文认字地下城「专家」',chef:'通关法语地下城「专家」',samurai:'通关日语地下城「专家」',chemist:'通关科学地下城「专家」',tycoon:'通关名人·公司·商业地下城「专家」',maestro:'通关乐理地下城「专家」',drummer:'通关练耳地下城「专家」',pianist:'通关视奏地下城「专家」'};
+const SECZH={ghost:'在动漫加分题拿 10/10',alien:'一天内拿 3 次满分',dragon:'累计拿 10 次满分',ninja:'90 秒内拿一次满分',lava:'连续 5 次满分',phoenix:'对战赢 5 场',wolf:'对战赢 10 场',titan:'对战赢 25 场',wizard:'在比平常高一级的级别赢一场对战',unicorn:'对战结束时还剩 80 血或更多并获胜',knight:'赢下第一场对战',fox:'对战连胜 3 场',comet:'在线对战赢一次真人',pi:'通关数学地下城「困难」',abacus:'通关数学地下城「专家」',quill:'通关英文拼写地下城「困难」',owl:'通关英文拼写地下城「专家」',scout:'通关地理地下城「困难」',turtle:'通关地理地下城「专家」',bard:'通关 3 个不同的地下城',cleric:'通关 8 个不同的地下城',sage:'通关 15 个不同的地下城',brush:'通关中文认字地下城「专家」',chef:'通关法语地下城「专家」',samurai:'通关日语地下城「专家」',chemist:'通关科学地下城「专家」',tycoon:'通关名人·公司·商业地下城「专家」',maestro:'通关乐理地下城「专家」',drummer:'通关练耳地下城「专家」',pianist:'通关视奏地下城「专家」',captain:'和朋友在线组队通关一个地下城'};
 function unlockHint(id){const p=PETS.find(x=>x[0]===id);if(!p)return'';if(p[2])return tr(p[3],SECZH[id]||p[3]);return tr('Get a perfect round: each one unlocks a random buddy.','每拿一次满分，随机解锁一个伙伴。')}
 function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],skId=cd[1],sk=BT_SKILLS[skId],ty=BT_TYPES[tyId],hp=btSide(id).max,bon=sk.bonus||0;
   const rows=full?`<ul class="cstats"><li><span>${tr('HP','血量')}</span><b>${hp}</b></li><li><span>${tr('Normal hit','普通攻击')}</span><b>${esc(tr(...HITTXT[tyId]))}</b></li>
@@ -1292,7 +1292,7 @@ $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]'
 /* ---------- dungeon raids (rules: docs/dungeon.md, engine: dungeon.js) ---------- */
 const DREC_KEY='mq_dungeons';/* a run counts as a clear only when the player got at least half of their own answers right (result 'carried' otherwise) */
 const dRuns=kid=>store.get(DREC_KEY,[]).filter(r=>r&&r.kid===kid);
-const dClears=kid=>dRuns(kid).filter(r=>r.result==='win').map(r=>({sid:r.sid,tier:r.tier}));
+const dClears=kid=>dRuns(kid).filter(r=>r.result==='win').map(r=>({sid:r.sid,tier:r.tier,team:!!(r.online&&r.n>=2)}));
 const DG_LV_UP=[0,1,2,2,3];/* question level above the player's ★ level, per difficulty */
 const dgLevel=(k,sid,tier)=>Math.min(rangeOf(k.id,sid)[1],battleDefLv(k,sid)+DG_LV_UP[tier-1]);
 const dgBossName=(sid,tier)=>{const b=dgBoss(sid,tier);return tr(b[1],b[2])};
@@ -1305,10 +1305,12 @@ function dgPassText(id){const p=DG_PASSIVE[id];if(!p)return'';const sb=p.subj&&s
   if(p.def)return tr(`Dungeon power: takes ${Math.round(p.def*100)}% less damage in ${sb.name} dungeons.`,`地下城能力：在${sb.zh}地下城受到的伤害 −${Math.round(p.def*100)}%。`);
   if(p.aura==='might')return tr(`Team aura: everyone on the team hits ${p.n} harder.`,`团队光环：全队每次攻击 +${p.n}。`);
   if(p.aura==='regen')return tr(`Team aura: the whole team heals ${p.n} HP every round.`,`团队光环：全队每回合回血 ${p.n} 点。`);
+  if(p.aura==='combo')return tr(`Team aura: Team Combo hits ${Math.round(p.n*100)}% harder (+${Math.round((DG.COMBO+p.n)*100)}% in all).`,`团队光环：团队连击伤害再 +${Math.round(p.n*100)}%（共 +${Math.round((DG.COMBO+p.n)*100)}%）。`);
   if(p.aura==='ward')return tr(`Team aura: the boss hits everyone ${p.n} less.`,`团队光环：Boss 对每个人的伤害 −${p.n}。`);return''}
 function dgGoals(kid,sid){const cl=dClears(kid),have=owned(kid),out=[];
   for(const id of Object.keys(DG_UNLOCK).sort((a,b)=>(DG_UNLOCK[b][1]===sid)-(DG_UNLOCK[a][1]===sid))){if(have.includes(id))continue;const u=DG_UNLOCK[id];
     if(u[0]==='tier'){const sb=subjOf(u[1]);out.push(tr(`Clear ${sb.name} ${dgTierName(u[2])}: ${petName(id)}`,`通关${sb.zh}「${dgTierName(u[2])}」：${petName(id)}`))}
+    else if(u[0]==='team'){const n=u[1]-cl.filter(c=>c.team).length;if(n>0)out.push(tr(`Clear a dungeon online with friends: ${petName(id)}`,`和朋友在线组队通关一个地下城：${petName(id)}`))}
     else{const n=u[1]-new Set(cl.map(c=>c.sid+':'+c.tier)).size;if(n>0)out.push(tr(`Clear ${n} more different dungeon${n>1?'s':''}: ${petName(id)}`,`再通关 ${n} 个不同的地下城：${petName(id)}`))}}
   return out}
 const DGS={sid:null,tier:1,mates:[]};
@@ -1325,10 +1327,10 @@ function renderDgSheet(){const k=kidOf(S.kid),sid=DGS.sid,cl=dClears(k.id),open=
    <div class="chips" id="dgTier">${DG_TIER_LIST.map(t=>`<button class="chip" data-dgt="${t}" aria-pressed="${t===tier}"${t>open?' disabled':''}>${t>open?'🔒 ':done(t)?'✓ ':''}${esc(dgTierName(t))}</button>`).join('')}</div>
    ${open<DG.TIERS?`<p class="hint" style="text-align:center;margin:2px 0">${tr(`Clear ${dgTierName(open)} to open ${dgTierName(open+1)}.`,`通关「${dgTierName(open)}」解锁「${dgTierName(open+1)}」。`)}</p>`:''}
    <div class="dgboss" data-tier="${tier}" style="--bc:${sb.c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg><div><b>${esc(dgBossName(sid,tier))}</b>
-    <p>❤️ ${T.hp} ${tr('HP per team member','血 × 队员人数')} · ⚔ ${T.atk} ${tr('per hit','每次攻击')} · ${tr(`a special move every ${T.every} rounds`,`每 ${T.every} 回合放一次特殊技能`)}</p><ul>${moves}</ul></div></div>
+    <p>❤️ ${T.hp} ${tr('HP per team member (+5% each beyond 3)','血 × 队员人数（超过 3 人每多 1 人 +5%）')} · ⚔ ${T.atk} ${tr('per hit','每次攻击')} · ${tr(`a special move every ${T.every} rounds`,`每 ${T.every} 回合放一次特殊技能`)}</p><ul>${moves}</ul></div></div>
    <p class="dglv">${tr('Your questions','你的题目')}: <b>${esc(sName(sb))} · ${esc(lvName(sid,lv))}</b></p>
    <div class="dgteam"><figure><svg viewBox="0 0 120 120"><use href="#${petOf(k)}"/></svg><figcaption>${esc(k.name)}</figcaption></figure>${DGS.mates.map(c=>`<figure><svg viewBox="0 0 120 120"><use href="#${c}"/></svg><figcaption>${tr('Computer','电脑')} · ${esc(petName(c))}</figcaption></figure>`).join('')}</div>
-   <p class="brules">${tr(`Each round everyone answers their own question (15 s). Right: hit the boss. Wrong: lose ${DG.WRONG} HP. 3 right in a row: a challenge that fires your skill; you pick which teammate gets your heal or shield. Knocked out? 2 right in a row gets you back up. Win within ${DG.ROUNDS} rounds, getting at least half of your own answers right.`,`每回合每人答自己的题（15 秒）。答对攻击 Boss；答错自己 −${DG.WRONG} 血。连对 3 题出挑战题，答对发动技能，回血和护盾由你选给哪位队友。被打倒了？连对 2 题就能站起来。要在 ${DG.ROUNDS} 回合内打败 Boss，而且你自己要答对至少一半。`)}</p>
+   <p class="brules">${tr(`Each round everyone answers their own question (15 s). Right: hit the boss. Wrong: lose ${DG.WRONG} HP. 3 right in a row: a challenge that fires your skill; you pick which teammate gets your heal or shield. Everyone right in the same round: Team Combo, +20% damage. Knocked out? 2 right in a row gets you back up. Win within ${DG.ROUNDS} rounds, getting at least half of your own answers right.`,`每回合每人答自己的题（15 秒）。答对攻击 Boss；答错自己 −${DG.WRONG} 血。连对 3 题出挑战题，答对发动技能，回血和护盾由你选给哪位队友。同一回合全队都答对：团队连击，伤害 +20%。被打倒了？连对 2 题就能站起来。要在 ${DG.ROUNDS} 回合内打败 Boss，而且你自己要答对至少一半。`)}</p>
    ${goals.length?`<p class="bgoals">🎁 ${goals.slice(0,2).map(esc).join(' · ')}</p>`:''}
    <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="dgCancel">${tr('Cancel','取消')}</button><button class="big battle dungeon" id="dgGo">${tr('Enter the dungeon','进入地下城')}</button></div>
    <h3 class="dgon">🌐 ${tr('Team up with friends online (2 to 5)','和朋友在线组队（2 到 5 人）')}</h3>
@@ -1419,6 +1421,7 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
       else if(e.t==='climb')floatAt(av,`↑${e.n}/${DG.REVIVE_STREAK}`,'info');
       else if(e.t==='up'){floatAt(av,tr('Back up!','站起来了！'),'heal');burstAt(av,'✨',10);sfx('fanfare')}
       else if(e.t==='double')floatAt(av,'×2','info');
+      else if(e.t==='combo'){banner(tr(`TEAM COMBO! +${e.n}%`,`团队连击！+${e.n}%`),'ch');sfx('fanfare');for(const o of st.team)if(!o.down){const oa=dMemAv(o.id);if(oa)burstAt(oa,'⭐',6)}}
       else if(e.t==='silenced'){floatAt(av,'🤐','info big');sfx('bad')}
       else if(e.t==='skill'){const [gl,kind]=SKFX[e.skill];dgSkillCut(e,m);sfx('magic');setTimeout(()=>sfx('thunder'),350);
         setTimeout(()=>{const tg=e.team?st.team.filter(o=>!o.down).map(o=>o.id):[e.to||e.who];if(e.heal>0)for(const id of tg){const oa=dMemAv(id);if(oa){floatAt(oa,'+'+e.heal,'heal big');riseOn(oa,'💚',2)}}
@@ -1440,6 +1443,7 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
       else if(e.t==='revive'){floatAt(av,tr('Reborn!','复活！'),'heal');burstAt(av,'🔥',16);sfx('fanfare')}
       else if(e.t==='down'){floatAt(av,tr('Knocked out!','被打倒！'),'info');sfx('deflate')}
       drawDHud()},at));
+    if(e.t==='combo')lines.push(tr(`Team Combo: everyone was right, +${e.n}% damage.`,`团队连击：全队都答对，伤害 +${e.n}%。`));
     if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}.`,`${nm(e.who)}发动了「${sk.zh}」。`))}
     else if(e.t==='special')lines.push(tr(`The boss used ${DG_SPECIALS[e.k].en}.`,`Boss 使出了「${DG_SPECIALS[e.k].zh}」。`));
     else if(e.t==='down')lines.push(tr(`${nm(e.who)} ${e.who===D.me?'were':'was'} knocked out.`,`${nm(e.who)}被打倒了。`));
