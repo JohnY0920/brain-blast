@@ -169,3 +169,29 @@ Rules live in `src/battle.js` (`BT.EN_*`, `BT_ULTS`, `btResolve`) and are shared
 - The computer (and computer teammates) arms its ultimate at ⚡8 most of the time. It arms a healing skill when below 60% HP, and other skills about half the time.
 - Online battles send `{k:'ans', r, ok, ch, fast, use}`; both sides resolve with the same inputs.
 - Simulated (bot vs bot, 75% accuracy): battles last about 8 to 14 rounds.
+
+## Elements
+
+Every character has an element (`BT_CHAR_EL`). 🔥 Fire beats 🌿 Wood, Wood beats 💧 Water, Water beats Fire; ⚡ Thunder and 🌙 Dark beat each other.
+
+| Matchup | Hits (normal, challenge and skill/ultimate bonus) |
+|---|---|
+| strong | ×1.25 (real-player battles ×1.12) |
+| weak | ×0.85 (real-player battles ×0.92) |
+
+Fire: leo, dragon, lava, phoenix, comet, chef, captain. Wood: dino, bunny, panda, mom, titan, abacus, scout, bard. Water: mia, penguin, dad, wolf, unicorn, quill, turtle, cleric, brush, samurai, maestro. Thunder: robot, max, alien, wizard, knight, fox, pi, sage, tycoon, drummer. Dark: cat, zoe, ghost, ninja, owl, chemist, pianist.
+A strong or weak hit shows "Super effective!" or "Not very effective". The element is on every character card and next to names in the HUD.
+
+## Signature ultimates
+
+Every character's ultimate has its own name (`BT_SIG`, for example dragon "Dragon Breath"). It does its type's ultimate (table above) plus an extra by element (`BT_RIDER`):
+
+| Element | Extra |
+|---|---|
+| 🔥 Fire | burns the foe: 4 a round for 3 rounds |
+| 💧 Water | heals 12 more |
+| 🌿 Wood | thorns: the next hit on you bounces back |
+| ⚡ Thunder | 50% chance to stun: the foe's next hit does nothing |
+| 🌙 Dark | weakens the foe: their hits do 4 less for 2 rounds |
+
+Online battles and raids: coins and XP ×1.5, and the first online game each day adds a bonus chest (20 coins + an item). See `docs/rewards.md`.

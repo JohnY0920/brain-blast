@@ -34,6 +34,11 @@ async def answer_loop(pg,tag,right=True,stop_after=None):
 async def join(pg,code):
     await pg.goto(U);await pg.wait_for_timeout(800);await pg.click('#dungeonBtn');await pg.wait_for_timeout(300)
     await pg.fill('#dgCodeIn',code);await pg.click('#dgJoin');await pg.wait_for_timeout(1500)
+async def shut(pg):
+    # close every queued card (buddy unlocks, level-ups); they can arrive a moment after the result
+    for _ in range(5):
+        await pg.wait_for_timeout(1800)
+        if await pg.is_visible('#reveal'): await pg.click('#rvOk')
 async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
@@ -58,7 +63,7 @@ async def main():
         print('team captain unlocked (A):',await A.evaluate("()=>Object.values(JSON.parse(localStorage.getItem('mq_settings')).avatars||{}).some(v=>v.includes('captain'))"))
         # 2) a friend leaves mid-raid
         for pg in (A,B,C):
-            if await pg.is_visible('#reveal'): await pg.click('#rvOk')
+            await shut(pg)
         await A.click('#bHome');await A.wait_for_timeout(300);await A.click('#dungeonBtn');await A.wait_for_timeout(300);await A.click('#dgHost');await A.wait_for_timeout(800)
         code=(await A.text_content('#dglBody .netcode')).strip();await join(B,code);await A.wait_for_timeout(1500);await A.click('#dglGo');await A.wait_for_timeout(1500)
         await asyncio.gather(answer_loop(A,'A',stop_after=2),answer_loop(B,'B',stop_after=2))
@@ -66,13 +71,13 @@ async def main():
         r=await answer_loop(A,'A');print('A finished after',r,'more rounds:',await A.text_content('#bRes h2'))
         print('left label',await A.evaluate("()=>[...document.querySelectorAll('#dTeam .dmem b')].map(e=>e.textContent)"))
         # 3) the host leaves mid-raid: the next player takes over and the raid goes on
-        if await A.is_visible('#reveal'): await A.click('#rvOk')
+        await shut(A)
         await A.click('#bHome');await A.wait_for_timeout(300);await A.click('#dungeonBtn');await A.wait_for_timeout(300);await A.click('#dgHost');await A.wait_for_timeout(800)
         code=(await A.text_content('#dglBody .netcode')).strip()
         B2=await ctx.new_page();B2.on('pageerror',lambda e:errs.append('B2 '+str(e)))
         for pg in (B2,C):
             if pg is C:
-                if await C.is_visible('#reveal'): await C.click('#rvOk')
+                await shut(C)
             await join(pg,code)
         await A.wait_for_timeout(1500);await A.click('#dglGo');await A.wait_for_timeout(1500)
         await asyncio.gather(answer_loop(A,'A',stop_after=2),answer_loop(B2,'B2',stop_after=2),answer_loop(C,'C',stop_after=2))
