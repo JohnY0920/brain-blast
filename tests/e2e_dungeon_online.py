@@ -2,7 +2,7 @@
 1) host + 2 friends clear a raid together; 2) a friend leaves mid-raid and the computer takes over. Run against BB_URL."""
 import asyncio,os
 from playwright.async_api import async_playwright
-U=os.environ.get('BB_URL','http://localhost:5173/')+'?bbtest&bbnet=local'
+U=os.environ.get('BB_URL','http://localhost:5173/')+'?bbtest&bbnet=local'+os.environ.get('BB_EXTRA','')
 async def answer_loop(pg,tag,right=True,stop_after=None):
     rounds=0
     while rounds<60:
@@ -60,5 +60,19 @@ async def main():
         await B.close();print('B closed; waiting for the computer to take over')
         r=await answer_loop(A,'A');print('A finished after',r,'more rounds:',await A.text_content('#bRes h2'))
         print('left label',await A.evaluate("()=>[...document.querySelectorAll('#dTeam .dmem b')].map(e=>e.textContent)"))
+        # 3) the host leaves mid-raid: the next player takes over and the raid goes on
+        if await A.is_visible('#reveal'): await A.click('#rvOk')
+        await A.click('#bHome');await A.wait_for_timeout(300);await A.click('#dungeonBtn');await A.wait_for_timeout(300);await A.click('#dgHost');await A.wait_for_timeout(800)
+        code=(await A.text_content('#dglBody .netcode')).strip()
+        B2=await ctx.new_page();B2.on('pageerror',lambda e:errs.append('B2 '+str(e)))
+        for pg in (B2,C):
+            if pg is C:
+                if await C.is_visible('#reveal'): await C.click('#rvOk')
+            await join(pg,code)
+        await A.wait_for_timeout(1500);await A.click('#dglGo');await A.wait_for_timeout(1500)
+        await asyncio.gather(answer_loop(A,'A',stop_after=2),answer_loop(B2,'B2',stop_after=2),answer_loop(C,'C',stop_after=2))
+        await A.close();print('host closed; the others carry on')
+        r=await asyncio.gather(answer_loop(B2,'B2'),answer_loop(C,'C'))
+        print('after host left: rounds',r,'|',await B2.text_content('#bRes h2'),'|',await C.text_content('#bRes h2'),'| boss hp',await B2.evaluate('()=>window.__bb.S.dg.st.boss.hp'),await C.evaluate('()=>window.__bb.S.dg.st.boss.hp'))
         print('errors',errs);await b.close()
 asyncio.run(main())

@@ -110,12 +110,16 @@ Room code only (no random matching), 2 to 5 players. Code in `src/app.html` ("on
 - The host makes a room from the dungeon sheet; the subject and difficulty selected there are used. The host may pick only difficulties they have opened; friends can join any raid.
 - Each player answers at their own level for that subject and difficulty.
 - The host runs the rules. Players send `{k:'ans', r, id, ok, ch}` for each round. When every player still in the room has answered (or 45 seconds after the host answered), the host resolves the round and sends `{k:'res', r, ev, ans, st}`. Everyone shows the same events and takes the host's state.
-- A player who is gone from the room for 15 seconds (or sends `bye`) is played by the computer for the rest of the raid. If the host leaves, the raid ends for everyone.
+- The host also puts the start message in its presence, so a player who missed the `start` broadcast still begins.
+- Lost messages: while waiting for a round's result, a player re-sends their answer every 3 seconds; when the host gets an answer for a round it has already resolved, it re-sends that round's result (the last 4 are kept). A result that arrives before the player has answered is kept until they answer.
+- Online, everyone moves on to the next round by themselves 3.5 seconds after the round's animations, so nobody holds the team up on the result screen. Teammates who have not answered yet show ⏳ on their picture, those who have show ✓.
+- A player who is gone from the room for 15 seconds (or sends `bye`) is played by the computer for the rest of the raid. If the host leaves, the first remaining player in team order becomes the host (`{k:'host', id}`), using their copy of the latest state, and the raid goes on. If two players both take over, the one earlier in team order wins.
+- Tests: `?bbnet=local&bbloss=0.2` drops 20% of game messages and delays the rest (`BB_EXTRA='&bbloss=0.2' python3 tests/e2e_dungeon_online.py`).
 - An answer that arrives after the host has resolved the round counts as a miss.
 - Friends see each other's names (the player name), so the code should be shared only with people the child knows. There is no chat.
 - Each player saves their own run (`online: true`); the half-right rule applies to each player.
 
-Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; then a friend closes their tab and the computer takes over).
+Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; a friend closes their tab and the computer takes over; the host closes their tab and the next player takes over).
 
 ## Balance (simulated, teams of regular buddies, 1,500 runs each)
 
