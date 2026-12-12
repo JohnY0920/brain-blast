@@ -15,12 +15,14 @@ async def main():
         print('level chips',await pg.eval_on_selector_all('#bsLv .chip','e=>e.map(x=>x.textContent+(x.getAttribute("aria-pressed")=="true"?"*":""))'))
         for game in range(2):
             if game==0: await pg.click('#bsGo')
-            await pg.wait_for_timeout(500);rounds=0
+            await pg.wait_for_timeout(500);rounds=0;ults=[0,0]
             while rounds<80:
                 if await pg.is_visible('#vBattle'):break
                 if await pg.is_visible('#fb.on'):
                     if rounds==3: await pg.screenshot(path='tests/out_battle_round.png')
                     await pg.wait_for_timeout(250);await pg.click('#nextBtn');await pg.wait_for_timeout(150);continue
+                if await pg.is_visible('#ultBtn') and await pg.is_enabled('#ultBtn'): await pg.click('#ultBtn');ults[0]+=1
+                elif await pg.is_visible('#skBtn') and await pg.is_enabled('#skBtn') and random.random()<.6: await pg.click('#skBtn');ults[1]+=1
                 if await pg.is_visible('#pad.on'):
                     await pg.click('#pad [data-k="1"]');await pg.click('#pad [data-k="ok"]')
                 elif await pg.is_visible('#choices.on'):
@@ -28,7 +30,7 @@ async def main():
                     await pg.click(f'#choices [data-i="{i}"]')
                 rounds+=1;await pg.wait_for_timeout(150)
             await pg.wait_for_timeout(1500)
-            print('game',game,'rounds',rounds,'result:',(await pg.text_content('#bRes h2')),'| stats',(await pg.inner_text('#bRes ul')).replace('\n',' '))
+            print('game',game,'rounds',rounds,'ults/skills armed',ults,'result:',(await pg.text_content('#bRes h2')),'| stats',(await pg.inner_text('#bRes ul')).replace('\n',' '))
             # a win can unlock a buddy; close every unlock card (they can queue) before going on
             await pg.wait_for_timeout(1200)
             for _ in range(4):

@@ -1,10 +1,10 @@
 """Online team raids over the local test transport (?bbnet=local: tabs talk over BroadcastChannel).
 1) host + 2 friends clear a raid together; 2) a friend leaves mid-raid and the computer takes over. Run against BB_URL."""
-import asyncio,os
+import asyncio,os,random
 from playwright.async_api import async_playwright
 U=os.environ.get('BB_URL','http://localhost:5173/')+'?bbtest&bbnet=local'+os.environ.get('BB_EXTRA','')
 async def answer_loop(pg,tag,right=True,stop_after=None):
-    rounds=0
+    rounds=0;arms=[0,0]
     while rounds<60:
         if await pg.is_visible('#vBattle'):break
         if stop_after is not None and rounds>=stop_after:return rounds
@@ -17,6 +17,10 @@ async def answer_loop(pg,tag,right=True,stop_after=None):
                 except Exception: print(tag,'next not clickable; view:',await pg.evaluate("()=>[document.querySelector('.view.on')?.id,window.__bb.S.phase,getComputedStyle(document.querySelector('#nextBtn')).display,document.querySelector('#fb').className]"))
             await pg.wait_for_timeout(200);continue
         q=await pg.evaluate('()=>{const S=window.__bb.S,q=S.qs[S.i];return q&&S.phase==="ask"?{kind:q.kind,ans:q.ans}:null}')
+        if q:
+            # arm the ultimate when it is ready, otherwise the skill now and then
+            if await pg.is_enabled('#ultBtn') and await pg.is_visible('#ultBtn'): await pg.click('#ultBtn');arms[0]+=1
+            elif await pg.is_visible('#skBtn') and await pg.is_enabled('#skBtn') and random.random()<.6: await pg.click('#skBtn');arms[1]+=1
         if not q: await pg.wait_for_timeout(150);continue
         if q['kind']=='pad':
             v=str(q['ans']) if right else '99999'
@@ -25,6 +29,7 @@ async def answer_loop(pg,tag,right=True,stop_after=None):
         else: await pg.click(f'#choices [data-i="{q["ans"] if right else (q["ans"]+1)%2}"]')
         rounds+=1;await pg.wait_for_timeout(150)
     await pg.wait_for_timeout(1200)
+    print('  ',tag,'armed ult/skill',arms)
     return rounds
 async def join(pg,code):
     await pg.goto(U);await pg.wait_for_timeout(800);await pg.click('#dungeonBtn');await pg.wait_for_timeout(300)

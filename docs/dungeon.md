@@ -11,10 +11,10 @@ Every visible subject has five dungeons, one per difficulty (11 subjects, 55 dun
 | Difficulty | Questions | Boss HP | Boss hit | Fury | Special move | Special moves, in order |
 |---|---|---|---|---|---|---|
 | 1 Easy | ★ | 72 × team size | 8 | up to +30% | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
-| 2 Hard | ★ + 1 | 77 × team size | 9 | up to +40% | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
-| 3 Expert | ★ + 2 | 81 × team size | 10 | up to +50% | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; Twin Strike (teams of 3+) |
-| 4 Master | ★ + 2 | 88 × team size | 11 | up to +60% | every 2 rounds | 9-move cycle with two Ground Smashes; Twin Strike |
-| 5 Legend | ★ + 3 | 92 × team size | 12 | up to +70% | every 2 rounds | 9-move cycle, Ground Smash first; Twin Strike |
+| 2 Hard | ★ + 1 | 81 × team size | 9 | up to +40% | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
+| 3 Expert | ★ + 2 | 93 × team size | 11 | up to +50% | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; Twin Strike (teams of 3+) |
+| 4 Master | ★ + 2 | 101 × team size | 12 | up to +60% | every 2 rounds | 9-move cycle with two Ground Smashes; Twin Strike |
+| 5 Legend | ★ + 3 | 106 × team size | 13 | up to +70% | every 2 rounds | 9-move cycle, Ground Smash first; Twin Strike |
 
 **Team size**: boss HP is the table value × team size, plus 5% for every member beyond 3 (bigger teams share the boss's hits and heal each other).
 
@@ -58,7 +58,7 @@ The HUD always shows the boss's next special move and how many rounds away it is
 
 ## Skills in a dungeon
 
-Battle skills are reused. Only the three team characters' skills (Battle Song, Blessing, Starfall) reach the whole team; every other heal, shield or cleanse goes to **one** member the caster picks (themselves included). The pick screen shows each standing teammate with their HP; after 8 seconds (or for computer teammates) it goes to the member with the lowest share of HP. Self-only skills (Soul Steal, Rebirth, Meteor Boost, Wild Magic, Power Up, Magma Armor) never ask.
+Battle skills are reused, and they cost energy like in battles (see docs/battle.md, "Energy, skills and ultimates"): tap the skill (⚡3) or ultimate (⚡8) before answering, answer right to fire it. Skills and ultimates fire before the boss acts; Silence stops them without cost. Ultimates are listed in docs/battle.md. Only the three team characters' skills (Battle Song, Blessing, Starfall) reach the whole team; every other heal, shield or cleanse goes to **one** member the caster picks (themselves included). The pick screen shows each standing teammate with their HP; after 8 seconds (or for computer teammates) it goes to the member with the lowest share of HP. Self-only skills (Soul Steal, Rebirth, Meteor Boost, Wild Magic, Power Up, Magma Armor) never ask.
 
 | Battle effect | In a dungeon |
 |---|---|
@@ -121,19 +121,16 @@ Room code only (no random matching), 2 to 5 players. Code in `src/app.html` ("on
 
 Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; a friend closes their tab and the computer takes over; the host closes their tab and the next player takes over).
 
-## Balance (simulated, teams of regular buddies, 1,500 runs each)
-
-Win rate by accuracy, team size and difficulty (includes Team Combo). Difficulty also raises the question level, so real accuracy drops as difficulty goes up. Roughly: Expert needs about 80% accuracy, Master 85 to 90%, Legend 90%.
+## Balance (simulated, teams of regular buddies using energy skills, 1,500 runs each)
 
 | Accuracy | Team | Easy | Hard | Expert | Master | Legend |
 |---|---|---|---|---|---|---|
-| 70% | 3 | 99% | 63% | 33% | 9% | 2% |
-| 70% | 5 | 100% | 61% | 58% | 32% | 14% |
-| 80% | 2 | 100% | 84% | 82% | 60% | 37% |
-| 80% | 3 | 100% | 96% | 79% | 47% | 18% |
-| 80% | 5 | 100% | 98% | 98% | 88% | 77% |
-| 90% | 3 | 100% | 100% | 99% | 93% | 73% |
-| 90% | 5 | 100% | 100% | 100% | 100% | 100% |
+| 70% | 3 | 100% | 62% | 31% | 10% | 4% |
+| 70% | 5 | 100% | 72% | 49% | 21% | 19% |
+| 80% | 2 | 100% | 86% | 79% | 56% | 47% |
+| 80% | 3 | 100% | 96% | 77% | 48% | 31% |
+| 80% | 5 | 100% | 99% | 96% | 82% | 82% |
+| 90% | 3 | 100% | 100% | 100% | 94% | 84% |
 
 Teams of 2 are spared Twin Strike, which is why they can beat teams of 3 at the top difficulties.
 

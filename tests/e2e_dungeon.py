@@ -1,9 +1,9 @@
 """Plays dungeon raids (you + 2 computer teammates) and checks the flow, unlocks and results. Run against a local server (BB_URL)."""
-import asyncio,os
+import asyncio,os,random
 from playwright.async_api import async_playwright
 U=os.environ.get('BB_URL','http://localhost:5173/')
 async def play(pg,right,shots=''):
-    rounds=0
+    rounds=0;arms=[0,0]
     while rounds<40:
         if await pg.is_visible('#vBattle'):break
         if await pg.is_visible('#dgPick'):
@@ -12,6 +12,10 @@ async def play(pg,right,shots=''):
             if rounds==4 and shots: await pg.wait_for_timeout(1500);await pg.screenshot(path=f'tests/out_dungeon_{shots}.png')
             await pg.wait_for_timeout(200);await pg.click('#nextBtn');await pg.wait_for_timeout(120);continue
         q=await pg.evaluate('()=>{const S=window.__bb.S,q=S.qs[S.i];return q&&S.phase==="ask"?{kind:q.kind,ans:q.ans}:null}')
+        if q:
+            # arm the ultimate when it is ready, otherwise the skill now and then
+            if await pg.is_enabled('#ultBtn') and await pg.is_visible('#ultBtn'): await pg.click('#ultBtn');arms[0]+=1
+            elif await pg.is_visible('#skBtn') and await pg.is_enabled('#skBtn') and random.random()<.6: await pg.click('#skBtn');arms[1]+=1
         if not q: await pg.wait_for_timeout(100);continue
         if q['kind']=='pad':
             v=str(q['ans']) if right else '99999'
@@ -22,6 +26,7 @@ async def play(pg,right,shots=''):
             await pg.click(f'#choices [data-i="{i}"]')
         rounds+=1;await pg.wait_for_timeout(120)
     await pg.wait_for_timeout(1500)
+    print('  armed ult/skill',arms)
     return rounds
 async def close_reveals(pg):
     await pg.wait_for_timeout(1300);n=0

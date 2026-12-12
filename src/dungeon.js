@@ -8,10 +8,10 @@ const DG_SUBJ=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','s
    fury: the boss hits harder as it loses HP: hit × (1 + fury × share of HP lost), so at the end it hits up to (1 + fury) times as hard */
 const DG_TIERS=[
   {tier:1,hp:72,atk:8,every:3,fury:.3,cycle:['focus','smash','rush']},
-  {tier:2,hp:77,atk:9,every:2,fury:.4,cycle:['shield','drain','smash','curse','rush']},
-  {tier:3,hp:81,atk:10,every:2,fury:.5,cycle:['curse','focus','shield','smash','drain','silence','regen','rush'],twin:true},
-  {tier:4,hp:88,atk:11,every:2,fury:.6,cycle:['curse','smash','shield','focus','drain','silence','regen','rush','smash'],twin:true},
-  {tier:5,hp:92,atk:12,every:2,fury:.7,cycle:['smash','curse','focus','shield','drain','smash','silence','regen','rush'],twin:true}];
+  {tier:2,hp:81,atk:9,every:2,fury:.4,cycle:['shield','drain','smash','curse','rush']},
+  {tier:3,hp:93,atk:11,every:2,fury:.5,cycle:['curse','focus','shield','smash','drain','silence','regen','rush'],twin:true},
+  {tier:4,hp:101,atk:12,every:2,fury:.6,cycle:['curse','smash','shield','focus','drain','silence','regen','rush','smash'],twin:true},
+  {tier:5,hp:106,atk:13,every:2,fury:.7,cycle:['smash','curse','focus','shield','drain','smash','silence','regen','rush'],twin:true}];
 /* bosses for difficulties 4 and 5 are darker versions of the difficulty-3 boss */
 const DG_TIER_PREFIX=[null,null,null,['Shadow ','暗影'],['Legendary ','传说']];
 const DG_BOSSES={
@@ -83,26 +83,34 @@ function dgNeedsTarget(skill){if(DG_TEAM_SKILLS.includes(skill)||DG_SELF_SKILLS.
 /* default pick (computer teammates, or nobody picked in time): the standing member with the lowest share of HP */
 function dgAutoTarget(st,m){const up=dgAlive(st).filter(x=>x.hp>0);if(!up.length)return m.id;return up.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max||(b.dot?1:0)-(a.dot?1:0))[0].id}
 
-/* resolve one round. ans: {memberId:{ok,ch,tgt}} (missing = wrong). Returns {ev,over,result:'win'|'lose'|null,special}.
-   Order: 1) the team hits the boss, 2) wrong answers cost HP, 3) skills fire (unless silenced),
-   4) the boss acts (normal hit and/or its special move), 5) ongoing effects tick, 6) knock-outs and the result. */
+/* resolve one round. ans: {memberId:{ok,ch,fast,use,tgt}} (missing = wrong). Returns {ev,over,result:'win'|'lose'|null,special}.
+   Order: 0) armed skills and ultimates fire (unless silenced), 1) the team hits the boss, 2) wrong answers cost HP,
+   3) energy and streaks, 4) the boss acts (normal hit and/or its special move), 5) ongoing effects tick, 6) knock-outs and the result. */
 function dgResolve(st,ans,rng=Math.random){
   st.round++;const ev=[],B=st.boss,T=DG_TIERS[st.tier-1],silenced=st.silenceAt===st.round,might=dgAura(st,'might'),ward=dgAura(st,'ward');
   /* team combo: 2+ standing members and every one of them answered right this round */
   const standing=st.team.filter(m=>!m.down),combo=standing.length>=2&&standing.every(m=>(ans[m.id]||{}).ok),cboost=combo?DG.COMBO+dgAura(st,'combo'):0;
   if(combo)ev.push({t:'combo',n:Math.round(cboost*100)});
+  /* armed skills and ultimates fire first (answer right), so heals, shields and freezes work before the boss acts;
+     a wrong answer loses half the energy; Silence stops them without cost */
+  const extra={};
+  for(const m of st.team){const r=ans[m.id]||{},use=r.use==='ult'||r.use==='skill'?r.use:null;if(!use||m.down||m.hp<=0)continue;const cost=btCost(use);if(m.en<cost)continue;
+    if(silenced){ev.push({t:'silenced',who:m.id});continue}
+    if(!r.ok){const lost=Math.ceil(cost/2);m.en-=lost;ev.push({t:'fizzle',who:m.id,use,n:lost});continue}
+    m.en-=cost;extra[m.id]=use==='ult'?dgUlt(st,m,rng,ev):dgSkill(st,m,r.tgt,rng,ev)}
   for(const m of st.team){const r=ans[m.id]||{ok:false,ch:false};m.answered++;
     if(m.down){if(r.ok){m.up++;if(m.up>=DG.REVIVE_STREAK){m.down=false;m.up=0;m.hp=DG.REVIVE_HP;ev.push({t:'up',who:m.id})}else ev.push({t:'climb',who:m.id,n:m.up})}else m.up=0;continue}
     if(!r.ok)continue;m.correct++;
-    let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5)+(BT_SKILLS[m.skill].bonus||0):BT_TYPES[m.type].hit(rng),crit=false;
+    let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5):BT_TYPES[m.type].hit(rng),crit=false;
     if(m.crit&&rng()<m.crit){d*=2;crit=true}
+    d+=extra[m.id]||0;
     if(m.double){d*=2;m.double=false;ev.push({t:'double',who:m.id})}
     const p=dgPass(st,m);if(p&&p.atk)d=Math.round(d*(1+p.atk));if(cboost)d=Math.round(d*(1+cboost));d+=might;
     let ab=0;if(B.shield>0&&B.hp>0){ab=Math.min(B.shield,d);B.shield-=ab;d-=ab}
-    B.hp-=d;ev.push({t:'hit',who:m.id,n:d,crit,ch:!!r.ch,ab})}
+    B.hp-=d;ev.push({t:'hit',who:m.id,n:d,crit,ch:!!r.ch,ab,big:!!extra[m.id]})}
   for(const m of st.team){const r=ans[m.id]||{};if(!m.down&&!r.ok){m.hp-=DG.WRONG;ev.push({t:'wrong',who:m.id,n:DG.WRONG})}}
   for(const m of st.team){const r=ans[m.id]||{};if(m.down)continue;
-    if(r.ok&&r.ch){if(silenced)ev.push({t:'silenced',who:m.id});else if(m.hp>0)dgSkill(st,m,r.tgt,rng,ev)}
+    if(r.ok){const g=Math.min(BT.EN_MAX-m.en,btGain(r));if(g>0){m.en+=g;ev.push({t:'energy',who:m.id,n:g,fast:!!r.fast})}}
     if(!r.ok||r.ch){m.streak=0;m.chNext=false}else{m.streak++;if(m.streak>=BT.STREAK_FOR_CH)m.chNext=true}}
   const special=dgSpecialAt(st,st.round);
   if(B.hp>0){
@@ -141,7 +149,7 @@ function dgHurt(st,m,d,ev,aoe){const p=dgPass(st,m);if(p&&p.def)d=Math.max(1,Mat
 /* A battle skill in a dungeon. Heals, shields and cleanses go to the picked teammate (tgt), or to everyone for the
    team skills; boss debuffs land on the boss (freeze = it skips its next attack; "only 10 seconds" = its shield breaks). */
 function dgSkill(st,m,tgt,rng,ev){const sk=BT_SKILLS[m.skill],me=btSide(m.char),foe=btSide('dino');me.hp=0;me.max=999;me.dot={n:1,t:1};
-  const ctx={rng,spell:null},m0=btSnap(me),f0=btSnap(foe);sk.fx(me,foe,ctx);
+  const ctx={rng,spell:null,dmg:0},m0=btSnap(me),f0=btSnap(foe);sk.fx(me,foe,ctx);
   const heal=me.hp,eff=btDiff(m0,btSnap(me),f0,btSnap(foe)),B=st.boss,out=[],team=DG_TEAM_SKILLS.includes(m.skill);
   const self=DG_SELF_SKILLS.includes(m.skill),up=dgAlive(st).filter(x=>x.hp>0);
   let to=self?m:(st.team.find(x=>x.id===tgt&&!x.down&&x.hp>0)||st.team.find(x=>x.id===dgAutoTarget(st,m)));if(!to)to=m;
@@ -156,7 +164,13 @@ function dgSkill(st,m,tgt,rng,ev){const sk=BT_SKILLS[m.skill],me=btSide(m.char),
     else if(x.k==='weak'){B.weak={n:Math.max(x.n,B.weak?B.weak.n:0),t:Math.max(x.t,B.weak?B.weak.t:0)};out.push(x)}
     else if(x.k==='frozen'){B.frozen=Math.max(B.frozen,1);out.push(x)}
     else if(x.k==='squeeze'){if(B.shield>0){B.shield=0;out.push({k:'break'})}}}
-  ev.push({t:'skill',who:m.id,skill:m.skill,spell:ctx.spell,bonus:sk.bonus||0,heal,team,to:team?null:to.id,eff:out})}
+  ev.push({t:'skill',who:m.id,skill:m.skill,spell:ctx.spell,bonus:(sk.bonus||0)+(ctx.dmg||0),heal,team,to:team?null:to.id,eff:out});return(sk.bonus||0)+(ctx.dmg||0)}
+/* ultimates in a dungeon: Steady and Tank ultimates help the whole team; Burst and Critical ones hit the boss hard */
+function dgUlt(st,m,rng,ev){const B=st.boss,up=dgAlive(st).filter(x=>x.hp>0),ctx={rng,dmg:0};let dmg=0,heal=0;
+  if(m.type==='steady'){heal=20;for(const o of up){o.hp=Math.min(o.max,o.hp+heal);o.dot=null}m.double=true}
+  else if(m.type==='tank'){heal=10;for(const o of up){o.hp=Math.min(o.max,o.hp+heal);o.shield=Math.max(o.shield,o===m?2:1)}}
+  else{BT_ULTS[m.type].fx(m,B,ctx);dmg=(BT_ULTS[m.type].dmg||0)+ctx.dmg;if(m.type==='burst'&&B.shield>0)B.shield=0}
+  ev.push({t:'ult',who:m.id,ult:m.type,dmg,heal,team:m.type==='steady'||m.type==='tank'});return dmg}
 
 /* which dungeon characters a player has now earned. clears: [{sid,tier,team}] (team = cleared online with real teammates) (wins only, any number of repeats) */
 function dgEarned(clears){const best={},seen=new Set();let team=0;for(const c of clears){best[c.sid]=Math.max(best[c.sid]||0,c.tier);seen.add(c.sid+':'+c.tier);if(c.team)team++}
