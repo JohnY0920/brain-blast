@@ -137,3 +137,38 @@ Teams of 2 are spared Twin Strike, which is why they can beat teams of 3 at the 
 ## Saved data
 
 Runs are stored in localStorage `mq_dungeons` (synced to the cloud like battles): `{id, kid, ts, date, sid, tier, lv, result: 'win'|'lose'|'carried', forfeit, online, n, rounds, correct, answered, char}`.
+
+## Boss elements
+
+| Subject | Boss element |
+|---|---|
+| math, biz, sight | ⚡ Thunder |
+| zh, ear | 🌙 Dark |
+| spell, fr | 💧 Water |
+| jp, geo | 🌿 Wood |
+| sci, theory | 🔥 Fire |
+
+Member hits on the boss and the boss's hits on members use the element matchups from `docs/battle.md` (×1.25 strong, ×0.85 weak). The raid sheet says whether your buddy is strong or weak against the boss.
+Ultimates in raids get their element's extra: fire burns the boss (4 × 3 rounds), water heals the whole team 8 more, wood gives the caster thorns, thunder stuns the boss 50% of the time, dark weakens the boss (3 for 2 rounds).
+
+## Phase 2 and Question Storm
+
+Difficulty 2 and up: when the boss first drops to half HP it enters phase 2 (`DG_PHASE`). It shakes off burn, weaken and freeze, its hit goes up by 2, and it calls a Question Storm for the next round: everyone gets 8 seconds instead of 15, and team hits that round do ×1.5.
+
+## Combo skills
+
+When two or more members unleash a skill or ultimate in the same round and answer right, the first two casters' elements make a combo skill (`DG_TCOMBO`):
+
+| Elements | Combo | Effect |
+|---|---|---|
+| 🔥 + ⚡ | Thunder Blaze | +18 damage |
+| 💧 + 🌿 | Bloom Tide | whole team +12 HP |
+| 🔥 + 🌿 | Wildfire | burns the boss 6 × 3 rounds |
+| ⚡ + 💧 | Storm Surge | boss skips its next attack, +6 damage |
+| 🔥 + 💧 | Steam Burst | +12 damage, clears curses |
+| ⚡ + 🌿 | Lightning Grove | whole team shielded (1 hit) |
+| 🌙 + any other | Shadow Pact | weakens the boss 4 × 2 rounds, +8 damage |
+| same element | Twin Power | +15 damage |
+
+Each extra caster beyond two adds 5 damage. If two or more casters used ultimates: Ultimate Fusion, +20 damage. This is separate from Team Combo (everyone right, +20% hits).
+Balance (sim, random characters and subjects, computer players): team of 3 at 80% right wins T1 100%, T2 100%, T3 89%, T4 77%, T5 65% (before elements: 100/99/91/76/63). About one combo skill per raid happens with computer players.

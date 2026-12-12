@@ -16,6 +16,7 @@ All of this is per player, saved in localStorage and synced by cloud save.
 | Battle draw / loss | 10 / 5 (0 if you give up) | – | right answers |
 | Dungeon clear (you got at least half right) | 15 × tier | 1 item, 2 from tier 3 | right answers + 5 × tier |
 | Dungeon loss | 5 (0 if you leave) | – | right answers |
+| Online battle or raid | coins and XP ×1.5; first online game each day: +20 coins and 1 item | | |
 | Daily quest | 25 each | chest for all 3: +30 coins and 1 item | – |
 
 Random item odds: potion 2/5, energy, shield, feather 1/5 each.
@@ -38,7 +39,7 @@ In battles and dungeons (`btLevel`): +1 max HP per level above 1, and +1 to ever
 
 ## Daily quests
 
-Three per day per player, picked from the date and player id. Pool: answer 20 right, win a battle, clear a dungeon, perfect round, unleash 3 skills or ultimates, 5 fast answers, play 3 subjects, beat 2 old mistakes. Shown on the home screen with claim buttons.
+Three per day per player, picked from the date and player id. Pool: answer 20 right, win a battle, clear a dungeon, perfect round, unleash 3 skills or ultimates, 5 fast answers, play 3 subjects, beat 2 old mistakes, play an online battle or raid, trigger a combo skill in a raid. Shown on the home screen with claim buttons.
 
 ## Revenge
 
