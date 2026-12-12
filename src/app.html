@@ -145,7 +145,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .mode{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:20px;padding:12px 14px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s}
 .mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}.mode i{grid-row:1/3;font-style:normal;font-size:32px;line-height:1}.mode b{font:800 18px Fredoka,'Noto Sans SC',sans-serif}.mode small{font:600 12px Fredoka,'Noto Sans SC',sans-serif;opacity:.88}
 .mode.battle{background:linear-gradient(135deg,#7048e8,#e64980)}.mode.dungeon{background:linear-gradient(135deg,#343a40,#5f3dc4 60%,#e8590c)}.mode.adv{background:linear-gradient(135deg,#2f9e44,#1098ad)}.mode.world{background:linear-gradient(135deg,#1c7ed6,#7048e8 60%,#e64980)}
-.go #startBtn{width:100%}
+.mode i svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}.mode.practice{background:linear-gradient(135deg,#fa5252,#ff922b)}.mode.shop{background:linear-gradient(135deg,#e67700,#fab005)}
 .qhead{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;padding:4px 0;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left}.qhead span{margin-left:auto;color:var(--soft)}.qhead em{font-style:normal;color:#e67700;font-size:13px}
 .qbody[hidden]{display:none}
 .advregs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
@@ -155,6 +155,12 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .dbav>svg,.dgboss>svg,.wbboss>svg,.advmon svg,.anode.k-boss .agl svg,#bRes .vs svg[viewBox="0 0 160 160"]{animation:bossidle 3.2s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes bossidle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.02,.98)}}
 @media (prefers-reduced-motion:reduce){.dbav>svg,.dgboss>svg,.wbboss>svg,.advmon svg,.anode.k-boss .agl svg{animation:none}}
+.dlair{position:absolute;inset:0;z-index:-1;pointer-events:none}.dlair svg{width:100%;height:100%;display:block}
+.dlair .flame{transform-origin:0 6px;animation:flick .35s ease-in-out infinite alternate}.dlair .flame.f2{animation-duration:.25s}@keyframes flick{to{transform:scale(.88,1.12) skewX(4deg)}}
+.dlair .ember{animation:ember 3.4s linear infinite;opacity:0}@keyframes ember{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-120px);opacity:0}}
+.dlair .rune{animation:rune 8s linear infinite;transform-origin:200px 236px}@keyframes rune{to{stroke-dashoffset:-110}}
+.dlair .tw{animation:tw 2.2s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.dlair *{animation:none!important}}
 .bmode{display:flex;gap:6px;background:rgba(122,77,255,.1);border-radius:99px;padding:4px;margin:0 auto 10px;max-width:360px}
 .bmode button{flex:1;border:0;border-radius:99px;padding:9px 6px;background:transparent;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);cursor:pointer}
 .bmode button[aria-selected="true"]{background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -203,7 +209,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 @keyframes ulzoom{from{transform:scale(3) rotate(-20deg);opacity:0;filter:blur(8px)}}@keyframes ulslam{from{transform:scale(3);opacity:0}}@keyframes ulin{0%,85%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.skillcut.ult .ulrays,.skillcut.ult .ulbox svg,.skillcut.ult .ulbox b,#vPlay.shake,#vPlay.shakebig,.skbtn.ult.ready{animation:none}}
 .big.battle.dungeon{background:linear-gradient(135deg,#343a40,#7950f2 60%,#e8590c);box-shadow:0 6px 0 #212529}
-.dhud{margin:0 0 12px;padding:12px;border-radius:24px;color:#fff;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--bc,#7950f2) 45%,transparent),transparent 65%),linear-gradient(180deg,#2b2350,#151030)}
+.dhud{position:relative;overflow:hidden;isolation:isolate;margin:0 0 12px;padding:12px;border-radius:24px;color:#fff;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--bc,#7950f2) 45%,transparent),transparent 65%),linear-gradient(180deg,#2b2350,#151030)}
 .dhud[hidden]{display:none}.dhud.quake{animation:quake .5s}
 .dboss{display:flex;align-items:center;gap:12px}.dbav.bav{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}.dbav.bav>svg{width:124px;height:124px;animation:bob 2.6s ease-in-out infinite}
 .dgboss[data-tier="4"] svg,.dbav[data-tier="4"]>svg{filter:brightness(.7) hue-rotate(200deg) drop-shadow(0 0 8px #845ef7)}.dgboss[data-tier="5"] svg,.dbav[data-tier="5"]>svg{filter:brightness(.8) saturate(1.5) drop-shadow(0 0 12px #fcc419)}.dbav.enraged>svg{filter:drop-shadow(0 0 10px #fa5252) saturate(1.4)}
@@ -516,12 +522,13 @@ td.n{text-align:right;white-space:nowrap}
   <div id="typeWrap"><h2 class="lbl" data-zh="选题型">Pick a kind of question</h2><div class="chips" id="types"></div></div>
   <div class="bq" id="bq"></div>
   <div class="go">
-   <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
    <div class="modes">
-    <button class="mode battle" id="battleBtn"><i>⚔️</i><b data-zh="对战">Battle</b><small data-zh="电脑或真人">computer or friends</small></button>
-    <button class="mode dungeon" id="dungeonBtn"><i>🏰</i><b data-zh="地下城">Dungeon</b><small data-zh="组队打 Boss">team up vs a boss</small></button>
-    <button class="mode adv" id="advBtn"><i>🗺️</i><b data-zh="冒险">Adventure</b><small data-zh="闯关拿星星">stars on a map</small></button>
-    <button class="mode world" id="worldBtn"><i>🌍</i><b data-zh="世界 Boss">World Boss</b><small data-zh="大家一起打">everyone together</small></button>
+    <button class="mode practice" id="startBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_practice"/></svg></i><b data-zh="练习">Practice</b><small data-zh="10 道快问快答">10 quick questions</small></button>
+    <button class="mode battle" id="battleBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_battle"/></svg></i><b data-zh="对战">Battle</b><small data-zh="电脑或真人">computer or friends</small></button>
+    <button class="mode dungeon" id="dungeonBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_dungeon"/></svg></i><b data-zh="地下城">Dungeon</b><small data-zh="组队打 Boss">team up vs a boss</small></button>
+    <button class="mode adv" id="advBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_adventure"/></svg></i><b data-zh="冒险">Adventure</b><small data-zh="闯关拿星星">stars on a map</small></button>
+    <button class="mode world" id="worldBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_world"/></svg></i><b data-zh="世界 Boss">World Boss</b><small data-zh="大家一起打">everyone together</small></button>
+    <button class="mode shop" id="shopBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_shop"/></svg></i><b data-zh="商店">Shop</b><small data-zh="道具和背包">items and bag</small></button>
    </div>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
@@ -536,6 +543,7 @@ td.n{text-align:right;white-space:nowrap}
    <div class="fighter foe"><span class="bdone" id="bFoeDone"></span><div class="bav" id="bFoeAv"></div><b id="bFoeName"></b><div class="hp"><i id="bFoeHp"></i><span id="bFoeHpT"></span></div><div class="bfx" id="bFoeFx"></div></div>
   </div>
   <div class="dhud" id="dhud" hidden>
+   <div class="dlair" id="dLair" aria-hidden="true"></div>
    <div class="dboss"><div class="bav dbav" id="dBossAv"></div><div class="dbinfo"><b id="dBossName"></b><div class="hp boss"><i id="dBossHp"></i><span id="dBossHpT"></span></div><div class="bfx" id="dBossFx"></div><p class="dnext" id="dNext"></p></div></div>
    <div class="dteam" id="dTeam"></div><div class="dround" id="dRound"></div>
   </div>
@@ -1289,7 +1297,7 @@ $('#battleSheet').addEventListener('click',e=>{if(e.target.id==='battleSheet'||e
   if(e.target.id==='netRandom')netStart('random');if(e.target.id==='netHost')netStart('host');
   if(e.target.id==='netJoin'){const c=$('#netCodeIn').value.trim();if(!/^\d{4}$/.test(c)){sfx('bad');$('#netCodeIn').focus();return}netStart('join',c)}});
 $('#battleSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCodeIn')$('#netJoin').click()});
-$('#battleBtn').addEventListener('click',()=>openBattle());$('#advBtn').addEventListener('click',()=>openAdv());$('#worldBtn').addEventListener('click',()=>openWorld());
+$('#battleBtn').addEventListener('click',()=>openBattle());$('#advBtn').addEventListener('click',()=>openAdv());$('#shopBtn').addEventListener('click',()=>{if(kidOf(S.kid))openBag()});$('#worldBtn').addEventListener('click',()=>openWorld());
 function botAccuracy(kid,sid,lv){const rs=allRows().filter(r=>r.kid===kid&&r.subject===sid&&r.level===lv).slice(-10).map(r=>r.score);return btBotAccuracy(rs)}
 function startBattle(net){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.id,sid),lvC=Math.min(subjOf(sid).lv[1],lv+1);if(net)S.bFoe=netCharOk(net.opp.char);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);
@@ -1824,13 +1832,36 @@ function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,adv=ne
   S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},past:{},mine:{},seen:{},sentAt:{},here:new Set(),goneAt:{},goneT:null,deadT:null,resendT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:revInject(k.id,sid,buildRound(sid,lv),1),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false,adv,wb};
   if(wb){const B=S.dg.st.boss,W=wb.boss;Object.assign(B,{key:W.art,en:W.en,zh:W.zh,el:W.el,hp:99999,max:99999});S.dg.st.rounds=WB.ROUNDS}
   if(adv){const B=S.dg.st.boss;B.max=B.hp=Math.round(B.max*.85)}
-  $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;
+  $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;$('#dLair').innerHTML=dLairSvg(!!wb);
   const bk=dgBoss(sid,tier)[0];$('#dhud').style.setProperty('--bc',subjOf(sid).c);
   $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${wb?wb.boss.art:bk}"/></svg>`;$('#dBossAv').dataset.tier=wb?5:tier;if(wb)$('#dhud').style.setProperty('--bc',subjOf(wb.boss.sid).c);$('#dBossName').textContent=wb?'🌍 '+BT_ELEM[wb.boss.el].gl+' '+tr(wb.boss.en,wb.boss.zh):BT_ELEM[DG_BOSS_EL[sid]].gl+' '+dgBossName(sid,tier);$('#dBossAv').classList.remove('phase2');
   $('#dTeam').innerHTML=team.map(m=>`<div class="dmem${m.id===S.dg.me?' me':''}" data-mid="${m.id}"><div class="bav dmav"><svg viewBox="0 0 120 120"><use href="#${m.char}"/></svg><span class="dans"></span></div><b>${esc(m.bot?tr('Computer','电脑'):m.name)}</b><em class="mel">${elGl(m.char)}</em><div class="hp"><i></i><span></span></div><div class="bfx"></div></div>`).join('');
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#quitBtn').textContent=tr('Leave','离开');drawDHud();show('vPlay');
   setTimeout(()=>{banner(tr('RAID!','开战！'),'ch');sfx('drumroll')},100);ask()}
+/* scenery behind a raid: a torch-lit lair (subject colour glow), or open space for the World Boss */
+function dLairSvg(wb){let h=11;const rnd=()=>((h=(h*1103515245+12345)>>>0)>>>8)/16777216;
+  if(wb){const st=Array.from({length:60},()=>`<circle cx="${rnd()*400|0}" cy="${rnd()*300|0}" r="${(0.5+rnd()*1.6).toFixed(1)}" fill="#fff" opacity="${(.3+rnd()*.7).toFixed(2)}" class="${rnd()<.3?'tw':''}"/>`).join('');
+    return`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="lwNeb" cx=".3" cy=".25" r=".7"><stop offset="0" stop-color="var(--bc,#e64980)" stop-opacity=".55"/><stop offset="1" stop-color="#0b0820" stop-opacity="0"/></radialGradient><radialGradient id="lwNeb2" cx=".8" cy=".7" r=".5"><stop offset="0" stop-color="#4dabf7" stop-opacity=".35"/><stop offset="1" stop-color="#0b0820" stop-opacity="0"/></radialGradient></defs>
+     <rect width="400" height="300" fill="#0b0820"/><rect width="400" height="300" fill="url(#lwNeb)"/><rect width="400" height="300" fill="url(#lwNeb2)"/>${st}
+     <circle cx="372" cy="150" r="16" fill="#ffd8a8" opacity=".55"/><circle cx="378" cy="145" r="16" fill="#0b0820" opacity=".85"/>
+     <ellipse cx="200" cy="300" rx="260" ry="60" fill="#1c1640"/><ellipse cx="200" cy="296" rx="240" ry="46" fill="none" stroke="var(--bc,#e64980)" stroke-width="2" opacity=".5"/></svg>`}
+  const bricks=[];for(let y=0;y<200;y+=22)for(let x=(y/22%2)*24-24;x<400;x+=48)bricks.push(`<rect x="${x+1}" y="${y+1}" width="46" height="20" rx="3" fill="#2a2440" opacity="${(.55+rnd()*.45).toFixed(2)}"/>`);
+  const emb=Array.from({length:10},(_,i)=>`<circle class="ember" style="animation-delay:${(i*.37).toFixed(2)}s" cx="${40+rnd()*320|0}" cy="${150+rnd()*120|0}" r="${(1+rnd()*1.6).toFixed(1)}" fill="#ffa94d"/>`).join('');
+  const torch=x=>`<g transform="translate(${x} 70)"><rect x="-4" y="10" width="8" height="34" rx="2" fill="#5c3d2e"/><path d="M-10 12h20l-4 8h-12z" fill="#868e96"/><circle cx="0" cy="0" r="26" fill="url(#lTorch)"/><path class="flame" d="M0 -16q12 12 4 22q-4 4-8 0q-8-10 4-22z" fill="#ffd43b"/><path class="flame f2" d="M0 -6q6 6 2 11q-2 2-4 0q-4-5 2-11z" fill="#fff3bf"/></g>`;
+  return`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="lTorch" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd43b" stop-opacity=".55"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lCircle" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="var(--bc,#7950f2)" stop-opacity=".55"/><stop offset="1" stop-color="var(--bc,#7950f2)" stop-opacity="0"/></radialGradient>
+    <linearGradient id="lFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231c3a"/><stop offset="1" stop-color="#0f0b1f"/></linearGradient><linearGradient id="lFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151030" stop-opacity="0"/><stop offset="1" stop-color="#151030" stop-opacity=".9"/></linearGradient></defs>
+    <rect width="400" height="300" fill="#1a1530"/>${bricks.join('')}
+    <rect width="400" height="200" fill="var(--bc,#7950f2)" opacity=".12"/>
+    <path d="M120 200V90q80-80 160 0v110z" fill="#0d0a1c" opacity=".85"/><path d="M120 200V90q80-80 160 0v110" fill="none" stroke="#3b3260" stroke-width="10"/>
+    <path d="M140 200V96q60-58 120 0v104" fill="none" stroke="var(--bc,#7950f2)" stroke-width="2" opacity=".5"/>
+    <rect x="0" y="0" width="34" height="200" fill="#241d3d"/><rect x="366" y="0" width="34" height="200" fill="#241d3d"/><path d="M0 10h34M0 60h34M0 110h34M0 160h34M366 10h34M366 60h34M366 110h34M366 160h34" stroke="#151030" stroke-width="3"/>
+    ${torch(70)}${torch(330)}
+    <path d="M0 200h400v100H0z" fill="url(#lFloor)"/><path d="M0 200h400" stroke="#3b3260" stroke-width="3"/>
+    <path d="M200 200L40 300M200 200L130 300M200 200L270 300M200 200L360 300M0 230h400M0 262h400" stroke="#2f2650" stroke-width="2"/>
+    <ellipse cx="200" cy="236" rx="120" ry="26" fill="url(#lCircle)"/><ellipse cx="200" cy="236" rx="92" ry="18" fill="none" stroke="var(--bc,#7950f2)" stroke-width="2" opacity=".7" stroke-dasharray="6 5" class="rune"/>
+    <path d="M24 200l-6 -14 8 6 4-10 4 18zM372 200l4-16 6 10 4-8 2 14z" fill="#69db7c" opacity=".5"/>${emb}<rect width="400" height="300" fill="url(#lFade)"/></svg>`}
 const dMemEl=id=>document.querySelector(`#dTeam [data-mid="${id}"]`);
 const dMemAv=id=>{const e=dMemEl(id);return e&&e.querySelector('.dmav')};
 function dBossTags(B){const t=[];if(B.shield>0)t.push('🛡️'+B.shield);if(B.dot)t.push(`☠️−${B.dot.n}·${B.dot.t}`);if(B.weak)t.push(`⬇️−${B.weak.n}·${B.weak.t}`);if(B.frozen)t.push('❄️');{const a=dgBossAtk(S.dg.st),T=DG_TIERS[S.dg.st.tier-1];t.push(`⚔${a}`);if(B.fury>=2)t.push('😡')}return t.map(x=>`<span>${x}</span>`).join('')}
