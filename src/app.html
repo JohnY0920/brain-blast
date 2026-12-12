@@ -97,18 +97,45 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 #vPlay.battle .stage{grid-template-columns:1fr}#vPlay.battle .stage>.buddy{display:none}#vPlay.battle .bubble::before{display:none}
 @media(max-width:600px){.fighter .bav{width:104px;height:104px}.fighter .bav>svg{width:92px;height:92px}.fighter .bav .buddy{width:104px;max-width:104px}.arena .bmid b{font-size:28px}}
 .big.ghost{background:var(--chip);color:var(--ink);box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 22%,transparent)}
-.skbar{margin:0 0 10px;padding:8px 10px;border-radius:18px;background:linear-gradient(180deg,#2b2350,#1b1435);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.skbar[hidden]{display:none}.enbar{display:flex;align-items:center;gap:6px;position:relative}.enbar>b{font-size:18px}.enbar em{font:800 12px Fredoka,sans-serif;font-style:normal;opacity:.85}.enbar strong{margin-left:auto;font:800 15px Fredoka,sans-serif;color:#ffa94d}
-.pips{display:flex;gap:3px;flex:1}.pips i{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.15);transition:background .3s,transform .3s}.pips i.on{background:linear-gradient(180deg,#ffe066,#fab005);box-shadow:0 0 8px #fcc419}.pips i.mark{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}
-.enbar.gain .pips i.on{animation:pipgain .6s}@keyframes pipgain{40%{transform:scaleY(1.6);filter:brightness(1.6)}}
-.skbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.skbtn{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 14px Fredoka,'Noto Sans SC',sans-serif;text-align:start;min-height:48px;cursor:pointer;transition:transform .15s}
-.skbtn span{font-size:22px}.skbtn b{flex:1;line-height:1.1}.skbtn i{font-style:normal;font-weight:800;font-size:12px;background:rgba(0,0,0,.3);border-radius:99px;padding:2px 7px}
-.skbtn:disabled{opacity:.4;cursor:default}.skbtn.ready{border-color:#ffd43b;background:rgba(255,212,59,.18)}
-.skbtn.ult.ready{background:linear-gradient(135deg,rgba(122,77,255,.55),rgba(250,82,82,.5));border-color:#ffd43b;animation:ultready 1s ease-in-out infinite alternate}@keyframes ultready{to{box-shadow:0 0 16px 4px rgba(255,212,59,.7)}}
-.skbtn.armed{background:linear-gradient(135deg,#fab005,#ff6b6b)!important;border-color:#fff;color:#17263a;transform:translateY(-3px);box-shadow:0 0 0 3px #fff,0 0 22px 6px rgba(255,212,59,.9)}.skbtn.armed i{background:#17263a;color:#fff}
-.skbtn.pop{animation:skpop .35s}@keyframes skpop{50%{transform:scale(1.12)}}
-.skhint{margin:6px 0 0;font-size:12.5px;font-weight:700;opacity:.9;text-align:center}
+.fbact{display:grid;gap:8px;margin:6px 0 10px}.fbact[hidden]{display:none}
+.ar{display:flex;gap:10px;align-items:flex-start;text-align:left;border-radius:16px;padding:10px 12px;background:#f3f0ff;border:2px solid #b197fc;animation:skpop .45s}
+.ar.ult{background:linear-gradient(135deg,#fff3bf,#ffd8a8);border-color:#fab005}.ar.miss{background:#f1f3f5;border-color:#ced4da}.ar.it{background:#ebfbee;border-color:#8ce99a}
+.ar .ari{font-size:34px;line-height:1}.ar small{display:block;font:800 11px Fredoka,sans-serif;letter-spacing:.06em;color:#7048e8}.ar.ult small{color:#d9480f}
+.ar b{display:block;font:800 17px Fredoka,'Noto Sans SC',sans-serif;color:#212529}.ar p{margin:2px 0 0;font:600 13.5px/1.35 Fredoka,'Noto Sans SC',sans-serif;color:#495057}.ar .ardid{color:#2b8a3e;font-weight:800}
+.scdesc{margin:4px 0 2px;font:600 14px/1.35 Fredoka,'Noto Sans SC',sans-serif;opacity:.95}
+.bmode{display:flex;gap:6px;background:rgba(122,77,255,.1);border-radius:99px;padding:4px;margin:0 auto 10px;max-width:360px}
+.bmode button{flex:1;border:0;border-radius:99px;padding:9px 6px;background:transparent;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);cursor:pointer}
+.bmode button[aria-selected="true"]{background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.qcard{background:var(--card);border-radius:20px;padding:12px 14px;margin:0 0 14px;box-shadow:0 4px 0 rgba(0,0,0,.08);border:2px solid var(--line)}.qcard:empty{display:none}
+.qcard h3{margin:10px 0 6px;font:800 15px Fredoka,'Noto Sans SC',sans-serif}.qtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.coins{font:900 18px Fredoka,sans-serif;background:#fff3bf;color:#7a5a00;border-radius:99px;padding:4px 12px}
+.blv{font:700 13px Fredoka,'Noto Sans SC',sans-serif;display:inline-flex;align-items:center;gap:6px;margin-left:auto}.blv i,.qlist i{--p:0%;display:inline-block;width:60px;height:8px;border-radius:9px;background:linear-gradient(90deg,#fab005 var(--p),rgba(0,0,0,.1) 0)}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}.qlist li{display:grid;grid-template-columns:1fr 70px auto auto;gap:8px;align-items:center;font:600 14px Fredoka,'Noto Sans SC',sans-serif}
+.qlist li i{width:70px}.qlist li.claimed{opacity:.55}.qlist li.done i{background:#40c057}.qlist em{font-style:normal;color:#2b8a3e;font-weight:900}
+.chip.claim{background:#fab005;color:#5c3d00;animation:ultready .9s ease-in-out infinite alternate}
+.loot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:10px 0;animation:skpop .5s}.loot b{font:800 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}
+.loot span{background:#fff3bf;color:#5c3d00;border-radius:99px;padding:4px 10px;font:800 14px Fredoka,'Noto Sans SC',sans-serif}
+.coinsbig{font:900 30px Fredoka,sans-serif;margin:4px 0 10px}.baglist{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px;text-align:left}
+.baglist li{display:flex;gap:10px;align-items:center}.baglist .bgl{font-size:30px}.baglist div{flex:1}.baglist small{display:block;color:var(--soft)}
+.skbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;flex-wrap:wrap;position:relative}
+.skbar[hidden]{display:none}
+.enring{--p:0%;width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(#fab005 var(--p),rgba(122,77,255,.18) 0);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.enring::before{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+.enring b{position:relative;font:900 20px/1 Fredoka,sans-serif;color:var(--ink);margin-top:4px}.enring small{position:relative;font-size:11px;line-height:1;margin-top:-10px}
+.enring.full{box-shadow:0 0 14px 3px rgba(250,176,5,.7)}.enring.gain{animation:pipgain .6s}@keyframes pipgain{40%{transform:scale(1.18);filter:brightness(1.3)}}
+.skbtn{position:relative;width:64px;height:64px;border-radius:50%;flex:none;border:3px solid rgba(122,77,255,.35);background:radial-gradient(circle at 35% 30%,#fff,#e9e3ff);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s;box-shadow:0 4px 0 rgba(95,61,196,.35)}
+.skbtn span{font-size:30px;line-height:1}.skbtn i{position:absolute;top:-6px;right:-8px;font:800 11px Fredoka,sans-serif;font-style:normal;background:#5f3dc4;color:#fff;border-radius:99px;padding:2px 6px;border:2px solid var(--card)}
+.skbtn em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font:700 10.5px/1.1 Fredoka,'Noto Sans SC',sans-serif;font-style:normal;color:var(--soft);white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
+.skbar{padding-bottom:16px}
+.skbtn:disabled{filter:grayscale(.9);opacity:.45;cursor:default;box-shadow:none}
+.skbtn.ready{border-color:#fab005}.skbtn.ult{background:radial-gradient(circle at 35% 30%,#fff3bf,#ffd8a8)}
+.skbtn.ult.ready{background:radial-gradient(circle at 35% 30%,#fff3bf,#ff922b);animation:ultready .9s ease-in-out infinite alternate}@keyframes ultready{to{box-shadow:0 0 18px 6px rgba(255,212,59,.85),0 4px 0 rgba(95,61,196,.35)}}
+.skbtn.armed{background:radial-gradient(circle at 35% 30%,#fff,#fab005)!important;border-color:#fff;transform:translateY(-4px) scale(1.08);box-shadow:0 0 0 3px #fab005,0 0 24px 8px rgba(255,212,59,.9)}
+.skbtn.pop{animation:skpop .35s}@keyframes skpop{50%{transform:scale(1.2)}}
+.itrow{display:flex;gap:6px}.itbtn{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:22px;display:grid;place-items:center;padding:0;cursor:pointer}.itbtn:disabled{opacity:.4;cursor:default}
+.itbtn i{position:absolute;bottom:-4px;right:-4px;font:800 10px Fredoka,sans-serif;font-style:normal;background:#2b8a3e;color:#fff;border-radius:99px;padding:1px 5px}
+.skstreak{font:900 18px Fredoka,sans-serif;color:#fd7e14}.skstreak:empty{display:none}
+.skhint{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);margin:0;font:800 12px Fredoka,'Noto Sans SC',sans-serif;color:#e8590c;white-space:nowrap;opacity:0;transition:opacity .2s}.skhint.on{opacity:1}
 .dmg.energy{color:#f59f00;font-size:18px;text-shadow:0 2px 0 #17263a}
 .dmg{-webkit-text-stroke:1px #fff;animation:dmgPop 1.2s forwards}.dmg.crit{color:#ff922b;font-size:36px;-webkit-text-stroke:1.5px #17263a}
 @keyframes dmgPop{0%{transform:translate(-50%,10px) scale(.4);opacity:0}15%{transform:translate(-50%,-10px) scale(1.35);opacity:1}30%{transform:translate(-50%,-16px) scale(1)}100%{transform:translate(-50%,-60px) scale(.9);opacity:0}}
@@ -427,6 +454,7 @@ td.n{text-align:right;white-space:nowrap}
   <p class="hint first" id="firstRun" data-zh="欢迎！先添加一个玩家：名字和年级就够了。不用注册，进度保存在这台设备上。">Welcome! Add a player to start: just a name and a grade. No sign-up, and progress is saved on this device.</p>
   <div id="homeMain">
   <div class="pets"><span id="petLbl"></span> <button class="chip" id="petHelp" data-zh="ⓘ 我的技能">ⓘ My skill</button><div class="chips" id="pets"></div></div>
+  <div class="qcard" id="qCard"></div>
   <h2 class="lbl" data-zh="选科目">Pick a subject</h2>
   <div class="subjects" id="subjects"></div>
   <h2 class="lbl" id="lvLbl">Pick a level</h2>
@@ -436,8 +464,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="bq" id="bq"></div>
   <div class="go">
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
-   <button class="big battle" id="battleBtn" data-zh="⚔ 电脑对战">⚔ Battle the computer</button>
-   <button class="big battle online" id="onlineBtn" data-zh="🌐 在线对战">🌐 Battle online</button>
+   <button class="big battle" id="battleBtn" data-zh="⚔ 对战">⚔ Battle</button>
    <button class="big battle dungeon" id="dungeonBtn" data-zh="🏰 地下城组队">🏰 Dungeon raid</button>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
@@ -466,8 +493,11 @@ td.n{text-align:right;white-space:nowrap}
    </div>
   </div>
   <div class="skbar" id="skBar" hidden>
-   <div class="enbar" id="enBar"><b>⚡</b><span class="pips" id="enPips"></span><em id="enNum"></em><strong id="skStreak"></strong></div>
-   <div class="skbtns"><button class="skbtn" id="skBtn" type="button"></button><button class="skbtn ult" id="ultBtn" type="button"></button></div>
+   <div class="enring" id="enBar" role="img"><b id="enNum"></b><small>⚡</small></div>
+   <button class="skbtn" id="skBtn" type="button"></button>
+   <button class="skbtn ult" id="ultBtn" type="button"></button>
+   <span class="itrow" id="itRow"></span>
+   <strong class="skstreak" id="skStreak"></strong>
    <p class="skhint" id="skHint"></p>
   </div>
   <div class="ans" id="ansArea">
@@ -475,7 +505,7 @@ td.n{text-align:right;white-space:nowrap}
    <div class="choices" id="choices"></div>
   </div>
   <div class="fb" id="fb" aria-live="polite">
-   <h2 id="fbTitle"></h2><p class="said" id="fbSaid"></p><b data-zh="解题步骤">How to solve it</b><ol id="fbSteps"></ol>
+   <h2 id="fbTitle"></h2><div class="fbact" id="fbAct" hidden></div><p class="said" id="fbSaid"></p><b data-zh="解题步骤">How to solve it</b><ol id="fbSteps"></ol>
    <div class="row"><button class="big" id="nextBtn">Next question</button><button class="ghost" id="explainBtn" data-zh="读给我听">Read it to me</button></div>
   </div>
  </section>
@@ -486,6 +516,7 @@ td.n{text-align:right;white-space:nowrap}
   <svg class="bill" id="doneBill" viewBox="0 0 300 140" role="img" aria-label="One dollar"><use href="#bill"/></svg>
   <div class="bq" id="doneStars"></div>
   <div class="unl" id="doneUnlocks"></div>
+  <div id="doneLoot"></div>
   <div class="bonus" id="doneBonus"><span data-zh="在 ★ 级别连续 3 次满分！动漫加分题已解锁。">3 perfect rounds in a row at a ★ level! Anime trivia bonus unlocked.</span><button class="big" id="doneBonusBtn" data-zh="玩加分题">Play bonus round</button></div>
   <div class="go" style="justify-content:center">
    <button class="big" id="againBtn" data-zh="再玩一次">Play again</button>
@@ -546,6 +577,7 @@ td.n{text-align:right;white-space:nowrap}
 <div class="rv" id="skillCut" hidden aria-hidden="true"></div>
 <div class="rv" id="dgLobby" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="dglTitle"><div id="dglBody"></div></div></div>
 <div class="rv" id="dgPick" hidden></div>
+<div class="rv" id="bagSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Bag"><div id="bagBody"></div></div></div>
 <div class="rv" id="dgSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="dgTitle"><div id="dgBody"></div></div></div>
 <div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
 <script src="battle.js"></script>
@@ -766,7 +798,7 @@ use('db').then(d=>{db=d;if(!d)return;dbState='Connecting to saved scores...';
     const ids=new Set(remote.map(r=>r&&r.id));for(const r of local)if(!ids.has(r.id))dbSet('rounds/'+r.id,r);refresh()},()=>{clearTimeout(t);dbState='Saved scores are unavailable right now; showing this device.';refresh()})}catch(e){clearTimeout(t)}});
 const DBZH={'Progress is saved on this device. Sign-in to sync across devices is coming soon.':'进度保存在这台设备上。登录同步功能即将推出。','Saving scores on this device only.':'成绩只保存在这台设备上。','Connecting to saved scores...':'正在连接已保存的成绩…','Could not reach saved scores; showing scores from this device.':'连不上已保存的成绩，先显示这台设备上的。','Scores are saved to your Claude account and sync across devices.':'成绩保存在你的 Claude 账号里，多台设备同步。','Saved scores are unavailable right now; showing this device.':'已保存的成绩暂时不可用，先显示这台设备上的。'};
 /* ---------- cloud save (sync.js) ---------- */
-window.bbReloadData=()=>{local=store.get('mq_rounds',[]);usage=store.get('mq_usage',{});localSet=store.get('mq_settings',{});S.prefs=store.get('mq_prefs',{});S.kid=store.get('mq_kid',S.kid)||S.kid;
+window.bbReloadData=()=>{setTimeout(()=>{try{renderQCard()}catch(e){}},0);local=store.get('mq_rounds',[]);usage=store.get('mq_usage',{});localSet=store.get('mq_settings',{});S.prefs=store.get('mq_prefs',{});S.kid=store.get('mq_kid',S.kid)||S.kid;
   syncGuests();if(!KIDS.some(k=>k.id===S.kid))S.kid=(KIDS[0]||{}).id||'';if(S.phase==='home'||!S.phase)refresh()};
 let ACCT={user:null,busy:false,last:0,err:''},acctStep='email',acctEmail='',acctMsg='';
 const maskEmail=e=>{const [a,b]=String(e||'').split('@');return b?a.slice(0,2)+'***@'+b:String(e||'')};
@@ -805,8 +837,8 @@ function renderBQ(k,sid,lv){const bs=bonusState(k.id),sb=subjOf(sid),el=$('#bq')
 $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){sfx('unlock');start(true)}});
 /* ---------- home ---------- */
 function renderBPill(){const el=$('#bPill');if(!el||!KIDS.length)return;const st=bStats(S.kid);el.hidden=false;
-  el.innerHTML=st.n?`<span>\u2b50 ${st.pts} ${tr('points','积分')}</span><span>\u2694 ${tr(`${st.w} won \u00b7 ${st.l} lost`,`赢 ${st.w} \u00b7 输 ${st.l}`)}</span>${st.tier?`<span>\ud83c\udfc6 ${esc(st.tier)}</span>`:''}${st.next?`<span>${tr(`${st.next-st.w} more win${st.next-st.w>1?'s':''} to the next trophy`,`再赢 ${st.next-st.w} 场得下一个奖杯`)}</span>`:''}`:`<span>\u2694 ${tr('Battle the computer to earn points and trophies!','和电脑对战，赢积分和奖杯！')}</span>`}
-function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
+  el.innerHTML=st.n?`<span>\u2b50 ${st.pts} ${tr('points','积分')}</span><span>\u2694 ${tr(`${st.w} won \u00b7 ${st.l} lost`,`赢 ${st.w} \u00b7 输 ${st.l}`)}</span>${st.tier?`<span>\ud83c\udfc6 ${esc(st.tier)}</span>`:''}${st.next?`<span>${tr(`${st.next-st.w} more win${st.next-st.w>1?'s':''} to the next trophy`,`再赢 ${st.next-st.w} 场得下一个奖杯`)}</span>`:''}`:`<span>\u2694 ${tr('Battle the computer or a real player to earn points and trophies!','和电脑或真人对战，赢积分和奖杯！')}</span>`}
+function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);setTimeout(renderQCard,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
   if(none){$('#kids').innerHTML=`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`;return}
   if(!KIDS.some(x=>x.id===S.kid))S.kid=KIDS[0].id;const k=kidOf(S.kid),sid=subjNow(),sb=subjOf(sid),lv=lvNow(k.id,sid),rf=rewardFrom(k.id,sid);
   $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div>${true?`<span class="gdel" role="button" data-del="${x.id}" aria-label="${tr('Remove player','删除玩家')}">\u00d7</span>`:''}</button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
@@ -866,7 +898,7 @@ function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.par
 function start(bonus){if(limitGate())return;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
   const k=kidOf(S.kid),sid=bonus?'anime':subjNow(),lv=bonus?1:lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
-  Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:buildRound(sid,lv),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus,tsec:TSEC});
+  Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
   const sb=bonus?{name:'Anime trivia bonus',zh:'动漫加分题',lab:''}:subjOf(sid);
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
@@ -957,7 +989,7 @@ function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[
   setTimeout(()=>sfx('pop'),200);
   const qi=S.i,go=()=>{if(S.phase==='ask'&&S.i===qi&&!tmr)startTimer()};
   const intro=[q.ch?LL(`Challenge question ${S.slot+1}!`,`挑战题，第 ${S.slot+1} 题！`):LL(`Question ${S.slot+1}.`,`第 ${S.slot+1} 题。`),...linesOf(q.say)];
-  S.arm=null;S.tStart=0;
+  S.arm=null;S.tStart=0;S.itemUsed=false;S.pendItem=null;
   if(S.mode==='dungeon'){dungeonAsk(q);$('#qNum').textContent=tr(`Round ${S.slot+1}${q.ch?' \u00b7 CHALLENGE':''} \u00b7 ${S.tsec} s`,`第 ${S.slot+1} 回合${q.ch?' \u00b7 挑战题':''} \u00b7 ${S.tsec} 秒`)}
   if(S.mode==='battle'){battleAsk(q);$('#qNum').textContent=tr(`Round ${S.slot+1}${q.ch?' \u00b7 CHALLENGE':''} \u00b7 ${S.tsec} s`,`第 ${S.slot+1} 回合${q.ch?' \u00b7 挑战题':''} \u00b7 ${S.tsec} 秒`)}
   if((S.mode==='battle'||S.mode==='dungeon')&&!q.audio&&!q.spell)setTimeout(go,700);
@@ -971,6 +1003,8 @@ function comboBanner(n){const c=document.createElement('div');c.className='combo
 function grade(ok,saidText,timedOut,extra=''){
   stopTimer();stopSpeak();S.phase='feedback';const q=S.qs[S.i],k=kidOf(S.kid);
   S.res[S.slot]=ok?'ok':'no';if(ok)S.streak++;else{S.streak=0;S.wrong++}
+  try{rewardOnGrade(ok,q,timedOut)}catch(e){}
+  $('#fbAct').hidden=true;$('#fbAct').innerHTML='';
   const back=!ok&&S.challenge&&S.slot>=8&&S.qs.length<MAXQ;
   const fb=$('#fb');fb.className='fb on '+(ok?'good':'bad');if(q.kind==='pad')$('#ansArea').style.display='none';
   const cheer=timedOut?tr("Time's up!",'时间到！'):ok?P(tr(CHEERS,CHEERS_ZH)):P(tr(OOPS,OOPS_ZH));
@@ -1044,7 +1078,7 @@ function unlockStuff(k,perfect,omBefore){const out=[];if(!perfect)return;
   if(!out.length)return;
   setTimeout(()=>{$('#doneUnlocks').innerHTML=out.map(o=>`<div class="${o.sec?'sec':''}">${o.id?`<svg viewBox="0 0 120 120"><use href="#${o.id}"/></svg>`:''}<span>${esc(o.t)}</span></div>`).join('');queueReveal(out)},1600)}
 function finish(){S.phase='done';stopTimer();S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
-  $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
+  $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneLoot').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
   if(S.bonus){saveSettings({bonusTs:{...settings().bonusTs,[k.id]:Date.now()}});show('vDone');countUp(sc);
     const msg=perfect?tr(`Anime master, ${k.name}! 10 out of 10!`,`动漫大师，${k.name}！10 题全对！`):tr(`Bonus round done, ${k.name}! You got ${sc} right.`,`加分题结束，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(' Get 3 more perfect rounds in a row at a ★ level to unlock the next bonus.',' 在 ★ 级别再连续 3 次满分，就能解锁下一次加分题。');
     sfx(perfect?'fanfare':'good');confetti(perfect?120:50);setTimeout(()=>say(msg),500);unlockStuff(k,perfect,0);return}
@@ -1052,6 +1086,7 @@ function finish(){S.phase='done';stopTimer();S.score=Math.max(0,10-S.wrong);cons
   const before=bonusState(k.id).unlocked;
   saveRound({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kid:k.id,date:today(),ts:Date.now(),subject:sid,type:S.type,level:S.level,score:sc,total:10,reward});
   unlockStuff(k,perfect,omBefore);
+  {const loot=grant(k.id,{coins:sc+(perfect?10:0),xp:sc,char:petOf(k)});if(perfect)questEvent(k.id,'perfect');$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
   const bk=bank(k.id),pe=payEvery(),ready=bk.bal>=pe,unlockedNow=!before&&bonusState(k.id).unlocked;
   $('#doneBill').classList.toggle('on',reward);$('#doneBonus').classList.toggle('on',bonusState(k.id).unlocked);
   {const bs=bonusState(k.id),q=counts(k.id,sid,S.level),ds=$('#doneStars');let t,p;
@@ -1158,7 +1193,8 @@ function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length||limitGate()
   const sid=subjNow(),rg=rangeOf(k.id,sid),def=battleDefLv(k,sid);S.bLv=lv||S.bLv&&S.bSid===sid&&S.bKid===k.id&&S.bLv||def;S.bSid=sid;S.bKid=k.id;
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);if(!S.bFoe||S.bFoe===petOf(k))S.bFoe=P(pool);
   const lvs=[def-1,def,def+1].filter(v=>v>=rg[0]&&v<=rg[1]);
-  $('#bsBody').innerHTML=`<h2 id="bsTitle" style="text-align:center;margin:0 0 6px">${ON?'🌐 '+tr('Battle online','在线对战'):'⚔ '+tr('Battle the computer','电脑对战')}</h2>
+  $('#bsBody').innerHTML=`<h2 id="bsTitle" style="text-align:center;margin:0 0 6px">⚔ ${tr('Battle','对战')}</h2>
+   <div class="bmode" role="tablist"><button type="button" role="tab" data-bmode="cpu" aria-selected="${!ON}">🤖 ${tr('vs Computer','打电脑')}</button><button type="button" role="tab" data-bmode="net" aria-selected="${ON}">🌐 ${tr('vs Real player','打真人')}</button></div>
    <b>${tr('You','你')}</b> <span class="hint">${(st=>st.n?tr(`${st.pts} points \u00b7 ${st.w} wins`,`${st.pts} 积分 \u00b7 赢 ${st.w} 场`):'')(bStats(k.id))}</span>${charCard(petOf(k))}
    <div class="srow"><span>${esc(sName(subjOf(sid)))}</span><div class="chips" id="bsLv">${lvs.map(v=>`<button class="chip" data-blv="${v}" aria-pressed="${v===S.bLv}">${esc(lvName(sid,v))}${v===def?' ★':''}</button>`).join('')}</div></div>
    ${(g=>g.length?`<p class="bgoals">🎁 ${g.map(esc).join(' · ')}</p>`:'')(battleGoals(k.id))}
@@ -1171,17 +1207,19 @@ function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length||limitGate()
    <div class="row" style="justify-content:center;gap:10px;display:flex"><button class="ghost" id="bsCancel">${tr('Cancel','取消')}</button><button class="big battle" id="bsGo">${tr('Start battle','开始对战')}</button></div>`}`;
   $('#battleSheet').hidden=false}
 $('#battleSheet').addEventListener('click',e=>{if(e.target.id==='battleSheet'||e.target.id==='bsCancel'){sfx('click');$('#battleSheet').hidden=true;return}
+  {const m=e.target.closest('[data-bmode]');if(m){const on=m.dataset.bmode==='net';if(on!==!!S.bOnline)openBattle(S.bLv,on);return}}
   const l=e.target.closest('[data-blv]');if(l){sfx('click');S.bLv=+l.dataset.blv;document.querySelectorAll('#bsLv .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.blv===S.bLv));return}
   if(e.target.id==='bsGo'){$('#battleSheet').hidden=true;startBattle()}
   if(e.target.id==='netRandom')netStart('random');if(e.target.id==='netHost')netStart('host');
   if(e.target.id==='netJoin'){const c=$('#netCodeIn').value.trim();if(!/^\d{4}$/.test(c)){sfx('bad');$('#netCodeIn').focus();return}netStart('join',c)}});
 $('#battleSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCodeIn')$('#netJoin').click()});
-$('#battleBtn').addEventListener('click',()=>openBattle(undefined,false));$('#onlineBtn').addEventListener('click',()=>openBattle(undefined,true));
+$('#battleBtn').addEventListener('click',()=>openBattle());
 function botAccuracy(kid,sid,lv){const rs=allRows().filter(r=>r.kid===kid&&r.subject===sid&&r.level===lv).slice(-10).map(r=>r.score);return btBotAccuracy(rs)}
 function startBattle(net){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.id,sid),lvC=Math.min(subjOf(sid).lv[1],lv+1);if(net)S.bFoe=netCharOk(net.opp.char);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);
   S.mode='battle';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:BT.TSEC});
-  S.bt={me:btSide(petOf(k)),foe:btSide(S.bFoe),acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),lvOk:lv>=battleDefLv(k,sid),timers:[],
+  const myLv=charLv(k.id,petOf(k));questEvent(k.id,'subjects',1,sid);
+  S.bt={me:btLevel(btSide(petOf(k)),myLv),foe:btLevel(btSide(S.bFoe),net?Number(net.opp.lv)||1:myLv),acc:botAccuracy(k.id,sid,lv),pool:revInject(k.id,sid,buildRound(sid,lv),1),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),lvOk:lv>=battleDefLv(k,sid),timers:[],
     net:net?{room:net.room,host:net.host,opp:net.opp,chan:net.chan,buf:{},mine:{},pending:null,goneT:null}:null};
   if(net){net.h.peers=netPeers;net.h.msg=netMsg;net.h.state=st=>{if(st==='error'||st==='closed')netPeers([])}}
   $('#vPlay').classList.add('battle');$('#vPlay').classList.remove('dungeon');$('#dhud').hidden=true;$('#bhud').hidden=false;
@@ -1212,6 +1250,15 @@ const SKFX={valor:['🛡️','buff'],thunder:['⚡','debuff'],meteor:['☄️','
   bamboo:['🎋','heal'],chill:['🌬️','debuff'],powerup:['⚡','buff'],poison:['🧪','debuff'],shield:['🛡️','buff'],care:['💖','heal'],
   soulsteal:['👻','heal'],beam:['🛸','debuff'],fire:['🔥','debuff'],shadow:['🥷','buff'],magma:['🌋','buff'],rebirth:['🔥','heal'],
   frost:['❄️','debuff'],fortress:['🏰','buff'],magic:['🪄','buff'],rainbow:['🌈','heal'],anthem:['🎵','heal'],blessing:['☀️','heal'],starfall:['🌠','debuff']};
+/* the "what did my move do?" card in the answer panel: the move, what it does, and what it did this round */
+function actRecap(evs,meId){const box=$('#fbAct'),out=[];
+  for(const e of evs){if(e.who!==meId)continue;
+    if(e.t==='skill'){const sk=BT_SKILLS[e.skill],did=effLabels(e).map(x=>x.join(' '));out.push(`<div class="ar sk"><span class="ari">${SKFX[e.skill][0]}</span><div><small>${tr('YOUR SKILL','你的技能')}</small><b>${esc(tr(sk.en,sk.zh))}</b><p>${esc(tr(sk.desc.en,sk.desc.zh))}</p>${did.length?`<p class="ardid">✅ ${esc(did.join(' · '))}</p>`:''}</div></div>`)}
+    else if(e.t==='ult'){const U=BT_ULTS[e.ult],did=[];if(e.dmg)did.push('💥 '+tr(`+${e.dmg} damage`,`伤害 +${e.dmg}`));if(e.heal>0)did.push('💚 '+(e.team?tr(`whole team +${e.heal} HP`,`全队回血 +${e.heal}`):tr(`+${e.heal} HP`,`回血 +${e.heal}`)));for(const x of effLabels({eff:e.eff||[]}))did.push(x.join(' '));
+      out.push(`<div class="ar ult"><span class="ari">${U.gl}</span><div><small>${tr('YOUR ULTIMATE','你的大招')}</small><b>${esc(tr(U.en,U.zh))}</b><p>${esc(tr(U.desc.en,U.desc.zh))}</p>${did.length?`<p class="ardid">✅ ${esc(did.join(' · '))}</p>`:''}</div></div>`)}
+    else if(e.t==='fizzle')out.push(`<div class="ar miss"><span class="ari">💨</span><div><small>${tr('MISSED','没放出来')}</small><b>${tr('Wrong answer, so your move fizzled','答错了，技能没放出来')}</b><p>${tr(`You lost ⚡${e.n||''} energy. Answer right to unleash it.`,`损失了 ⚡${e.n||''} 能量。答对才能放出来哦。`)}</p></div></div>`)
+    else if(e.t==='item'){const it=BT_ITEMS[e.item];out.push(`<div class="ar it"><span class="ari">${it.gl}</span><div><small>${tr('ITEM','道具')}</small><b>${esc(tr(it.en,it.zh))}</b><p>${esc(tr(it.desc.en,it.desc.zh))}</p></div></div>`)}}
+  box.innerHTML=out.join('');box.hidden=!out.length}
 function effLabels(e){const L=[];if(e.heal>0)L.push(['💚',tr(`+${e.heal} HP`,`回血 +${e.heal}`)]);if(e.bonus)L.push(['💥',tr(`Skill hit +${e.bonus}`,`技能伤害 +${e.bonus}`)]);
   for(const x of e.eff||[]){if(x.k==='shield')L.push(['🛡️',x.n>1?tr(`Blocks the next ${x.n} hits`,`挡住接下来 ${x.n} 次攻击`):tr('Blocks the next hit','挡住下一次攻击')]);
     else if(x.k==='double')L.push(['⚡',tr('Next hit ×2','下一击 ×2')]);else if(x.k==='reflect')L.push(['🔁',tr('Bounces the next hit back','反弹下一次攻击')]);
@@ -1223,8 +1270,8 @@ function skillCut(e,mine){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill],ch
   el.className='rv skillcut k-'+kind+(mine?' mine':' theirs');
   el.innerHTML=`<div class="scbg"></div><div class="scrain">${Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-delay:${(i%5)*.09}s">${gl}</i>`).join('')}</div>
    <div class="scbox"><svg viewBox="0 0 120 120"><use href="#${ch}"/></svg><div><small>${mine?tr('YOUR SKILL','你的技能'):S.bt&&S.bt.net?esc(foeNm())+tr("'S SKILL",'的技能'):tr('COMPUTER SKILL','电脑的技能')}</small><b>${gl} ${esc(tr(sk.en,sk.zh))}</b>
-   <ul>${effLabels(e).map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div></div>`;
-  el.hidden=false;clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},1500)}
+   <p class="scdesc">${esc(tr(sk.desc.en,sk.desc.zh))}</p><ul>${effLabels(e).map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div></div>`;
+  el.hidden=false;clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},mine?2400:1800)}
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function fly(from,to,glyph,big){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate){burstAt(to,glyph);return}
   const [x1,y1]=ctr(from),[x2,y2]=ctr(to),d=document.createElement('div');d.className='bproj'+(big?' bbig':'');d.textContent=glyph;document.body.appendChild(d);
@@ -1237,11 +1284,11 @@ function riseOn(el,glyph,n=5){for(let i=0;i<n;i++)setTimeout(()=>{const r=docume
 function hudStatus(){const B=S.bt;if(!B)return;for(const [s,el] of [[B.me,$('#bMeAv')],[B.foe,$('#bFoeAv')]]){el.classList.toggle('shielded',s.shield>0);el.classList.toggle('reflecting',!!s.reflect);
   el.classList.toggle('powered',!!s.double);el.classList.toggle('frozen',s.frozen>0);el.classList.toggle('poisoned',!!s.dot);el.classList.toggle('weak',!!s.weak)}}
 function battleAfterGrade(ok,q){const B=S.bt;B.timers.forEach(clearTimeout);B.timers=[];
-  if(ok&&q.ch)B.chOk++;const use=takeArm(),fast=armFast(ok);if(ok)burstAt($('#qText'),'✨',8);
-  if(B.net){const N=B.net,rd=S.slot;N.mine[rd]={ok:!!ok,ch:!!q.ch,fast,use};N.chan.send({k:'ans',r:rd,ok:!!ok,ch:!!q.ch,fast,use});
+  if(ok&&q.ch)B.chOk++;const use=takeArm(),fast=armFast(ok),rev=!!(ok&&q.rev),item=S.pendItem||null;S.pendItem=null;if(ok)burstAt($('#qText'),'✨',8);if(fast)questEvent(S.kid,'fast');
+  if(B.net){const N=B.net,rd=S.slot;N.mine[rd]={ok:!!ok,ch:!!q.ch,fast,use,rev,item};N.chan.send({k:'ans',r:rd,ok:!!ok,ch:!!q.ch,fast,use,rev,item});
     if(!N.buf[rd]){N.pending=rd;$('#nextBtn').disabled=true;$('#bFoeDone').textContent=tr('waiting for the other player...','等对方作答…');$('#bFoeDone').classList.add('on');return}
     return battleResolveNet(rd)}
-  battleShow(btResolve(B.me,B.foe,{ok,ch:!!q.ch,fast,use},{ok:B.bot.ok,ch:B.bot.ch,fast:B.bot.fast,use:B.bot.use}),B.bot.ok)}
+  battleShow(btResolve(B.me,B.foe,{ok,ch:!!q.ch,fast,use,rev},{ok:B.bot.ok,ch:B.bot.ch,fast:B.bot.fast,use:B.bot.use}),B.bot.ok)}
 function battleResolveNet(rd){const B=S.bt,N=B.net,mine=N.mine[rd],th=N.buf[rd];N.pending=null;$('#nextBtn').disabled=false;
   const r=btResolve(N.host?B.me:B.foe,N.host?B.foe:B.me,N.host?mine:th,N.host?th:mine,netRng(N.room,rd));
   if(!N.host){r.ev.forEach(e=>{e.who=e.who==='a'?'b':'a'});r.winner=r.winner==='a'?'b':r.winner==='b'?'a':r.winner}
@@ -1263,6 +1310,7 @@ function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
       else if(e.t==='frozen'){floatAt(who(e.who),tr('Frozen!','被冰冻！'),'info');sfx('freeze')}
       else if(e.t==='double'){floatAt(who(e.who),'×2','info')}
       else if(e.t==='energy'){if(e.who==='a')energyFloat(e.n,e.fast)}
+      else if(e.t==='item'){floatAt(who(e.who),`${BT_ITEMS[e.item].gl} ${tr(BT_ITEMS[e.item].en,BT_ITEMS[e.item].zh)}`,'heal');burstAt(who(e.who),BT_ITEMS[e.item].gl,8)}
       else if(e.t==='fizzle'){floatAt(who(e.who),tr(`💨 Fizzled −${e.n}⚡`,`💨 失败了 −${e.n}⚡`),'info');sfx('deflate')}
       else if(e.t==='ult'){const side=e.who==='a'?B.me:B.foe;ultCut(e,side.char,e.who==='a'?tr('YOUR ULTIMATE','你的大招'):S.bt.net?foeNm()+tr("'S ULTIMATE",'的大招'):tr('COMPUTER ULTIMATE','电脑的大招'));
         setTimeout(()=>{if(e.heal>0){floatAt(who(e.who),'+'+e.heal,'heal big');riseOn(who(e.who),'💚',4)}burstAt(who(e.who),BT_ULTS[e.ult].gl,18);drawBHud()},1800)}
@@ -1277,10 +1325,12 @@ function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
     else if(e.t==='wrong')lines.push(tr(`${nm(e.who)} lost ${e.n} HP for a miss.`,`${nm(e.who)}答错，自己 −${e.n} 血。`));
     else if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}: ${effLabels(e).map(x=>x[1]).join(', ')}.`,`${nm(e.who)}发动了「${sk.zh}」：${effLabels(e).map(x=>x[1]).join('，')}。`))}
     else if(e.t==='ult'){const U=BT_ULTS[e.ult];lines.push(tr(`${nm(e.who)} unleashed ${U.en}!`,`${nm(e.who)}放出了大招「${U.zh}」！`))}
-    else if(e.t==='fizzle')lines.push(tr(`${nm(e.who)}'s skill fizzled (wrong answer).`,`${nm(e.who)}答错了，技能失败。`));
+    if((e.t==='ult'||e.t==='skill')&&e.who==='a')questEvent(S.kid,'skill');
+    if(e.t==='fizzle')lines.push(tr(`${nm(e.who)}'s skill fizzled (wrong answer).`,`${nm(e.who)}答错了，技能失败。`));
     else if(e.t==='block')lines.push(tr(`${nm(e.who)} blocked a hit.`,`${nm(e.who)}挡住了一次攻击。`));
     else if(e.t==='reflect')lines.push(tr(`${nm(e.who)} bounced a hit back.`,`${nm(e.who)}把攻击反弹了回去。`));}
   if(!foeOk)lines.unshift(B.net?tr(`${foeNm()} got their question wrong.`,`${foeNm()}这题答错了。`):tr('The computer got its question wrong.','电脑这题答错了。'));
+  actRecap(r.ev,'a');
   $('#fbSaid').textContent+=' '+lines.join(' ');
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');
   setTimeout(drawBHud,d)}
@@ -1296,6 +1346,7 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
   if(res==='win'){if(!have.includes('knight'))fresh.push('knight');if(streak>=3&&!have.includes('fox'))fresh.push('fox');if(B.net&&!B.oppLeft&&!have.includes('comet'))fresh.push('comet');if(after.w>=5&&!have.includes('phoenix'))fresh.push('phoenix');if(after.w>=10&&!have.includes('wolf'))fresh.push('wolf');if(after.w>=25&&!have.includes('titan'))fresh.push('titan');
     if(S.level>B.def&&!have.includes('wizard'))fresh.push('wizard');if(B.me.hp>=80&&!have.includes('unicorn'))fresh.push('unicorn')}
   if(fresh.length)grantAvatars(k.id,fresh);
+  const loot=grant(k.id,{coins:res==='win'?20:res==='draw'?10:forfeit?0:5,items:res==='win'&&Math.random()<.6?[randItem()]:[],xp:B.me.correct+(res==='win'?10:0),char:B.me.char});if(res==='win')questEvent(k.id,'battleWin');lvUpReveal(loot);
   const lossRun=(()=>{let n=0;const bs=battles().filter(b=>b.kid===k.id&&b.sid===S.sid&&b.lv===S.level);for(let i=bs.length-1;i>=0&&bs[i].result==='lose';i--)n++;return n})();
   const rg=rangeOf(k.id,S.sid),up=S.level<rg[1]&&res==='win',down=S.level>rg[0]&&lossRun>=2;
   const title=B.oppLeft?tr('The other player left. You win!','对方离开了，你赢了！'):res==='win'?tr('YOU WIN!','你赢了！'):res==='draw'?tr('DRAW!','平局！'):forfeit?tr('You gave up','你认输了'):tr('Good fight!','虽败犹荣！');
@@ -1305,6 +1356,7 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
    <ul><li><span>${tr('Your HP','你的血量')}</span><b>${B.me.hp}/${B.me.max}</b></li><li><span>${B.net?esc(foeNm())+tr(' HP','的血量'):tr('Computer HP','电脑血量')}</span><b>${B.foe.hp}/${B.foe.max}</b></li>
    <li><span>${tr('Right answers','答对')}</span><b>${B.me.correct}/${B.me.answered}</b></li><li><span>${tr('Points earned','获得积分')}</span><b>+${pts}</b></li>
    <li><span>${tr('Battles won','胜场')}</span><b>${after.w}${after.tier?' · '+esc(after.tier):''}</b></li></ul>
+   ${lootHtml(loot)}
    ${(g=>g.length?`<p class="bgoals">🎁 ${g.map(esc).join(' · ')}</p>`:'')(battleGoals(k.id))}
    ${tierUp?`<p><b>${tr('New trophy: ','新奖杯：')}${esc(after.tier)} 🏆</b></p>`:after.next?`<p class="hint">${tr(`${after.next-after.w} more win${after.next-after.w>1?'s':''} to the next trophy.`,`再赢 ${after.next-after.w} 场拿下一个奖杯。`)}</p>`:''}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -1333,16 +1385,17 @@ function armSide(){return S.mode==='battle'&&S.bt?S.bt.me:S.mode==='dungeon'&&S.
 const armSilenced=()=>S.mode==='dungeon'&&S.dg&&dgSilenced(S.dg.st);
 function renderSkBar(){const el=$('#skBar'),me=armSide();if(!me||!S.bt&&!S.dg||(S.mode!=='battle'&&S.mode!=='dungeon')){el.hidden=true;return}el.hidden=false;
   const sk=BT_SKILLS[me.skill],U=BT_ULTS[me.type],ask=S.phase==='ask',down=!!me.down,sil=armSilenced(),en=me.en||0;
-  $('#enPips').innerHTML=Array.from({length:BT.EN_MAX},(_,i)=>`<i class="${i<en?'on':''}${i===BT.SKILL_COST-1||i===BT.ULT_COST-1?' mark':''}"></i>`).join('');
-  $('#enNum').textContent=`${en}/${BT.EN_MAX}`;
+  const ring=$('#enBar');ring.style.setProperty('--p',en/BT.EN_MAX*100+'%');ring.classList.toggle('full',en>=BT.ULT_COST);$('#enNum').textContent=en;ring.setAttribute('aria-label',tr(`Energy ${en} of ${BT.EN_MAX}`,`能量 ${en}/${BT.EN_MAX}`));
   const b1=$('#skBtn'),b2=$('#ultBtn');
-  b1.innerHTML=`<span>${SKFX[me.skill][0]}</span><b>${esc(tr(sk.en,sk.zh))}</b><i>⚡${BT.SKILL_COST}</i>`;
-  b2.innerHTML=`<span>${U.gl}</span><b>${esc(tr(U.en,U.zh))}</b><i>⚡${BT.ULT_COST}</i>`;
+  b1.innerHTML=`<span>${SKFX[me.skill][0]}</span><i>⚡${BT.SKILL_COST}</i><em>${esc(tr(sk.en,sk.zh))}</em>`;
+  b2.innerHTML=`<span>${U.gl}</span><i>⚡${BT.ULT_COST}</i><em>${esc(tr(U.en,U.zh))}</em>`;
   b1.disabled=!ask||down||sil||en<BT.SKILL_COST;b2.disabled=!ask||down||sil||en<BT.ULT_COST;
   b1.classList.toggle('armed',S.arm==='skill');b2.classList.toggle('armed',S.arm==='ult');b2.classList.toggle('ready',en>=BT.ULT_COST&&!down&&!sil);b1.classList.toggle('ready',en>=BT.SKILL_COST&&!down&&!sil);
-  b1.title=tr(sk.desc.en,sk.desc.zh);b2.title=tr(U.desc.en,U.desc.zh);
-  $('#skHint').textContent=S.arm?tr('Armed! Answer right to unleash it.','已就绪！答对就能放出来！'):sil?tr('Silenced: no skills this round.','被沉默：本回合不能放技能。'):down?tr('Knocked out: get back up first.','被打倒了：先站起来。'):en>=BT.ULT_COST&&ask?tr('Ultimate ready! Tap it, then answer right.','大招准备好了！点一下，再答对！'):tr('Right +1⚡ · fast +1⚡ · challenge +2⚡','答对 +1⚡ · 答得快 +1⚡ · 挑战题 +2⚡');
-  $('#skStreak').textContent=me.streak>=2?`🔥×${me.streak}`:''}
+  b1.title=tr(sk.en,sk.zh)+': '+tr(sk.desc.en,sk.desc.zh);b2.title=tr(U.en,U.zh)+': '+tr(U.desc.en,U.desc.zh);b1.setAttribute('aria-label',b1.title);b2.setAttribute('aria-label',b2.title);
+  const iv=inv(S.kid).items,its=Object.keys(BT_ITEMS).filter(it=>(iv[it]||0)>0);
+  $('#itRow').innerHTML=its.map(it=>`<button class="itbtn" type="button" data-item="${it}" title="${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh)+': '+tr(BT_ITEMS[it].desc.en,BT_ITEMS[it].desc.zh))}"${!ask||S.itemUsed||!btItemOk(me,it)?' disabled':''}>${BT_ITEMS[it].gl}<i>${iv[it]}</i></button>`).join('');
+  const h=$('#skHint');h.textContent=S.arm?tr('Armed! Answer right to unleash it.','已就绪！答对就能放出来！'):sil?tr('Silenced this round','本回合被沉默'):'';h.classList.toggle('on',!!h.textContent);
+  $('#skStreak').textContent=me.streak>=2?`🔥${me.streak}`:''}
 $('#skBar').addEventListener('click',e=>{const b=e.target.closest('.skbtn');if(!b||b.disabled||S.phase!=='ask')return;const u=b.id==='ultBtn'?'ult':'skill';
   S.arm=S.arm===u?null:u;sfx(S.arm?(u==='ult'?'crown':'unlock'):'click');if(S.arm){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');burstAt(b,u==='ult'?'🌟':'⚡',6)}renderSkBar()});
 /* a fast answer: under 40% of the time, and (in battles) a question at the player's grade level or harder */
@@ -1355,8 +1408,87 @@ function ultCut(e,ch,label){const U=BT_ULTS[e.ult],el=$('#skillCut');
   for(const x of effLabels({eff:e.eff||[]}))L.push(x);if(e.team&&e.ult==='tank')L.push(['🛡️',tr('Whole team shielded','全队获得护盾')]);
   el.className='rv skillcut ult';
   el.innerHTML=`<div class="ulbg"></div><div class="ulrays"></div><div class="ulflash"></div><div class="scrain">${Array.from({length:18},(_,i)=>`<i style="left:${(i*5.7+2)%100}%;animation-delay:${(i%6)*.08}s">${U.gl}</i>`).join('')}</div>
-   <div class="ulbox"><svg viewBox="0 0 120 120"><use href="#${ch}"/></svg><small>${esc(label)}</small><b>${U.gl} ${esc(tr(U.en,U.zh))}</b><ul>${L.map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div>`;
-  el.hidden=false;shakeScreen(true);sfx('crown');setTimeout(()=>sfx('boom'),450);setTimeout(()=>sfx('fanfare'),900);clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},2200)}
+   <div class="ulbox"><svg viewBox="0 0 120 120"><use href="#${ch}"/></svg><small>${esc(label)}</small><b>${U.gl} ${esc(tr(U.en,U.zh))}</b><p class="scdesc">${esc(tr(U.desc.en,U.desc.zh))}</p><ul>${L.map(([i,t])=>`<li>${i} ${esc(t)}</li>`).join('')}</ul></div>`;
+  el.hidden=false;shakeScreen(true);sfx('crown');setTimeout(()=>sfx('boom'),450);setTimeout(()=>sfx('fanfare'),900);clearTimeout(skillCut.t);skillCut.t=setTimeout(()=>{el.hidden=true},3000)}
+$('#skillCut').addEventListener('click',()=>{clearTimeout(skillCut.t);$('#skillCut').hidden=true});
+/* ---------- rewards: coins, items, buddy levels, daily quests, revenge questions (docs/rewards.md) ---------- */
+const IKEY='mq_inv',WKEY='mq_wrong';
+const invAll=()=>store.get(IKEY,{});
+function inv(kid){const v=Object.assign({},invAll()[kid]||{});v.coins=v.coins||0;v.items=Object.assign({},v.items||{});v.xp=Object.assign({},v.xp||{});return v}
+function invSave(kid,v){const a=invAll();v.ts=Date.now();a[kid]=v;store.set(IKEY,a)}
+/* buddy levels: XP_NEED(l) xp to go from level l to l+1 (10, 40, 90 ... 810; 2,850 in all to level 10) */
+const XP_NEED=l=>10*l*l;
+function lvFromXp(x){let l=1;x=x||0;while(l<BT.LV_MAX&&x>=XP_NEED(l)){x-=XP_NEED(l);l++}return{l,cur:x,need:l<BT.LV_MAX?XP_NEED(l):0}}
+const charLv=(kid,ch)=>lvFromXp(inv(kid).xp[ch]).l;
+/* add coins, items and XP for the buddy that played; returns what was given (with a level-up, if any) */
+function grant(kid,{coins=0,items=[],xp=0,char=null}){const v=inv(kid);v.coins+=coins;for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
+  if(xp>0&&char){const b=lvFromXp(v.xp[char]).l;v.xp[char]=(v.xp[char]||0)+xp;const a=lvFromXp(v.xp[char]).l;if(a>b)lvUp={from:b,to:a,char}}
+  invSave(kid,v);return{coins,items,xp,lvUp}}
+const randItem=()=>P(['potion','potion','energy','shield','feather']);
+function lootHtml(g){const p=[];if(g.coins)p.push(`<span>🪙 +${g.coins}</span>`);for(const it of g.items)p.push(`<span>${BT_ITEMS[it].gl} ${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh))}</span>`);if(g.xp)p.push(`<span>⭐ +${g.xp} XP</span>`);
+  return p.length?`<div class="loot"><b>${tr('Loot','战利品')}</b>${p.join('')}</div>`:''}
+function lvUpReveal(g){if(g&&g.lvUp)setTimeout(()=>queueReveal([{lv:true,name:tr(`${petName(g.lvUp.char)} reached Lv ${g.lvUp.to}!`,`${petName(g.lvUp.char)}升到 ${g.lvUp.to} 级！`)}]),1600)}
+/* ---- daily quests: 3 a day, picked from the date and the player; 25 coins each, a chest for all 3 ---- */
+const QUESTS={right:{goal:20,gl:'✅',en:'Answer 20 questions right',zh:'答对 20 题'},battleWin:{goal:1,gl:'⚔️',en:'Win a battle',zh:'赢 1 场对战'},
+  dungeon:{goal:1,gl:'🏰',en:'Clear a dungeon',zh:'通关 1 个地下城'},perfect:{goal:1,gl:'💯',en:'Get a perfect round',zh:'拿 1 次满分'},
+  skill:{goal:3,gl:'⚡',en:'Unleash 3 skills or ultimates',zh:'放出 3 次技能或大招'},fast:{goal:5,gl:'⏱️',en:'Answer 5 questions fast',zh:'快速答对 5 题'},
+  subjects:{goal:3,gl:'📚',en:'Play 3 different subjects',zh:'玩 3 个不同的科目'},revenge:{goal:2,gl:'🔁',en:'Beat 2 old mistakes',zh:'复仇 2 道错题'}};
+const Q_REWARD=25,Q_CHEST=30;
+function todayQuests(kid){const v=inv(kid),d=today();if(v.q&&v.q.d===d)return v.q;
+  const ids=Object.keys(QUESTS),pick=[];let h=7;for(const c of kid+d)h=(h*31+c.charCodeAt(0))>>>0;
+  while(pick.length<3){h=(h*1103515245+12345)>>>0;const id=ids[(h>>>8)%ids.length];if(!pick.includes(id))pick.push(id)}
+  v.q={d,list:pick.map(id=>({id,n:0})),subs:[],chest:false};invSave(kid,v);return v.q}
+function questEvent(kid,id,n=1,tag){if(!kid)return;todayQuests(kid);const v=inv(kid),q=v.q,it=q.list.find(x=>x.id===id);if(!it)return;
+  if(id==='subjects'){if(!tag||q.subs.includes(tag))return;q.subs.push(tag);it.n=q.subs.length}else it.n+=n;
+  const goal=QUESTS[id].goal,was=it.done;it.done=it.n>=goal;invSave(kid,v);
+  if(it.done&&!was){setTimeout(()=>{banner(tr(`Quest done: ${QUESTS[id].en}!`,`任务完成：${QUESTS[id].zh}！`),'ch');sfx('crown')},400)}}
+function claimQuest(kid,idx){const v=inv(kid);todayQuests(kid);const q=inv(kid).q,it=q.list[idx];if(!it||!it.done||it.claimed)return null;it.claimed=true;
+  const w=inv(kid);w.q=q;w.coins+=Q_REWARD;const got={coins:Q_REWARD,items:[]};
+  if(q.list.every(x=>x.claimed)&&!q.chest){q.chest=true;const item=randItem();w.coins+=Q_CHEST;w.items[item]=(w.items[item]||0)+1;got.coins+=Q_CHEST;got.items.push(item);got.chest=true}
+  invSave(kid,w);return got}
+/* ---- revenge: questions a player got wrong come back later; beating one gives extra energy or coins ---- */
+const qKey=q=>String(q.q||'')+'|'+String(q.big||'')+'|'+String(q.ansText||q.ans);
+const wrongAll=()=>store.get(WKEY,{});
+const wrongs=kid=>(wrongAll()[kid]||{}).list||[];
+function wrongSave(kid,list){const a=wrongAll();a[kid]={ts:Date.now(),list:list.slice(-60)};store.set(WKEY,a)}
+function wrongAdd(kid,sid,lv,q){if(!kid||!sid)return;const c=Object.assign({},q);delete c.ch;delete c.rev;let js;try{js=JSON.stringify(c)}catch(e){return}if(js.length>5000)return;
+  const k=qKey(c),list=wrongs(kid).filter(w=>qKey(w.q)!==k);list.push({sid,lv,q:c,ts:Date.now()});wrongSave(kid,list)}
+function wrongDel(kid,q){const k=qKey(q),list=wrongs(kid),n=list.filter(w=>qKey(w.q)!==k);if(n.length!==list.length)wrongSave(kid,n)}
+/* put up to n old mistakes of this subject into a question pool (not the first question) */
+function revInject(kid,sid,pool,n=2){const ws=wrongs(kid).filter(w=>w.sid===sid).slice(-12);if(!ws.length||!pool||pool.length<3)return pool;
+  const pick=[...ws].sort(()=>Math.random()-.5).slice(0,n),used=new Set();
+  for(const w of pick){let i=1+Math.floor(Math.random()*(pool.length-1)),g=0;while(used.has(i)&&g++<10)i=1+Math.floor(Math.random()*(pool.length-1));used.add(i);pool[i]=Object.assign({},w.q,{rev:true})}return pool}
+/* called by grade() for every answer */
+function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
+  if(!ok&&!S.bonus&&!q.rev)wrongAdd(kid,S.sid,S.level,q);
+  if(ok&&q.rev){wrongDel(kid,q);questEvent(kid,'revenge');setTimeout(()=>{banner(tr('REVENGE! You beat an old mistake','复仇成功！打败了一道错题'),'ch');sfx('crown')},250)}
+  if(ok)questEvent(kid,'right')}
+/* ---- home card: coins, bag, today's quests ---- */
+function renderQCard(){const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]);
+  const items=Object.keys(BT_ITEMS).filter(it=>(v.items[it]||0)>0).map(it=>`${BT_ITEMS[it].gl}${v.items[it]}`).join(' ');
+  el.innerHTML=`<div class="qtop"><span class="coins">🪙 ${v.coins}</span><button class="chip" id="bagBtn">🎒 ${tr('Bag & shop','背包和商店')}${items?' · '+items:''}</button>
+    <span class="blv" title="${tr('Buddy level','伙伴等级')}">⭐ ${esc(petName(petOf(k)))} Lv ${lv.l}${lv.need?`<i style="--p:${Math.round(lv.cur/lv.need*100)}%"></i>`:' MAX'}</span></div>
+   <h3>📅 ${tr("Today's quests",'今日任务')}</h3>
+   <ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><i style="--p:${Math.round(n/Q.goal*100)}%"></i><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':''}</li>`}).join('')}</ul>
+   <p class="hint">${q.chest?tr('All done today! Chest opened.','今天全部完成！宝箱已打开。'):tr(`Finish all 3 for a bonus chest (🪙 ${Q_CHEST} + an item).`,`3 个全部完成可开宝箱（🪙 ${Q_CHEST} + 一个道具）。`)}</p>`}
+$('#qCard').addEventListener('click',e=>{const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);
+    if(g.chest)setTimeout(()=>banner(tr('Bonus chest!','奖励宝箱！'),'ch'),300)}renderQCard();return}
+  if(e.target.closest('#bagBtn'))openBag()});
+function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false}
+function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id);
+  $('#bagBody').innerHTML=`<h2>🎒 ${tr('Bag & shop','背包和商店')}</h2><p class="coinsbig">🪙 ${v.coins}</p>
+   <ul class="baglist">${Object.entries(BT_ITEMS).map(([id,it])=>`<li><span class="bgl">${it.gl}</span><div><b>${esc(tr(it.en,it.zh))} × ${v.items[id]||0}</b><small>${esc(tr(it.desc.en,it.desc.zh))}</small></div><button class="chip" data-buy="${id}"${v.coins<it.price?' disabled':''}>${tr('Buy','买')} 🪙${it.price}</button></li>`).join('')}</ul>
+   <p class="hint">${tr('Use items during a battle or dungeon question (one per round). Earn coins from rounds, battles, dungeons and quests.','在对战或地下城答题时使用道具（每回合一个）。练习、对战、地下城和每日任务都能赚金币。')}</p>
+   <button class="big" id="bagOk">${tr('Done','好的')}</button>`}
+$('#bagSheet').addEventListener('click',e=>{if(e.target.id==='bagSheet'||e.target.id==='bagOk'){sfx('click');$('#bagSheet').hidden=true;renderQCard();return}
+  const b=e.target.closest('[data-buy]');if(b&&!b.disabled){const v=inv(S.kid),it=BT_ITEMS[b.dataset.buy];if(v.coins<it.price)return;v.coins-=it.price;v.items[b.dataset.buy]=(v.items[b.dataset.buy]||0)+1;invSave(S.kid,v);sfx('crown');burstAt(b,it.gl,8);renderBag()}});
+/* ---- using an item in a battle or dungeon question ---- */
+$('#skBar').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b||b.disabled||S.phase!=='ask'||S.itemUsed)return;const it=b.dataset.item,me=armSide();if(!me||!btItemOk(me,it))return;
+  const v=inv(S.kid);if(!(v.items[it]>0))return;v.items[it]--;invSave(S.kid,v);S.itemUsed=true;sfx('magic');
+  const online=S.mode==='battle'?!!S.bt.net:!!S.dg.net,av=S.mode==='battle'?$('#bMeAv'):dMemAv(S.dg.me);
+  if(online){S.pendItem=it;floatAt(av,`${BT_ITEMS[it].gl} ${tr('ready','准备好')}`,'info')}
+  else{btUseItem(me,it);floatAt(av,`${BT_ITEMS[it].gl} ${tr(BT_ITEMS[it].en,BT_ITEMS[it].zh)}`,'heal big');burstAt(av,BT_ITEMS[it].gl,10);if(S.mode==='battle')drawBHud();else drawDHud()}
+  renderSkBar()});
 /* ---------- dungeon raids (rules: docs/dungeon.md, engine: dungeon.js) ---------- */
 const DREC_KEY='mq_dungeons';/* a run counts as a clear only when the player got at least half of their own answers right (result 'carried' otherwise) */
 const dRuns=kid=>store.get(DREC_KEY,[]).filter(r=>r&&r.kid===kid);
@@ -1416,8 +1548,9 @@ const dgMeM=()=>S.dg.st.team.find(m=>m.id===S.dg.me);
 function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,lv=dgLevel(k,sid,tier),lvC=Math.min(subjOf(sid).lv[1],lv+1);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);battleRestoreBuddy();
   S.mode='dungeon';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:DG.TSEC});
-  const team=net?net.members.map(m=>dgMember(m.id,netCharOk(m.char),String(m.name||'?').slice(0,16),false)):[dgMember('me',petOf(k),k.name,false),...DGS.mates.map((c,i)=>dgMember('bot'+i,c,petName(c),true))];
-  S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},past:{},mine:{},seen:{},sentAt:{},here:new Set(),goneAt:{},goneT:null,deadT:null,resendT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false};
+  const myLv=charLv(k.id,petOf(k));questEvent(k.id,'subjects',1,sid);
+  const team=net?net.members.map(m=>dgMember(m.id,netCharOk(m.char),String(m.name||'?').slice(0,16),false,Number(m.lv)||1)):[dgMember('me',petOf(k),k.name,false,myLv),...DGS.mates.map((c,i)=>dgMember('bot'+i,c,petName(c),true,myLv))];
+  S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},past:{},mine:{},seen:{},sentAt:{},here:new Set(),goneAt:{},goneT:null,deadT:null,resendT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:revInject(k.id,sid,buildRound(sid,lv),1),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false};
   $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;
   const bk=dgBoss(sid,tier)[0];$('#dhud').style.setProperty('--bc',subjOf(sid).c);
   $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg>`;$('#dBossAv').dataset.tier=tier;$('#dBossName').textContent=dgBossName(sid,tier);
@@ -1449,7 +1582,7 @@ function dungeonAsk(q){const D=S.dg,st=D.st,rush=dgRush(st);D.timers.forEach(cle
     D.timers.push(setTimeout(()=>{if(S.phase!=='ask')return;const e=dMemEl(m.id);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}},a.time*1000+4500))}
   drawDHud()}
 function dungeonAfterGrade(ok,q){const D=S.dg;D.timers.forEach(clearTimeout);D.timers=[];if(ok&&q.ch)D.chOk++;
-  const me=dgMeM(),st=D.st,up=st.team.filter(m=>!m.down&&m.hp>0),use=takeArm(),fast=armFast(ok);if(ok)burstAt($('#qText'),'✨',8);
+  const me=dgMeM(),st=D.st,up=st.team.filter(m=>!m.down&&m.hp>0),use=takeArm(),fast=armFast(ok);if(ok)burstAt($('#qText'),'✨',8);if(fast)questEvent(S.kid,'fast');D.rev=!!(ok&&q.rev);
   if(ok&&use==='skill'&&me.en>=BT.SKILL_COST&&!me.down&&!dgSilenced(st)&&up.length>1&&dgNeedsTarget(me.skill)){dgPickTarget(me,tgt=>dungeonSubmit(ok,q,tgt,use,fast));return}
   dungeonSubmit(ok,q,null,use,fast)}
 /* the caster picks who gets their heal / shield / cleanse (8 seconds, then the teammate with the least HP) */
@@ -1462,11 +1595,12 @@ function dgPickTarget(me,done){const D=S.dg,st=D.st,sk=BT_SKILLS[me.skill],el=$(
    <p class="hint">${tr('If you do not pick in 8 seconds, it goes to the teammate with the least HP.','8 秒内不选，就给血量最少的队友。')}</p></div>`;
   el.hidden=false;el.onclick=e=>{const b=e.target.closest('[data-pick]');if(b)go(b.dataset.pick)};D.pickT=setTimeout(()=>go(auto),8000)}
 function dungeonSubmit(ok,q,tgt,use,fast){const D=S.dg;
-  if(D.net){const N=D.net,rd=D.st.round,a={ok:!!ok,ch:!!q.ch,tgt:tgt||undefined,use:use||null,fast:!!fast},msg={k:'ans',r:rd,id:D.me,ok:a.ok,ch:a.ch,tgt:a.tgt,use:a.use,fast:a.fast};N.mine[rd]=a;N.chan.send(msg);D.wait=true;D.waitR=rd;$('#nextBtn').disabled=true;
+  const rev=!!D.rev,item=S.pendItem||null;S.pendItem=null;
+  if(D.net){const N=D.net,rd=D.st.round,a={ok:!!ok,ch:!!q.ch,tgt:tgt||undefined,use:use||null,fast:!!fast,rev,item},msg={k:'ans',r:rd,id:D.me,ok:a.ok,ch:a.ch,tgt:a.tgt,use:a.use,fast:a.fast,rev,item};N.mine[rd]=a;N.chan.send(msg);D.wait=true;D.waitR=rd;$('#nextBtn').disabled=true;
     clearInterval(N.resendT);N.resendT=setInterval(()=>{if(D.done||!D.wait||D.waitR!==rd){clearInterval(N.resendT);return}N.chan.send(msg)},DGNET.RESEND);
     $('#fbSaid').textContent+=' '+tr('Waiting for the team...','等队友作答…');const e=dMemEl(D.me);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}
     if(N.host){(N.buf[rd]=N.buf[rd]||{})[D.me]=a;clearTimeout(N.deadT);N.deadT=setTimeout(()=>dgHostTry(rd,true),DGNET.HOST_WAIT);dgHostTry(rd)}else if(N.res[rd])dgApplyRes(rd);return}
-  const ans=Object.assign({},D.bots,{[D.me]:{ok:!!ok,ch:!!q.ch,tgt:tgt||undefined,use:use||null,fast:!!fast}});dungeonShow(dgResolve(D.st,ans),ans)}
+  const ans=Object.assign({},D.bots,{[D.me]:{ok:!!ok,ch:!!q.ch,tgt:tgt||undefined,use:use||null,fast:!!fast,rev}});dungeonShow(dgResolve(D.st,ans),ans)}
 function dgSkillCut(e,m){const sk=BT_SKILLS[e.skill],[gl,kind]=SKFX[e.skill],el=$('#skillCut'),mine=m.id===S.dg.me;
   const tn=id=>{const o=S.dg.st.team.find(x=>x.id===id);return!o?'':id===S.dg.me?tr('you','你'):o.bot&&!S.dg.net?tr('Computer','电脑')+' '+petName(o.char):o.name};
   const L=effLabels(e).map(([i,t])=>i==='💚'?[i,e.team?tr(`Whole team +${e.heal} HP`,`全队回血 +${e.heal}`):e.to&&e.to!==m.id?tr(`+${e.heal} HP to ${tn(e.to)}`,`给${tn(e.to)}回血 +${e.heal}`):t]:[i,t]);
@@ -1491,6 +1625,7 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
       else if(e.t==='up'){floatAt(av,tr('Back up!','站起来了！'),'heal');burstAt(av,'✨',10);sfx('fanfare')}
       else if(e.t==='double')floatAt(av,'×2','info');
       else if(e.t==='energy'){if(e.who===D.me)energyFloat(e.n,e.fast)}
+      else if(e.t==='item'){floatAt(av,`${BT_ITEMS[e.item].gl} ${tr(BT_ITEMS[e.item].en,BT_ITEMS[e.item].zh)}`,'heal');burstAt(av,BT_ITEMS[e.item].gl,8)}
       else if(e.t==='fizzle'){floatAt(av,tr(`💨 Fizzled −${e.n}⚡`,`💨 失败了 −${e.n}⚡`),'info');sfx('deflate')}
       else if(e.t==='ult'){ultCut(e,m.char,e.who===D.me?tr('YOUR ULTIMATE','你的大招'):(m.bot&&!D.net?tr('Computer','电脑')+' · '+petName(m.char):m.name));
         setTimeout(()=>{const tg=e.team?st.team.filter(o=>!o.down).map(o=>o.id):[e.who];for(const id of tg){const oa=dMemAv(id);if(oa){if(e.heal>0)floatAt(oa,'+'+e.heal,'heal big');burstAt(oa,BT_ULTS[e.ult].gl,8)}}if(!e.team)fly(av,boss,BT_ULTS[e.ult].gl,true);drawDHud()},1800)}
@@ -1519,10 +1654,12 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
     if(e.t==='combo')lines.push(tr(`Team Combo: everyone was right, +${e.n}% damage.`,`团队连击：全队都答对，伤害 +${e.n}%。`));
     if(e.t==='skill'){const sk=BT_SKILLS[e.skill];lines.push(tr(`${nm(e.who)} used ${sk.en}.`,`${nm(e.who)}发动了「${sk.zh}」。`))}
     else if(e.t==='ult'){const U=BT_ULTS[e.ult];lines.push(tr(`${nm(e.who)} unleashed ${U.en}!`,`${nm(e.who)}放出了大招「${U.zh}」！`))}
-    else if(e.t==='special')lines.push(tr(`The boss used ${DG_SPECIALS[e.k].en}.`,`Boss 使出了「${DG_SPECIALS[e.k].zh}」。`));
+    if((e.t==='ult'||e.t==='skill')&&e.who===D.me)questEvent(S.kid,'skill');
+    if(e.t==='special')lines.push(tr(`The boss used ${DG_SPECIALS[e.k].en}.`,`Boss 使出了「${DG_SPECIALS[e.k].zh}」。`));
     else if(e.t==='down')lines.push(tr(`${nm(e.who)} ${e.who===D.me?'were':'was'} knocked out.`,`${nm(e.who)}被打倒了。`));
     else if(e.t==='up')lines.push(tr(`${nm(e.who)} got back up!`,`${nm(e.who)}重新站起来了！`))}
   lines.unshift(tr(`The team hit the boss for ${dmg}.`,`全队对 Boss 造成 ${dmg} 点伤害。`)+(hurt?tr(` The boss hit you for ${hurt}.`,` Boss 打了你 ${hurt} 点。`):''));
+  actRecap(r.ev,D.me);
   $('#fbSaid').textContent+=' '+lines.join(' ');
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');setTimeout(drawDHud,d);
   /* online: everyone moves on by themselves, so nobody holds the team up on the result screen */
@@ -1534,6 +1671,7 @@ function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;cl
   const all=store.get(DREC_KEY,[]);all.push(rec);store.set(DREC_KEY,all.slice(-2000));
   const cl1=dClears(k.id),have=owned(k.id),fresh=dgEarned(cl1).filter(id=>!before.includes(id)&&!have.includes(id)),open1=dgOpenTier(cl1,st.subj);
   if(fresh.length)grantAvatars(k.id,fresh);
+  const won=res==='win'&&tried,loot=grant(k.id,{coins:won?15*st.tier:forfeit?0:5,items:won?(st.tier>=3?[randItem(),randItem()]:[randItem()]):[],xp:me.correct+(won?5*st.tier:0),char:me.char});if(won)questEvent(k.id,'dungeon');lvUpReveal(loot);
   const B=st.boss,title=D.hostLeft?tr('The host left the raid','房主离开了'):res==='win'?tr('DUNGEON CLEARED!','地下城通关！'):forfeit?tr('You left the dungeon','你离开了地下城'):st.team.every(m=>m.down)?tr('The team was knocked out','全队被打倒了'):tr('Out of rounds!','回合用完了！');
   const sb=subjOf(st.subj),bk=dgBoss(st.subj,st.tier)[0];
   $('#bRes').innerHTML=`<h2>${title}</h2>
@@ -1542,6 +1680,7 @@ function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;cl
    <li><span>${tr('Your right answers','你答对')}</span><b>${me.correct}/${me.answered}</b></li><li><span>${tr('Dungeons cleared','通关地下城')}</span><b>${new Set(cl1.map(c=>c.sid+':'+c.tier)).size}/${DG_SUBJ.length*DG.TIERS}</b></li></ul>
    ${res==='win'&&!tried?`<p><b>${tr('The team won, but it only counts as a clear when you get at least half of your own answers right. Try again!','队伍赢了，但你自己要答对至少一半才算通关。再来一次吧！')}</b></p>`:''}
    ${res==='win'&&open1>open0?`<p><b>🔓 ${tr(`${esc(sName(sb))} ${dgTierName(open1)} is open!`,`${esc(sName(sb))}「${dgTierName(open1)}」已解锁！`)}</b></p>`:''}
+   ${lootHtml(loot)}
    ${(g=>g.length?`<p class="bgoals">🎁 ${g.slice(0,3).map(esc).join(' · ')}</p>`:'')(dgGoals(k.id,st.subj))}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
     ${res==='win'&&tried&&st.tier<DG.TIERS?`<button class="big battle dungeon" data-dgtier="${st.tier+1}" data-dgsid="${st.subj}">${tr('Next difficulty','下一个难度')}: ${esc(dgTierName(st.tier+1))}</button>`:''}
@@ -1563,7 +1702,7 @@ function dgNetClose(){if(!DGN)return;clearTimeout(DGN.joinT);if(!DGN.started&&DG
 function dgNetOpen(mode,code){const k=kidOf(S.kid);if(!k)return;sfx('click');
   if(mode==='join'&&!/^\d{4}$/.test(code||'')){sfx('bad');$('#dgCodeIn')&&$('#dgCodeIn').focus();return}
   $('#dgSheet').hidden=true;dgNetClose();unlockAudio();
-  const me={id:S.netId||(S.netId=netId()),t:Date.now(),v:1,char:petOf(k),name:String(k.name).slice(0,16)};if(mode==='host')Object.assign(me,{host:1,sid:DGS.sid,tier:DGS.tier});
+  const me={id:S.netId||(S.netId=netId()),t:Date.now(),v:1,char:petOf(k),name:String(k.name).slice(0,16),lv:charLv(k.id,petOf(k))};if(mode==='host')Object.assign(me,{host:1,sid:DGS.sid,tier:DGS.tier});
   const L=DGN={me,mode,code:mode==='host'?String(1000+Math.floor(Math.random()*9000)):code,peers:[me],chan:null,started:false,st:'connecting',fail:null};
   $('#dgLobby').hidden=false;renderLobby();
   netReady().then(async()=>{if(DGN!==L)return;const name='bb-dg-'+L.code;await netFresh(name);if(DGN!==L)return;
@@ -1590,7 +1729,7 @@ function renderLobby(){const L=DGN,el=$('#dglBody');if(!L||!el)return;const ps=d
    ${L.mode==='host'&&!L.fail?`<button class="big battle dungeon" id="dglGo"${ps.length<2?' disabled':''}>${tr('Start the raid','开始')}</button>`:''}</div>`}
 $('#dgLobby').addEventListener('click',e=>{if(e.target.id==='dglCancel'){sfx('click');dgNetClose();$('#dgLobby').hidden=true;return}
   if(e.target.closest('#dglGo')){const L=DGN;if(!L||L.started||!L.chan)return;const ps=dgLobbyList().slice(0,DG.MAX);if(ps.length<2)return;
-    const m={k:'start',sid:L.me.sid,tier:L.me.tier,host:L.me.id,members:ps.map(p=>({id:p.id,char:netCharOk(p.char),name:String(p.name||'?').slice(0,16)}))};
+    const m={k:'start',sid:L.me.sid,tier:L.me.tier,host:L.me.id,members:ps.map(p=>({id:p.id,char:netCharOk(p.char),name:String(p.name||'?').slice(0,16),lv:Math.max(1,Math.min(BT.LV_MAX,Number(p.lv)||1))}))};
     L.chan.send(m);L.chan.track(Object.assign({},L.me,{go:m}));dgNetBegin(m)}});
 function dgNetBegin(m){const L=DGN;if(!L||L.started)return;if(!m.members.some(x=>x.id===L.me.id)){dgLobbyFail('full');return}
   if(!DG_SUBJ.includes(m.sid)||!DG_TIER_LIST.includes(m.tier))return;L.started=true;clearTimeout(L.joinT);$('#dgLobby').hidden=true;
@@ -1602,7 +1741,7 @@ function dgNetMsg(p){if(!p||typeof p!=='object'||!DGN)return;const L=DGN;
     (N.seen[p.r]=N.seen[p.r]||new Set()).add(p.id);
     if(p.r===st.round){const e=dMemEl(p.id);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}}
     if(N.host){if(p.r<st.round){const old=N.past[p.r],t=Date.now();if(old&&t-(N.sentAt[p.r]||0)>1500){N.sentAt[p.r]=t;N.chan.send(old)}return}
-      if(p.r===st.round){(N.buf[p.r]=N.buf[p.r]||{})[p.id]={ok:!!p.ok,ch:!!p.ch,tgt:typeof p.tgt==='string'?p.tgt:undefined,use:p.use==='skill'||p.use==='ult'?p.use:null,fast:p.fast===true};dgHostTry(p.r)}}}
+      if(p.r===st.round){(N.buf[p.r]=N.buf[p.r]||{})[p.id]={ok:!!p.ok,ch:!!p.ch,tgt:typeof p.tgt==='string'?p.tgt:undefined,use:p.use==='skill'||p.use==='ult'?p.use:null,fast:p.fast===true,rev:p.rev===true,item:BT_ITEMS[p.item]?p.item:null};dgHostTry(p.r)}}}
   else if(p.k==='res'&&!N.host&&Number.isInteger(p.r)&&p.st&&p.st.boss){if(p.r<st.round)return;N.res[p.r]=p;if(D.wait&&D.waitR===p.r)dgApplyRes(p.r)}
   else if(p.k==='host'&&typeof p.id==='string'&&mem(p.id)){if(N.host&&p.id!==D.me){const ti=id=>st.team.findIndex(x=>x.id===id);if(ti(p.id)<ti(D.me))N.host=false;else return}N.hostId=p.id}
   else if(p.k==='bye'&&typeof p.id==='string'){if(p.id===N.hostId&&!N.host)dgHostGone();else if(N.host&&mem(p.id))dgMemberGone(p.id)}}
@@ -1755,7 +1894,7 @@ setTimeout(()=>{if(!$('#vHome').classList.contains('on'))return;const st=limitSt
 /* ---------- online battles (transport in online.js) ---------- */
 let NETF=null;
 const netCharOk=c=>BT_CHARS[c]&&PETS.some(p=>p[0]===c)?c:'dino';
-function netMe(k,mode){const ch=petOf(k);return{id:S.netId||(S.netId=netId()),t:Date.now(),v:1,char:ch,name:mode==='random'?petName(ch):String(k.name).slice(0,16),lvName:`${sName(subjOf(S.bSid))} · ${lvName(S.bSid,S.bLv)}`}}
+function netMe(k,mode){const ch=petOf(k);return{id:S.netId||(S.netId=netId()),t:Date.now(),v:1,char:ch,lv:charLv(k.id,ch),name:mode==='random'?petName(ch):String(k.name).slice(0,16),lvName:`${sName(subjOf(S.bSid))} · ${lvName(S.bSid,S.bLv)}`}}
 const NETMSG={searching:['Looking for another player...','正在寻找对手…'],joining:['Connecting...','连接中…'],waitingFriend:['Tell your friend this room code. The battle starts when they join.','把房间码告诉朋友，朋友加入后自动开始。'],
   net:['Could not reach the online server. Check the internet and try again.','连不上在线服务器，请检查网络后再试。'],code:['The room code has 4 digits.','房间码是 4 位数字。'],full:['That room is already full.','这个房间已经满了。'],nobody:['Nobody is in that room. Check the code with your friend.','这个房间没有人，请和朋友核对房间码。']};
 function netStart(mode,code){const k=kidOf(S.kid);if(!k)return;sfx('click');$('#battleSheet').hidden=true;NETF&&NETF.cancel();
@@ -1766,7 +1905,7 @@ function netStart(mode,code){const k=kidOf(S.kid);if(!k)return;sfx('click');$('#
     matched:m=>{NETF=null;$('#netSheet').hidden=true;sfx('unlock');startBattle(m)}},code)}
 $('#netCancel').addEventListener('click',()=>{sfx('click');NETF&&NETF.cancel();NETF=null;$('#netSheet').hidden=true});
 function netMsg(p){const B=S.bt;if(!B||!B.net||B.done||!p||typeof p!=='object')return;const N=B.net;
-  if(p.k==='ans'&&Number.isInteger(p.r)&&p.r>=0&&!N.buf[p.r]){N.buf[p.r]={ok:p.ok===true,ch:p.ch===true,fast:p.fast===true,use:p.use==='skill'||p.use==='ult'?p.use:null};
+  if(p.k==='ans'&&Number.isInteger(p.r)&&p.r>=0&&!N.buf[p.r]){N.buf[p.r]={ok:p.ok===true,ch:p.ch===true,fast:p.fast===true,use:p.use==='skill'||p.use==='ult'?p.use:null,rev:p.rev===true,item:BT_ITEMS[p.item]?p.item:null};
     if(p.r===S.slot&&S.phase==='ask')$('#bFoeDone').textContent=tr('answered!','已作答！');if(N.pending===p.r)battleResolveNet(p.r)}
   else if(p.k==='bye')netOppLeft()}
 function netPeers(list){const B=S.bt;if(!B||!B.net||B.done)return;const N=B.net,here=list.some(x=>x&&x.id===N.opp.id);

@@ -4,7 +4,7 @@
    Merging never loses records: rounds, battles and dungeon runs are joined by id, players by id (removed players are
    remembered so they do not come back), unlocked buddies are joined, the newer setting wins otherwise.
    Loaded after online.js (uses NET_CFG, netLoadLib). The app sets window.bbReloadData. */
-const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_dungeons','mq_prefs','mq_kid','mq_parent','mq_usage'];
+const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_dungeons','mq_prefs','mq_kid','mq_parent','mq_usage','mq_inv','mq_wrong'];
 const SYNC_AUTH_KEY='bb-auth';
 let sbc=null,syncUser=null,syncT=null,syncBusy=false,syncAgain=false,syncLast=0,syncErr='';
 async function sbGet(){if(sbc)return sbc;await netLoadLib();
@@ -30,11 +30,14 @@ function syncMergeUsage(r,l){r=r&&typeof r==='object'?r:{};l=l&&typeof l==='obje
   for(const src of[r,l])for(const dv in src){if(!src[dv]||typeof src[dv]!=='object')continue;o[dv]=o[dv]||{};
     for(const kid in src[dv]){o[dv][kid]=o[dv][kid]||{};for(const d in src[dv][kid]){const e=src[dv][kid][d],c=o[dv][kid][d];if(e&&(!c||(e.s||0)>(c.s||0)))o[dv][kid][d]=e}}}
   return o}
+/* coins/items/xp and old mistakes: one record per child, the newer one wins */
+function syncMergeKid(r,l){r=r&&typeof r==='object'?r:{};l=l&&typeof l==='object'?l:{};const o={};for(const src of[r,l])for(const k in src){const e=src[k];if(e&&typeof e==='object'&&(!o[k]||(Number(e.ts)||0)>(Number(o[k].ts)||0)))o[k]=e}return o}
 function syncMerge(remote,local){remote=remote||{};local=local||{};return{
   mq_settings:syncMergeSettings(remote.mq_settings,local.mq_settings),
   mq_rounds:byId(remote.mq_rounds,local.mq_rounds,3000),mq_battles:byId(remote.mq_battles,local.mq_battles,2000),mq_dungeons:byId(remote.mq_dungeons,local.mq_dungeons,2000),
   mq_prefs:syncMergePrefs(remote.mq_prefs,local.mq_prefs),mq_kid:local.mq_kid||remote.mq_kid||'',
-  mq_parent:syncMergeParent(remote.mq_parent,local.mq_parent),mq_usage:syncMergeUsage(remote.mq_usage,local.mq_usage)}}
+  mq_parent:syncMergeParent(remote.mq_parent,local.mq_parent),mq_usage:syncMergeUsage(remote.mq_usage,local.mq_usage),
+  mq_inv:syncMergeKid(remote.mq_inv,local.mq_inv),mq_wrong:syncMergeKid(remote.mq_wrong,local.mq_wrong)}}
 const syncLocal=()=>{const o={};for(const k of SYNC_KEYS)o[k]=syncRead(k);return o};
 /* pull the account's row, merge with this device, write both sides */
 async function syncNow(){if(!syncUser)return;if(syncBusy){syncAgain=true;return}syncBusy=true;syncErr='';syncUI();

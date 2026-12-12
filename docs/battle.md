@@ -137,7 +137,7 @@ In a battle both characters stand in the middle, facing each other with a big VS
 
 ## Online battles (real players)
 
-- Home has "🌐 Battle online". Three ways to start: random match, make a room (4-digit code), or join with a code.
+- Home has one "⚔ Battle" button; the sheet switches between "vs Computer" and "vs Real player". Three ways to start: random match, make a room (4-digit code), or join with a code.
 - Each player answers questions at their own subject and level; rules, HP, skills, rewards and unlocks are the same as against the computer. Online results are saved with `online: true`.
 - Privacy: in random matches a player shows up only as their buddy's name; with a room code the player's name is shown. There is no chat. Names from the other side are always written with `textContent` or `esc()`.
 - Transport: Supabase Realtime broadcast + presence on public channels (`src/online.js`; client bundle vendored at `public/vendor/supabase.js`, loaded only when you open online play). No database tables. The publishable key in `online.js` is meant to be public.

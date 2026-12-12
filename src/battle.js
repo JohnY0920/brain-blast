@@ -2,7 +2,7 @@
    Synchronous rounds: both sides answer their own question, then the round is resolved here.
    See docs/battle.md for the rules. */
 /* energy: right answer +1, fast right answer (under 40% of the time) +1 more, challenge right +2 more; skill costs 3, ultimate 8 */
-const BT={EN_MAX:10,SKILL_COST:3,ULT_COST:8,EN_OK:1,EN_FAST:1,EN_CH:2,FAST:.4,HP:100,HIT:10,CH_HIT:20,WRONG:6,TSEC:15,SQUEEZE_SEC:10,STREAK_FOR_CH:3,RECONNECT_S:30,MAX_DROPS:2};
+const BT={LV_MAX:10,EN_MAX:10,SKILL_COST:3,ULT_COST:8,EN_OK:1,EN_FAST:1,EN_CH:2,FAST:.4,HP:100,HIT:10,CH_HIT:20,WRONG:6,TSEC:15,SQUEEZE_SEC:10,STREAK_FOR_CH:3,RECONNECT_S:30,MAX_DROPS:2};
 
 /* character stat types */
 const BT_TYPES={
@@ -70,7 +70,7 @@ function btCleanse(s){s.dot=null;s.weak=null;s.frozen=0;s.squeeze=0}
 function btSide(charId,extra={}){
   const [type,skill]=BT_CHARS[charId]||BT_CHARS.dino,T=BT_TYPES[type],hp=charId==='titan'?140:T.hp;
   return Object.assign({char:charId,type,skill,hp,max:hp,streak:0,chNext:false,shield:0,double:false,reflect:false,dot:null,weak:null,frozen:0,squeeze:0,revived:false,
-    crit:T.crit||0,correct:0,answered:0,en:0},extra)}
+    crit:T.crit||0,correct:0,answered:0,en:0,lv:1,hitPlus:0},extra)}
 /* ultimates: one per character type, cost BT.ULT_COST energy */
 const BT_ULTS={
   steady:{gl:'🌟',en:'Second Wind',zh:'重整旗鼓',desc:{en:'Heal 25 HP, remove bad effects, and your next hit does double damage.',zh:'回血 25，清除负面效果，下一击伤害翻倍。'},fx:m=>{btCleanse(m);btHeal(m,25);m.double=true}},
@@ -79,17 +79,28 @@ const BT_ULTS={
   tank:{gl:'🏰',en:'Iron Fortress',zh:'钢铁堡垒',desc:{en:'Block the next 2 hits and heal 10 HP.',zh:'挡住接下来 2 次攻击，并回血 10。'},fx:m=>{m.shield=Math.max(m.shield,2);btHeal(m,10)}}};
 const btCost=use=>use==='ult'?BT.ULT_COST:BT.SKILL_COST;
 /* energy earned by one right answer */
-const btGain=r=>BT.EN_OK+(r.fast?BT.EN_FAST:0)+(r.ch?BT.EN_CH:0);
+const btGain=r=>BT.EN_OK+(r.fast?BT.EN_FAST:0)+(r.ch?BT.EN_CH:0)+(r.rev?1:0);
+/* items: used during a question, one per round. Solo games apply them at once; online games send them with the answer. */
+const BT_ITEMS={potion:{gl:'🧪',en:'Health Potion',zh:'生命药水',price:30,desc:{en:'Heal 30 HP right away.',zh:'立刻回血 30。'}},
+  energy:{gl:'🥤',en:'Energy Drink',zh:'能量饮料',price:40,desc:{en:'+3 energy right away.',zh:'立刻 +3 能量。'}},
+  shield:{gl:'📜',en:'Shield Scroll',zh:'护盾卷轴',price:40,desc:{en:'Block the next hit.',zh:'挡住下一次攻击。'}},
+  feather:{gl:'🪶',en:'Phoenix Feather',zh:'凤凰羽毛',price:60,desc:{en:'Dungeons: get back up at once with 40 HP.',zh:'地下城：立刻站起来，回到 40 血。'}}};
+/* can this item be used on this side now? */
+function btItemOk(s,item){if(!BT_ITEMS[item])return false;if(item==='feather')return!!s.down;if(s.down)return false;if(item==='potion')return s.hp<s.max;if(item==='energy')return s.en<BT.EN_MAX;if(item==='shield')return s.shield<1;return false}
+function btUseItem(s,item){if(!btItemOk(s,item))return false;if(item==='potion')btHeal(s,30);else if(item==='energy')s.en=Math.min(BT.EN_MAX,s.en+3);else if(item==='shield')s.shield=Math.max(s.shield,1);else if(item==='feather'){s.down=false;s.up=0;s.hp=40}return true}
+/* character level (1 to BT.LV_MAX, from play): +1 max HP per level above 1; +1 to normal hits from level 6 */
+function btLevel(s,lv){lv=Math.max(1,Math.min(BT.LV_MAX,lv|0||1));s.lv=lv;s.max+=lv-1;s.hp=s.max;s.hitPlus=lv>=6?1:0;return s}
 
 /* resolve one round. a,b: sides. ra/rb: {ok:boolean, ch:boolean}. rng: ()=>[0,1). Returns events for the UI.
    Order: 1) damage is worked out from the start-of-round state, 2) damage lands (shields, reflect),
    3) wrong answers cost HP, 4) ongoing effects tick, 5) challenge skills fire (their effects start next round),
    6) rebirth check. Both players are treated the same way, so who is "a" never matters. */
-/* r = {ok, ch, fast, use:'skill'|'ult'|null}. Order: 1) armed skills and ultimates fire (answer right: they work
+/* r = {ok, ch, fast, use:'skill'|'ult'|null, item, rev}. Order: 0) an item sent with the answer (online) is used, 1) armed skills and ultimates fire (answer right: they work
    this round, before any hit, so shields and freezes count at once; answer wrong: half the energy is lost),
    2) hits, 3) wrong answers cost HP, 4) effects tick, 5) energy and streaks, 6) Rebirth. */
 function btResolve(a,b,ra,rb,rng=Math.random){
   const ev=[],S=[[a,b,ra,'a'],[b,a,rb,'b']],extra={a:0,b:0};
+  for(const [me,,r,who] of S)if(r.item&&btUseItem(me,r.item))ev.push({t:'item',who,item:r.item});
   for(const [me,foe,r,who] of S){const use=r.use==='ult'||r.use==='skill'?r.use:null;if(!use||me.hp<=0)continue;const cost=btCost(use);if(me.en<cost)continue;
     if(!r.ok){const lost=Math.ceil(cost/2);me.en-=lost;ev.push({t:'fizzle',who,use,n:lost});continue}
     me.en-=cost;const ctx={rng,spell:null,dmg:0},m0=btSnap(me),f0=btSnap(foe);
@@ -100,7 +111,7 @@ function btResolve(a,b,ra,rb,rng=Math.random){
   const s0={a:{shield:a.shield,reflect:a.reflect,frozen:a.frozen,weak:a.weak,double:a.double},b:{shield:b.shield,reflect:b.reflect,frozen:b.frozen,weak:b.weak,double:b.double}};
   const dmgOf={};
   for(const [me,,r,who] of S){me.answered++;if(!r.ok){dmgOf[who]=0;continue}
-    me.correct++;const st=s0[who];let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5):BT_TYPES[me.type].hit(rng),crit=false;
+    me.correct++;const st=s0[who];let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5):BT_TYPES[me.type].hit(rng)+(me.hitPlus||0),crit=false;
     if(me.crit&&rng()<me.crit){d*=2;crit=true}
     d+=extra[who];
     if(st.double){d*=2;me.double=false;ev.push({t:'double',who})}
@@ -151,4 +162,4 @@ function btBotAnswer(acc,side,ch,rng=Math.random){
   const time=(ch?6:4)+rng()*8;
   const ok=time<=tsec&&rng()<p;return{ok,time:Math.min(time,tsec),fast:ok&&time<tsec*BT.FAST}}
 
-if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer,btSnap,btDiff,BT_ULTS,btBotUse,btSkillHeals,btCost,btGain};
+if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer,btSnap,btDiff,BT_ULTS,btBotUse,btSkillHeals,btCost,btGain,BT_ITEMS,btItemOk,btUseItem,btLevel};
