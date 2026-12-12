@@ -145,3 +145,27 @@ In a battle both characters stand in the middle, facing each other with a big VS
 - Lockstep: each round both sides send `{k:'ans', r, ok, ch}`. Both screens run `btResolve` with the host as side `a` and the same seeded random numbers (`netRng(room, round)`), so they agree without a server. The guest swaps `a`/`b` in the events for display.
 - Leaving: "Stop" sends `bye` and counts as a loss; the other player wins at once. If the other player disappears from presence, a 30 s countdown starts; if they come back, play continues; otherwise you win.
 - Testing: `?bbnet=local` swaps Supabase for a BroadcastChannel transport, so two tabs of one browser can play each other.
+
+## Energy, skills and ultimates
+
+Rules live in `src/battle.js` (`BT.EN_*`, `BT_ULTS`, `btResolve`) and are shared by battles and dungeons.
+
+- **Energy ⚡** (0 to 10): a right answer gives +1; a fast right answer gives +1 more; a right challenge answer gives +2 more.
+  - Fast means under 40% of the time limit.
+  - In battles the fast bonus only counts when the battle level is at or above the player's grade level (★), so picking easy levels does not farm it. Dungeon levels are always ★ or harder.
+- **Skill** (⚡3) and **ultimate** (⚡8): tap one before answering (the skill bar under the question; tap again to cancel).
+  - Answer right: it fires this round, **before** any hits, so shields, heals and freezes count at once. Its bonus damage is added to your hit.
+  - Answer wrong: it fizzles and half its cost is lost.
+- Challenge questions (3 right in a row) no longer fire the skill; they hit for 18 to 22 and give +2 ⚡.
+- Ultimates (one per character type):
+
+| Type | Ultimate | Effect (battle) | Effect (dungeon) |
+|---|---|---|---|
+| Steady | Second Wind | heal 25, cleanse, next hit ×2 | whole team heals 20 and is cleansed; caster's next hit ×2 |
+| Burst | Mega Blast | +30 damage | +30 damage and breaks the boss's Rock Shield |
+| Critical | Triple Strike | 3 extra strikes of 8, each 50% ×2 | same, on the boss |
+| Tank | Iron Fortress | block the next 2 hits, heal 10 | whole team heals 10 and blocks 1 hit (caster 2) |
+
+- The computer (and computer teammates) arms its ultimate at ⚡8 most of the time. It arms a healing skill when below 60% HP, and other skills about half the time.
+- Online battles send `{k:'ans', r, ok, ch, fast, use}`; both sides resolve with the same inputs.
+- Simulated (bot vs bot, 75% accuracy): battles last about 8 to 14 rounds.

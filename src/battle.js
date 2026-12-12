@@ -1,7 +1,8 @@
 /* ===== Brain Blast battle engine (pure logic, no DOM) =====
    Synchronous rounds: both sides answer their own question, then the round is resolved here.
    See docs/battle.md for the rules. */
-const BT={HP:100,HIT:10,CH_HIT:20,WRONG:6,TSEC:15,SQUEEZE_SEC:10,STREAK_FOR_CH:3,RECONNECT_S:30,MAX_DROPS:2};
+/* energy: right answer +1, fast right answer (under 40% of the time) +1 more, challenge right +2 more; skill costs 3, ultimate 8 */
+const BT={EN_MAX:10,SKILL_COST:3,ULT_COST:8,EN_OK:1,EN_FAST:1,EN_CH:2,FAST:.4,HP:100,HIT:10,CH_HIT:20,WRONG:6,TSEC:15,SQUEEZE_SEC:10,STREAK_FOR_CH:3,RECONNECT_S:30,MAX_DROPS:2};
 
 /* character stat types */
 const BT_TYPES={
@@ -69,36 +70,55 @@ function btCleanse(s){s.dot=null;s.weak=null;s.frozen=0;s.squeeze=0}
 function btSide(charId,extra={}){
   const [type,skill]=BT_CHARS[charId]||BT_CHARS.dino,T=BT_TYPES[type],hp=charId==='titan'?140:T.hp;
   return Object.assign({char:charId,type,skill,hp,max:hp,streak:0,chNext:false,shield:0,double:false,reflect:false,dot:null,weak:null,frozen:0,squeeze:0,revived:false,
-    crit:T.crit||0,correct:0,answered:0},extra)}
+    crit:T.crit||0,correct:0,answered:0,en:0},extra)}
+/* ultimates: one per character type, cost BT.ULT_COST energy */
+const BT_ULTS={
+  steady:{gl:'🌟',en:'Second Wind',zh:'重整旗鼓',desc:{en:'Heal 25 HP, remove bad effects, and your next hit does double damage.',zh:'回血 25，清除负面效果，下一击伤害翻倍。'},fx:m=>{btCleanse(m);btHeal(m,25);m.double=true}},
+  burst:{gl:'💥',en:'Mega Blast',zh:'超级爆破',dmg:30,desc:{en:'A huge blast: 30 extra damage on top of your hit.',zh:'超级大爆炸：在本次攻击上再加 30 点伤害。'},fx:()=>{}},
+  crit:{gl:'⚡',en:'Triple Strike',zh:'三连击',desc:{en:'Three extra strikes of 8, each with a 50% chance to do double.',zh:'额外三连击，每击 8 点，每击 50% 机会翻倍。'},fx:(m,f,c)=>{let d=0;for(let i=0;i<3;i++)d+=c.rng()<.5?16:8;c.dmg=(c.dmg||0)+d}},
+  tank:{gl:'🏰',en:'Iron Fortress',zh:'钢铁堡垒',desc:{en:'Block the next 2 hits and heal 10 HP.',zh:'挡住接下来 2 次攻击，并回血 10。'},fx:m=>{m.shield=Math.max(m.shield,2);btHeal(m,10)}}};
+const btCost=use=>use==='ult'?BT.ULT_COST:BT.SKILL_COST;
+/* energy earned by one right answer */
+const btGain=r=>BT.EN_OK+(r.fast?BT.EN_FAST:0)+(r.ch?BT.EN_CH:0);
 
 /* resolve one round. a,b: sides. ra/rb: {ok:boolean, ch:boolean}. rng: ()=>[0,1). Returns events for the UI.
    Order: 1) damage is worked out from the start-of-round state, 2) damage lands (shields, reflect),
    3) wrong answers cost HP, 4) ongoing effects tick, 5) challenge skills fire (their effects start next round),
    6) rebirth check. Both players are treated the same way, so who is "a" never matters. */
+/* r = {ok, ch, fast, use:'skill'|'ult'|null}. Order: 1) armed skills and ultimates fire (answer right: they work
+   this round, before any hit, so shields and freezes count at once; answer wrong: half the energy is lost),
+   2) hits, 3) wrong answers cost HP, 4) effects tick, 5) energy and streaks, 6) Rebirth. */
 function btResolve(a,b,ra,rb,rng=Math.random){
-  const ev=[],S=[[a,b,ra,'a'],[b,a,rb,'b']];
+  const ev=[],S=[[a,b,ra,'a'],[b,a,rb,'b']],extra={a:0,b:0};
+  for(const [me,foe,r,who] of S){const use=r.use==='ult'||r.use==='skill'?r.use:null;if(!use||me.hp<=0)continue;const cost=btCost(use);if(me.en<cost)continue;
+    if(!r.ok){const lost=Math.ceil(cost/2);me.en-=lost;ev.push({t:'fizzle',who,use,n:lost});continue}
+    me.en-=cost;const ctx={rng,spell:null,dmg:0},m0=btSnap(me),f0=btSnap(foe);
+    if(use==='skill'){const sk=BT_SKILLS[me.skill];sk.fx(me,foe,ctx);extra[who]+=(sk.bonus||0)+ctx.dmg;
+      ev.push({t:'skill',who,skill:me.skill,spell:ctx.spell,bonus:(sk.bonus||0)+ctx.dmg,heal:me.hp-m0.hp,eff:btDiff(m0,btSnap(me),f0,btSnap(foe))})}
+    else{const U=BT_ULTS[me.type];U.fx(me,foe,ctx);const dm=(U.dmg||0)+ctx.dmg;extra[who]+=dm;
+      ev.push({t:'ult',who,ult:me.type,dmg:dm,heal:me.hp-m0.hp,eff:btDiff(m0,btSnap(me),f0,btSnap(foe))})}}
   const s0={a:{shield:a.shield,reflect:a.reflect,frozen:a.frozen,weak:a.weak,double:a.double},b:{shield:b.shield,reflect:b.reflect,frozen:b.frozen,weak:b.weak,double:b.double}};
   const dmgOf={};
   for(const [me,,r,who] of S){me.answered++;if(!r.ok){dmgOf[who]=0;continue}
-    me.correct++;const st=s0[who];let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5)+(BT_SKILLS[me.skill].bonus||0):BT_TYPES[me.type].hit(rng),crit=false;
+    me.correct++;const st=s0[who];let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5):BT_TYPES[me.type].hit(rng),crit=false;
     if(me.crit&&rng()<me.crit){d*=2;crit=true}
+    d+=extra[who];
     if(st.double){d*=2;me.double=false;ev.push({t:'double',who})}
     if(st.weak&&st.weak.t>0)d=Math.max(1,d-st.weak.n);
     if(st.frozen>0){ev.push({t:'frozen',who});d=0}
-    dmgOf[who]={d,crit,ch:!!r.ch}}
+    dmgOf[who]={d,crit,ch:!!r.ch,big:extra[who]>0}}
   for(const [me,foe,r,who] of S){const x=dmgOf[who];if(!x||!x.d)continue;const fw=btOther(who);
     if(s0[fw].shield>0&&foe.shield>0){foe.shield--;s0[fw].shield--;ev.push({t:'block',who:fw,n:x.d})}
     else if(s0[fw].reflect&&foe.reflect){foe.reflect=false;me.hp-=x.d;ev.push({t:'reflect',who:fw,n:x.d})}
-    else{foe.hp-=x.d;ev.push({t:'hit',who,n:x.d,crit:x.crit,ch:x.ch})}}
+    else{foe.hp-=x.d;ev.push({t:'hit',who,n:x.d,crit:x.crit,ch:x.ch,big:x.big})}}
   for(const [me,,r,who] of S)if(!r.ok){me.hp-=BT.WRONG;ev.push({t:'wrong',who,n:BT.WRONG})}
   for(const [s,,,who] of S){
     if(s.dot&&s.dot.t>0){s.hp-=s.dot.n;ev.push({t:'dot',who,n:s.dot.n});s.dot.t--;if(!s.dot.t)s.dot=null}
     if(s.weak){s.weak.t--;if(s.weak.t<=0)s.weak=null}
     if(s.frozen>0)s.frozen--;
     if(s.squeeze>0)s.squeeze--}
-  for(const [me,foe,r,who] of S){
-    if(r.ok&&r.ch&&me.hp>0){const ctx={rng,spell:null},m0=btSnap(me),f0=btSnap(foe);BT_SKILLS[me.skill].fx(me,foe,ctx);
-      ev.push({t:'skill',who,skill:me.skill,spell:ctx.spell,bonus:BT_SKILLS[me.skill].bonus||0,heal:me.hp-m0.hp,eff:btDiff(m0,btSnap(me),f0,btSnap(foe))})}
+  for(const [me,,r,who] of S){
+    if(r.ok){const g=Math.min(BT.EN_MAX-me.en,btGain(r));if(g>0){me.en+=g;ev.push({t:'energy',who,n:g,fast:!!r.fast})}}
     if(!r.ok){me.streak=0;me.chNext=false}else if(r.ch){me.streak=0;me.chNext=false}else{me.streak++;if(me.streak>=BT.STREAK_FOR_CH)me.chNext=true}}
   for(const [s,,,who] of S)if(s.hp<=0&&s.skill==='rebirth'&&!s.revived){s.revived=true;s.hp=20;ev.push({t:'revive',who})}
   const over=a.hp<=0||b.hp<=0;
@@ -120,10 +140,15 @@ function btDiff(m0,m1,f0,f1){const e=[];
 function btBotAccuracy(recentScores,rng=Math.random){
   const base=recentScores.length?recentScores.reduce((s,x)=>s+x,0)/(recentScores.length*10):.7;
   return Math.min(.95,Math.max(.35,base+(rng()-.5)*.1))}
+/* does a skill heal the caster? (measured on a test copy) */
+function btSkillHeals(skill){const me=btSide('dino'),foe=btSide('dino');me.hp=1;BT_SKILLS[skill].fx(me,foe,{rng:()=>0,spell:null,dmg:0});return me.hp>1}
+/* the computer decides before answering whether to arm its skill or ultimate */
+function btBotUse(s,rng=Math.random){if(s.en>=BT.ULT_COST&&rng()<.7)return'ult';
+  if(s.en>=BT.SKILL_COST){if(btSkillHeals(s.skill))return s.hp<s.max*.6?'skill':null;if(rng()<.5)return'skill'}return null}
 /* bot answer for one round: correct?, time in seconds (4-12; challenge slower) */
 function btBotAnswer(acc,side,ch,rng=Math.random){
   let p=acc-(ch?.1:0)-(side.squeeze>0?.1:0);const tsec=side.squeeze>0?BT.SQUEEZE_SEC:BT.TSEC;
   const time=(ch?6:4)+rng()*8;
-  return{ok:time<=tsec&&rng()<p,time:Math.min(time,tsec)}}
+  const ok=time<=tsec&&rng()<p;return{ok,time:Math.min(time,tsec),fast:ok&&time<tsec*BT.FAST}}
 
-if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer,btSnap,btDiff};
+if(typeof module!=='undefined')module.exports={BT,BT_TYPES,BT_SKILLS,BT_CHARS,BT_STARTERS,btSide,btResolve,btBotAccuracy,btBotAnswer,btSnap,btDiff,BT_ULTS,btBotUse,btSkillHeals,btCost,btGain};
