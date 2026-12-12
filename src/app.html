@@ -108,7 +108,10 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .advregs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 2px;margin:4px 0}.advregs .chip{white-space:nowrap;flex:none}.advregs small{opacity:.7;margin-left:4px}
 .advtalk{display:flex;gap:10px;align-items:center;background:#fff9db;border:2px solid #ffe066;border-radius:18px;padding:8px 12px;margin:6px 0 10px}.advtalk p{margin:0;font:600 14px/1.4 Fredoka,'Noto Sans SC',sans-serif;color:#5c3d00}
 .advowl{width:52px;height:52px;flex:none}
-.advmap{--bc:#7048e8;position:relative;padding:10px 0 20px;border-radius:22px;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--bc) 18%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bc) 10%,#fff),#f8f9fa);display:flex;flex-direction:column;align-items:center}
+.advmap{--bc:#7048e8;position:relative;overflow:hidden;isolation:isolate;padding:10px 0 20px;border-radius:22px;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--bc) 18%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bc) 10%,#fff),#f8f9fa);display:flex;flex-direction:column;align-items:center}
+.advbg{position:absolute;inset:0;z-index:-1;pointer-events:none}.advbg svg{width:100%;height:100%;display:block}
+.advmap .advtitle{background:rgba(255,255,255,.75);border-radius:99px;padding:4px 14px}.advmap.dark .advtitle{background:rgba(0,0,0,.35);color:#fff}
+.advmap.dark .astars i{color:rgba(255,255,255,.3)}.advmap .astars{background:rgba(255,255,255,.6);border-radius:99px;padding:1px 5px}.advmap.dark .astars{background:rgba(0,0,0,.3)}
 .advtitle{font:800 18px Fredoka,'Noto Sans SC',sans-serif;margin:4px 0 8px}.advtitle small{opacity:.6;font-size:13px}
 .anode-wrap{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x));margin-top:18px}
 .apath{position:absolute;top:-22px;width:6px;height:22px;border-radius:3px;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--bc) 60%,#fff) 0 6px,transparent 6px 10px)}
@@ -1542,6 +1545,26 @@ function advStory(sid,i,kind){const R=advRegName(sid),M=advMonster(sid,i).name,B
     chest:tr('You found a treasure chest! Open it.','你发现了一个宝箱！打开看看吧。'),
     shop:tr('A friendly trader sets up shop. Stock up before the boss!','一位友好的商人摆起了小摊。打 Boss 前先补给一下吧！'),
     boss:tr(`${B} is here! Team up with two buddies and win back the Golden Star!`,`${B}出现了！和两个伙伴组队，夺回金星星！`)}[kind]}
+/* scenery behind the adventure map: sky/ground colours, hills, clouds and land-themed decorations (seeded, so it never jumps) */
+const ADV_SCENE={math:{sky:'#a5d8ff',mid:'#d0ebff',gnd:'#b2f2bb',hill:'#8ce99a',big:'🏔️',deco:['⛰️','🌲','🪨','🦅','🌲']},
+  zh:{sky:'#dee2e6',mid:'#f1f3f5',gnd:'#c3fae8',hill:'#96f2d7',big:'🏯',deco:['🎋','⛰️','🐼','🎋','🏮']},
+  spell:{sky:'#b2f2bb',mid:'#d3f9d8',gnd:'#8ce99a',hill:'#69db7c',big:'🌳',deco:['🌲','🍄','🦊','🌳','🐿️']},
+  fr:{sky:'#99e9f2',mid:'#c5f6fa',gnd:'#74c0fc',hill:'#4dabf7',big:'🏝️',deco:['⛵','🐚','🐬','🌊','🦀']},
+  jp:{sky:'#ffdeeb',mid:'#fff0f6',gnd:'#d3f9d8',hill:'#b2f2bb',big:'🗻',deco:['🌸','⛩️','🎏','🌸','🍡']},
+  sci:{sky:'#ffc9c9',mid:'#ffe8cc',gnd:'#ffa94d',hill:'#ff922b',big:'🌋',deco:['🔥','🧪','🪨','⚗️','🔭']},
+  geo:{sky:'#ffec99',mid:'#fff9db',gnd:'#c0eb75',hill:'#a9e34b',big:'🧭',deco:['🌾','🐄','🌻','🗺️','🐑']},
+  biz:{sky:'#d0ebff',mid:'#e7f5ff',gnd:'#ced4da',hill:'#adb5bd',big:'🏙️',deco:['🏠','🏪','🌳','🏦','🚲']},
+  theory:{sky:'#e5dbff',mid:'#f3f0ff',gnd:'#d8f5a2',hill:'#c0eb75',big:'🎼',deco:['🌼','🎵','🦋','🌷','🎶']},
+  ear:{sky:'#3b2f63',mid:'#5f3dc4',gnd:'#2b2148',hill:'#3b2f63',big:'💎',deco:['🦇','💎','🪨','🕯️','🍄'],dark:1},
+  sight:{sky:'#1c2541',mid:'#3a506b',gnd:'#1c2541',hill:'#0b132b',big:'🗼',deco:['⭐','🌙','🎶','✨','⭐'],dark:1}};
+function advScene(sid){const T=ADV_SCENE[sid]||ADV_SCENE.math;let h=0;for(const c of sid)h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>((h=(h*1103515245+12345)>>>0)>>>8)/16777216;
+  const deco=[];for(let y=120;y<1300;y+=78){const left=rnd()<.5,x=left?14+rnd()*60:326+rnd()*60,sz=30+rnd()*26;deco.push(`<text x="${x|0}" y="${y+(rnd()*40|0)}" font-size="${sz|0}" opacity="${(.55+rnd()*.35).toFixed(2)}" text-anchor="middle">${T.deco[(rnd()*T.deco.length)|0]}</text>`)}
+  const clouds=T.dark?Array.from({length:14},()=>`<circle cx="${rnd()*400|0}" cy="${rnd()*1300|0}" r="${(1+rnd()*2).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.5).toFixed(2)}"/>`).join(''):
+    Array.from({length:5},(_,i)=>{const x=rnd()*340|0,y=40+i*260+(rnd()*80|0);return`<g opacity=".8" fill="#fff"><ellipse cx="${x+30}" cy="${y}" rx="34" ry="14"/><ellipse cx="${x+52}" cy="${y-8}" rx="22" ry="14"/><ellipse cx="${x+12}" cy="${y-4}" rx="16" ry="10"/></g>`}).join('');
+  return`<svg viewBox="0 0 400 1400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><linearGradient id="advsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.sky}"/><stop offset=".55" stop-color="${T.mid}"/><stop offset="1" stop-color="${T.gnd}"/></linearGradient></defs>
+   <rect width="400" height="1400" fill="url(#advsky)"/>${clouds}
+   <path d="M0 520q60-40 120-10t140-20 140 30V1400H0z" fill="${T.hill}" opacity=".18"/><path d="M0 900q80-50 170-15t130-25 100 20V1400H0z" fill="${T.hill}" opacity=".25"/>
+   <path d="M0 1240q70-60 160-30t150-40 90 25V1400H0z" fill="${T.hill}" opacity=".7"/><text x="200" y="1385" font-size="150" text-anchor="middle" opacity=".28">${T.big}</text>${deco.join('')}</svg>`}
 let ADV={sid:null};
 function openAdv(sid){const k=kidOf(S.kid);if(!KIDS.length||!k||limitGate())return;unlockAudio();sfx('pop');ADV.sid=sid||ADV.sid||subjNow();if(!ADV_REG[ADV.sid])ADV.sid='math';renderAdv();show('vAdv');setTheme(homeTheme())}
 function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,reg=advReg(k.id,sid),sb=subjOf(sid);
@@ -1549,8 +1572,8 @@ function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,reg=adv
   $('#advRegs').innerHTML=DG_SUBJ.filter(s=>ADV_REG[s]).map(s=>`<button class="chip" data-areg="${s}" aria-pressed="${s===sid}">${ADV_REG[s][2]} ${esc(advRegName(s))} <small>⭐${tot(s)}/36</small></button>`).join('');
   const cur=reg.stars.findIndex((st,i)=>st===0&&advOpen(reg,i)),done=reg.stars[11]>0;
   $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?tr(`You saved ${advRegName(sid)} and won the Golden Star! Go back for 3 stars on every stop, or visit another land.`,`你拯救了${advRegName(sid)}，夺回了金星星！可以回去把每一关打到 3 颗星，或者去别的地方冒险。`):advStory(sid,Math.max(0,cur),ADV_NODES[Math.max(0,cur)]))}</p>`;
-  $('#advMap').style.setProperty('--bc',sb.c);
-  $('#advMap').innerHTML=`<div class="advtitle">${ADV_REG[sid][2]} ${esc(advRegName(sid))} <small>${esc(sName(sb))}</small></div>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i],x=[0,40,70,40,0,-40,-70,-40,0,40,70,0][i];
+  $('#advMap').style.setProperty('--bc',sb.c);$('#advMap').classList.toggle('dark',!!(ADV_SCENE[sid]||{}).dark);
+  $('#advMap').innerHTML=`<div class="advbg">${advScene(sid)}</div><div class="advtitle">${ADV_REG[sid][2]} ${esc(advRegName(sid))} <small>${esc(sName(sb))}</small></div>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i],x=[0,40,70,40,0,-40,-70,-40,0,40,70,0][i];
     return`<div class="anode-wrap" style="--x:${x}px">${i?'<i class="apath"></i>':''}<button class="anode k-${kind}${open?'':' locked'}${i===cur?' cur':''}${st?' done':''}" data-anode="${i}" ${open?'':'disabled'} aria-label="${i+1}">
       <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(sid).art}"/></svg>`:ADV_GL[kind]):'🔒'}</span><span class="anum">${i+1}</span></button>
       <span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span></div>`}).join('');
