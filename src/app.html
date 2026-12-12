@@ -970,7 +970,7 @@ document.addEventListener('keydown',e=>{if(!$('#vPlay').classList.contains('on')
   if(S.phase!=='ask')return;const q=S.qs[S.i];
   if(q.kind!=='pad'){if(/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();choose(+e.key-1)}return}
   const map={Backspace:'⌫',Enter:'ok','-':'−'};const k=map[e.key]||(/^[0-9./]$/.test(e.key)?e.key:null);if(k){e.preventDefault();padKey(k)}});
-function next(){if(S.mode==='dungeon'){if(S.dg.wait)return;sfx('click');stopSpeak();if(S.dg.over)dungeonFinish(false);else{S.slot++;ask()}return}
+function next(){if(S.mode==='dungeon'){if(S.dg.wait)return;clearTimeout(S.dg.autoT);sfx('click');stopSpeak();if(S.dg.over)dungeonFinish(false);else{S.slot++;ask()}return}
   if(S.mode==='battle'){if(S.bt&&S.bt.net&&S.bt.net.pending!=null)return;sfx('click');stopSpeak();if(S.bt.over)battleFinish(false);else{S.slot++;ask()}return}
   sfx('click');stopSpeak();const ok=S.res[S.slot]==='ok';
   if(S.qs.length>=MAXQ){finish();return}
@@ -1349,7 +1349,7 @@ function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,lv=dgL
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);battleRestoreBuddy();
   S.mode='dungeon';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:DG.TSEC});
   const team=net?net.members.map(m=>dgMember(m.id,netCharOk(m.char),String(m.name||'?').slice(0,16),false)):[dgMember('me',petOf(k),k.name,false),...DGS.mates.map((c,i)=>dgMember('bot'+i,c,petName(c),true))];
-  S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},goneAt:{},goneT:null,deadT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false};
+  S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},past:{},mine:{},seen:{},sentAt:{},here:new Set(),goneAt:{},goneT:null,deadT:null,resendT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:buildRound(sid,lv),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false};
   $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;
   const bk=dgBoss(sid,tier)[0];$('#dhud').style.setProperty('--bc',subjOf(sid).c);
   $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg>`;$('#dBossAv').dataset.tier=tier;$('#dBossName').textContent=dgBossName(sid,tier);
@@ -1376,7 +1376,7 @@ function dungeonPickQ(){const D=S.dg,me=dgMeM(),ch=me.chNext&&!me.down;let q=ch?
   return Object.assign({},q,{ch})}
 function dungeonAsk(q){const D=S.dg,st=D.st,rush=dgRush(st);D.timers.forEach(clearTimeout);D.timers=[];D.bots={};
   document.querySelectorAll('#dTeam .dans').forEach(e=>{e.classList.remove('on');e.textContent=''});
-  if(D.net){D.waitR=st.round;drawDHud();return}
+  if(D.net){D.waitR=st.round;const seen=(D.net.seen[st.round]||new Set());for(const m of st.team){if(m.id===D.me||m.bot)continue;const e=dMemEl(m.id);if(e){const sp=e.querySelector('.dans');sp.textContent=seen.has(m.id)?'✓':'⏳';sp.classList.add('on')}}drawDHud();return}
   for(const m of st.team){if(!m.bot)continue;const ch=m.chNext&&!m.down,a=btBotAnswer(D.acc,{squeeze:rush?1:0},ch);D.bots[m.id]={ok:a.ok,ch};
     D.timers.push(setTimeout(()=>{if(S.phase!=='ask')return;const e=dMemEl(m.id);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}},a.time*1000+4500))}
   drawDHud()}
@@ -1394,7 +1394,8 @@ function dgPickTarget(me,done){const D=S.dg,st=D.st,sk=BT_SKILLS[me.skill],el=$(
    <p class="hint">${tr('If you do not pick in 8 seconds, it goes to the teammate with the least HP.','8 秒内不选，就给血量最少的队友。')}</p></div>`;
   el.hidden=false;el.onclick=e=>{const b=e.target.closest('[data-pick]');if(b)go(b.dataset.pick)};D.pickT=setTimeout(()=>go(auto),8000)}
 function dungeonSubmit(ok,q,tgt){const D=S.dg;
-  if(D.net){const N=D.net,rd=D.st.round,a={ok:!!ok,ch:!!q.ch,tgt:tgt||undefined};N.chan.send({k:'ans',r:rd,id:D.me,ok:a.ok,ch:a.ch,tgt:a.tgt});D.wait=true;D.waitR=rd;$('#nextBtn').disabled=true;
+  if(D.net){const N=D.net,rd=D.st.round,a={ok:!!ok,ch:!!q.ch,tgt:tgt||undefined},msg={k:'ans',r:rd,id:D.me,ok:a.ok,ch:a.ch,tgt:a.tgt};N.mine[rd]=a;N.chan.send(msg);D.wait=true;D.waitR=rd;$('#nextBtn').disabled=true;
+    clearInterval(N.resendT);N.resendT=setInterval(()=>{if(D.done||!D.wait||D.waitR!==rd){clearInterval(N.resendT);return}N.chan.send(msg)},DGNET.RESEND);
     $('#fbSaid').textContent+=' '+tr('Waiting for the team...','等队友作答…');const e=dMemEl(D.me);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}
     if(N.host){(N.buf[rd]=N.buf[rd]||{})[D.me]=a;clearTimeout(N.deadT);N.deadT=setTimeout(()=>dgHostTry(rd,true),DGNET.HOST_WAIT);dgHostTry(rd)}else if(N.res[rd])dgApplyRes(rd);return}
   const ans=Object.assign({},D.bots,{[D.me]:{ok:!!ok,ch:!!q.ch,tgt:tgt||undefined}});dungeonShow(dgResolve(D.st,ans),ans)}
@@ -1450,8 +1451,10 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
     else if(e.t==='up')lines.push(tr(`${nm(e.who)} got back up!`,`${nm(e.who)}重新站起来了！`))}
   lines.unshift(tr(`The team hit the boss for ${dmg}.`,`全队对 Boss 造成 ${dmg} 点伤害。`)+(hurt?tr(` The boss hit you for ${hurt}.`,` Boss 打了你 ${hurt} 点。`):''));
   $('#fbSaid').textContent+=' '+lines.join(' ');
-  $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');setTimeout(drawDHud,d)}
-function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;STAT.dungeons++;if(D.net)STAT.online++;(D.anim||[]).forEach(clearTimeout);clearTimeout(skillCut.t);$('#skillCut').hidden=true;clearTimeout(D.pickT);$('#dgPick').hidden=true;S.phase='done';stopTimer();stopSpeak();D.timers.forEach(clearTimeout);
+  $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');setTimeout(drawDHud,d);
+  /* online: everyone moves on by themselves, so nobody holds the team up on the result screen */
+  if(D.net){clearTimeout(D.autoT);const rd=st.round;D.autoT=setTimeout(()=>{if(S.dg===D&&!D.done&&S.phase==='feedback'&&!D.wait&&D.st.round===rd)next()},d+DGNET.AUTO_NEXT+(r.over?1500:0))}}
+function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;clearTimeout(D.autoT);if(D.net)clearInterval(D.net.resendT);STAT.dungeons++;if(D.net)STAT.online++;(D.anim||[]).forEach(clearTimeout);clearTimeout(skillCut.t);$('#skillCut').hidden=true;clearTimeout(D.pickT);$('#dgPick').hidden=true;S.phase='done';stopTimer();stopSpeak();D.timers.forEach(clearTimeout);
   if(D.net){const N=D.net;clearTimeout(N.goneT);clearTimeout(N.deadT);try{N.chan.send({k:'bye',id:D.me})}catch(e){}try{N.chan.leave()}catch(e){}$('#nextBtn').disabled=false;DGN=null}
   const k=kidOf(S.kid),st=D.st,me=dgMeM(),res=forfeit?'lose':D.result==='win'?'win':'lose',cl0=dClears(k.id),before=dgEarned(cl0),open0=dgOpenTier(cl0,st.subj),firstClear=res==='win'&&!cl0.some(c=>c.sid===st.subj&&c.tier===st.tier);
   const tried=me.correct*2>=me.answered,rec={id:'d'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:st.subj,tier:st.tier,lv:S.level,result:res==='win'&&!tried?'carried':res,forfeit:!!forfeit,online:!!D.net,n:st.team.length,rounds:st.round,correct:me.correct,answered:me.answered,char:me.char};
@@ -1479,7 +1482,7 @@ function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;ST
 /* ---------- online team raids: room code, 2 to 5 players. The host runs the rules; everyone else sends answers and
    shows the host's results (see docs/dungeon.md). Transport: netChannel in online.js. ---------- */
 let DGN=null;
-const DGNET={HOST_WAIT:45000,GONE:15000};
+const DGNET={HOST_WAIT:45000,GONE:15000,RESEND:3000,AUTO_NEXT:3500};
 const DGNMSG={connecting:['Connecting...','连接中…'],waitHost:['Waiting for the host to start the raid.','等房主开始。'],waitTeam:['Tell your friends this room code. Start when everyone is here (2 to 5 players).','把房间码告诉朋友。人到齐后开始（2 到 5 人）。'],
   net:['Could not reach the online server. Check the internet and try again.','连不上在线服务器，请检查网络后再试。'],nobody:['Nobody is in that room. Check the code with your friend.','这个房间没有人，请和朋友核对房间码。'],
   full:['That team is full or already started.','这个队伍已满或已经开始了。'],code:['The room code has 4 digits.','房间码是 4 位数字。'],hostLeft:['The host left the room.','房主离开了房间。']};
@@ -1497,7 +1500,9 @@ function dgNetOpen(mode,code){const k=kidOf(S.kid);if(!k)return;sfx('click');
 const dgLobbyList=()=>{const ps=(DGN.peers||[]).filter(p=>p&&p.id).sort((a,b)=>(b.host?1:0)-(a.host?1:0)||a.t-b.t||(a.id<b.id?-1:1));return ps.filter((p,i)=>ps.findIndex(x=>x.id===p.id)===i)};
 function dgLobbyCheck(){const L=DGN;if(!L)return;const ps=dgLobbyList(),i=ps.findIndex(p=>p.id===L.me.id);
   if(L.mode==='join'&&ps.some(p=>p.host)&&i>=DG.MAX){dgLobbyFail('full');return}
-  if(L.mode==='join'&&L.hostSeen&&!ps.some(p=>p.host)){dgLobbyFail('hostLeft');return}if(ps.some(p=>p.host))L.hostSeen=true;renderLobby()}
+  if(L.mode==='join'&&L.hostSeen&&!ps.some(p=>p.host)){dgLobbyFail('hostLeft');return}if(ps.some(p=>p.host))L.hostSeen=true;
+  const hg=ps.find(p=>p.host&&p.go&&Array.isArray(p.go.members));if(hg&&L.mode==='join'){dgNetBegin(hg.go);return}
+  renderLobby()}
 function dgLobbyFail(key){const L=DGN;if(!L)return;L.fail=key;try{L.chan&&L.chan.leave()}catch(e){}L.chan=null;renderLobby();sfx('bad')}
 function renderLobby(){const L=DGN,el=$('#dglBody');if(!L||!el)return;const ps=dgLobbyList().slice(0,DG.MAX),h=ps.find(p=>p.host),k=kidOf(S.kid);
   const sig=JSON.stringify([L.fail,L.st,ps.map(p=>[p.id,p.char,p.name,p.host])]);if(sig===L.sig&&el.innerHTML)return;L.sig=sig;
@@ -1513,7 +1518,7 @@ function renderLobby(){const L=DGN,el=$('#dglBody');if(!L||!el)return;const ps=d
 $('#dgLobby').addEventListener('click',e=>{if(e.target.id==='dglCancel'){sfx('click');dgNetClose();$('#dgLobby').hidden=true;return}
   if(e.target.closest('#dglGo')){const L=DGN;if(!L||L.started||!L.chan)return;const ps=dgLobbyList().slice(0,DG.MAX);if(ps.length<2)return;
     const m={k:'start',sid:L.me.sid,tier:L.me.tier,host:L.me.id,members:ps.map(p=>({id:p.id,char:netCharOk(p.char),name:String(p.name||'?').slice(0,16)}))};
-    L.chan.send(m);dgNetBegin(m)}});
+    L.chan.send(m);L.chan.track(Object.assign({},L.me,{go:m}));dgNetBegin(m)}});
 function dgNetBegin(m){const L=DGN;if(!L||L.started)return;if(!m.members.some(x=>x.id===L.me.id)){dgLobbyFail('full');return}
   if(!DG_SUBJ.includes(m.sid)||!DG_TIER_LIST.includes(m.tier))return;L.started=true;clearTimeout(L.joinT);$('#dgLobby').hidden=true;
   DGS.sid=m.sid;DGS.tier=m.tier;startDungeon({host:m.host===L.me.id,hostId:m.host,members:m.members.slice(0,DG.MAX),chan:L.chan,me:L.me.id})}
@@ -1521,24 +1526,33 @@ function dgNetMsg(p){if(!p||typeof p!=='object'||!DGN)return;const L=DGN;
   if(!L.started){if(p.k==='start'&&Array.isArray(p.members))dgNetBegin(p);return}
   const D=S.dg;if(!D||!D.net||D.done)return;const N=D.net,st=D.st,mem=id=>st.team.find(x=>x.id===id);
   if(p.k==='ans'&&typeof p.id==='string'&&mem(p.id)&&Number.isInteger(p.r)){
+    (N.seen[p.r]=N.seen[p.r]||new Set()).add(p.id);
     if(p.r===st.round){const e=dMemEl(p.id);if(e){const s=e.querySelector('.dans');s.textContent='✓';s.classList.add('on')}}
-    if(N.host){(N.buf[p.r]=N.buf[p.r]||{})[p.id]={ok:!!p.ok,ch:!!p.ch,tgt:typeof p.tgt==='string'?p.tgt:undefined};dgHostTry(p.r)}}
-  else if(p.k==='res'&&!N.host&&Number.isInteger(p.r)&&p.st&&p.st.boss){N.res[p.r]=p;if(D.wait&&D.waitR===p.r)dgApplyRes(p.r)}
+    if(N.host){if(p.r<st.round){const old=N.past[p.r],t=Date.now();if(old&&t-(N.sentAt[p.r]||0)>1500){N.sentAt[p.r]=t;N.chan.send(old)}return}
+      if(p.r===st.round){(N.buf[p.r]=N.buf[p.r]||{})[p.id]={ok:!!p.ok,ch:!!p.ch,tgt:typeof p.tgt==='string'?p.tgt:undefined};dgHostTry(p.r)}}}
+  else if(p.k==='res'&&!N.host&&Number.isInteger(p.r)&&p.st&&p.st.boss){if(p.r<st.round)return;N.res[p.r]=p;if(D.wait&&D.waitR===p.r)dgApplyRes(p.r)}
+  else if(p.k==='host'&&typeof p.id==='string'&&mem(p.id)){if(N.host&&p.id!==D.me){const ti=id=>st.team.findIndex(x=>x.id===id);if(ti(p.id)<ti(D.me))N.host=false;else return}N.hostId=p.id}
   else if(p.k==='bye'&&typeof p.id==='string'){if(p.id===N.hostId&&!N.host)dgHostGone();else if(N.host&&mem(p.id))dgMemberGone(p.id)}}
 function dgNetPeers(list){const D=S.dg;if(!D||!D.net||D.done)return;const N=D.net,here=new Set(list.map(x=>x&&x.id)),now=Date.now();
-  for(const m of D.st.team){if(m.id===D.me)continue;if(here.has(m.id)){delete N.goneAt[m.id];continue}N.goneAt[m.id]=N.goneAt[m.id]||now}
+  N.here=here;for(const m of D.st.team){if(m.id===D.me)continue;if(here.has(m.id)){delete N.goneAt[m.id];continue}N.goneAt[m.id]=N.goneAt[m.id]||now}
   clearTimeout(N.goneT);N.goneT=setTimeout(()=>dgNetPeers(list),3000);
   for(const id in N.goneAt)if(now-N.goneAt[id]>=DGNET.GONE){if(id===N.hostId&&!N.host)dgHostGone();else if(N.host)dgMemberGone(id)}}
 function dgMemberGone(id){const D=S.dg,m=D.st.team.find(x=>x.id===id);if(!m||m.bot)return;m.bot=true;drawDHud();
   banner(tr(`${m.name} left: the computer plays for them.`,`${m.name}离开了：电脑替他继续。`),'back');dgHostTry(D.st.round)}
-function dgHostGone(){const D=S.dg;if(!D||D.done)return;D.hostLeft=true;D.over=true;D.result='lose';dungeonFinish(false)}
+/* the host left: the first remaining player in team order takes over the rules (everyone picks the same one) */
+function dgHostGone(){const D=S.dg;if(!D||D.done)return;const N=D.net,st=D.st,om=st.team.find(m=>m.id===N.hostId);if(om)om.bot=true;delete N.goneAt[N.hostId];
+  const nx=st.team.find(m=>!m.bot&&(m.id===D.me||N.here.has(m.id)));
+  if(!nx){D.hostLeft=true;D.over=true;D.result='lose';dungeonFinish(false);return}
+  N.hostId=nx.id;drawDHud();banner(tr('The host left: the raid goes on','房主离开了：继续战斗'),'back');
+  if(nx.id===D.me){N.host=true;const rd=st.round;N.chan.send({k:'host',id:D.me,r:rd});
+    if(N.mine[rd]&&D.wait&&D.waitR===rd){(N.buf[rd]=N.buf[rd]||{})[D.me]=N.mine[rd];clearTimeout(N.deadT);N.deadT=setTimeout(()=>dgHostTry(rd,true),DGNET.HOST_WAIT);dgHostTry(rd)}}}
 /* host: resolve a round once every human member has answered (members who left are played by the computer) */
 function dgHostTry(rd,force){const D=S.dg;if(!D||!D.net||!D.net.host||D.done)return;const N=D.net,st=D.st;if(rd!==st.round)return;const b=N.buf[rd]||{};
   if(!b[D.me])return;if(!force&&st.team.some(m=>!m.bot&&!b[m.id]))return;clearTimeout(N.deadT);
   const ans={};for(const m of st.team){if(b[m.id])ans[m.id]=b[m.id];else if(m.bot){const ch=m.chNext&&!m.down,a=btBotAnswer(D.acc,{squeeze:dgRush(st)?1:0},ch);ans[m.id]={ok:a.ok,ch}}else ans[m.id]={ok:false,ch:false,late:true}}
-  const r=dgResolve(st,ans);N.chan.send({k:'res',r:rd,ev:r.ev,over:r.over,result:r.result,ans,st:JSON.parse(JSON.stringify(st))});
+  const r=dgResolve(st,ans),msg={k:'res',r:rd,ev:r.ev,over:r.over,result:r.result,ans,st:JSON.parse(JSON.stringify(st))};N.chan.send(msg);N.past[rd]=msg;N.sentAt[rd]=Date.now();delete N.past[rd-4];clearInterval(N.resendT);
   D.wait=false;$('#nextBtn').disabled=false;dungeonShow(r,ans)}
-function dgApplyRes(rd){const D=S.dg,N=D.net,p=N.res[rd];if(!p)return;delete N.res[rd];D.st=p.st;D.wait=false;$('#nextBtn').disabled=false;
+function dgApplyRes(rd){const D=S.dg,N=D.net,p=N.res[rd];if(!p)return;delete N.res[rd];clearInterval(N.resendT);D.st=p.st;D.wait=false;$('#nextBtn').disabled=false;
   const late=p.ans&&p.ans[D.me]&&p.ans[D.me].late;if(late)$('#fbSaid').textContent+=' '+tr('Your answer came too late and counted as a miss.','你的答案太晚了，算作答错。');
   dungeonShow({ev:p.ev,over:p.over,result:p.result},p.ans||{})}
 /* ---------- parent tools: play-time tracking, parent report, time limits, anonymous stats (docs/parent.md) ---------- */

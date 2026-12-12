@@ -20,7 +20,9 @@ function netChannel(name,meta,h){const onPeers=l=>h.peers&&h.peers(l),onMsg=p=>h
     bc.onmessage=e=>{const d=e.data;if(d.t==='hb'){const had=peers.has(d.meta.id);peers.set(d.meta.id,{meta:d.meta,seen:Date.now()});if(!had){hb();emit()}}
       else if(d.t==='bye'){peers.delete(d.id);emit()}else if(d.t==='m')onMsg(d.p)};
     const iv=setInterval(()=>{hb();emit()},1000);setTimeout(()=>{onState('ok');hb();emit()},50);
-    return{send:p=>bc.postMessage({t:'m',p}),track:m=>{meta=m;hb();emit()},leave:()=>{alive=false;clearInterval(iv);bc.postMessage({t:'bye',id:meta.id});bc.close()}}}
+    /* tests: ?bbloss=0.3 drops that share of game messages and delays the rest by up to 300 ms, like a bad connection */
+    const loss=Number(new URLSearchParams(location.search).get('bbloss'))||0;
+    return{send:p=>{if(loss&&Math.random()<loss)return;loss?setTimeout(()=>alive&&bc.postMessage({t:'m',p}),Math.random()*300):bc.postMessage({t:'m',p})},track:m=>{meta=m;hb();emit()},leave:()=>{alive=false;clearInterval(iv);bc.postMessage({t:'bye',id:meta.id});bc.close()}}}
   const ch=netClient.channel(name,{config:{presence:{key:meta.id},broadcast:{self:false}}});let left=false,done=null;
   ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();onPeers(Object.values(st).map(a=>a[0]).filter(Boolean))});
   ch.on('broadcast',{event:'m'},({payload})=>onMsg(payload));
