@@ -1682,10 +1682,11 @@ function wbMe(kid,week){const r=((wbAll()[kid]||{}).w||{})[week]||{};return{dmg:
 function wbSave(kid,week,r){if(!KIDS.some(x=>x.id===kid))return;const a=wbAll(),me=Object.assign({w:{}},a[kid]);me.w=Object.assign({},me.w,{[week]:r});
   const ks=Object.keys(me.w).sort();while(ks.length>6)delete me.w[ks.shift()];me.ts=Date.now();a[kid]=me;store.set(WB.KEY,a)}
 /* hits wait in a local queue (this device only) until the server takes them */
-const WBQ='bb_wb_pending';
+const WBQ='bb_wb_pending';let WBERR=null;/* last failed send, shown on the World Boss screen */
+const wbPending=()=>{try{return JSON.parse(localStorage.getItem(WBQ)||'[]').filter(h=>h.week===wbWeek()).length}catch(e){return 0}};
 async function wbSend(){let q=[];try{q=JSON.parse(localStorage.getItem(WBQ)||'[]')}catch(e){}if(!q.length)return;const left=[];
   for(const h of q){if(h.week!==wbWeek())continue;try{const r=await fetch(NET_CFG.url+'/rest/v1/bb_world_hits',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({week:h.week,dev:STAT.dev,dmg:h.dmg})});
-    if(!r.ok&&![400,409,422].includes(r.status))left.push(h)}catch(e){left.push(h)}}
+    if(r.ok)WBERR=null;else{WBERR={status:r.status,text:(await r.text().catch(()=>'')).slice(0,160)};console.warn('world boss send failed',WBERR);if(![400,409,422].includes(r.status))left.push(h)}}catch(e){WBERR={status:0,text:String(e&&e.message||e).slice(0,160)};console.warn('world boss send failed',WBERR);left.push(h)}}
   try{localStorage.setItem(WBQ,JSON.stringify(left))}catch(e){}}
 let WBT=null;/* last total from the server: {dmg, players, week} */
 async function wbTotal(week){if(window.__wbFake)return window.__wbFake(week);try{const r=await fetch(NET_CFG.url+'/rest/v1/rpc/bb_world_total',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json'},body:JSON.stringify({w:week})});
@@ -1700,6 +1701,7 @@ function renderWorld(){const k=kidOf(S.kid);if(!k)return;const w=wbWeek(),B=wbBo
     <div class="hp wbhp"><i style="width:${known?left/WB.HP*100:100}%"></i><span>${known?`${left.toLocaleString()} / ${WB.HP.toLocaleString()}`:tr('…','…')}</span></div>
     <p>${known?tr(`${WBT.players} player${WBT.players===1?'':'s'} attacking · ${wbEndsIn()}`,`${WBT.players} 位玩家在攻击 · ${wbEndsIn()}`):WBT&&WBT.off?tr("Can't reach the world right now. Your damage is saved and will be sent later.",'现在连不上世界服务器。你的伤害已保存，之后会自动发送。'):tr('Loading…','加载中…')}</p></div></div>
    <p class="wbtip">${rel==='strong'?`💪 ${tr(`Your ${petName(petOf(k))} is strong against this boss!`,`你的${petName(petOf(k))}克制这个 Boss！`)}`:rel==='weak'?`⚠️ ${tr(`This boss is strong against your ${petName(petOf(k))}. A ${BT_ELEM[beat].gl} buddy hits harder.`,`这个 Boss 克制你的${petName(petOf(k))}。${BT_ELEM[beat].gl} 属性的伙伴打得更狠。`)}`:`${BT_ELEM[beat].gl} ${tr(`${BT_ELEM[beat].en} buddies hit this boss harder.`,`${BT_ELEM[beat].zh}属性的伙伴打这个 Boss 更疼。`)}`}</p>
+   ${wbPending()?`<p class="hint">⏳ ${tr(`${wbPending()} attack(s) waiting to be sent.`,`有 ${wbPending()} 次攻击还在等待发送。`)}${WBERR?` <small>(${tr('server','服务器')}: ${WBERR.status} ${esc(WBERR.text)})</small>`:''} <button class="chip" id="wbRetry">${tr('Send now','立即发送')}</button></p>`:''}
    <ul class="wbme"><li><span>${tr('Your damage this week','你本周的伤害')}</span><b>${me.dmg.toLocaleString()}</b></li><li><span>${tr('Attacks left today','今天还能攻击')}</span><b>${runs}/${WB.RUNS}</b></li></ul>
    ${dead&&me.dmg>0&&!me.claimed?`<button class="big battle" id="wbClaim">🎁 ${tr(`The boss is down! Claim your chest`,`Boss 被打倒了！领取宝箱`)}</button>`:''}
    ${dead&&!(me.dmg>0&&!me.claimed)?`<p class="advstory">🏆 ${tr('Everyone beat the World Boss this week! A new one comes on Monday.','大家这周一起打倒了世界 Boss！周一会来新的 Boss。')}</p>`:''}
@@ -1707,6 +1709,7 @@ function renderWorld(){const k=kidOf(S.kid);if(!k)return;const w=wbWeek(),B=wbBo
    <p class="brules">${tr(`Everyone in Brain Blast fights this boss together. Each attack is ${WB.ROUNDS} rounds with two computer buddies, answering your own subject at your ★ level; all your damage counts. ${WB.RUNS} attacks a day. When the boss is down, everyone who hit it gets a chest (🪙 ${WB.CHEST} + 2 items). Only an anonymous device id and the damage are sent, no names.`,`Brain Blast 的所有玩家一起打这个 Boss。每次攻击 ${WB.ROUNDS} 回合，带两个电脑伙伴，答你自己科目 ★ 难度的题，打出的伤害全部算数。每天 ${WB.RUNS} 次。Boss 被打倒后，每个打过它的人都能领一个宝箱（🪙 ${WB.CHEST} + 2 个道具）。只发送匿名设备编号和伤害，不发送名字。`)}</p>`}
 $('#vWorld').addEventListener('click',e=>{if(e.target.closest('#wbBack')){sfx('click');renderHome();show('vHome');return}
   if(e.target.closest('#wbGo')&&!e.target.closest('#wbGo').disabled){wbAttack();return}
+  if(e.target.closest('#wbRetry')){sfx('click');openWorld();return}
   if(e.target.closest('#wbClaim')){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(me.claimed||!(me.dmg>0)||wbLeft()>0)return;me.claimed=true;wbSave(k.id,w,me);
     const g=grant(k.id,{coins:WB.CHEST,items:[randItem(),randItem()]});sfx('unlock');confetti(140);banner(tr('World Boss chest!','世界 Boss 宝箱！'),'ch');advToast(lootHtml(g));renderWorld()}});
 function wbAttack(){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(limitGate()||me.dayRuns>=WB.RUNS)return;
