@@ -152,6 +152,9 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .areg{flex:none;scroll-snap-align:center;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;min-width:140px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:8px 10px;cursor:pointer;color:var(--ink)}
 .areg i{grid-row:1/4;font-style:normal;font-size:26px}.areg b{font:800 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--rc)}.areg small{font:600 11px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}.areg em{font:700 11px Fredoka,sans-serif;font-style:normal;color:#e67700}
 .areg[aria-pressed="true"]{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 12%,var(--card));box-shadow:0 3px 0 color-mix(in srgb,var(--rc) 50%,transparent)}
+.dbav>svg,.dgboss>svg,.wbboss>svg,.advmon svg,.anode.k-boss .agl svg,#bRes .vs svg[viewBox="0 0 160 160"]{animation:bossidle 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bossidle{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.02,.98)}}
+@media (prefers-reduced-motion:reduce){.dbav>svg,.dgboss>svg,.wbboss>svg,.advmon svg,.anode.k-boss .agl svg{animation:none}}
 .bmode{display:flex;gap:6px;background:rgba(122,77,255,.1);border-radius:99px;padding:4px;margin:0 auto 10px;max-width:360px}
 .bmode button{flex:1;border:0;border-radius:99px;padding:9px 6px;background:transparent;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);cursor:pointer}
 .bmode button[aria-selected="true"]{background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -1693,7 +1696,7 @@ const WB={HP:30000,ROUNDS:10,RUNS:3,KEY:'mq_wb',CHEST:60,MAXDMG:800};
 function wbWeek(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
   const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return`${y}-W${String(w).padStart(2,'0')}`}
 function wbEndsIn(){const n=new Date(),day=n.getUTCDay()||7,end=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+8-day),h=Math.max(0,Math.floor((end-n)/36e5));return h>=48?tr(`${Math.floor(h/24)} days left`,`还剩 ${Math.floor(h/24)} 天`):tr(`${h} hours left`,`还剩 ${h} 小时`)}
-function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],b=dgBoss(sid,5);return{sid,art:b[0],en:b[1],zh:b[2],el:DG_BOSS_EL[sid]}}
+function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],R=ADV_REG[sid];return{sid,art:'titan',en:`Titan of ${R[0]}`,zh:`${R[1]}泰坦`,el:DG_BOSS_EL[sid]}}
 const wbAll=()=>store.get(WB.KEY,{});
 function wbMe(kid,week){const r=((wbAll()[kid]||{}).w||{})[week]||{};return{dmg:r.dmg||0,runs:r.runs||0,day:r.day||'',dayRuns:r.finDay===today()?r.fin||0:0,fin:r.finDay===today()?r.fin||0:0,finDay:r.finDay||'',claimed:!!r.claimed}}
 function wbSave(kid,week,r){if(!KIDS.some(x=>x.id===kid))return;const a=wbAll(),me=Object.assign({w:{}},a[kid]);me.w=Object.assign({},me.w,{[week]:r});
