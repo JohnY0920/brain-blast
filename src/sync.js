@@ -4,7 +4,7 @@
    Merging never loses records: rounds, battles and dungeon runs are joined by id, players by id (removed players are
    remembered so they do not come back), unlocked buddies are joined, the newer setting wins otherwise.
    Loaded after online.js (uses NET_CFG, netLoadLib). The app sets window.bbReloadData. */
-const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_dungeons','mq_prefs','mq_kid','mq_parent','mq_usage','mq_inv','mq_wrong','mq_adv'];
+const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_dungeons','mq_prefs','mq_kid','mq_parent','mq_usage','mq_inv','mq_wrong','mq_adv','mq_wb'];
 const SYNC_AUTH_KEY='bb-auth';
 let sbc=null,syncUser=null,syncT=null,syncBusy=false,syncAgain=false,syncLast=0,syncErr='';
 async function sbGet(){if(sbc)return sbc;await netLoadLib();
@@ -37,7 +37,7 @@ function syncMerge(remote,local){remote=remote||{};local=local||{};return{
   mq_rounds:byId(remote.mq_rounds,local.mq_rounds,3000),mq_battles:byId(remote.mq_battles,local.mq_battles,2000),mq_dungeons:byId(remote.mq_dungeons,local.mq_dungeons,2000),
   mq_prefs:syncMergePrefs(remote.mq_prefs,local.mq_prefs),mq_kid:local.mq_kid||remote.mq_kid||'',
   mq_parent:syncMergeParent(remote.mq_parent,local.mq_parent),mq_usage:syncMergeUsage(remote.mq_usage,local.mq_usage),
-  mq_inv:syncMergeKid(remote.mq_inv,local.mq_inv),mq_wrong:syncMergeKid(remote.mq_wrong,local.mq_wrong),mq_adv:syncMergeKid(remote.mq_adv,local.mq_adv)}}
+  mq_inv:syncMergeKid(remote.mq_inv,local.mq_inv),mq_wrong:syncMergeKid(remote.mq_wrong,local.mq_wrong),mq_adv:syncMergeKid(remote.mq_adv,local.mq_adv),mq_wb:syncMergeKid(remote.mq_wb,local.mq_wb)}}
 const syncLocal=()=>{const o={};for(const k of SYNC_KEYS)o[k]=syncRead(k);return o};
 /* pull the account's row, merge with this device, write both sides */
 async function syncNow(){if(!syncUser)return;if(syncBusy){syncAgain=true;return}syncBusy=true;syncErr='';syncUI();
