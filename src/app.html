@@ -103,6 +103,26 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .ar .ari{font-size:34px;line-height:1}.ar small{display:block;font:800 11px Fredoka,sans-serif;letter-spacing:.06em;color:#7048e8}.ar.ult small{color:#d9480f}
 .ar b{display:block;font:800 17px Fredoka,'Noto Sans SC',sans-serif;color:#212529}.ar p{margin:2px 0 0;font:600 13.5px/1.35 Fredoka,'Noto Sans SC',sans-serif;color:#495057}.ar .ardid{color:#2b8a3e;font-weight:800}
 .scdesc{margin:4px 0 2px;font:600 14px/1.35 Fredoka,'Noto Sans SC',sans-serif;opacity:.95}
+.big.adv{background:linear-gradient(135deg,#2f9e44,#1098ad);color:#fff;box-shadow:0 5px 0 #0b7285}
+.advhead{display:flex;align-items:center;gap:10px}.advhead h2{margin:0;flex:1;text-align:center;padding-right:70px}
+.advregs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 2px;margin:4px 0}.advregs .chip{white-space:nowrap;flex:none}.advregs small{opacity:.7;margin-left:4px}
+.advtalk{display:flex;gap:10px;align-items:center;background:#fff9db;border:2px solid #ffe066;border-radius:18px;padding:8px 12px;margin:6px 0 10px}.advtalk p{margin:0;font:600 14px/1.4 Fredoka,'Noto Sans SC',sans-serif;color:#5c3d00}
+.advowl{width:52px;height:52px;flex:none}
+.advmap{--bc:#7048e8;position:relative;padding:10px 0 20px;border-radius:22px;background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--bc) 18%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bc) 10%,#fff),#f8f9fa);display:flex;flex-direction:column;align-items:center}
+.advtitle{font:800 18px Fredoka,'Noto Sans SC',sans-serif;margin:4px 0 8px}.advtitle small{opacity:.6;font-size:13px}
+.anode-wrap{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x));margin-top:18px}
+.apath{position:absolute;top:-22px;width:6px;height:22px;border-radius:3px;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--bc) 60%,#fff) 0 6px,transparent 6px 10px)}
+.anode{position:relative;width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--bc) 35%,#fff));box-shadow:0 5px 0 color-mix(in srgb,var(--bc) 60%,#000);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s}
+.anode:not(:disabled):active{transform:translateY(3px)}.anode .agl{font-size:32px;line-height:1}.anode .agl svg{width:64px;height:64px}
+.anode .anum{position:absolute;bottom:-6px;left:-6px;background:#343a40;color:#fff;font:800 11px Fredoka,sans-serif;border-radius:99px;padding:2px 6px}
+.anode.k-boss{width:96px;height:96px;background:radial-gradient(circle at 35% 30%,#fff3bf,#ff8787);box-shadow:0 6px 0 #c92a2a}.anode.k-boss .agl svg{width:88px;height:88px}
+.anode.locked{filter:grayscale(1);opacity:.55;cursor:default}.anode.done{border-color:#ffd43b}
+.anode.cur{animation:acur 1s ease-in-out infinite alternate}@keyframes acur{to{transform:scale(1.1);box-shadow:0 0 0 6px rgba(255,212,59,.6),0 5px 0 color-mix(in srgb,var(--bc) 60%,#000)}}
+.astars{display:flex;gap:1px;margin-top:4px;font-size:15px;line-height:1}.astars i{font-style:normal;color:rgba(0,0,0,.18)}.astars i.on{color:#fab005;text-shadow:0 1px 0 #e67700}
+.astars.big{display:inline-flex;font-size:22px;vertical-align:middle}
+.astars.huge{justify-content:center;font-size:64px;gap:8px}.astars.huge i.on{animation:astar .5s backwards cubic-bezier(.3,1.6,.5,1)}@keyframes astar{from{transform:scale(0) rotate(-90deg)}}
+.advmon{display:flex;flex-direction:column;align-items:center}.advmon svg{width:110px;height:110px}.advstory{font:600 15px/1.45 Fredoka,'Noto Sans SC',sans-serif}
+.advtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:6px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:60}
 .bmode{display:flex;gap:6px;background:rgba(122,77,255,.1);border-radius:99px;padding:4px;margin:0 auto 10px;max-width:360px}
 .bmode button{flex:1;border:0;border-radius:99px;padding:9px 6px;background:transparent;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);cursor:pointer}
 .bmode button[aria-selected="true"]{background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -466,6 +486,7 @@ td.n{text-align:right;white-space:nowrap}
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
    <button class="big battle" id="battleBtn" data-zh="⚔ 对战">⚔ Battle</button>
    <button class="big battle dungeon" id="dungeonBtn" data-zh="🏰 地下城组队">🏰 Dungeon raid</button>
+   <button class="big adv" id="advBtn" data-zh="🗺️ 冒险">🗺️ Adventure</button>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
   </div>
@@ -524,6 +545,13 @@ td.n{text-align:right;white-space:nowrap}
    <button class="ghost" id="seeHist" data-zh="看我的成绩">See my scores</button>
   </div>
  </section>
+ <section class="view card" id="vAdv">
+  <div class="advhead"><button class="ghost" id="advBack" data-zh="← 首页">← Home</button><h2 data-zh="🗺️ 冒险">🗺️ Adventure</h2></div>
+  <div class="chips advregs" id="advRegs"></div>
+  <div class="advtalk" id="advTalk"></div>
+  <div class="advmap" id="advMap"></div>
+  <div class="advtoast" id="advToast" hidden></div>
+ </section>
  <section class="view card res bres" id="vBattle"><div id="bRes"></div></section>
  <section class="view card" id="vHist">
   <h2 class="lbl" data-zh="成绩记录">Score history</h2>
@@ -577,6 +605,7 @@ td.n{text-align:right;white-space:nowrap}
 <div class="rv" id="skillCut" hidden aria-hidden="true"></div>
 <div class="rv" id="dgLobby" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="dglTitle"><div id="dglBody"></div></div></div>
 <div class="rv" id="dgPick" hidden></div>
+<div class="rv" id="advSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Adventure stop"><div id="advBody"></div></div></div>
 <div class="rv" id="bagSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Bag"><div id="bagBody"></div></div></div>
 <div class="rv" id="dgSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="dgTitle"><div id="dgBody"></div></div></div>
 <div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
@@ -895,12 +924,12 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
 function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
-function start(bonus){if(limitGate())return;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
-  const k=kidOf(S.kid),sid=bonus?'anime':subjNow(),lv=bonus?1:lvNow(k.id,sid);
+function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
+  const k=kidOf(S.kid),sid=bonus?'anime':adv?adv.sid:subjNow(),lv=bonus?1:adv?battleDefLv(k,sid):lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
-  Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
+  Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus&&!adv,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
   const sb=bonus?{name:'Anime trivia bonus',zh:'动漫加分题',lab:''}:subjOf(sid);
-  $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
+  $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
 function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='anime'?genAnime:subjOf(sid).gen)(lv)}
 function pickQ(){if(S.mode==='battle')return battlePickQ();if(S.mode==='dungeon')return dungeonPickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
@@ -915,7 +944,7 @@ function startTimer(){stopTimer();const end=Date.now()+S.tsec*1000;lastTick=S.ts
   tmr=setInterval(()=>{const t=Math.max(0,(end-Date.now())/1000);drawTimer(t);const c=Math.ceil(t);
     if(c!==lastTick){lastTick=c;if(c<=5&&c>0)sfx('tick')}if(t<=0){stopTimer();if(S.phase==='ask')grade(false,'',true)}},100)}
 const LISTEN_SVG=`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" opacity=".15"/><path d="M6 10h3l4-3v10l-4-3H6z" fill="currentColor"/><path d="M15 9q2 3 0 6M17 7q4 5 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
-function dots(){$('#dots').innerHTML=Array.from({length:10},(_,i)=>{const r=S.res[i]?{ok:S.res[i]==='ok'}:null;return`<span class="dot ${r?(r.ok?'ok':'no'):''} ${i===S.slot&&S.phase==='ask'?'cur':''} ${S.challenge&&i>=8?'chd':''}">${r&&r.ok?'<svg viewBox="0 0 24 24"><use href="#star"/></svg>':''}</span>`}).join('')}
+function dots(){$('#dots').innerHTML=Array.from({length:S.mode==='normal'&&S.adv?S.adv.n:10},(_,i)=>{const r=S.res[i]?{ok:S.res[i]==='ok'}:null;return`<span class="dot ${r?(r.ok?'ok':'no'):''} ${i===S.slot&&S.phase==='ask'?'cur':''} ${S.challenge&&i>=8?'chd':''}">${r&&r.ok?'<svg viewBox="0 0 24 24"><use href="#star"/></svg>':''}</span>`}).join('')}
 /* ---------- random right / wrong effects (12 each) ---------- */
 const FXC=['cheer','oops','boom','zap','frozen','wet','squash','dizzy','gloomy','deflate','bonked','slimed','twister','flip','pied'];
 function mood(m){const b=$('#buddy');b.classList.remove(...FXC);b.querySelectorAll('.fxo').forEach(e=>e.remove());void b.offsetWidth;if(m)b.classList.add(m);if(m==='boom')kaboom()}
@@ -1011,7 +1040,7 @@ function grade(ok,saidText,timedOut,extra=''){
   $('#fbTitle').textContent=ok&&S.streak>=3?tr(`${cheer} ${S.streak} in a row!`,`${cheer}连对 ${S.streak} 题！`):cheer;
   $('#fbSaid').textContent=S.lang==='zh'?(timedOut?`${S.tsec} 秒用完了。答案是 ${q.ansText}。`:(saidText?`你的答案：${saidText}。`:'')+(ok?`正确！${extra}`:`答案是 ${q.ansText}。`)):timedOut?`The ${S.tsec} seconds ran out. The answer is ${q.ansText}.`:(saidText?`Your answer: ${saidText}. `:'')+(ok?`Correct!${extra}`:`The answer is ${q.ansText}.`);
   $('#fbSteps').innerHTML=q.steps.map(s=>`<li>${esc(s)}</li>`).join('');
-  $('#nextBtn').textContent=back?tr(`Back to question ${S.slot}`,`回到第 ${S.slot} 题`):(S.slot>=9&&ok)||S.qs.length>=MAXQ||(S.slot>=9&&!S.challenge)?tr('See my score','看成绩'):tr('Next question','下一题');
+  $('#nextBtn').textContent=back?tr(`Back to question ${S.slot}`,`回到第 ${S.slot} 题`):(S.slot>=qLast()-1&&ok)||S.qs.length>=MAXQ||(S.slot>=qLast()-1&&!S.challenge)?tr('See my score','看成绩'):tr('Next question','下一题');
   if(back)$('#fbSaid').textContent+=tr(` Challenge missed: back to question ${S.slot}!`,` 挑战题答错，回到第 ${S.slot} 题！`);
   dots();
   if(ok){playOk();if(S.streak>=3){comboBanner(S.streak);setTimeout(()=>sfx('streak'),600)}}else{playBad();setTimeout(()=>sfx(timedOut?'timeup':'bad'),750)}
@@ -1041,7 +1070,8 @@ function next(){if(S.mode==='dungeon'){if(S.dg.wait)return;clearTimeout(S.dg.aut
   sfx('click');stopSpeak();const ok=S.res[S.slot]==='ok';
   if(S.qs.length>=MAXQ){finish();return}
   if(!ok&&S.challenge&&S.slot>=8){S.slot--;setTimeout(()=>banner(tr(`Back to question ${S.slot+1}!`,`回到第 ${S.slot+1} 题！`),'back'),100)}else S.slot++;
-  if(S.slot>=10)finish();else ask()}
+  if(S.slot>=qLast())finish();else ask()}
+function qLast(){return S.mode==='normal'&&S.adv?S.adv.n:10}
 $('#nextBtn').addEventListener('click',next);
 $('#qVis').addEventListener('click',e=>{if(e.target.closest('#listenBtn'))$('#hearBtn').click()});
 $('#hearBtn').addEventListener('click',()=>{unlockAudio();const q=S.qs[S.i];if(!q)return;A();if(q.audio){stopSpeak();playQ(q)}else say(q.say)});
@@ -1062,7 +1092,7 @@ const RQ=[];let rvBusy=false;
 function queueReveal(items){RQ.push(...items);if(!rvBusy)nextReveal()}
 function nextReveal(){const it=RQ.shift(),card=$('#rvCard'),ok=$('#rvOk');if(!it){$('#reveal').hidden=true;rvBusy=false;return}
   rvBusy=true;card.className='rv-card'+(it.sec?' sec':'');$('#reveal').hidden=false;ok.style.visibility='hidden';
-  if(it.lv){$('#rvStage').innerHTML=LOCKSVG;$('#rvTitle').textContent=tr('Level up!','升级啦！');$('#rvName').textContent=it.name;card.classList.add('open');sfx('levelup');confetti(50);setTimeout(()=>ok.style.visibility='visible',900);return}
+  if(it.lv){$('#rvStage').innerHTML=it.char?`<svg class="rv-char" viewBox="0 0 120 120"><use href="#${it.char}"/></svg>`:LOCKSVG;$('#rvTitle').textContent=it.char?tr(`Lv ${it.to}!`,`${it.to} 级！`):tr('Level up!','升级啦！');$('#rvName').textContent=it.name;card.classList.add('open');sfx('levelup');confetti(50);setTimeout(()=>ok.style.visibility='visible',900);return}
   $('#rvStage').innerHTML=GIFT(it.sec);$('#rvTitle').textContent=it.sec?tr('Secret buddy!','神秘伙伴！'):tr('New buddy!','新伙伴！');$('#rvName').textContent='???';sfx('drumroll');
   setTimeout(()=>{card.classList.add('open');$('#rvStage').innerHTML=`<svg class="rv-char" viewBox="0 0 120 120"><use href="#${it.id}"/></svg>`;$('#rvName').textContent=it.name;sfx(it.sec?'magic':'unlock');confetti(it.sec?120:80);setTimeout(()=>ok.style.visibility='visible',700)},1300)}
 $('#rvOk').addEventListener('click',()=>{sfx('click');nextReveal()});
@@ -1077,7 +1107,7 @@ function unlockStuff(k,perfect,omBefore){const out=[];if(!perfect)return;
   for(const id of fresh){const p=PETS.find(x=>x[0]===id);out.push({id,sec:!!p[2],name:p[1],t:p[2]?tr(`SECRET buddy unlocked: ${p[1]}!`,`解锁神秘伙伴：${p[1]}！`):tr(`New buddy unlocked: ${p[1]}!`,`解锁新伙伴：${p[1]}！`)})}
   if(!out.length)return;
   setTimeout(()=>{$('#doneUnlocks').innerHTML=out.map(o=>`<div class="${o.sec?'sec':''}">${o.id?`<svg viewBox="0 0 120 120"><use href="#${o.id}"/></svg>`:''}<span>${esc(o.t)}</span></div>`).join('');queueReveal(out)},1600)}
-function finish(){S.phase='done';stopTimer();S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
+function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish(ctx,{right:S.res.filter(x=>x==='ok').length,correct:S.res.filter(x=>x==='ok').length});return}S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
   $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneLoot').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
   if(S.bonus){saveSettings({bonusTs:{...settings().bonusTs,[k.id]:Date.now()}});show('vDone');countUp(sc);
     const msg=perfect?tr(`Anime master, ${k.name}! 10 out of 10!`,`动漫大师，${k.name}！10 题全对！`):tr(`Bonus round done, ${k.name}! You got ${sc} right.`,`加分题结束，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(' Get 3 more perfect rounds in a row at a ★ level to unlock the next bonus.',' 在 ★ 级别再连续 3 次满分，就能解锁下一次加分题。');
@@ -1189,7 +1219,7 @@ function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],
   ${lock?`<p class="hint">🔒 ${esc(unlockHint(id))}</p>`:''}${rows}</div></div>`}
 function showChar(id,lock){$('#charBody').innerHTML=charCard(id,true,lock);$('#charSheet').hidden=false;sfx('pop')}
 function battleDefLv(k,sid){const sb=subjOf(sid),rg=rangeOf(k.id,sid);let d=sb.noReward?lvNow(k.id,sid):rewardFrom(k.id,sid);return Math.min(rg[1],Math.max(rg[0],d))}
-function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;unlockAudio();sfx('pop');if(online!==undefined)S.bOnline=!!online;const ON=S.bOnline;
+function openBattle(lv,online){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;S.adv=null;unlockAudio();sfx('pop');if(online!==undefined)S.bOnline=!!online;const ON=S.bOnline;
   const sid=subjNow(),rg=rangeOf(k.id,sid),def=battleDefLv(k,sid);S.bLv=lv||S.bLv&&S.bSid===sid&&S.bKid===k.id&&S.bLv||def;S.bSid=sid;S.bKid=k.id;
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);if(!S.bFoe||S.bFoe===petOf(k))S.bFoe=P(pool);
   const lvs=[def-1,def,def+1].filter(v=>v>=rg[0]&&v<=rg[1]);
@@ -1213,18 +1243,19 @@ $('#battleSheet').addEventListener('click',e=>{if(e.target.id==='battleSheet'||e
   if(e.target.id==='netRandom')netStart('random');if(e.target.id==='netHost')netStart('host');
   if(e.target.id==='netJoin'){const c=$('#netCodeIn').value.trim();if(!/^\d{4}$/.test(c)){sfx('bad');$('#netCodeIn').focus();return}netStart('join',c)}});
 $('#battleSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCodeIn')$('#netJoin').click()});
-$('#battleBtn').addEventListener('click',()=>openBattle());
+$('#battleBtn').addEventListener('click',()=>openBattle());$('#advBtn').addEventListener('click',()=>openAdv());
 function botAccuracy(kid,sid,lv){const rs=allRows().filter(r=>r.kid===kid&&r.subject===sid&&r.level===lv).slice(-10).map(r=>r.score);return btBotAccuracy(rs)}
 function startBattle(net){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.id,sid),lvC=Math.min(subjOf(sid).lv[1],lv+1);if(net)S.bFoe=netCharOk(net.opp.char);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);
   S.mode='battle';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:BT.TSEC});
   const myLv=charLv(k.id,petOf(k));questEvent(k.id,'subjects',1,sid);
   S.bt={me:btLevel(btSide(petOf(k)),myLv),foe:btLevel(btSide(S.bFoe),net?Number(net.opp.lv)||1:myLv),acc:botAccuracy(k.id,sid,lv),pool:revInject(k.id,sid,buildRound(sid,lv),1),cpool:buildRound(sid,lvC),over:false,winner:null,chOk:0,def:battleDefLv(k,sid),lvOk:lv>=battleDefLv(k,sid),timers:[],
-    net:net?{room:net.room,host:net.host,opp:net.opp,chan:net.chan,buf:{},mine:{},pending:null,goneT:null}:null};
+    adv:net?null:S.adv,net:net?{room:net.room,host:net.host,opp:net.opp,chan:net.chan,buf:{},mine:{},pending:null,goneT:null}:null};
   if(net){net.h.peers=netPeers;net.h.msg=netMsg;net.h.state=st=>{if(st==='error'||st==='closed')netPeers([])}}
   $('#vPlay').classList.add('battle');$('#vPlay').classList.remove('dungeon');$('#dhud').hidden=true;$('#bhud').hidden=false;
   $('#buddy').innerHTML=kidSvg(k);$('#bMeAv').innerHTML='';$('#bMeAv').appendChild($('#buddy'));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 120 120"><use href="#${S.bFoe}"/></svg>`;
   $('#bMeName').textContent=k.name;$('#bFoeName').textContent=net?foeNm():tr('Computer · ','电脑 · ')+petName(S.bFoe);
+  if(S.bt.adv){const A=S.bt.adv,f=S.bt.foe;f.max=f.hp=Math.round(f.max*(.6+.04*A.i));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 160 160" style="--bc:${subjOf(sid).c};--bc2:#17263a"><use href="#boss_${A.art}"/></svg>`;$('#bFoeName').textContent=A.name}
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#buddy').innerHTML=kidSvg(k);$('#quitBtn').textContent=tr('Stop','停止');drawBHud();show('vPlay');
   setTimeout(()=>{banner(tr('BATTLE!','对战开始！'),'ch');sfx('drumroll')},100);
@@ -1293,7 +1324,7 @@ function battleResolveNet(rd){const B=S.bt,N=B.net,mine=N.mine[rd],th=N.buf[rd];
   const r=btResolve(N.host?B.me:B.foe,N.host?B.foe:B.me,N.host?mine:th,N.host?th:mine,netRng(N.room,rd));
   if(!N.host){r.ev.forEach(e=>{e.who=e.who==='a'?'b':'a'});r.winner=r.winner==='a'?'b':r.winner==='b'?'a':r.winner}
   battleShow(r,th.ok)}
-const foeNm=()=>{const B=S.bt;return B&&B.net?String(B.net.opp.name||'?').slice(0,16):tr('Computer','电脑')};
+const foeNm=()=>{const B=S.bt;return B&&B.adv?B.adv.name:B&&B.net?String(B.net.opp.name||'?').slice(0,16):tr('Computer','电脑')};
 function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
   $('#bFoeDone').textContent=foeOk?tr('right ✓','答对 ✓'):tr('wrong ✗','答错 ✗');$('#bFoeDone').classList.add('on');
   const who=w=>w==='a'?$('#bMeAv'):$('#bFoeAv'),tgt=w=>w==='a'?$('#bFoeAv'):$('#bMeAv'),nm=w=>w==='a'?tr('You','你'):foeNm();
@@ -1337,6 +1368,7 @@ function battleShow(r,foeOk){const B=S.bt;B.over=r.over;B.winner=r.winner;
 function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)return;B.done=true;STAT.battles++;if(B.net)STAT.online++;S.phase='done';stopTimer();stopSpeak();B.timers.forEach(clearTimeout);
   if(B.net){const N=B.net;clearTimeout(N.goneT);if(forfeit)try{N.chan.send({k:'bye'})}catch(e){}try{N.chan.leave()}catch(e){}$('#nextBtn').disabled=false}
   const k=kidOf(S.kid),res=forfeit?'lose':B.winner==='a'?'win':B.winner==='draw'?'draw':'lose';
+  if(B.adv){advFinish(B.adv,{win:res==='win',hp:B.me.hp,max:B.me.max,correct:B.me.correct,char:B.me.char,forfeit});return}
   const before=bStats(k.id),todayWin=battles().some(b=>b.kid===k.id&&b.date===today()&&b.result==='win');
   const pts=B.me.correct+2*B.chOk+(res==='win'?10:0)+(res==='win'&&!todayWin?10:0);
   const rec={id:'b'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:S.sid,lv:S.level,me:B.me.char,foe:B.foe.char,result:res,forfeit:!!forfeit,online:!!B.net,correct:B.me.correct,answered:B.me.answered,hp:B.me.hp,points:pts};
@@ -1415,7 +1447,7 @@ $('#skillCut').addEventListener('click',()=>{clearTimeout(skillCut.t);$('#skillC
 const IKEY='mq_inv',WKEY='mq_wrong';
 const invAll=()=>store.get(IKEY,{});
 function inv(kid){const v=Object.assign({},invAll()[kid]||{});v.coins=v.coins||0;v.items=Object.assign({},v.items||{});v.xp=Object.assign({},v.xp||{});return v}
-function invSave(kid,v){const a=invAll();v.ts=Date.now();a[kid]=v;store.set(IKEY,a)}
+function invSave(kid,v){if(!KIDS.some(x=>x.id===kid))return;const a=invAll();v.ts=Date.now();a[kid]=v;store.set(IKEY,a)}
 /* buddy levels: XP_NEED(l) xp to go from level l to l+1 (10, 40, 90 ... 810; 2,850 in all to level 10) */
 const XP_NEED=l=>10*l*l;
 function lvFromXp(x){let l=1;x=x||0;while(l<BT.LV_MAX&&x>=XP_NEED(l)){x-=XP_NEED(l);l++}return{l,cur:x,need:l<BT.LV_MAX?XP_NEED(l):0}}
@@ -1427,7 +1459,7 @@ function grant(kid,{coins=0,items=[],xp=0,char=null}){const v=inv(kid);v.coins+=
 const randItem=()=>P(['potion','potion','energy','shield','feather']);
 function lootHtml(g){const p=[];if(g.coins)p.push(`<span>🪙 +${g.coins}</span>`);for(const it of g.items)p.push(`<span>${BT_ITEMS[it].gl} ${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh))}</span>`);if(g.xp)p.push(`<span>⭐ +${g.xp} XP</span>`);
   return p.length?`<div class="loot"><b>${tr('Loot','战利品')}</b>${p.join('')}</div>`:''}
-function lvUpReveal(g){if(g&&g.lvUp)setTimeout(()=>queueReveal([{lv:true,name:tr(`${petName(g.lvUp.char)} reached Lv ${g.lvUp.to}!`,`${petName(g.lvUp.char)}升到 ${g.lvUp.to} 级！`)}]),1600)}
+function lvUpReveal(g){if(g&&g.lvUp)setTimeout(()=>queueReveal([{lv:true,char:g.lvUp.char,to:g.lvUp.to,name:tr(`${petName(g.lvUp.char)} reached Lv ${g.lvUp.to}!`,`${petName(g.lvUp.char)}升到 ${g.lvUp.to} 级！`)}]),1600)}
 /* ---- daily quests: 3 a day, picked from the date and the player; 25 coins each, a chest for all 3 ---- */
 const QUESTS={right:{goal:20,gl:'✅',en:'Answer 20 questions right',zh:'答对 20 题'},battleWin:{goal:1,gl:'⚔️',en:'Win a battle',zh:'赢 1 场对战'},
   dungeon:{goal:1,gl:'🏰',en:'Clear a dungeon',zh:'通关 1 个地下城'},perfect:{goal:1,gl:'💯',en:'Get a perfect round',zh:'拿 1 次满分'},
@@ -1489,6 +1521,91 @@ $('#skBar').addEventListener('click',e=>{const b=e.target.closest('[data-item]')
   if(online){S.pendItem=it;floatAt(av,`${BT_ITEMS[it].gl} ${tr('ready','准备好')}`,'info')}
   else{btUseItem(me,it);floatAt(av,`${BT_ITEMS[it].gl} ${tr(BT_ITEMS[it].en,BT_ITEMS[it].zh)}`,'heal big');burstAt(av,BT_ITEMS[it].gl,10);if(S.mode==='battle')drawBHud();else drawDHud()}
   renderSkBar()});
+/* ---------- adventure: a map per subject, 12 stops each (rules: docs/adventure.md) ---------- */
+const AKEY='mq_adv';
+const ADV_NODES=['fight','puzzle','chest','fight','fight','shop','puzzle','fight','chest','fight','puzzle','boss'];
+const ADV_GL={fight:'⚔️',puzzle:'❓',chest:'🎁',shop:'🏪',boss:'👹'};
+const ADV_REG={math:['Number Mountains','数字山脉','🏔️'],zh:['Ink Valley','墨水山谷','🏞️'],spell:['Word Woods','单词森林','🌲'],fr:['Bonjour Bay','法语海湾','⛵'],jp:['Cherry Isle','樱花岛','🌸'],
+  sci:['Lab Volcano','实验火山','🌋'],geo:['Atlas Plains','地图平原','🧭'],biz:['Market Town','集市小镇','🏙️'],theory:['Melody Meadow','旋律草原','🎼'],ear:['Echo Caves','回声洞穴','🦇'],sight:['Note Tower','音符高塔','🗼']};
+const ADV_COINS={fight:12,puzzle:10,chest:20,shop:0,boss:60};
+const advAll=()=>store.get(AKEY,{});
+function advReg(kid,sid){const r=((advAll()[kid]||{}).r||{})[sid];return{stars:ADV_NODES.map((_,i)=>r&&r.stars?Number(r.stars[i])||0:0)}}
+function advSaveReg(kid,sid,reg){if(!KIDS.some(x=>x.id===kid))return;const a=advAll(),me=Object.assign({r:{}},a[kid]);me.r=Object.assign({},me.r,{[sid]:{stars:reg.stars}});me.ts=Date.now();a[kid]=me;store.set(AKEY,a)}
+const advOpen=(reg,i)=>i===0||reg.stars[i-1]>0;
+const advRegName=sid=>tr(ADV_REG[sid][0],ADV_REG[sid][1]);
+const advMonster=(sid,i)=>{const b=dgBoss(sid,i<6?1:2);return{art:b[0],name:tr(b[1],b[2])}};
+const advBossOf=sid=>{const b=dgBoss(sid,3);return{art:b[0],name:tr(b[1],b[2])}};
+function advStory(sid,i,kind){const R=advRegName(sid),M=advMonster(sid,i).name,B=advBossOf(sid).name;
+  if(i===0)return tr(`Welcome to ${R}! ${B} stole the Golden Star. Beat the monsters on the path and win it back. First up: a wild ${M}!`,`欢迎来到${R}！${B}偷走了金星星。打败路上的怪兽，把它夺回来！第一关：一只野生的${M}！`);
+  return{fight:tr(`A wild ${M} blocks the path! Beat it in a battle.`,`一只野生的${M}挡住了去路！打败它！`),
+    puzzle:tr('A stone gate asks 5 riddles. Get at least 3 right to open it.','一扇石门出了 5 道谜题，答对至少 3 道就能打开。'),
+    chest:tr('You found a treasure chest! Open it.','你发现了一个宝箱！打开看看吧。'),
+    shop:tr('A friendly trader sets up shop. Stock up before the boss!','一位友好的商人摆起了小摊。打 Boss 前先补给一下吧！'),
+    boss:tr(`${B} is here! Team up with two buddies and win back the Golden Star!`,`${B}出现了！和两个伙伴组队，夺回金星星！`)}[kind]}
+let ADV={sid:null};
+function openAdv(sid){const k=kidOf(S.kid);if(!KIDS.length||!k||limitGate())return;unlockAudio();sfx('pop');ADV.sid=sid||ADV.sid||subjNow();if(!ADV_REG[ADV.sid])ADV.sid='math';renderAdv();show('vAdv');setTheme(homeTheme())}
+function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,reg=advReg(k.id,sid),sb=subjOf(sid);
+  const tot=s=>advReg(k.id,s).stars.reduce((a,b)=>a+b,0);
+  $('#advRegs').innerHTML=DG_SUBJ.filter(s=>ADV_REG[s]).map(s=>`<button class="chip" data-areg="${s}" aria-pressed="${s===sid}">${ADV_REG[s][2]} ${esc(advRegName(s))} <small>⭐${tot(s)}/36</small></button>`).join('');
+  const cur=reg.stars.findIndex((st,i)=>st===0&&advOpen(reg,i)),done=reg.stars[11]>0;
+  $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?tr(`You saved ${advRegName(sid)} and won the Golden Star! Go back for 3 stars on every stop, or visit another land.`,`你拯救了${advRegName(sid)}，夺回了金星星！可以回去把每一关打到 3 颗星，或者去别的地方冒险。`):advStory(sid,Math.max(0,cur),ADV_NODES[Math.max(0,cur)]))}</p>`;
+  $('#advMap').style.setProperty('--bc',sb.c);
+  $('#advMap').innerHTML=`<div class="advtitle">${ADV_REG[sid][2]} ${esc(advRegName(sid))} <small>${esc(sName(sb))}</small></div>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i],x=[0,40,70,40,0,-40,-70,-40,0,40,70,0][i];
+    return`<div class="anode-wrap" style="--x:${x}px">${i?'<i class="apath"></i>':''}<button class="anode k-${kind}${open?'':' locked'}${i===cur?' cur':''}${st?' done':''}" data-anode="${i}" ${open?'':'disabled'} aria-label="${i+1}">
+      <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(sid).art}"/></svg>`:ADV_GL[kind]):'🔒'}</span><span class="anum">${i+1}</span></button>
+      <span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span></div>`}).join('');
+  const c=$('#advMap .anode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+$('#vAdv').addEventListener('click',e=>{const r=e.target.closest('[data-areg]');if(r){sfx('click');ADV.sid=r.dataset.areg;renderAdv();return}
+  const n=e.target.closest('[data-anode]');if(n&&!n.disabled){advNodeSheet(+n.dataset.anode);return}
+  if(e.target.closest('#advBack')){sfx('click');renderHome();show('vHome')}});
+function advNodeSheet(i){sfx('pop');const k=kidOf(S.kid),sid=ADV.sid,kind=ADV_NODES[i],st=advReg(k.id,sid).stars[i],M=kind==='fight'?advMonster(sid,i):kind==='boss'?advBossOf(sid):null;
+  const how={fight:tr('Win: 1 star. Win with half your HP left: 2 stars. 80% HP left: 3 stars.','赢：1 颗星。赢的时候还剩一半血：2 颗星。还剩 80% 血：3 颗星。'),
+    puzzle:tr('3 right: 1 star. 4 right: 2 stars. 5 right: 3 stars.','答对 3 题：1 颗星。4 题：2 颗星。5 题：3 颗星。'),chest:tr('Open it for coins and an item.','打开得金币和一个道具。'),
+    shop:tr('Buy potions and other items with your coins.','用金币买药水和其他道具。'),boss:tr('Win: 1 star. Win with you still standing: 2 stars. Nobody knocked out: 3 stars.','赢：1 颗星。赢的时候你还站着：2 颗星。全队没人倒下：3 颗星。')}[kind];
+  $('#advBody').innerHTML=`<h2>${ADV_GL[kind]} ${tr(`Stop ${i+1}`,`第 ${i+1} 关`)}${st?` <span class="astars big">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span>`:''}</h2>
+   ${M?`<div class="advmon" style="--bc:${subjOf(sid).c}"><svg viewBox="0 0 160 160"><use href="#boss_${M.art}"/></svg><b>${esc(M.name)}</b></div>`:''}
+   <p class="advstory">${esc(advStory(sid,i,kind))}</p><p class="hint">${esc(how)}</p>
+   ${ADV_COINS[kind]?`<p class="hint">🪙 ${st?tr(`Replay: ${Math.ceil(ADV_COINS[kind]/4)} coins`,`再玩：${Math.ceil(ADV_COINS[kind]/4)} 金币`):tr(`First clear: ${ADV_COINS[kind]} coins${kind==='boss'?' + 2 items':kind==='chest'?' + 1 item':''}`,`首次通关：${ADV_COINS[kind]} 金币${kind==='boss'?' + 2 个道具':kind==='chest'?' + 1 个道具':''}`)}</p>`:''}
+   <div class="row" style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="advNo">${tr('Not now','等一下')}</button><button class="big battle" id="advGo" data-i="${i}">${kind==='chest'?(st?tr('Already open','已经打开了'):tr('Open it!','打开！')):kind==='shop'?tr('Shop','进店'):tr('Go!','出发！')}</button></div>`;
+  $('#advGo').disabled=kind==='chest'&&st>0;$('#advSheet').hidden=false}
+$('#advSheet').addEventListener('click',e=>{if(e.target.id==='advSheet'||e.target.id==='advNo'){sfx('click');$('#advSheet').hidden=true;return}
+  if(e.target.id==='advGo'&&!e.target.disabled){$('#advSheet').hidden=true;advPlay(+e.target.dataset.i)}});
+function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,kind=ADV_NODES[i],ctx={sid,i,kind};if(limitGate())return;
+  if(kind==='chest'){const reg=advReg(k.id,sid);if(reg.stars[i])return;reg.stars[i]=3;advSaveReg(k.id,sid,reg);const g=grant(k.id,{coins:ADV_COINS.chest,items:[randItem()]});
+    sfx('unlock');confetti(90);banner(tr('Treasure!','宝藏！'),'ch');advToast(lootHtml(g));renderAdv();return}
+  if(kind==='shop'){const reg=advReg(k.id,sid);if(!reg.stars[i]){reg.stars[i]=3;advSaveReg(k.id,sid,reg)}renderAdv();openBag();return}
+  if(kind==='puzzle'){start(false,Object.assign(ctx,{n:5}));return}
+  if(kind==='fight'){const M=advMonster(sid,i),pool=PETS.filter(p=>!p[2]).map(p=>p[0]);ctx.name=M.name;ctx.art=M.art;
+    S.bSid=sid;S.bLv=battleDefLv(k,sid);S.bFoe=pool[(i*7+sid.length)%pool.length];S.adv=ctx;startBattle();return}
+  if(kind==='boss'){const own=owned(k.id).filter(c=>c!==petOf(k)),pool=own.length>=2?own:PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);
+    DGS.sid=sid;DGS.tier=3;DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=ctx;startDungeon()}}
+function advToast(html){const el=$('#advToast');el.innerHTML=html;el.hidden=false;clearTimeout(advToast.t);advToast.t=setTimeout(()=>{el.hidden=true},3200)}
+/* called by battleFinish / dungeonFinish / finish when the round was an adventure stop */
+function advFinish(ctx,d){const k=kidOf(S.kid),reg=advReg(k.id,ctx.sid),i=ctx.i,kind=ctx.kind,prev=reg.stars[i];S.adv=null;
+  let stars=0;if(kind==='fight')stars=d.win?(d.hp>=d.max*.8?3:d.hp>=d.max*.5?2:1):0;
+  else if(kind==='puzzle')stars=d.right>=5?3:d.right>=4?2:d.right>=3?1:0;
+  else if(kind==='boss')stars=d.win?(d.allUp?3:d.meUp?2:1):0;
+  if(stars>prev){reg.stars[i]=stars;advSaveReg(k.id,ctx.sid,reg)}
+  const first=!prev&&stars>0,base=ADV_COINS[kind],items=first?(kind==='boss'?[randItem(),randItem()]:kind==='fight'&&Math.random()<.3?[randItem()]:[]):[];
+  const loot=grant(k.id,{coins:stars?(first?base:Math.ceil(base/4)):(d.forfeit?0:2),items,xp:(d.correct||0)+(stars?(kind==='boss'?20:kind==='fight'?8:4):0),char:d.char||petOf(k)});
+  if(stars&&kind==='fight')questEvent(k.id,'battleWin');if(stars&&kind==='boss')questEvent(k.id,'dungeon');lvUpReveal(loot);
+  const nextOk=stars>0&&i<11,saved=kind==='boss'&&stars>0;
+  const title=saved?tr(`${advRegName(ctx.sid)} is saved!`,`${advRegName(ctx.sid)}得救了！`):stars?tr('Stop cleared!','过关啦！'):kind==='puzzle'?tr('The gate stays shut','石门没打开'):tr('Not this time','这次没成功');
+  $('#bRes').innerHTML=`<h2>${title}</h2>
+   <div class="advres"><span class="astars huge">${[0,1,2].map(n=>`<i class="${n<stars?'on':''}" style="animation-delay:${.3+n*.35}s">★</i>`).join('')}</span></div>
+   ${saved?`<p class="advstory">🌟 ${esc(tr(`You beat ${advBossOf(ctx.sid).name} and won back the Golden Star!`,`你打败了${advBossOf(ctx.sid).name}，夺回了金星星！`))}</p>`:''}
+   ${stars>prev&&prev?`<p><b>${tr('New best!','新纪录！')}</b></p>`:''}
+   ${kind==='puzzle'?`<p class="hint">${tr(`${d.right} of 5 right`,`5 题答对 ${d.right} 题`)}</p>`:''}
+   ${lootHtml(loot)}
+   <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    ${nextOk?`<button class="big battle" data-advgo="${i+1}">${tr('Next stop','下一关')} ▶</button>`:''}
+    <button class="big ${nextOk?'ghost':'battle'}" data-advgo="${i}">${stars?tr('Play again','再玩一次'):tr('Try again','再试一次')}</button>
+    <button class="ghost" data-advmap="1">🗺️ ${tr('Map','地图')}</button></div>`;
+  $('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
+  if(stars){sfx('fanfare');confetti(saved?160:90);setTimeout(()=>sfx('coin'),500)}else sfx('bad');
+  say(LL(saved?`You saved ${ADV_REG[ctx.sid][0]}!`:stars?`Stop cleared! ${stars} star${stars>1?'s':''}.`:'Not this time. Try again!',saved?`你拯救了${ADV_REG[ctx.sid][1]}！`:stars?`过关啦！${stars} 颗星。`:'这次没成功，再试一次！'))}
+$('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-advgo]');if(g){sfx('click');const i=+g.dataset.advgo,kind=ADV_NODES[i];if(kind==='chest'||kind==='shop'){openAdv();advNodeSheet(i)}else advPlay(i);return}
+  if(e.target.closest('[data-advmap]')){sfx('click');openAdv()}});
 /* ---------- dungeon raids (rules: docs/dungeon.md, engine: dungeon.js) ---------- */
 const DREC_KEY='mq_dungeons';/* a run counts as a clear only when the player got at least half of their own answers right (result 'carried' otherwise) */
 const dRuns=kid=>store.get(DREC_KEY,[]).filter(r=>r&&r.kid===kid);
@@ -1514,7 +1631,7 @@ function dgGoals(kid,sid){const cl=dClears(kid),have=owned(kid),out=[];
     else{const n=u[1]-new Set(cl.map(c=>c.sid+':'+c.tier)).size;if(n>0)out.push(tr(`Clear ${n} more different dungeon${n>1?'s':''}: ${petName(id)}`,`再通关 ${n} 个不同的地下城：${petName(id)}`))}}
   return out}
 const DGS={sid:null,tier:1,mates:[]};
-function openDungeon(){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;unlockAudio();sfx('pop');
+function openDungeon(){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;S.adv=null;unlockAudio();sfx('pop');
   const cur=subjNow();if(!DGS.sid||!DG_SUBJ.includes(DGS.sid))DGS.sid=DG_SUBJ.includes(cur)?cur:'math';
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);DGS.mates=[];while(DGS.mates.length<2){const c=P(pool);if(!DGS.mates.includes(c))DGS.mates.push(c)}
   DGS.tier=dgOpenTier(dClears(k.id),DGS.sid);renderDgSheet();$('#dgSheet').hidden=false}
@@ -1545,12 +1662,13 @@ $('#dgSheet').addEventListener('click',e=>{if(e.target.id==='dgSheet'||e.target.
 $('#dgSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dgCodeIn')$('#dgJoin').click()});
 $('#dungeonBtn').addEventListener('click',openDungeon);
 const dgMeM=()=>S.dg.st.team.find(m=>m.id===S.dg.me);
-function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,lv=dgLevel(k,sid,tier),lvC=Math.min(subjOf(sid).lv[1],lv+1);
+function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,adv=net?null:S.adv,lv=adv?battleDefLv(k,sid):dgLevel(k,sid,tier),lvC=Math.min(subjOf(sid).lv[1],lv+1);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);battleRestoreBuddy();
   S.mode='dungeon';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:DG.TSEC});
   const myLv=charLv(k.id,petOf(k));questEvent(k.id,'subjects',1,sid);
   const team=net?net.members.map(m=>dgMember(m.id,netCharOk(m.char),String(m.name||'?').slice(0,16),false,Number(m.lv)||1)):[dgMember('me',petOf(k),k.name,false,myLv),...DGS.mates.map((c,i)=>dgMember('bot'+i,c,petName(c),true,myLv))];
-  S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},past:{},mine:{},seen:{},sentAt:{},here:new Set(),goneAt:{},goneT:null,deadT:null,resendT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:revInject(k.id,sid,buildRound(sid,lv),1),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false};
+  S.dg={net:net?{host:net.host,hostId:net.hostId,chan:net.chan,buf:{},res:{},past:{},mine:{},seen:{},sentAt:{},here:new Set(),goneAt:{},goneT:null,deadT:null,resendT:null}:null,st:dgStart(sid,tier,team),me:net?net.me:'me',acc:botAccuracy(k.id,sid,lv),pool:revInject(k.id,sid,buildRound(sid,lv),1),cpool:buildRound(sid,lvC),bots:{},over:false,result:null,chOk:0,timers:[],done:false,wait:false,adv};
+  if(adv){const B=S.dg.st.boss;B.max=B.hp=Math.round(B.max*.85)}
   $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;
   const bk=dgBoss(sid,tier)[0];$('#dhud').style.setProperty('--bc',subjOf(sid).c);
   $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg>`;$('#dBossAv').dataset.tier=tier;$('#dBossName').textContent=dgBossName(sid,tier);
@@ -1667,7 +1785,9 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
 function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;clearTimeout(D.autoT);if(D.net)clearInterval(D.net.resendT);STAT.dungeons++;if(D.net)STAT.online++;(D.anim||[]).forEach(clearTimeout);clearTimeout(skillCut.t);$('#skillCut').hidden=true;clearTimeout(D.pickT);$('#dgPick').hidden=true;S.phase='done';stopTimer();stopSpeak();D.timers.forEach(clearTimeout);
   if(D.net){const N=D.net;clearTimeout(N.goneT);clearTimeout(N.deadT);try{N.chan.send({k:'bye',id:D.me})}catch(e){}try{N.chan.leave()}catch(e){}$('#nextBtn').disabled=false;DGN=null}
   const k=kidOf(S.kid),st=D.st,me=dgMeM(),res=forfeit?'lose':D.result==='win'?'win':'lose',cl0=dClears(k.id),before=dgEarned(cl0),open0=dgOpenTier(cl0,st.subj),firstClear=res==='win'&&!cl0.some(c=>c.sid===st.subj&&c.tier===st.tier);
-  const tried=me.correct*2>=me.answered,rec={id:'d'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:st.subj,tier:st.tier,lv:S.level,result:res==='win'&&!tried?'carried':res,forfeit:!!forfeit,online:!!D.net,n:st.team.length,rounds:st.round,correct:me.correct,answered:me.answered,char:me.char};
+  const tried=me.correct*2>=me.answered;
+  if(D.adv){advFinish(D.adv,{win:res==='win'&&tried,allUp:st.team.every(m=>!m.down),meUp:!me.down,correct:me.correct,char:me.char,forfeit});return}
+  const rec={id:'d'+Date.now().toString(36),kid:k.id,ts:Date.now(),date:today(),sid:st.subj,tier:st.tier,lv:S.level,result:res==='win'&&!tried?'carried':res,forfeit:!!forfeit,online:!!D.net,n:st.team.length,rounds:st.round,correct:me.correct,answered:me.answered,char:me.char};
   const all=store.get(DREC_KEY,[]);all.push(rec);store.set(DREC_KEY,all.slice(-2000));
   const cl1=dClears(k.id),have=owned(k.id),fresh=dgEarned(cl1).filter(id=>!before.includes(id)&&!have.includes(id)),open1=dgOpenTier(cl1,st.subj);
   if(fresh.length)grantAvatars(k.id,fresh);
