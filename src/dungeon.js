@@ -79,7 +79,7 @@ const dgBossAtk=(st)=>{const B=st.boss,T=DG_TIERS[st.tier-1];return Math.round(B
 /* the boss's special move in a given round (1-based), or null */
 function dgSpecialAt(st,round){const T=DG_TIERS[st.tier-1];if(round%T.every)return null;return T.cycle[(round/T.every-1)%T.cycle.length]}
 /* what the boss does next: {k, in} (in = rounds from now, 1 = this coming round) */
-function dgNext(st){for(let r=st.round+1;r<=DG.ROUNDS;r++){const k=dgSpecialAt(st,r);if(k)return{k,in:r-st.round}}return null}
+function dgNext(st){for(let r=st.round+1;r<=(st.rounds||DG.ROUNDS);r++){const k=dgSpecialAt(st,r);if(k)return{k,in:r-st.round}}return null}
 const dgAlive=st=>st.team.filter(m=>!m.down);
 function dgAura(st,kind){let n=0;for(const m of dgAlive(st)){const p=DG_PASSIVE[m.char];if(p&&p.aura===kind)n=Math.max(n,p.n)}return n}
 const dgPass=(st,m)=>{const p=DG_PASSIVE[m.char];return p&&p.subj===st.subj?p:null};
@@ -155,7 +155,7 @@ function dgResolve(st,ans,rng=Math.random){
     if(m.skill==='rebirth'&&!m.revived){m.revived=true;m.hp=20;ev.push({t:'revive',who:m.id})}
     else{m.down=true;m.hp=0;m.up=0;m.streak=0;m.chNext=false;m.shield=0;m.double=false;m.reflect=false;m.dot=null;ev.push({t:'down',who:m.id})}}
   B.hp=Math.max(0,B.hp);
-  const result=B.hp<=0?'win':!dgAlive(st).length?'lose':st.round>=DG.ROUNDS?'lose':null;
+  const result=B.hp<=0?'win':!dgAlive(st).length?'lose':st.round>=(st.rounds||DG.ROUNDS)?'lose':null;
   return{ev,over:!!result,result,special}}
 
 function dgHurt(st,m,d,ev,aoe){const p=dgPass(st,m);d=Math.max(1,Math.round(d*btElemMul(st.boss.el,m.el)));if(p&&p.def)d=Math.max(1,Math.round(d*(1-p.def)));
