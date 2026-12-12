@@ -140,6 +140,18 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .wbhp{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:8px}.wbhp i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff6b6b,#fa5252);border-radius:9px}
 .wbhp span{position:relative;font:800 12px Fredoka,sans-serif;display:block;text-align:center;line-height:18px}
 .wbtip{font:700 14px Fredoka,'Noto Sans SC',sans-serif;text-align:center}.wbme{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.wbme li{display:flex;justify-content:space-between;font:600 15px Fredoka,'Noto Sans SC',sans-serif;background:var(--line);border-radius:12px;padding:8px 12px}
+#types .chip,#levels .chip{padding:7px 13px;font-size:15px}#types.chips,#levels.chips{gap:6px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.mode{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:20px;padding:12px 14px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}.mode i{grid-row:1/3;font-style:normal;font-size:32px;line-height:1}.mode b{font:800 18px Fredoka,'Noto Sans SC',sans-serif}.mode small{font:600 12px Fredoka,'Noto Sans SC',sans-serif;opacity:.88}
+.mode.battle{background:linear-gradient(135deg,#7048e8,#e64980)}.mode.dungeon{background:linear-gradient(135deg,#343a40,#5f3dc4 60%,#e8590c)}.mode.adv{background:linear-gradient(135deg,#2f9e44,#1098ad)}.mode.world{background:linear-gradient(135deg,#1c7ed6,#7048e8 60%,#e64980)}
+.go #startBtn{width:100%}
+.qhead{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;padding:4px 0;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left}.qhead span{margin-left:auto;color:var(--soft)}.qhead em{font-style:normal;color:#e67700;font-size:13px}
+.qbody[hidden]{display:none}
+.advregs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.areg{flex:none;scroll-snap-align:center;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;min-width:140px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:8px 10px;cursor:pointer;color:var(--ink)}
+.areg i{grid-row:1/4;font-style:normal;font-size:26px}.areg b{font:800 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--rc)}.areg small{font:600 11px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}.areg em{font:700 11px Fredoka,sans-serif;font-style:normal;color:#e67700}
+.areg[aria-pressed="true"]{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 12%,var(--card));box-shadow:0 3px 0 color-mix(in srgb,var(--rc) 50%,transparent)}
 .bmode{display:flex;gap:6px;background:rgba(122,77,255,.1);border-radius:99px;padding:4px;margin:0 auto 10px;max-width:360px}
 .bmode button{flex:1;border:0;border-radius:99px;padding:9px 6px;background:transparent;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);cursor:pointer}
 .bmode button[aria-selected="true"]{background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -290,18 +302,19 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .big{background:var(--coral);color:#fff;font:700 26px Fredoka,sans-serif;border-radius:20px;padding:12px 34px;box-shadow:0 6px 0 #c63c3c}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #c63c3c}
 .ghost{background:var(--chip);border-radius:16px;padding:0 18px;font-weight:800}
-.reward-note{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--soft)}
+.reward-note{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;color:var(--soft)}
 .reward-note svg{width:54px;flex:none}
 .bonus{display:none;margin-top:16px;border-radius:20px;padding:14px 18px;background:linear-gradient(120deg,#ffe066,#ffb3d1);color:#3b2a00;align-items:center;gap:14px;flex-wrap:wrap;font-weight:800}
 .bonus.on{display:flex}.bonus .big{background:#7a4dff;box-shadow:0 6px 0 #5631c7;font-size:22px}
 .bq{margin-top:22px;border-radius:22px;padding:14px 18px;background:linear-gradient(120deg,#fff1b8,#ffd3e6);color:#3b2a00;display:flex;gap:16px;align-items:center;flex-wrap:wrap;box-shadow:0 5px 0 #f2c94c;text-align:left}
 .bq:empty{display:none}
 .bq .stars{display:flex;gap:4px;flex:none}.bq .stars svg{width:46px;height:46px}
+#bq{padding:10px 14px;gap:10px}#bq .stars svg{width:28px;height:28px}#bq .txt{min-width:180px}#bq b{font-size:16px}#bq p{font-size:13px}
 .bq .stars .on{animation:starpop .6s cubic-bezier(.3,1.7,.6,1) both}
 @keyframes starpop{from{transform:scale(0) rotate(-90deg)}}
 .bq .txt{flex:1;min-width:220px}.bq b{font:700 22px Fredoka,sans-serif;display:block}.bq p{margin:2px 0 0;font-weight:700}
-.bq .note{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:99px;font-weight:800;font-size:15px}
-.bq .note.ok{background:#22b357;color:#fff}.bq .note.no{background:#fff;color:#c0392b}
+.bq .bqnote{display:inline-block;font-family:Fredoka,'Noto Sans SC',sans-serif;margin-top:6px;padding:3px 12px;border-radius:99px;font-weight:800;font-size:15px}
+.bq .bqnote.ok{background:#22b357;color:#fff}.bq .bqnote.no{background:#fff;color:#c0392b}#bq .bqnote{font-size:12px}
 .bq .big{background:#7a4dff;box-shadow:0 6px 0 #5631c7;font-size:22px}
 .bq.ready{animation:glow 1.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 5px 0 #f2c94c,0 0 0 8px rgba(122,77,255,.25)}}
 .ctag{font:800 13px Nunito;padding:3px 10px;border-radius:99px;margin-left:6px;white-space:nowrap}.ctag.ok{background:#22b357;color:#fff}.ctag.no{background:var(--chip);color:var(--soft)}
@@ -501,10 +514,12 @@ td.n{text-align:right;white-space:nowrap}
   <div class="bq" id="bq"></div>
   <div class="go">
    <button class="big" id="startBtn" data-zh="开始 10 道题">Start 10 questions</button>
-   <button class="big battle" id="battleBtn" data-zh="⚔ 对战">⚔ Battle</button>
-   <button class="big battle dungeon" id="dungeonBtn" data-zh="🏰 地下城组队">🏰 Dungeon raid</button>
-   <button class="big adv" id="advBtn" data-zh="🗺️ 冒险">🗺️ Adventure</button>
-   <button class="big world" id="worldBtn" data-zh="🌍 世界 Boss">🌍 World Boss</button>
+   <div class="modes">
+    <button class="mode battle" id="battleBtn"><i>⚔️</i><b data-zh="对战">Battle</b><small data-zh="电脑或真人">computer or friends</small></button>
+    <button class="mode dungeon" id="dungeonBtn"><i>🏰</i><b data-zh="地下城">Dungeon</b><small data-zh="组队打 Boss">team up vs a boss</small></button>
+    <button class="mode adv" id="advBtn"><i>🗺️</i><b data-zh="冒险">Adventure</b><small data-zh="闯关拿星星">stars on a map</small></button>
+    <button class="mode world" id="worldBtn"><i>🌍</i><b data-zh="世界 Boss">World Boss</b><small data-zh="大家一起打">everyone together</small></button>
+   </div>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
   </div>
@@ -565,7 +580,7 @@ td.n{text-align:right;white-space:nowrap}
  </section>
  <section class="view card" id="vAdv">
   <div class="advhead"><button class="ghost" id="advBack" data-zh="← 首页">← Home</button><h2 data-zh="🗺️ 冒险">🗺️ Adventure</h2></div>
-  <div class="chips advregs" id="advRegs"></div>
+  <div class="advregs" id="advRegs"></div>
   <div class="advtalk" id="advTalk"></div>
   <div class="advmap" id="advMap"></div>
   <div class="advtoast" id="advToast" hidden></div>
@@ -884,7 +899,7 @@ const lvName=(sid,v)=>{const sb=subjOf(sid);return sb.kidMax&&v>sb.kidMax?tr('Ad
 function renderBQ(k,sid,lv){const bs=bonusState(k.id),sb=subjOf(sid),el=$('#bq');el.classList.toggle('ready',bs.unlocked);
   if(bs.unlocked){el.innerHTML=`${starsHTML(3)}<div class="txt"><b>${tr('Anime Bonus Round unlocked!','动漫加分题已解锁！')}</b><p>${tr(`${esc(k.name)} got 3 perfect rounds in a row. Time to play!`,`${esc(k.name)}连续 3 次满分，开玩吧！`)}</p></div><button class="big" id="bonusBtn">${tr('Play bonus round','玩加分题')}</button>`;return}
   const ok=counts(k.id,sid,lv),note=ok?tr(`\u2714 ${esc(sb.name)} ${esc(lvName(sid,lv))} counts for a star`,`\u2714 ${esc(sb.zh)} ${esc(lvName(sid,lv))} 算星`):sb.noReward?tr(`\u2716 ${esc(sb.name)} does not count. Pick another subject.`,`\u2716 ${esc(sb.zh)}不算星，换个科目吧。`):tr(`\u2716 ${esc(lvName(sid,lv))} is too easy for a star. Pick ${esc(lvName(sid,rewardFrom(k.id,sid)))} or higher (★ tag).`,`\u2716 ${esc(lvName(sid,lv))}太简单，不算星。请选${esc(lvName(sid,rewardFrom(k.id,sid)))}或以上（★ 标签）。`);
-  el.innerHTML=`${starsHTML(bs.run)}<div class="txt"><b>${tr(`Anime Bonus Round: ${bs.run} of 3 stars`,`动漫加分题：${bs.run}/3 颗星`)}</b><p>${tr('Get 10/10 three rounds in a row at a ★ level to unlock it. Any subject counts, except Tech &amp; business.','在 ★ 级别连续 3 次拿 10/10 就能解锁。除了科技与商业，哪个科目都算。')}</p><span class="note ${ok?'ok':'no'}">${note}</span></div>`}
+  el.innerHTML=`${starsHTML(bs.run)}<div class="txt"><b>${tr(`Anime Bonus Round: ${bs.run} of 3 stars`,`动漫加分题：${bs.run}/3 颗星`)}</b><p>${tr('Get 10/10 three rounds in a row at a ★ level to unlock it. Any subject counts, except Tech &amp; business.','在 ★ 级别连续 3 次拿 10/10 就能解锁。除了科技与商业，哪个科目都算。')}</p><span class="bqnote ${ok?'ok':'no'}">${note}</span></div>`}
 $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){sfx('unlock');start(true)}});
 /* ---------- home ---------- */
 function renderBPill(){const el=$('#bPill');if(!el||!KIDS.length)return;const st=bStats(S.kid);el.hidden=false;
@@ -896,9 +911,10 @@ function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);se
   const own=owned(k.id);
   const secLeft=PETS.filter(p=>p[2]&&!own.includes(p[0]));
   /* secret buddies stay hidden until unlocked; one chip lists how to find them */
-  $('#pets').innerHTML=PETS.filter(p=>!p[2]||own.includes(p[0])).map(([id,nm,sec,hint])=>own.includes(id)?`<button class="pet" data-pet="${id}" aria-pressed="${petOf(k)===id}" aria-label="${nm}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${nm}</span></button>`
-    :`<button class="pet locked ${sec?'secret':''}" data-info="${id}" title="${sec?tr('Secret buddy','神秘伙伴'):tr('Get a perfect round to unlock a random buddy','拿一次满分，随机解锁一个伙伴')}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${tr('Locked','未解锁')}</span></button>`).join('')+(secLeft.length?`<button class="chip secmore" id="secMore">🎁 ${tr(`${secLeft.length} secret buddies to find`,`还有 ${secLeft.length} 个神秘伙伴`)}</button>`:'');
-  $('#petLbl').textContent=tr(`${k.name}'s buddies (${own.length} unlocked). Tap your buddy again, or a locked one, to see its skill:`,`${k.name}的伙伴（已解锁 ${own.length} 个）。再点一下自己的伙伴，或点没解锁的伙伴，可以看技能：`);
+  const lockedN=PETS.filter(p=>!p[2]&&!own.includes(p[0])).length;
+  $('#pets').innerHTML=PETS.filter(p=>own.includes(p[0])||(!p[2]&&S.showLocked)).map(([id,nm,sec,hint])=>own.includes(id)?`<button class="pet" data-pet="${id}" aria-pressed="${petOf(k)===id}" aria-label="${nm}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${nm}</span></button>`
+    :`<button class="pet locked ${sec?'secret':''}" data-info="${id}" title="${sec?tr('Secret buddy','神秘伙伴'):tr('Get a perfect round to unlock a random buddy','拿一次满分，随机解锁一个伙伴')}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${tr('Locked','未解锁')}</span></button>`).join('')+(lockedN?`<button class="chip secmore" id="lockMore">${S.showLocked?tr('▲ Hide locked buddies','▲ 收起未解锁的伙伴'):tr(`🔒 ${lockedN} more buddies to unlock`,`🔒 还有 ${lockedN} 个伙伴待解锁`)}</button>`:'')+(secLeft.length?`<button class="chip secmore" id="secMore">🎁 ${tr(`${secLeft.length} secret buddies to find`,`还有 ${secLeft.length} 个神秘伙伴`)}</button>`:'');
+  $('#petLbl').textContent=tr(`${k.name}'s buddies (${own.length} unlocked). Tap your buddy again to see its skill:`,`${k.name}的伙伴（已解锁 ${own.length} 个）。再点一下自己的伙伴可以看技能：`);
   renderBQ(k,sid,lv);
   $('#subjects').innerHTML=SHOWN().map(s=>`<button class="subj" data-s="${s.id}" aria-pressed="${s.id===sid}" style="--sc:${s.c}"><i>${s.ic}</i><span><b>${tr(s.name,s.zh)}</b><small>${tr(s.zh,s.name)}</small></span></button>`).join('');
   $('#lvLbl').textContent=tr(`Pick a level (${sb.name})`,`选级别（${sb.zh}）`);
@@ -920,7 +936,7 @@ $('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');i
   if(e.target.closest('#addGuest')){A();sfx('pop');openGuest();return}
   const b=e.target.closest('[data-kid]');if(!b)return;A();sfx('pop');S.kid=b.dataset.kid;store.set('mq_kid',S.kid);renderHome();setTheme(homeTheme())});
 $('#secSheet').addEventListener('click',e=>{if(e.target.id==='secSheet'||e.target.id==='secOk'){sfx('click');$('#secSheet').hidden=true}});
-$('#pets').addEventListener('click',e=>{if(e.target.closest('#secMore')){A();sfx('pop');const own=owned(S.kid),left=PETS.filter(p=>p[2]&&!own.includes(p[0]));
+$('#pets').addEventListener('click',e=>{if(e.target.closest('#lockMore')){sfx('pop');S.showLocked=!S.showLocked;renderHome();return}if(e.target.closest('#secMore')){A();sfx('pop');const own=owned(S.kid),left=PETS.filter(p=>p[2]&&!own.includes(p[0]));
     $('#secBody').innerHTML=`<h2 style="text-align:center;margin:0 0 6px">🎁 ${tr('Secret buddies','神秘伙伴')}</h2><p class="hint" style="text-align:center">${tr('They appear here once you unlock them. How to find them:','解锁后才会出现在这里。获得方法：')}</p><ul class="seclist">${left.map(p=>`<li>❔ ${esc(unlockHint(p[0]))}</li>`).join('')}</ul><button class="big" id="secOk">${tr('OK','好的')}</button>`;
     $('#secSheet').hidden=false;return}
   const inf=e.target.closest('[data-info]');if(inf){A();showChar(inf.dataset.info,true);return}
@@ -1541,14 +1557,14 @@ function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
   if(ok&&q.rev){wrongDel(kid,q);questEvent(kid,'revenge');setTimeout(()=>{banner(tr('REVENGE! You beat an old mistake','复仇成功！打败了一道错题'),'ch');sfx('crown')},250)}
   if(ok)questEvent(kid,'right')}
 /* ---- home card: coins, bag, today's quests ---- */
-function renderQCard(){const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]);
+function renderQCard(){const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen||q.list.some(x=>x.done&&!x.claimed);
   const items=Object.keys(BT_ITEMS).filter(it=>(v.items[it]||0)>0).map(it=>`${BT_ITEMS[it].gl}${v.items[it]}`).join(' ');
   el.innerHTML=`<div class="qtop"><span class="coins">🪙 ${v.coins}</span><button class="chip" id="bagBtn">🎒 ${tr('Bag & shop','背包和商店')}${items?' · '+items:''}</button>
     <span class="blv" title="${tr('Buddy level','伙伴等级')}">⭐ ${esc(petName(petOf(k)))} Lv ${lv.l}${lv.need?`<i style="--p:${Math.round(lv.cur/lv.need*100)}%"></i>`:' MAX'}</span></div>
-   <h3>📅 ${tr("Today's quests",'今日任务')}</h3>
-   <ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><i style="--p:${Math.round(n/Q.goal*100)}%"></i><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':''}</li>`}).join('')}</ul>
-   <p class="hint">${q.chest?tr('All done today! Chest opened.','今天全部完成！宝箱已打开。'):tr(`Finish all 3 for a bonus chest (🪙 ${Q_CHEST} + an item).`,`3 个全部完成可开宝箱（🪙 ${Q_CHEST} + 一个道具）。`)}</p>`}
-$('#qCard').addEventListener('click',e=>{const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);
+   <button class="qhead" id="qToggle" aria-expanded="${qOpen}">📅 ${tr("Today's quests",'今日任务')} <b>${q.list.filter(x=>x.done).length}/3</b>${q.list.some(x=>x.done&&!x.claimed)?` <em class="qready">🎁 ${tr('reward ready','可以领奖')}</em>`:''}<span>${qOpen?'▲':'▼'}</span></button>
+   <div class="qbody"${qOpen?'':' hidden'}><ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><i style="--p:${Math.round(n/Q.goal*100)}%"></i><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':''}</li>`}).join('')}</ul>
+   <p class="hint">${q.chest?tr('All done today! Chest opened.','今天全部完成！宝箱已打开。'):tr(`Finish all 3 for a bonus chest (🪙 ${Q_CHEST} + an item).`,`3 个全部完成可开宝箱（🪙 ${Q_CHEST} + 一个道具）。`)}</p></div>`}
+$('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('click');S.qOpen=!(S.qOpen||inv(S.kid).q&&inv(S.kid).q.list.some(x=>x.done&&!x.claimed));renderQCard();return}const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);
     if(g.chest)setTimeout(()=>banner(tr('Bonus chest!','奖励宝箱！'),'ch'),300)}renderQCard();return}
   if(e.target.closest('#bagBtn'))openBag()});
 function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false}
@@ -1611,7 +1627,8 @@ let ADV={sid:null};
 function openAdv(sid){const k=kidOf(S.kid);if(!KIDS.length||!k||limitGate())return;unlockAudio();sfx('pop');ADV.sid=sid||ADV.sid||subjNow();if(!ADV_REG[ADV.sid])ADV.sid='math';renderAdv();show('vAdv');setTheme(homeTheme())}
 function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,reg=advReg(k.id,sid),sb=subjOf(sid);
   const tot=s=>advReg(k.id,s).stars.reduce((a,b)=>a+b,0);
-  $('#advRegs').innerHTML=DG_SUBJ.filter(s=>ADV_REG[s]).map(s=>`<button class="chip" data-areg="${s}" aria-pressed="${s===sid}">${ADV_REG[s][2]} ${esc(advRegName(s))} <small>⭐${tot(s)}/36</small></button>`).join('');
+  $('#advRegs').innerHTML=DG_SUBJ.filter(s=>ADV_REG[s]).map(s=>`<button class="areg" data-areg="${s}" aria-pressed="${s===sid}" style="--rc:${subjOf(s).c}"><i>${ADV_REG[s][2]}</i><b>${esc(sName(subjOf(s)))}</b><small>${esc(advRegName(s))}</small><em>⭐ ${tot(s)}/36</em></button>`).join('');
+  {const a=$('#advRegs [aria-pressed="true"]');if(a)setTimeout(()=>a.scrollIntoView({inline:'center',block:'nearest'}),30)}
   const cur=reg.stars.findIndex((st,i)=>st===0&&advOpen(reg,i)),done=reg.stars[11]>0;
   $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?tr(`You saved ${advRegName(sid)} and won the Golden Star! Go back for 3 stars on every stop, or visit another land.`,`你拯救了${advRegName(sid)}，夺回了金星星！可以回去把每一关打到 3 颗星，或者去别的地方冒险。`):advStory(sid,Math.max(0,cur),ADV_NODES[Math.max(0,cur)]))}</p>`;
   $('#advMap').style.setProperty('--bc',sb.c);$('#advMap').classList.toggle('dark',!!(ADV_SCENE[sid]||{}).dark);
@@ -2210,7 +2227,7 @@ function renderSetVals(){$('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)
 $('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;S.rate=+b.dataset.rate;store.set('mq_rate',S.rate);renderSet();shuffleVoice();say([LL('This is how fast I will read.','我会用这个速度朗读。')])});
 $('#muteBtn').addEventListener('click',()=>{S.mute=!S.mute;store.set('mq_mute',S.mute);A();applyMute();if(!S.mute){sfx('pop');if(S.music&&!musT)musicStart()}});
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;store.set('mq_lang',S.lang);sfx('pop');applyLang();renderSet();
-  if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()});
+  if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist();if($('#vAdv').classList.contains('on'))renderAdv();if($('#vWorld').classList.contains('on'))renderWorld()});
 document.addEventListener('pointerdown',()=>{unlockAudio();if(A()&&S.music&&!musT)musicStart()});
 DEF._=defFor(3);syncGuests();applyLang();renderHome();setTheme(homeTheme());if(!KIDS.length)setTimeout(openGuest,400);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}

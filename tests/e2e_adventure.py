@@ -50,7 +50,7 @@ async def main():
         print('coins after chest',await pg.evaluate('()=>JSON.parse(localStorage.mq_inv)'))
         # jump to the boss
         await pg.evaluate('''()=>{const a=JSON.parse(localStorage.mq_adv);const k=Object.keys(a)[0];a[k].r.spell.stars=[3,3,3,1,1,3,1,1,3,1,1,0];a[k].ts=Date.now();localStorage.mq_adv=JSON.stringify(a)}''')
-        await pg.click('[data-areg="math"]');await pg.click('[data-areg="spell"]');await pg.wait_for_timeout(300)
+        await pg.click('[data-areg="math"]',force=True);await pg.click('[data-areg="spell"]',force=True);await pg.wait_for_timeout(1500)
         await pg.screenshot(path='tests/out_adv_map2.png')
         await pg.click('[data-anode="11"]',force=True);await pg.click('#advGo');await pg.wait_for_timeout(600)
         print('boss team',await pg.eval_on_selector_all('#dTeam .dmem','e=>e.length'),'level',await pg.evaluate('()=>window.__bb.S.level'))
