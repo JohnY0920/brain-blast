@@ -49,5 +49,21 @@ async def main():
         coins1=await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);return Object.values(a).map(x=>x.coins)}")
         print('coins',coins0,'->',coins1,'| claim still there',await pg.is_visible('#wbClaim'))
         await pg.screenshot(path='tests/out_world_done.png')
+        # leaving an attack in the middle (top nav) still counts the damage so far
+        await pg.evaluate("()=>{window.__wbFake=async w=>({dmg:100,players:2})}");await pg.click('#wbBack');await pg.click('#worldBtn');await pg.wait_for_timeout(800)
+        await pg.click('#wbGo');await pg.wait_for_timeout(600)
+        for _ in range(3):
+            if await pg.is_visible('#choices.on'):
+                i=await pg.evaluate(ANS);await pg.click(f'#choices [data-i="{i}"]')
+            elif await pg.is_visible('#pad.on'):
+                for ch in str(await pg.evaluate(ANS)): await pg.click(f'#pad [data-k="{ch}"]')
+                await pg.click('#pad [data-k="ok"]')
+            await pg.wait_for_timeout(4500)
+            if await pg.is_visible('#fb.on'): await pg.click('#nextBtn');await pg.wait_for_timeout(400)
+        live=await pg.evaluate("()=>localStorage.getItem('bb_wb_live')")
+        before=await pg.evaluate("()=>JSON.parse(localStorage.mq_wb)")
+        await pg.click('#navHist');await pg.wait_for_timeout(500)
+        after=await pg.evaluate("()=>JSON.parse(localStorage.mq_wb)")
+        print('live during attack',live,'| before',before,'| after leaving',after,'| live now',await pg.evaluate("()=>localStorage.getItem('bb_wb_live')"))
         print('errors',errs);await b.close()
 asyncio.run(main())

@@ -5,7 +5,7 @@ Home → "🌍 World Boss". Every player of Brain Blast fights the same boss eac
 - Boss of the week: the tier-5 ("Legendary") boss of subject `DG_SUBJ[(year + week) % 11]`, with that subject's element (`DG_BOSS_EL`). The screen says which element hits it harder.
 - Shared HP: `WB.HP` = 30,000 for the week (change it in `src/app.html` as the player count grows).
 - An attack is a solo raid: you plus two computer buddies, `WB.ROUNDS` = 10 rounds, questions in your current subject at your ★ level. It uses the tier-3 boss moves and the normal raid rules (elements, combo skills, items). The boss cannot die in one run; all damage you deal counts (capped at 800 per run).
-- `WB.RUNS` = 3 attacks per player per day (counted when the attack starts).
+- `WB.RUNS` = 3 attacks per player per day, counted when an attack ends. Damage is saved after every round (`bb_wb_live`), so leaving mid-attack (Leave, the top tabs, closing the page) still counts the damage so far as one attack; it is recorded when you leave, or on the next visit.
 - Reward per attack: coins = damage ÷ 8 (max 40), XP = right answers + 10.
 - When the week's total reaches the HP, everyone who hit the boss that week can claim a chest: 60 coins + 2 items (claim before the week ends).
 

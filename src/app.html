@@ -943,7 +943,7 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
     inRound.add(k);out.push(q)}
   while(out.length<10)out.push(make());
   store.set(sk,[...(reset?[]:old),...inRound].slice(-400));return out}
-function show(v){for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
+function show(v){if(v!=='vPlay'&&v!=='vBattle'&&S.dg&&S.dg.wb&&!S.dg.done)wbFlushLive();for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
 function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
@@ -1678,7 +1678,7 @@ function wbWeek(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.get
 function wbEndsIn(){const n=new Date(),day=n.getUTCDay()||7,end=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+8-day),h=Math.max(0,Math.floor((end-n)/36e5));return h>=48?tr(`${Math.floor(h/24)} days left`,`还剩 ${Math.floor(h/24)} 天`):tr(`${h} hours left`,`还剩 ${h} 小时`)}
 function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],b=dgBoss(sid,5);return{sid,art:b[0],en:b[1],zh:b[2],el:DG_BOSS_EL[sid]}}
 const wbAll=()=>store.get(WB.KEY,{});
-function wbMe(kid,week){const r=((wbAll()[kid]||{}).w||{})[week]||{};return{dmg:r.dmg||0,runs:r.runs||0,day:r.day||'',dayRuns:r.day===today()?r.dayRuns||0:0,claimed:!!r.claimed}}
+function wbMe(kid,week){const r=((wbAll()[kid]||{}).w||{})[week]||{};return{dmg:r.dmg||0,runs:r.runs||0,day:r.day||'',dayRuns:r.finDay===today()?r.fin||0:0,fin:r.finDay===today()?r.fin||0:0,finDay:r.finDay||'',claimed:!!r.claimed}}
 function wbSave(kid,week,r){if(!KIDS.some(x=>x.id===kid))return;const a=wbAll(),me=Object.assign({w:{}},a[kid]);me.w=Object.assign({},me.w,{[week]:r});
   const ks=Object.keys(me.w).sort();while(ks.length>6)delete me.w[ks.shift()];me.ts=Date.now();a[kid]=me;store.set(WB.KEY,a)}
 /* hits wait in a local queue (this device only) until the server takes them */
@@ -1692,7 +1692,7 @@ let WBT=null;/* last total from the server: {dmg, players, week} */
 async function wbTotal(week){if(window.__wbFake)return window.__wbFake(week);try{const r=await fetch(NET_CFG.url+'/rest/v1/rpc/bb_world_total',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json'},body:JSON.stringify({w:week})});
   if(!r.ok)return null;const j=await r.json(),x=Array.isArray(j)?j[0]:j;return x?{dmg:Number(x.dmg)||0,players:Number(x.players)||0}:null}catch(e){return null}}
 const wbLeft=()=>Math.max(0,WB.HP-(WBT&&WBT.week===wbWeek()?WBT.dmg:0));
-function openWorld(){const k=kidOf(S.kid);if(!KIDS.length||!k||limitGate())return;unlockAudio();sfx('pop');show('vWorld');setTheme(homeTheme());renderWorld();
+function openWorld(){const k=kidOf(S.kid);if(!KIDS.length||!k)return;wbFlushLive();if(limitGate())return;unlockAudio();sfx('pop');show('vWorld');setTheme(homeTheme());renderWorld();
   const w=wbWeek();wbSend().then(()=>wbTotal(w)).then(t=>{WBT=t?Object.assign(t,{week:w}):WBT&&WBT.week===w?Object.assign(WBT,{off:true}):{off:true,week:w,dmg:0,players:0};renderWorld()})}
 function renderWorld(){const k=kidOf(S.kid);if(!k)return;const w=wbWeek(),B=wbBoss(w),me=wbMe(k.id,w),sb=subjOf(B.sid),known=WBT&&WBT.week===w&&!WBT.off,left=wbLeft(),dead=known&&left<=0;
   const rel=btElemRel(btCharEl(petOf(k)),B.el),beat=Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===B.el),runs=Math.max(0,WB.RUNS-me.dayRuns);
@@ -1713,13 +1713,21 @@ $('#vWorld').addEventListener('click',e=>{if(e.target.closest('#wbBack')){sfx('c
   if(e.target.closest('#wbClaim')){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(me.claimed||!(me.dmg>0)||wbLeft()>0)return;me.claimed=true;wbSave(k.id,w,me);
     const g=grant(k.id,{coins:WB.CHEST,items:[randItem(),randItem()]});sfx('unlock');confetti(140);banner(tr('World Boss chest!','世界 Boss 宝箱！'),'ch');advToast(lootHtml(g));renderWorld()}});
 function wbAttack(){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(limitGate()||me.dayRuns>=WB.RUNS)return;
-  me.dayRuns++;me.day=today();wbSave(k.id,w,me);
   const own=owned(k.id).filter(c=>c!==petOf(k)),pool=own.length>=2?own:PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);
   DGS.sid=DG_SUBJ.includes(subjNow())?subjNow():'math';DGS.tier=3;DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=null;S.wb={week:w,boss:wbBoss(w)};startDungeon();S.wb=null}
+/* add one attack's damage: saved for the player, queued for the server, and counted as one of today's attacks */
+function wbRecord(kid,w,dmg){const me=wbMe(kid,w);me.fin=me.fin+1;me.finDay=today();if(dmg>0){me.dmg+=dmg;me.runs++;let q=[];try{q=JSON.parse(localStorage.getItem(WBQ)||'[]')}catch(e){}q.push({week:w,dmg});try{localStorage.setItem(WBQ,JSON.stringify(q))}catch(e){}
+  if(WBT&&WBT.week===w)WBT.dmg+=dmg}wbSave(kid,w,me);try{localStorage.removeItem(WBLIVE)}catch(e){}}
+/* damage so far in the attack being played, saved after every round, so leaving mid-attack (Home, Scores, closing the page) still counts it */
+const WBLIVE='bb_wb_live';
+function wbLive(D){try{localStorage.setItem(WBLIVE,JSON.stringify({week:D.wb.week,kid:S.kid,dmg:Math.min(WB.MAXDMG,Math.max(0,D.st.boss.max-D.st.boss.hp))}))}catch(e){}}
+function wbFlushLive(){const D=S.dg;if(D&&D.wb&&!D.done){D.done=true;(D.timers||[]).forEach(clearTimeout);(D.anim||[]).forEach(clearTimeout);stopTimer();stopSpeak();$('#vPlay').classList.remove('battle','dungeon');$('#dhud').hidden=true;battleRestoreBuddy();S.mode='normal'}
+  let L=null;try{L=JSON.parse(localStorage.getItem(WBLIVE)||'null')}catch(e){}if(!L)return;try{localStorage.removeItem(WBLIVE)}catch(e){}
+  if(L.week===wbWeek()&&KIDS.some(x=>x.id===L.kid)){wbRecord(L.kid,L.week,Math.min(WB.MAXDMG,Math.max(0,L.dmg|0)));wbSend()}}
+setTimeout(()=>{try{wbFlushLive()}catch(e){}},1500);/* an attack left by closing the page counts on the next visit */
 /* called by dungeonFinish for a world boss attack */
 function wbFinish(ctx,d){const k=kidOf(S.kid),w=ctx.week,dmg=Math.min(WB.MAXDMG,Math.max(0,d.dmg|0)),me=wbMe(k.id,w);
-  if(dmg>0&&w===wbWeek()){me.dmg+=dmg;me.runs++;wbSave(k.id,w,me);let q=[];try{q=JSON.parse(localStorage.getItem(WBQ)||'[]')}catch(e){}q.push({week:w,dmg});try{localStorage.setItem(WBQ,JSON.stringify(q))}catch(e){}
-    if(WBT&&WBT.week===w)WBT.dmg+=dmg;wbSend()}
+  if(w===wbWeek()){wbRecord(k.id,w,dmg);if(dmg>0)wbSend()}else try{localStorage.removeItem(WBLIVE)}catch(e){}
   const loot=grant(k.id,{coins:Math.min(40,Math.round(dmg/8)),xp:(d.correct||0)+(dmg?10:0),char:d.char||petOf(k)});lvUpReveal(loot);const runs=Math.max(0,WB.RUNS-wbMe(k.id,w).dayRuns);
   $('#bRes').innerHTML=`<h2>${dmg?tr(`You hit the World Boss for ${dmg}!`,`你对世界 Boss 造成了 ${dmg} 点伤害！`):tr('No damage this time','这次没有打出伤害')}</h2>
    <div class="vs" style="--bc:${subjOf(ctx.boss.sid).c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${ctx.boss.art}"/></svg></div>
@@ -1910,7 +1918,7 @@ function dungeonShow(r,ans){const D=S.dg,st=D.st;D.over=r.over;D.result=r.result
     else if(e.t==='down')lines.push(tr(`${nm(e.who)} ${e.who===D.me?'were':'was'} knocked out.`,`${nm(e.who)}被打倒了。`));
     else if(e.t==='up')lines.push(tr(`${nm(e.who)} got back up!`,`${nm(e.who)}重新站起来了！`))}
   lines.unshift(tr(`The team hit the boss for ${dmg}.`,`全队对 Boss 造成 ${dmg} 点伤害。`)+(hurt?tr(` The boss hit you for ${hurt}.`,` Boss 打了你 ${hurt} 点。`):''));
-  actRecap(r.ev,D.me);
+  actRecap(r.ev,D.me);if(D.wb)wbLive(D);
   $('#fbSaid').textContent+=' '+lines.join(' ');
   $('#nextBtn').textContent=r.over?tr('See the result','看结果'):tr('Next round','下一回合');setTimeout(drawDHud,d);
   /* online: everyone moves on by themselves, so nobody holds the team up on the result screen */
