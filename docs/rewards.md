@@ -1,0 +1,49 @@
+# Rewards: coins, items, buddy levels, daily quests, revenge
+
+All of this is per player, saved in localStorage and synced by cloud save.
+
+| Key | What it holds | Sync merge |
+|---|---|---|
+| `mq_inv` | `{[kid]: {coins, items:{potion,energy,shield,feather}, xp:{[char]:n}, q:{d,list,subs,chest}, ts}}` | per player, newer `ts` wins |
+| `mq_wrong` | `{[kid]: {ts, list:[{sid,lv,q,ts}]}}` (last 60 wrong questions) | per player, newer `ts` wins |
+
+## Coins and loot
+
+| Event | Coins | Items | Buddy XP |
+|---|---|---|---|
+| Practice round | score (0–10), +10 for 10/10 | – | score |
+| Battle win | 20 | 1 random item (60%) | right answers + 10 |
+| Battle draw / loss | 10 / 5 (0 if you give up) | – | right answers |
+| Dungeon clear (you got at least half right) | 15 × tier | 1 item, 2 from tier 3 | right answers + 5 × tier |
+| Dungeon loss | 5 (0 if you leave) | – | right answers |
+| Daily quest | 25 each | chest for all 3: +30 coins and 1 item | – |
+
+Random item odds: potion 2/5, energy, shield, feather 1/5 each.
+
+## Items (`BT_ITEMS` in `battle.js`)
+
+| Item | Price | Effect |
+|---|---|---|
+| 🧪 Health Potion | 30 | heal 30 |
+| 🥤 Energy Drink | 40 | +3 energy |
+| 📜 Shield Scroll | 40 | block the next hit |
+| 🪶 Phoenix Feather | 60 | dungeons: get back up with 40 HP |
+
+Items sit as round buttons next to the skill buttons. One item per round, during the question. Solo: works at once. Online: sent with the answer and applied first in the round.
+
+## Buddy levels
+
+Only the buddy you play with gains XP. Going from level L to L+1 needs 10 × L² XP (10, 40, 90 … 810; 2,850 to reach Lv 10). Cap Lv 10.
+In battles and dungeons (`btLevel`): +1 max HP per level above 1, and +1 to every normal hit from Lv 6. Online, each side sends its own level.
+
+## Daily quests
+
+Three per day per player, picked from the date and player id. Pool: answer 20 right, win a battle, clear a dungeon, perfect round, unleash 3 skills or ultimates, 5 fast answers, play 3 subjects, beat 2 old mistakes. Shown on the home screen with claim buttons.
+
+## Revenge
+
+Every wrong answer (not in the anime bonus round) is saved. Practice rounds get up to 2 old mistakes of that subject; battles and dungeons get 1. A revenge question that you get right is removed, shows "REVENGE!", gives +1 extra energy in battles and dungeons, and counts for the quest.
+
+## Move recap
+
+After each round the answer panel shows a card for any skill, ultimate, fizzle or item you used: what the move does and what it did this round. Skill and ultimate cut-ins stay up longer and close on tap.

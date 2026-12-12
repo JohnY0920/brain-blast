@@ -55,7 +55,7 @@ const DG_UNLOCK={pi:['tier','math',2],abacus:['tier','math',3],quill:['tier','sp
 const DG_TEAM_SKILLS=['anthem','blessing','starfall'];
 const DG_SELF_SKILLS=['soulsteal','rebirth','meteor','magic','powerup','magma'];
 
-function dgMember(id,char,name,bot){return Object.assign(btSide(char),{id,name,bot:!!bot,down:false,up:0})}
+function dgMember(id,char,name,bot,lv){return Object.assign(btLevel(btSide(char),lv||1),{id,name,bot:!!bot,down:false,up:0})}
 function dgBoss(subj,tier){const b=DG_BOSSES[subj][Math.min(tier,3)-1],p=DG_TIER_PREFIX[tier-1];return p?[b[0],p[0]+b[1],p[1]+b[2]]:b}
 /* boss HP: per-member HP × team size, plus 5% for every member beyond 3 (bigger teams share hits and heal each other) */
 const dgBossHp=(tier,n)=>Math.round(DG_TIERS[tier-1].hp*n*(1+DG.CROWD*Math.max(0,n-3)));
@@ -94,6 +94,7 @@ function dgResolve(st,ans,rng=Math.random){
   /* armed skills and ultimates fire first (answer right), so heals, shields and freezes work before the boss acts;
      a wrong answer loses half the energy; Silence stops them without cost */
   const extra={};
+  for(const m of st.team){const r=ans[m.id]||{};if(r.item&&btUseItem(m,r.item))ev.push({t:'item',who:m.id,item:r.item})}
   for(const m of st.team){const r=ans[m.id]||{},use=r.use==='ult'||r.use==='skill'?r.use:null;if(!use||m.down||m.hp<=0)continue;const cost=btCost(use);if(m.en<cost)continue;
     if(silenced){ev.push({t:'silenced',who:m.id});continue}
     if(!r.ok){const lost=Math.ceil(cost/2);m.en-=lost;ev.push({t:'fizzle',who:m.id,use,n:lost});continue}
@@ -101,7 +102,7 @@ function dgResolve(st,ans,rng=Math.random){
   for(const m of st.team){const r=ans[m.id]||{ok:false,ch:false};m.answered++;
     if(m.down){if(r.ok){m.up++;if(m.up>=DG.REVIVE_STREAK){m.down=false;m.up=0;m.hp=DG.REVIVE_HP;ev.push({t:'up',who:m.id})}else ev.push({t:'climb',who:m.id,n:m.up})}else m.up=0;continue}
     if(!r.ok)continue;m.correct++;
-    let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5):BT_TYPES[m.type].hit(rng),crit=false;
+    let d=r.ch?BT.CH_HIT-2+Math.floor(rng()*5):BT_TYPES[m.type].hit(rng)+(m.hitPlus||0),crit=false;
     if(m.crit&&rng()<m.crit){d*=2;crit=true}
     d+=extra[m.id]||0;
     if(m.double){d*=2;m.double=false;ev.push({t:'double',who:m.id})}
