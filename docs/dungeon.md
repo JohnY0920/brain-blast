@@ -10,11 +10,11 @@ Every visible subject has five dungeons, one per difficulty (11 subjects, 55 dun
 
 | Difficulty | Questions | Boss HP | Boss hit | Fury | Special move | Special moves, in order |
 |---|---|---|---|---|---|---|
-| 1 Easy | ★ | 72 × team size | 8 | up to +30% | every 3 rounds | Crushing Blow, Ground Smash, Hurry Up |
-| 2 Hard | ★ + 1 | 81 × team size | 9 | up to +40% | every 2 rounds | Rock Shield, Life Drain, Ground Smash, Curse, Hurry Up |
-| 3 Expert | ★ + 2 | 93 × team size | 11 | up to +50% | every 2 rounds | Curse, Crushing Blow, Rock Shield, Ground Smash, Life Drain, Silence, Regenerate, Hurry Up; Twin Strike (teams of 3+) |
-| 4 Master | ★ + 2 | 101 × team size | 12 | up to +60% | every 2 rounds | 9-move cycle with two Ground Smashes; Twin Strike |
-| 5 Legend | ★ + 3 | 106 × team size | 13 | up to +70% | every 2 rounds | 9-move cycle, Ground Smash first; Twin Strike |
+| 1 Easy | ★ | 140 × team size | 8 | up to +30% | every 4 rounds | Ground Smash, Crushing Blow |
+| 2 Hard | ★ + 1 | 190 × team size | 9 | up to +40% | every 3 rounds | Ground Smash, Life Drain, Curse |
+| 3 Expert | ★ + 2 | 140 × team size | 11 | up to +50% | every 3 rounds | Curse, Ground Smash, Rock Shield, Crushing Blow; Twin Strike (teams of 3+); phase 2 |
+| 4 Master | ★ + 2 | 158 × team size | 12 | up to +60% | every 3 rounds | Ground Smash, Curse, Crushing Blow, Life Drain, Silence; Twin Strike; phase 2 |
+| 5 Legend | ★ + 3 | 162 × team size | 13 | up to +70% | every 3 rounds | Ground Smash, Crushing Blow, Curse, Life Drain, Silence, Ground Smash; Twin Strike; phase 2 |
 
 **Team size**: boss HP is the table value × team size, plus 5% for every member beyond 3 (bigger teams share the boss's hits and heal each other).
 
@@ -34,7 +34,7 @@ Every round each team member answers their own question (15 seconds; 10 after Hu
 1. Every member who answered right hits the boss: the normal hit or challenge hit of their character type, as in battles (crits and "next hit ×2" too). A boss shield soaks up damage first.
 2. A wrong answer or running out of time costs that member 5 HP.
 3. A right challenge answer fires the member's skill, unless the boss used Silence last round.
-4. The boss acts. On its special-move rounds (every 3rd round on Easy, every 2nd on Hard and Expert) it uses its next special move; otherwise it hits one random standing member (two on Expert with 3+ players).
+4. The boss acts. On its special-move rounds (every 4th round on Easy, every 3rd on the others) it uses its next special move; otherwise it hits one random standing member (two on Expert with 3+ players).
 5. Ongoing effects tick: poison on the boss, Curse on members, team auras.
 6. Anyone at 0 HP is knocked out. The run ends when the boss is at 0 (win), everyone is knocked out (lose), or after 15 rounds (lose).
 
@@ -46,12 +46,12 @@ The HUD always shows the boss's next special move and how many rounds away it is
 
 | Move | Effect |
 |---|---|
-| Crushing Blow | Instead of the normal hit: hits the standing member with the least HP for 1.8 × the boss hit |
-| Ground Smash | Instead of the normal hit: hits every standing member for 80% of the boss hit |
-| Life Drain | Instead of the normal hit: hits one member; the boss heals 1.5 × the damage dealt |
-| Rock Shield | Normal hit, then a shield that soaks up the next 10 damage per team member |
-| Curse | Normal hit; every standing member loses 4 HP a round for 3 rounds (a cleanse removes it) |
-| Regenerate | Normal hit; the boss heals 10% of its HP |
+| Crushing Blow | Instead of the normal hit: hits the standing member with the least HP for 2.6 × the boss hit |
+| Ground Smash | Instead of the normal hit: hits every standing member for 120% of the boss hit |
+| Life Drain | Instead of the normal hit: hits one member; the boss heals 2 × the damage dealt |
+| Rock Shield | Normal hit, then a shield that soaks up the next 15 damage per team member |
+| Curse | Normal hit; every standing member loses 6 HP a round for 3 rounds (a cleanse removes it) |
+| Regenerate | Normal hit; the boss heals 15% of its HP (not in any cycle now) |
 | Hurry Up | Normal hit; next round everyone gets only 10 seconds |
 | Silence | Normal hit; next round no skills can fire |
 | Twin Strike (Expert and up, teams of 3+) | Normal hits land on 2 different members |
@@ -121,16 +121,17 @@ Room code only (no random matching), 2 to 5 players. Code in `src/app.html` ("on
 
 Test: `tests/e2e_dungeon_online.py` (three tabs clear a raid; a friend closes their tab and the computer takes over; the host closes their tab and the next player takes over).
 
-## Balance (simulated, teams of regular buddies using energy skills, 1,500 runs each)
+## Balance (simulated, teams of 3 regular buddies, random characters and subjects, computer players, 2,000 runs each)
 
-| Accuracy | Team | Easy | Hard | Expert | Master | Legend |
-|---|---|---|---|---|---|---|
-| 70% | 3 | 100% | 62% | 31% | 10% | 4% |
-| 70% | 5 | 100% | 72% | 49% | 21% | 19% |
-| 80% | 2 | 100% | 86% | 79% | 56% | 47% |
-| 80% | 3 | 100% | 96% | 77% | 48% | 31% |
-| 80% | 5 | 100% | 99% | 96% | 82% | 82% |
-| 90% | 3 | 100% | 100% | 100% | 94% | 84% |
+Bosses use fewer special moves, but each hits harder, and boss HP went up (kids found raids too easy).
+
+| Accuracy | Easy | Hard | Expert | Master | Legend |
+|---|---|---|---|---|---|
+| 70% | 67% | 13% | 7% | 3% | 2% |
+| 80% | 94% | 47% | 32% | 20% | 12% |
+| 90% | 100% | 86% | 75% | 59% | 47% |
+
+Adventure region bosses use difficulty 3 at 70% HP.
 
 Teams of 2 are spared Twin Strike, which is why they can beat teams of 3 at the top difficulties.
 
@@ -153,7 +154,7 @@ Ultimates in raids get their element's extra: fire burns the boss (4 × 3 rounds
 
 ## Phase 2 and Question Storm
 
-Difficulty 2 and up: when the boss first drops to half HP it enters phase 2 (`DG_PHASE`). It shakes off burn, weaken and freeze, its hit goes up by 2, and it calls a Question Storm for the next round: everyone gets 8 seconds instead of 15, and team hits that round do ×1.5.
+Difficulty 3 and up: when the boss first drops to half HP it enters phase 2 (`DG_PHASE`). It heals 15% of its HP, shakes off burn, weaken, freeze and its own shield, its hit goes up by 3, and it calls a Question Storm for the next round: everyone gets 8 seconds instead of 15, and team hits that round do ×1.5.
 
 ## Combo skills
 
@@ -171,4 +172,4 @@ When two or more members unleash a skill or ultimate in the same round and answe
 | same element | Twin Power | +15 damage |
 
 Each extra caster beyond two adds 5 damage. If two or more casters used ultimates: Ultimate Fusion, +20 damage. This is separate from Team Combo (everyone right, +20% hits).
-Balance (sim, random characters and subjects, computer players): team of 3 at 80% right wins T1 100%, T2 100%, T3 89%, T4 77%, T5 65% (before elements: 100/99/91/76/63). About one combo skill per raid happens with computer players.
+About one combo skill per raid happens with computer players (see the balance table above for win rates).
