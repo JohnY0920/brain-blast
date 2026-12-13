@@ -19,7 +19,7 @@ Questions use the player's ★ level for that subject (`battleDefLv`).
 | ❓ Puzzle | 5 questions, no challenge questions | 3 right 1, 4 right 2, 5 right 3 | 10 coins | 3 coins |
 | 🎁 Chest | opens at once | 3 | 20 coins + 1 item | – |
 | 🏪 Shop | opens the bag & shop | 3 | – | – |
-| 👹 Boss | solo raid at tier 3 against the land's dragon, with 2 computer buddies (from the player's own buddies when possible); questions at ★ level, not tier-3 level; boss HP is 85% of a normal tier-3 raid | win 1, win and you are standing 2, nobody knocked out 3 | 60 coins + 2 items | 15 coins |
+| 👹 Boss | solo raid at tier 3 against the land's dragon, with 2 computer buddies (from the player's own buddies when possible); questions at ★ level, not tier-3 level; boss HP is 70% of a normal tier-3 raid | win 1, win and you are standing 2, nobody knocked out 3 | 60 coins + 2 items | 15 coins |
 
 A failed stop gives 2 coins (0 if you quit). XP for the buddy you played with: right answers, plus 8 (fight), 4 (puzzle) or 20 (boss) when you get a star. A fight win counts for the "win a battle" quest and a boss win for "clear a dungeon".
 

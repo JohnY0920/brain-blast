@@ -1,13 +1,13 @@
 /* ===== Brain Blast dungeon engine (pure logic, no DOM; needs battle.js) =====
    A team of 1 to 5 fights one boss. Every round each member answers their own question (own subject level),
    then the round is resolved here. See docs/dungeon.md for the rules and numbers. */
-const DG={COMBO:.2,CROWD:.05,TIERS:5,ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,MAX:5,SHIELD_PER:10,SMASH:.8,FOCUS:1.8,DRAIN_HEAL:1.5,CURSE:[4,3],REGEN:.1,ENRAGE:1.5,DEF:.25,ATK:.25,SUBJ_BOTH:.2};
+const DG={COMBO:.2,CROWD:.05,TIERS:5,ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,MAX:5,SHIELD_PER:15,SMASH:1.2,FOCUS:2.6,DRAIN_HEAL:2,CURSE:[6,3],REGEN:.15,ENRAGE:1.5,DEF:.25,ATK:.25,SUBJ_BOTH:.2};
 const DG_SUBJ=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight'];
 /* each subject's bosses have an element (see BT_ELEM in battle.js) */
 const DG_BOSS_EL={math:'thunder',zh:'dark',spell:'water',fr:'water',jp:'wood',sci:'fire',geo:'wood',biz:'thunder',theory:'fire',ear:'dark',sight:'thunder'};
 /* phase 2 (difficulty 2+): when the boss first drops to half HP it shakes off its weaken, burn and freeze, hits 2 harder,
    and calls a Question Storm for the next round: half the time to answer, team hits ×1.5 */
-const DG_PHASE={atk:2,stormHit:1.5,stormSec:8};
+const DG_PHASE={tier:3,heal:.15,atk:3,stormHit:1.5,stormSec:8};
 /* team combo skills: two members unleash a skill or ultimate in the same round and both answer right */
 const DG_TCOMBO={'fire+thunder':{gl:'🌩️',en:'Thunder Blaze',zh:'雷火爆',dmg:18},'water+wood':{gl:'🌸',en:'Bloom Tide',zh:'花开潮涌',heal:12},
   'fire+wood':{gl:'🔥',en:'Wildfire',zh:'燎原之火',dot:[6,3]},'thunder+water':{gl:'🌀',en:'Storm Surge',zh:'风暴巨浪',freeze:1,dmg:6},
@@ -18,12 +18,13 @@ function dgComboKey(a,b){if(a===b)return'twin';if(a==='dark'||b==='dark')return'
 /* hp is per team member; atk is the boss's normal hit; every: a special move every N rounds, in cycle order;
    twin: normal attacks hit 2 different members (teams of 3 or more);
    fury: the boss hits harder as it loses HP: hit × (1 + fury × share of HP lost), so at the end it hits up to (1 + fury) times as hard */
+/* fewer boss moves, but each one hits hard; difficulty 3+ bosses have a phase 2 (DG_PHASE) */
 const DG_TIERS=[
-  {tier:1,hp:72,atk:8,every:3,fury:.3,cycle:['focus','smash','rush']},
-  {tier:2,hp:81,atk:9,every:2,fury:.4,cycle:['shield','drain','smash','curse','rush']},
-  {tier:3,hp:93,atk:11,every:2,fury:.5,cycle:['curse','focus','shield','smash','drain','silence','regen','rush'],twin:true},
-  {tier:4,hp:101,atk:12,every:2,fury:.6,cycle:['curse','smash','shield','focus','drain','silence','regen','rush','smash'],twin:true},
-  {tier:5,hp:106,atk:13,every:2,fury:.7,cycle:['smash','curse','focus','shield','drain','smash','silence','regen','rush'],twin:true}];
+  {tier:1,hp:140,atk:8,every:4,fury:.3,cycle:['smash','focus']},
+  {tier:2,hp:190,atk:9,every:3,fury:.4,cycle:['smash','drain','curse']},
+  {tier:3,hp:140,atk:11,every:3,fury:.5,cycle:['curse','smash','shield','focus'],twin:true},
+  {tier:4,hp:158,atk:12,every:3,fury:.6,cycle:['smash','curse','focus','drain','silence'],twin:true},
+  {tier:5,hp:162,atk:13,every:3,fury:.7,cycle:['smash','focus','curse','drain','silence','smash'],twin:true}];
 /* bosses for difficulties 4 and 5 are darker versions of the difficulty-3 boss */
 const DG_TIER_PREFIX=[null,null,null,['Shadow ','暗影'],['Legendary ','传说']];
 const DG_BOSSES={
@@ -124,7 +125,7 @@ function dgResolve(st,ans,rng=Math.random){
     const rel=btElemRel(m.el,B.el);d=Math.round(d*btElemMul(m.el,B.el));if(storm)d=Math.round(d*DG_PHASE.stormHit);
     let ab=0;if(B.shield>0&&B.hp>0){ab=Math.min(B.shield,d);B.shield-=ab;d-=ab}
     B.hp-=d;ev.push({t:'hit',who:m.id,n:d,crit,ch:!!r.ch,ab,big:!!extra[m.id],rel,storm})}
-  if(st.tier>=2&&B.phase===1&&B.hp>0&&B.hp<=B.max/2){B.phase=2;B.atk+=DG_PHASE.atk;B.dot=null;B.weak=null;B.frozen=0;st.stormAt=st.round+1;ev.push({t:'phase'})}
+  if(st.tier>=DG_PHASE.tier&&B.phase===1&&B.hp>0&&B.hp<=B.max/2){B.phase=2;B.atk+=DG_PHASE.atk;B.dot=null;B.weak=null;B.frozen=0;B.shield=0;const g=Math.round(B.max*DG_PHASE.heal);B.hp=Math.min(B.max,B.hp+g);st.stormAt=st.round+1;ev.push({t:'phase',heal:g})}
   for(const m of st.team){const r=ans[m.id]||{};if(!m.down&&!r.ok){m.hp-=DG.WRONG;ev.push({t:'wrong',who:m.id,n:DG.WRONG})}}
   for(const m of st.team){const r=ans[m.id]||{};if(m.down)continue;
     if(r.ok){const g=Math.min(BT.EN_MAX-m.en,btGain(r));if(g>0){m.en+=g;ev.push({t:'energy',who:m.id,n:g,fast:!!r.fast})}}
