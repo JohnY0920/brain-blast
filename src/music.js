@@ -95,10 +95,10 @@ function tInterval(lv){let a,b,iv,guard=0;
   while((!iv||Math.abs(b.a)>1||Math.abs(a.a)>1||(lv>=3&&lv<=5&&!['major','perfect','minor'].includes(iv.q)))&&guard<300);
   if(!iv){a={s:0,o:4,a:0};b={s:4,o:4,a:0};iv=ivName(a,b)}
   if(lv<=2){const t=ORDN(iv.n);const wrong=pickN([2,3,4,5,6,7,8].map(ORDN),3,x=>x===t).map(t=>({t}));
-    return choiceQ({prompt:'What is the number of this interval?',vis:staffSVG({notes:[a,b],width:150}),correct:{t},wrong,steps:[`Count the letter names from ${LET[a.s]} up to ${LET[b.s]}, counting both: ${Array.from({length:iv.n},(_,i)=>LET[(a.s+i)%7]).join('-')}.`,`That is ${iv.n} letters, so it is a ${t}.`],say:[L('What is the number of this interval?')],sayAns:[L(t)]})}
+    return choiceQ({prompt:'What is the number of this interval?',vis:staffSVG({notes:[a,b],width:150}),correct:{t},wrong,steps:qz([`Count the letter names from ${LET[a.s]} up to ${LET[b.s]}, counting both: ${Array.from({length:iv.n},(_,i)=>LET[(a.s+i)%7]).join('-')}.`,`That is ${iv.n} letters, so it is a ${t}.`],[`从 ${LET[a.s]} 数到 ${LET[b.s]}，两头都算：${Array.from({length:iv.n},(_,i)=>LET[(a.s+i)%7]).join('-')}。`,`一共 ${iv.n} 个字母，所以是 ${ZN[iv.n]}度。`]),say:[L('What is the number of this interval?')],sayAns:[L(t)]})}
   const names=['perfect','major','minor','augmented','diminished'],alts=[];for(const q of names)for(const n of[iv.n,iv.n-1,iv.n+1])if(n>=2&&n<=8){const t=n===8&&q==='perfect'?'perfect octave':`${q} ${ORDN(n)}`;const valid=PERF.includes(n)?['perfect','augmented','diminished'].includes(q):q!=='perfect';if(valid&&t!==iv.t)alts.push(t)}
   return choiceQ({prompt:'Name this interval.',vis:staffSVG({notes:[{...a,showAcc:!!a.a},{...b,showAcc:!!b.a}],width:160}),correct:{t:iv.t},wrong:pickN([...new Set(alts)],3).map(t=>({t})),
-    steps:[`Number: ${pname(a)} up to ${pname(b)} is ${iv.n} letter names, a ${ORDN(iv.n)}.`,`Size: ${iv.semi} half step${iv.semi===1?'':'s'}. A ${ORDN(iv.n)} with ${iv.semi} half steps is a ${iv.t}.`],say:[L('Name this interval.')],sayAns:[L(iv.t)]})}
+    steps:qz([`Number: ${pname(a)} up to ${pname(b)} is ${iv.n} letter names, a ${ORDN(iv.n)}.`,`Size: ${iv.semi} half step${iv.semi===1?'':'s'}. A ${ORDN(iv.n)} with ${iv.semi} half steps is a ${iv.t}.`],[`度数：${pname(a)} 到 ${pname(b)} 是 ${iv.n} 个字母，${ZN[iv.n]}度。`,`大小：${iv.semi} 个半音。有 ${iv.semi} 个半音的${ZN[iv.n]}度是${mzh(iv.t)}。`]),say:[L('Name this interval.')],sayAns:[L(iv.t)]})}
 const TRI={major:[4,3],minor:[3,4],diminished:[3,3],augmented:[4,4]};
 function spellUp(p,semi){const d=pdia(p)+2;const b=fromDia(d,0);b.a=pmidi(p)+semi-pmidi(b);return b}
 function tTriad(lv){const qs=lv<=6?['major','minor']:['major','minor','diminished','augmented'];let r,q,n2,n3,guard=0;
@@ -106,7 +106,7 @@ function tTriad(lv){const qs=lv<=6?['major','minor']:['major','minor','diminishe
   const ans=`${pname(r)} ${q}`,wrong=SH([...qs.filter(x=>x!==q).map(x=>`${pname(r)} ${x}`),`${pname(n2)} ${q}`,`${pname(n3)} ${q}`]).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3).map(t=>({t}));
   const m3=x=>x===3?'minor 3rd':'major 3rd';
   return choiceQ({prompt:'Name this triad.',vis:staffSVG({notes:[r,n2,n3].map(n=>({...n,showAcc:!!n.a})),chord:true,width:130}),correct:{t:ans},wrong,
-    steps:[`The bottom note is the root: ${pname(r)}.`,`${pname(r)} to ${pname(n2)} is a ${m3(TRI[q][0])}; ${pname(n2)} to ${pname(n3)} is a ${m3(TRI[q][1])}.`,`${TRI[q][0]===4?'Major':'Minor'} 3rd + ${TRI[q][1]===4?'major':'minor'} 3rd = ${q} triad.`],say:[L('Name this triad.')],sayAns:[L(ans.replace('♯',' sharp').replace('♭',' flat'))]})}
+    steps:qz([`The bottom note is the root: ${pname(r)}.`,`${pname(r)} to ${pname(n2)} is a ${m3(TRI[q][0])}; ${pname(n2)} to ${pname(n3)} is a ${m3(TRI[q][1])}.`,`${TRI[q][0]===4?'Major':'Minor'} 3rd + ${TRI[q][1]===4?'major':'minor'} 3rd = ${q} triad.`],[`最低的音是根音：${pname(r)}。`,`${pname(r)} 到 ${pname(n2)} 是${TRI[q][0]===4?'大':'小'}三度；${pname(n2)} 到 ${pname(n3)} 是${TRI[q][1]===4?'大':'小'}三度。`,`${TRI[q][0]===4?'大':'小'}三度 + ${TRI[q][1]===4?'大':'小'}三度 = ${ZQ[q]}三和弦。`]),say:[L('Name this triad.')],sayAns:[L(ans.replace('♯',' sharp').replace('♭',' flat'))]})}
 const DEG=['tonic','supertonic','mediant','subdominant','dominant','submediant','leading tone'];
 function majorScale(k){const t=MAJ[k],s=LET.indexOf(t[0]);return Array.from({length:7},(_,i)=>{const st=(s+i)%7;return LET[st]+accS(keyAcc(k,st))})}
 function tScale(lv){const ks=keyRange(lv),k=P(ks),sc=majorScale(k),i=lv<=4?P([0,4]):P([1,2,3,4,5,6]);
@@ -151,11 +151,11 @@ function variant(m){const v={...m,ds:m.ds.slice()},C=CLEF[m.clef],changes=R(1,2)
 function genSight(lv){lv=Math.min(9,Math.max(1,lv));const m=melody(lv),ns=melNotes(m),play=()=>playSeq(ns.map(pmidi),lv<=4?.5:.4);
   if(lv<=2){const seq=ns.map(pname).join(' '),vars=new Set();let g=0;while(vars.size<3&&g++<60){const v=melNotes(variant(m)).map(pname).join(' ');if(v!==seq)vars.add(v)}
     const o=choiceQ({prompt:'Read these notes in order.',vis:staffSVG({clef:m.clef,key:m.k,notes:ns}),correct:{t:seq},wrong:[...vars].map(t=>({t})),
-      steps:[`${m.clef==='treble'?'Treble':'Bass'} clef: lines ${CLEF[m.clef].lines}, spaces ${CLEF[m.clef].spaces}.`,`The notes are ${seq}.`],say:[L('Read these notes in order.')],sayAns:[L(seq)]});o.after=play;return o}
+      steps:qz([`${m.clef==='treble'?'Treble':'Bass'} clef: lines ${CLEF[m.clef].lines}, spaces ${CLEF[m.clef].spaces}.`,`The notes are ${seq}.`],[`${m.clef==='treble'?'高音':'低音'}谱号：线 ${CLEF[m.clef].lines}，间 ${CLEF[m.clef].spaces}。`,`这些音是 ${seq}。`]),say:[L('Read these notes in order.')],sayAns:[L(seq)]});o.after=play;return o}
   const key=ns.map(pmidi).join(','),opts=[{t:'A',vis:staffSVG({clef:m.clef,key:m.k,notes:ns,gap:22}),ok:true}];const seen=new Set([key]);let g=0;
   while(opts.length<4&&g++<80){const v=variant(m),vn=melNotes(v),kk=vn.map(pmidi).join(',');if(seen.has(kk))continue;seen.add(kk);opts.push({t:'',vis:staffSVG({clef:m.clef,key:m.k,notes:vn,gap:22})})}
-  const o=choiceQ({prompt:'Listen. Which melody did you hear?',correct:opts[0],wrong:opts.slice(1),steps:[`The melody was ${ns.map(pname).join(' ')}.`,'Follow the shape: does each note step up, step down, or skip?'],say:[L('Listen. Which melody did you hear?')],sayAns:[L('the notes '+ns.map(pname).join(' ').replace(/♯/g,' sharp').replace(/♭/g,' flat'))]});
-  o.choices.forEach((c,i)=>{c.t='Melody '+(i+1)});o.ansText='Melody '+(o.ans+1);o.audio=play;o.listen=true;o.wide=true;return o}
+  const o=choiceQ({prompt:'Listen. Which melody did you hear?',correct:opts[0],wrong:opts.slice(1),steps:qz([`The melody was ${ns.map(pname).join(' ')}.`,'Follow the shape: does each note step up, step down, or skip?'],[`旋律是 ${ns.map(pname).join(' ')}。`,'跟着旋律的走向：每个音是级进向上、级进向下，还是跳进？']),say:[L('Listen. Which melody did you hear?')],sayAns:[L('the notes '+ns.map(pname).join(' ').replace(/♯/g,' sharp').replace(/♭/g,' flat'))]});
+  o.choices.forEach((c,i)=>{c.t=qz('Melody ','旋律 ')+(i+1)});o.ansText=qz('Melody ','旋律 ')+(o.ans+1);o.audio=play;o.listen=true;o.wide=true;return o}
 /* ---- life math: clock, money, units ---- */
 function clockSVG(h,m){const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180,X=(a,r)=>(60+r*Math.sin(a)).toFixed(1),Y=(a,r)=>(60-r*Math.cos(a)).toFixed(1);
   let s=`<circle cx="60" cy="60" r="54" fill="#fff" stroke="#2f9bff" stroke-width="5"/>`;
@@ -350,11 +350,11 @@ function rScale(r){const K=rcmKeys(r),ch=[];
   return P(ch)()}
 /* ---- intervals ---- */
 function rInterval(r){
-  if(r>=7&&Math.random()<.4){const q=P(['major','minor','perfect','augmented','diminished']),n=q==='perfect'?P([4,5,1,8]):P([2,3,6,7]),inv=9-n,iq={major:'minor',minor:'major',perfect:'perfect',augmented:'diminished',diminished:'augmented'}[q];
-    const nm=(qq,nn)=>nn===8?`${qq} octave`:nn===1?`${qq} unison`:`${qq} ${ORDN(nn)}`;const ans=nm(iq,inv),opts=[nm(q,inv),nm(iq,n),nm(q==='major'?'major':'minor',inv===8?7:inv)].filter(x=>x!==ans);
+  if(r>=7&&Math.random()<.4){const q=P(['major','minor','perfect','augmented','diminished']),n=q==='perfect'?P([4,5]):P([2,3,6,7]),inv=9-n,iq={major:'minor',minor:'major',perfect:'perfect',augmented:'diminished',diminished:'augmented'}[q];
+    const nm=(qq,nn)=>nn===8?`${qq} octave`:nn===1?`${qq} unison`:`${qq} ${ORDN(nn)}`;const ans=nm(iq,inv),valid=[2,3,4,5,6,7].flatMap(x=>PERF.includes(x)?['perfect','augmented','diminished'].map(y=>nm(y,x)):['major','minor','augmented','diminished'].map(y=>nm(y,x))),opts=[nm(q,inv),nm(iq,n),...pickN(valid.filter(x=>x.endsWith(ORDN(inv))||x.endsWith(ORDN(n))),4)].filter(x=>x!==ans&&valid.includes(x));
     return mzhQ(rq([`What is the inversion of a ${nm(q,n)}?`,`${mzh(nm(q,n))}的转位是？`],ans,[...new Set(opts)].slice(0,3),[['Inverted numbers add up to 9; major ↔ minor, augmented ↔ diminished, perfect stays perfect.','转位后度数相加等于 9；大 ↔ 小，增 ↔ 减，纯音程还是纯音程。']]))}
   if(r>=8&&Math.random()<.35){const n=P([9,10,11,12]),q=n===11||n===12?'perfect':P(['major','minor']),simple=n-7,ans=`${q} ${ORDN(simple)}`;
-    return mzhQ(rq([`A ${q} ${n}th is a compound version of which interval?`,`${ZQ[q]}${ZN[n]}度是哪个音程的复音程？`],ans,[`${q} ${ORDN(simple+1)}`,`${q==='perfect'?'major':q} ${ORDN(simple===4?3:simple+2)}`,`${q} ${ORDN(n-8>1?n-8:simple-1)}`].filter(x=>x!==ans&&!/ 1st| 0th/.test(x)).slice(0,3),[[`Subtract 7: ${n} − 7 = ${simple}, so it is a compound ${ans}.`,`减去 7：${n} − 7 = ${simple}，所以是复${mzh(ans)}。`]]))}
+    return mzhQ(rq([`A ${q} ${n}th is a compound version of which interval?`,`${ZQ[q]}${ZN[n]}度是哪个音程的复音程？`],ans,pickN([2,3,4,5,6,7].flatMap(x=>PERF.includes(x)?[`perfect ${ORDN(x)}`]:[`major ${ORDN(x)}`,`minor ${ORDN(x)}`]).filter(x=>x!==ans),3),[[`Subtract 7: ${n} − 7 = ${simple}, so it is a compound ${ans}.`,`减去 7：${n} − 7 = ${simple}，所以是复${mzh(ans)}。`]]))}
   const lv=r<=2?1:r<=4?4:r===5?5:6,q=tInterval(lv);
   if(r>=3&&r<6){/* before Level 6 only major, minor and perfect intervals are taught, so wrong answers use those too */
     const m=q.ansText.match(/^(\w+) (.+)$/),n=m?(['unison','2nd','3rd','4th','5th','6th','7th','octave'].indexOf(m[2])+1):0;
