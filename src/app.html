@@ -901,7 +901,8 @@ const maskEmail=e=>{const [a,b]=String(e||'').split('@');return b?a.slice(0,2)+'
 function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
   if(u){const t=ACCT.last?new Date(ACCT.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
     el.innerHTML=`<b>☁ ${tr('Cloud save is on','云端保存已开启')}</b><p class="hint">${tr('Signed in as','已登录：')} ${esc(maskEmail(u.email))}<br>${ACCT.busy?tr('Saving...','保存中…'):ACCT.err?'⚠ '+tr('Could not save just now; will try again.','刚才没保存成功，稍后会自动重试。'):t?tr(`Last saved ${t}`,`上次保存 ${t}`):''}</p>
-      <div class="acctbtns"><button class="chip" id="acctSync">${tr('Save now','立即保存')}</button><button class="chip" id="acctOut">${tr('Sign out','退出登录')}</button></div>`;}
+      ${acctStep==='out'?`<p class="hint acctmsg">${tr('Signing out removes this family\'s players and progress from this device. Everything stays in the cloud and comes back when you sign in again.','退出登录会把这个家庭的玩家和进度从这台设备上移除。数据都保存在云端，重新登录就会回来。')}</p>${acctMsg?`<p class="hint acctmsg">${esc(acctMsg)}</p>`:''}<div class="acctbtns"><button class="chip" id="acctOutNo">${tr('Cancel','取消')}</button><button class="chip" id="acctOutYes">${tr('Sign out and clear this device','退出并清除本设备')}</button></div>`
+      :`<div class="acctbtns"><button class="chip" id="acctSync">${tr('Save now','立即保存')}</button><button class="chip" id="acctOut">${tr('Sign out','退出登录')}</button></div>`}`;}
   else if(acctStep==='code'){el.innerHTML=`<b>☁ ${tr('Enter the code','输入验证码')}</b><p class="hint">${tr(`We emailed a code to ${esc(acctEmail)}. Check spam if you do not see it.`,`验证码已发到 ${esc(acctEmail)}。没看到的话，请看看垃圾邮件。`)}</p>
       <div class="acctrow"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678" aria-label="${tr('Code','验证码')}"><button class="big" id="acctVerify">${tr('Sign in','登录')}</button></div>
       <p class="hint acctmsg">${esc(acctMsg)}</p><button class="chip" id="acctBack">${tr('Use a different email','换一个邮箱')}</button>`}
@@ -918,7 +919,9 @@ $('#acct').addEventListener('click',async e=>{const id=e.target.id;
     acctMsg=tr('Signing in...','登录中…');renderAcct();try{await syncVerify(acctEmail,code);acctStep='email';acctMsg='';sfx('unlock')}catch(er){acctMsg=tr('That code did not work. Check it, or send a new one.','验证码不对，请检查一下，或者重新发送。');sfx('bad')}renderAcct()}
   else if(id==='acctBack'){acctStep='email';acctMsg='';renderAcct()}
   else if(id==='acctSync'){syncNow()}
-  else if(id==='acctOut'){try{await syncSignOut()}catch(er){}acctStep='email';renderAcct();renderCloudHint()}});
+  else if(id==='acctOut'){acctStep='out';acctMsg='';renderAcct()}
+  else if(id==='acctOutNo'){acctStep='email';acctMsg='';renderAcct()}
+  else if(id==='acctOutYes'){acctMsg=tr('Saving to the cloud first...','先保存到云端…');renderAcct();try{await syncSignOut()}catch(er){acctMsg=tr("Couldn't save to the cloud, so you are still signed in. Try again when you are online.",'没能保存到云端，所以还没有退出。联网后再试一次。');renderAcct();return}acctStep='email';renderAcct();renderCloudHint()}});
 $('#acct').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='acctEmail')$('#acctSend').click();if(e.target.id==='acctCode')$('#acctVerify').click()});
 function refresh(){syncGuests();if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist()}
 /* ---------- bonus quest display ---------- */
