@@ -148,6 +148,12 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .mode i svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}.mode.practice{background:linear-gradient(135deg,#fa5252,#ff922b)}.mode.shop{background:linear-gradient(135deg,#e67700,#fab005)}
 .qhead{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;padding:4px 0;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left}.qhead span{margin-left:auto;color:var(--soft)}.qhead em{font-style:normal;color:#e67700;font-size:13px}
 .qbody[hidden]{display:none}
+.npc{display:flex;align-items:flex-end;gap:8px;margin-top:10px}.npcav{width:58px;height:58px;flex:none;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.npcav.ready{animation:npchop .7s ease-in-out infinite}@keyframes npchop{0%,100%{transform:none}40%{transform:translateY(-9px) rotate(-4deg)}}
+.npcsay{position:relative;flex:1;border:2px solid var(--line);background:#fff8e6;border-radius:16px;padding:8px 32px 8px 11px;font:700 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);text-align:left;cursor:pointer;line-height:1.3}
+.npcsay:before{content:'';position:absolute;left:-9px;bottom:12px;border:8px solid transparent;border-right-color:var(--line);border-left:0}.npcsay:after{content:'';position:absolute;left:-6px;bottom:13px;border:7px solid transparent;border-right-color:#fff8e6;border-left:0}
+.npcsay small{display:block;font-size:12px;color:var(--soft);font-weight:800}.npcsay b.npcn{color:#e8590c}.npcsay>span.arr{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.npcsay em{font-style:normal;color:#e67700}.qlist .go{background:#e7f5ff;color:#1864ab;padding:6px 10px;font-size:13px}
 .advregs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .areg{flex:none;scroll-snap-align:center;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;text-align:left;min-width:140px;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:8px 10px;cursor:pointer;color:var(--ink)}
 .areg i{grid-row:1/4;font-style:normal;font-size:26px}.areg b{font:800 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--rc)}.areg small{font:600 11px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}.areg em{font:700 11px Fredoka,sans-serif;font-style:normal;color:#e67700}
@@ -1589,16 +1595,41 @@ function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
   if(!ok&&!S.bonus&&!q.rev)wrongAdd(kid,S.sid,S.level,q);
   if(ok&&q.rev){wrongDel(kid,q);questEvent(kid,'revenge');setTimeout(()=>{banner(tr('REVENGE! You beat an old mistake','复仇成功！打败了一道错题'),'ch');sfx('crown')},250)}
   if(ok)questEvent(kid,'right')}
+/* ---- Pip the fox: the quest-giver NPC on the home card. Flat shapes on purpose (the kids liked the simple bosses better). ---- */
+const NPC_FOX=`<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="60" rx="18" ry="3" fill="rgba(0,0,0,.12)"/>
+<path d="M20 58c0-11 5-17 12-17s12 6 12 17z" fill="#f08c00"/><path d="M26 58c0-7 3-11 6-11s6 4 6 11z" fill="#fff4e6"/>
+<path d="M44 52c8 0 13-5 12-12-3 4-7 5-11 5z" fill="#f08c00"/><path d="M53 41c2 0 3 1 3 3-1-1-2-1-3-1z" fill="#fff"/>
+<path d="M13 14l8 14 6-6z" fill="#e8590c"/><path d="M51 14l-8 14-6-6z" fill="#e8590c"/><path d="M16 18l5 8 3-3z" fill="#343a40"/><path d="M48 18l-5 8-3-3z" fill="#343a40"/>
+<path d="M14 30c0-9 8-14 18-14s18 5 18 14c0 7-7 13-18 15C21 43 14 37 14 30z" fill="#f76707"/>
+<path d="M18 33c4 0 8 2 14 9 6-7 10-9 14-9-1 6-7 11-14 12-7-1-13-6-14-12z" fill="#fff4e6"/>
+<circle cx="25" cy="30" r="3" fill="#212529"/><circle cx="39" cy="30" r="3" fill="#212529"/><circle cx="26" cy="29" r="1" fill="#fff"/><circle cx="40" cy="29" r="1" fill="#fff"/>
+<ellipse cx="32" cy="37" rx="2.6" ry="2" fill="#212529"/><path d="M29 40q3 3 6 0" stroke="#212529" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M17 17q15-9 30 0l-3 3q-12-6-24 0z" fill="#2f9e44"/><path d="M22 14q10-8 20 0z" fill="#37b24d"/><circle cx="32" cy="10" r="2.5" fill="#fcc419"/>
+<rect x="40" y="46" width="10" height="13" rx="2" fill="#fff3bf" stroke="#e67700" stroke-width="1.5" transform="rotate(12 45 52)"/><path d="M43 51h6M43 54h5" stroke="#e67700" stroke-width="1.2" transform="rotate(12 45 52)"/></svg>`;
+const NPC_NAME=()=>tr('Pip the Fox','狐狸小皮');
+/* what Pip says, from the state of today's quests; S.npcSay holds a short reply after a claim */
+function npcLine(k,q){if(S.npcSay&&S.npcSay.until>Date.now())return S.npcSay.txt;
+  const nm=esc(k.name),done=q.list.filter(x=>x.done).length,ready=q.list.some(x=>x.done&&!x.claimed);
+  if(ready)return tr(`Great job, ${nm}! Tap <em>Claim</em> to get your reward!`,`${nm}，干得漂亮！点<em>领取</em>拿奖励吧！`);
+  if(q.chest)return tr(`All 3 jobs done, ${nm}! Come back tomorrow for new ones.`,`3 个任务全完成了，${nm}！明天再来接新任务吧。`);
+  const nx=q.list.find(x=>!x.done),Q=nx&&QUESTS[nx.id];
+  if(!done)return tr(`Hi ${nm}! I have 3 jobs for you today. First: ${Q.gl} ${Q.en}.`,`嗨，${nm}！今天我有 3 个任务给你。第一个：${Q.gl} ${Q.zh}。`);
+  return tr(`${done}/3 done, keep going! Next: ${Q.gl} ${Q.en}.`,`完成了 ${done}/3，继续加油！下一个：${Q.gl} ${Q.zh}。`)}
+/* the "Go" button next to a quest opens the mode that counts for it */
+const QUEST_GO={right:'practice',perfect:'practice',fast:'practice',subjects:'practice',revenge:'practice',battleWin:'battle',skill:'battle',online:'online',dungeon:'dungeon',combo:'dungeon'};
+function questGo(id){const g=QUEST_GO[id];if(g==='practice')start(false);else if(g==='battle')openBattle(undefined,false);else if(g==='online')openBattle(undefined,true);else if(g==='dungeon')openDungeon()}
 /* ---- home card: coins, bag, today's quests ---- */
 function renderQCard(){const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen||q.list.some(x=>x.done&&!x.claimed);
   const items=Object.keys(BT_ITEMS).filter(it=>(v.items[it]||0)>0).map(it=>`${BT_ITEMS[it].gl}${v.items[it]}`).join(' ');
   el.innerHTML=`<div class="qtop"><span class="coins">🪙 ${v.coins}</span><button class="chip" id="bagBtn">🎒 ${tr('Bag & shop','背包和商店')}${items?' · '+items:''}</button>
     <span class="blv" title="${tr('Buddy level','伙伴等级')}">⭐ ${esc(petName(petOf(k)))} Lv ${lv.l}${lv.need?`<i style="--p:${Math.round(lv.cur/lv.need*100)}%"></i>`:' MAX'}</span></div>
-   <button class="qhead" id="qToggle" aria-expanded="${qOpen}">📅 ${tr("Today's quests",'今日任务')} <b>${q.list.filter(x=>x.done).length}/3</b>${q.list.some(x=>x.done&&!x.claimed)?` <em class="qready">🎁 ${tr('reward ready','可以领奖')}</em>`:''}<span>${qOpen?'▲':'▼'}</span></button>
-   <div class="qbody"${qOpen?'':' hidden'}><ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><i style="--p:${Math.round(n/Q.goal*100)}%"></i><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':''}</li>`}).join('')}</ul>
+   <div class="npc"><div class="npcav${q.list.some(x=>x.done&&!x.claimed)?' ready':''}">${NPC_FOX}</div><button class="npcsay" id="qToggle" aria-expanded="${qOpen}"><small><b class="npcn">${NPC_NAME()}</b> · 📅 ${tr("Today's quests",'今日任务')} <b>${q.list.filter(x=>x.done).length}/3</b></small>${npcLine(k,q)}<span class="arr">${qOpen?'▲':'▼'}</span></button></div>
+   <div class="qbody"${qOpen?'':' hidden'}><ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><i style="--p:${Math.round(n/Q.goal*100)}%"></i><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':`<button class="chip go" data-go="${it.id}">${tr('Go','去做')} ▶</button>`}</li>`}).join('')}</ul>
    <p class="hint">${q.chest?tr('All done today! Chest opened.','今天全部完成！宝箱已打开。'):tr(`Finish all 3 for a bonus chest (🪙 ${Q_CHEST} + an item).`,`3 个全部完成可开宝箱（🪙 ${Q_CHEST} + 一个道具）。`)}</p></div>`}
 $('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('click');S.qOpen=!(S.qOpen||inv(S.kid).q&&inv(S.kid).q.list.some(x=>x.done&&!x.claimed));renderQCard();return}const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);
+    S.npcSay={until:Date.now()+6000,txt:g.chest?tr(`Wow, all 3! Here is a bonus chest: 🪙 ${g.coins} and ${BT_ITEMS[g.items[0]].gl}!`,`哇，3 个全完成！奖励宝箱：🪙 ${g.coins} 和 ${BT_ITEMS[g.items[0]].gl}！`):tr(`Here you go: 🪙 ${g.coins}! Thanks for the help!`,`给你：🪙 ${g.coins}！谢谢你帮忙！`)};setTimeout(()=>{if($('#vHome').classList.contains('on'))renderQCard()},6100);
     if(g.chest)setTimeout(()=>banner(tr('Bonus chest!','奖励宝箱！'),'ch'),300)}renderQCard();return}
+  const go=e.target.closest('[data-go]');if(go){sfx('click');questGo(go.dataset.go);return}
   if(e.target.closest('#bagBtn'))openBag()});
 function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false}
 /* the shop: a striped awning, the owl shopkeeper, items standing on wooden shelves with price tags; tap one to see it and buy */
