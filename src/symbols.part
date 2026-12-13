@@ -61,6 +61,39 @@
   <path d="M20 40q0 8 6 10" stroke="#fff" stroke-width="2.5" opacity=".5" fill="none" stroke-linecap="round"/>
   <path d="M10 8l1.5 3.5L15 13l-3.5 1.5L10 18l-1.5-3.5L5 13l3.5-1.5z" fill="#ffd43b"/>
  </symbol>
+<symbol id="it_potion" viewBox="0 0 64 64">
+  <ellipse cx="32" cy="60" rx="16" ry="3" fill="rgba(0,0,0,.25)"/>
+  <rect x="25" y="4" width="14" height="8" rx="2" fill="#a0522d" stroke="#17263a" stroke-width="2.5"/>
+  <path d="M26 12h12v10q14 6 14 20 0 16-20 16T12 42q0-14 14-20z" fill="#fff" fill-opacity=".35" stroke="#17263a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M14 40q0 16 18 16t18-16q-8-4-18 0t-18 0z" fill="#fa5252"/>
+  <path d="M14 40q0 16 18 16t18-16" fill="none" stroke="#c92a2a" stroke-width="2" opacity=".6"/>
+  <path d="M28 46l4-4 4 4-4 4z" fill="#fff" opacity=".9"/><path d="M30 28v8M20 36q2-6 6-8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <circle cx="40" cy="48" r="2" fill="#fff" opacity=".7"/><circle cx="24" cy="50" r="1.5" fill="#fff" opacity=".6"/>
+ </symbol>
+<symbol id="it_energy" viewBox="0 0 64 64">
+  <ellipse cx="32" cy="60" rx="15" ry="3" fill="rgba(0,0,0,.25)"/>
+  <path d="M18 10q0-4 4-4h20q4 0 4 4v46q0 3-3 3H21q-3 0-3-3z" fill="#4dabf7" stroke="#17263a" stroke-width="3"/>
+  <path d="M18 14h28M18 52h28" stroke="#17263a" stroke-width="2"/><rect x="18" y="6" width="28" height="8" rx="3" fill="#ced4da" stroke="#17263a" stroke-width="2.5"/>
+  <path d="M35 18l-10 16h7l-4 14 12-18h-7l4-12z" fill="#ffd43b" stroke="#17263a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M22 18v30" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+ </symbol>
+<symbol id="it_shield" viewBox="0 0 64 64">
+  <ellipse cx="32" cy="60" rx="18" ry="3" fill="rgba(0,0,0,.25)"/>
+  <path d="M10 10h40v42H14q-4 0-4-4z" fill="#fff3bf" stroke="#17263a" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="44" y="6" width="10" height="50" rx="5" fill="#e0c068" stroke="#17263a" stroke-width="3"/>
+  <rect x="6" y="6" width="10" height="50" rx="5" fill="#e0c068" stroke="#17263a" stroke-width="3"/>
+  <path d="M30 18l10 4v8q0 10-10 14-10-4-10-14v-8z" fill="#4dabf7" stroke="#17263a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M30 22v18M24 28h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 48h16" stroke="#c9a84a" stroke-width="2" stroke-linecap="round"/>
+ </symbol>
+<symbol id="it_feather" viewBox="0 0 64 64">
+  <ellipse cx="32" cy="60" rx="14" ry="3" fill="rgba(0,0,0,.25)"/>
+  <path d="M14 56Q12 26 40 6q12 2 14 10Q40 34 18 56z" fill="#ff922b" stroke="#17263a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 6q10 4 14 10Q44 22 38 30q2-12 2-24z" fill="#ffd43b"/>
+  <path d="M14 58Q24 34 46 12" stroke="#17263a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M22 40l-6-2M28 32l-8-2M34 24l-8-3M26 44l6 2M32 36l7 2M38 28l7 1" stroke="#c92a2a" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <path d="M50 6l1.5 3.5L55 11l-3.5 1.5L50 16l-1.5-3.5L45 11l3.5-1.5z" fill="#fff" stroke="#ffd43b" stroke-width="1"/>
+ </symbol>
 <symbol id="boss_slime" viewBox="0 0 160 160">
   <ellipse cx="80" cy="151" rx="64" ry="7" fill="rgba(0,0,0,.22)"/>
   <circle cx="20" cy="70" r="5" fill="var(--bc,#40c057)" opacity=".7"/><circle cx="142" cy="58" r="4" fill="var(--bc,#40c057)" opacity=".7"/><circle cx="134" cy="38" r="2.5" fill="var(--bc,#40c057)" opacity=".6"/>

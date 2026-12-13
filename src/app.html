@@ -161,6 +161,25 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .dlair .rune{animation:rune 8s linear infinite;transform-origin:200px 236px}@keyframes rune{to{stroke-dashoffset:-110}}
 .dlair .tw{animation:tw 2.2s ease-in-out infinite alternate}@keyframes tw{to{opacity:.15}}
 @media (prefers-reduced-motion:reduce){.dlair *{animation:none!important}}
+.shop{position:relative;padding-top:54px;text-align:center}
+.awning{position:absolute;top:-18px;left:-18px;right:-18px;height:46px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,#fa5252 0 28px,#fff 28px 56px);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.awning::after{content:'';position:absolute;left:0;right:0;bottom:-12px;height:14px;background:radial-gradient(circle at 14px 0,#fa5252 13px,transparent 14px) 0 0/56px 14px repeat-x,radial-gradient(circle at 42px 0,#fff 13px,transparent 14px) 0 0/56px 14px repeat-x}
+.shsign{position:relative;display:inline-block;margin:6px 0 4px;padding:4px 16px;border-radius:10px;background:#8d5a2b;color:#fff3bf;font:900 18px Fredoka,'Noto Sans SC',sans-serif;box-shadow:0 3px 0 #5c3a1a;border:2px solid #5c3a1a}
+.shcoins{position:absolute;top:56px;right:0;font:900 16px Fredoka,sans-serif;background:#fff3bf;color:#7a5a00;border-radius:99px;padding:3px 10px}
+.shkeep{display:flex;align-items:flex-end;gap:8px;margin:8px 0 6px;text-align:left}.showl{width:64px;height:64px;flex:none}
+.shsay{position:relative;flex:1;margin:0 0 10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 12px;font:600 14px/1.35 Fredoka,'Noto Sans SC',sans-serif;color:var(--ink)}
+.shsay::before{content:'';position:absolute;left:-9px;bottom:12px;border:8px solid transparent;border-right-color:var(--line)}.shsay b{display:block;font-size:16px}.shsay small{display:block;color:var(--soft);margin-top:2px}
+.shelves{background:linear-gradient(180deg,#6b4423,#4a2e17);border-radius:14px;padding:10px 10px 4px;border:3px solid #3b2410;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06)}
+.shelf{position:relative;display:flex;justify-content:space-around;align-items:flex-end;min-height:104px;padding:6px 4px 0;margin-bottom:18px;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05))}
+.shelf::after{content:'';position:absolute;left:-6px;right:-6px;bottom:-14px;height:14px;border-radius:3px;background:linear-gradient(180deg,#d9a066,#a86b35 60%,#7a4a1f);box-shadow:0 4px 4px rgba(0,0,0,.35)}
+.shelf .deco{font-size:30px;opacity:.9;align-self:flex-end;margin-bottom:-2px}
+.shitem{position:relative;width:88px;border:0;background:none;padding:0 0 4px;cursor:pointer;transition:transform .15s}.shitem svg{width:72px;height:72px;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.shitem:active{transform:translateY(2px)}.shitem.sel{transform:translateY(-8px)}.shitem.sel svg{filter:drop-shadow(0 0 10px #ffd43b) drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.shitem em{position:absolute;top:0;right:4px;font:800 12px Fredoka,sans-serif;font-style:normal;background:#2b8a3e;color:#fff;border-radius:99px;padding:1px 6px}
+.shitem .tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%) rotate(-4deg);background:#fff9db;color:#7a5a00;font:800 12px Fredoka,sans-serif;padding:1px 7px;border-radius:4px;border:1.5px solid #e0c068;white-space:nowrap;z-index:1}
+.shitem .tag.poor{color:#adb5bd}.shitem.bought svg{animation:skpop .45s}
+#bagBody .shsay{font-size:14px;line-height:1.35}#bagBody .shsay b{font-size:16px}#bagBody .hint{font-size:12.5px;line-height:1.4}
+.shbuy{width:100%;margin:6px 0 2px;font-size:20px}.shbuy:disabled{background:#ced4da;color:#495057;box-shadow:0 4px 0 #adb5bd}
 .bmode{display:flex;gap:6px;background:rgba(122,77,255,.1);border-radius:99px;padding:4px;margin:0 auto 10px;max-width:360px}
 .bmode button{flex:1;border:0;border-radius:99px;padding:9px 6px;background:transparent;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);cursor:pointer}
 .bmode button[aria-selected="true"]{background:linear-gradient(135deg,#7048e8,#e64980);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -1579,13 +1598,20 @@ $('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('c
     if(g.chest)setTimeout(()=>banner(tr('Bonus chest!','奖励宝箱！'),'ch'),300)}renderQCard();return}
   if(e.target.closest('#bagBtn'))openBag()});
 function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false}
-function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id);
-  $('#bagBody').innerHTML=`<h2>🎒 ${tr('Bag & shop','背包和商店')}</h2><p class="coinsbig">🪙 ${v.coins}</p>
-   <ul class="baglist">${Object.entries(BT_ITEMS).map(([id,it])=>`<li><span class="bgl">${it.gl}</span><div><b>${esc(tr(it.en,it.zh))} × ${v.items[id]||0}</b><small>${esc(tr(it.desc.en,it.desc.zh))}</small></div><button class="chip" data-buy="${id}"${v.coins<it.price?' disabled':''}>${tr('Buy','买')} 🪙${it.price}</button></li>`).join('')}</ul>
-   <p class="hint">${tr('Use items during a battle or dungeon question (one per round). Earn coins from rounds, battles, dungeons and quests.','在对战或地下城答题时使用道具（每回合一个）。练习、对战、地下城和每日任务都能赚金币。')}</p>
-   <button class="big" id="bagOk">${tr('Done','好的')}</button>`}
-$('#bagSheet').addEventListener('click',e=>{if(e.target.id==='bagSheet'||e.target.id==='bagOk'){sfx('click');$('#bagSheet').hidden=true;renderQCard();return}
-  const b=e.target.closest('[data-buy]');if(b&&!b.disabled){const v=inv(S.kid),it=BT_ITEMS[b.dataset.buy];if(v.coins<it.price)return;v.coins-=it.price;v.items[b.dataset.buy]=(v.items[b.dataset.buy]||0)+1;invSave(S.kid,v);sfx('crown');burstAt(b,it.gl,8);renderBag()}});
+/* the shop: a striped awning, the owl shopkeeper, items standing on wooden shelves with price tags; tap one to see it and buy */
+function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),ids=Object.keys(BT_ITEMS),sel=BT_ITEMS[S.shopSel]?S.shopSel:null,it=sel&&BT_ITEMS[sel];
+  const item=id=>{const I=BT_ITEMS[id],n=v.items[id]||0;return`<button class="shitem${id===sel?' sel':''}" data-pick="${id}" aria-label="${esc(tr(I.en,I.zh))}"><svg viewBox="0 0 64 64"><use href="#it_${id}"/></svg>${n?`<em>×${n}</em>`:''}<span class="tag${v.coins<I.price?' poor':''}">🪙${I.price}</span></button>`};
+  const say=it?`<b>${it.gl} ${esc(tr(it.en,it.zh))}</b>${esc(tr(it.desc.en,it.desc.zh))}${v.items[sel]?`<small>${tr(`You have ${v.items[sel]}.`,`你有 ${v.items[sel]} 个。`)}</small>`:''}`:esc(tr('Welcome to my shop! Tap something on the shelves.','欢迎光临！点一下架子上的东西看看吧。'));
+  $('#bagBody').innerHTML=`<div class="shop"><div class="awning"></div><div class="shsign">${tr('🏪 Owl Shop','🏪 猫头鹰小店')}</div><span class="shcoins">🪙 ${v.coins}</span>
+   <div class="shkeep"><svg viewBox="0 0 120 120" class="showl"><use href="#owl"/></svg><p class="shsay">${say}</p></div>
+   <div class="shelves"><div class="shelf"><span class="deco">🪴</span>${item(ids[0])}${item(ids[1])}</div><div class="shelf">${item(ids[2])}${item(ids[3])}<span class="deco">🏺</span></div></div>
+   ${it?`<button class="big shbuy" data-buy="${sel}"${v.coins<it.price?' disabled':''}>${v.coins<it.price?tr(`Need ${it.price-v.coins} more coins`,`还差 ${it.price-v.coins} 金币`):tr(`Buy for 🪙${it.price}`,`花 🪙${it.price} 买`)}</button>`:''}
+   <p class="hint">${tr('Use items during a battle or dungeon question (one per round). Earn coins from practice, battles, dungeons, adventure and quests.','在对战或地下城答题时使用道具（每回合一个）。练习、对战、地下城、冒险和每日任务都能赚金币。')}</p>
+   <button class="ghost" id="bagOk">${tr('Leave the shop','离开商店')}</button></div>`}
+$('#bagSheet').addEventListener('click',e=>{if(e.target.id==='bagSheet'||e.target.id==='bagOk'){sfx('click');$('#bagSheet').hidden=true;S.shopSel=null;renderQCard();return}
+  const p=e.target.closest('[data-pick]');if(p){sfx('pop');S.shopSel=p.dataset.pick;renderBag();return}
+  const b=e.target.closest('[data-buy]');if(b&&!b.disabled){const v=inv(S.kid),id=b.dataset.buy,it=BT_ITEMS[id];if(v.coins<it.price)return;v.coins-=it.price;v.items[id]=(v.items[id]||0)+1;invSave(S.kid,v);sfx('coin');setTimeout(()=>sfx('crown'),150);renderBag();
+    const el=$(`#bagBody [data-pick="${id}"]`);if(el){burstAt(el,'🪙',10);el.classList.add('bought')}}});
 /* ---- using an item in a battle or dungeon question ---- */
 $('#skBar').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b||b.disabled||S.phase!=='ask'||S.itemUsed)return;const it=b.dataset.item,me=armSide();if(!me||!btItemOk(me,it))return;
   const v=inv(S.kid);if(!(v.items[it]>0))return;v.items[it]--;invSave(S.kid,v);S.itemUsed=true;sfx('magic');
