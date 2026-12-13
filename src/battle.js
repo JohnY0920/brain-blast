@@ -112,13 +112,15 @@ const btCost=use=>use==='ult'?BT.ULT_COST:BT.SKILL_COST;
 /* energy earned by one right answer */
 const btGain=r=>BT.EN_OK+(r.fast?BT.EN_FAST:0)+(r.ch?BT.EN_CH:0)+(r.rev?1:0);
 /* items: used during a question, one per round. Solo games apply them at once; online games send them with the answer. */
-const BT_ITEMS={potion:{gl:'🧪',en:'Health Potion',zh:'生命药水',price:30,desc:{en:'Heal 30 HP right away.',zh:'立刻回血 30。'}},
+const BT_ITEMS={candy:{gl:'🍬',en:'Candy',zh:'糖果',price:12,desc:{en:'Heal 12 HP right away.',zh:'立刻回血 12。'}},
+  battery:{gl:'🔋',en:'Mini Battery',zh:'小电池',price:15,desc:{en:'+1 energy right away.',zh:'立刻 +1 能量。'}},
+  potion:{gl:'🧪',en:'Health Potion',zh:'生命药水',price:30,desc:{en:'Heal 30 HP right away.',zh:'立刻回血 30。'}},
   energy:{gl:'🥤',en:'Energy Drink',zh:'能量饮料',price:40,desc:{en:'+3 energy right away.',zh:'立刻 +3 能量。'}},
   shield:{gl:'📜',en:'Shield Scroll',zh:'护盾卷轴',price:40,desc:{en:'Block the next hit.',zh:'挡住下一次攻击。'}},
   feather:{gl:'🪶',en:'Phoenix Feather',zh:'凤凰羽毛',price:60,desc:{en:'Dungeons: get back up at once with 40 HP.',zh:'地下城：立刻站起来，回到 40 血。'}}};
 /* can this item be used on this side now? */
-function btItemOk(s,item){if(!BT_ITEMS[item])return false;if(item==='feather')return!!s.down;if(s.down)return false;if(item==='potion')return s.hp<s.max;if(item==='energy')return s.en<BT.EN_MAX;if(item==='shield')return s.shield<1;return false}
-function btUseItem(s,item){if(!btItemOk(s,item))return false;if(item==='potion')btHeal(s,30);else if(item==='energy')s.en=Math.min(BT.EN_MAX,s.en+3);else if(item==='shield')s.shield=Math.max(s.shield,1);else if(item==='feather'){s.down=false;s.up=0;s.hp=40}return true}
+function btItemOk(s,item){if(!BT_ITEMS[item])return false;if(item==='feather')return!!s.down;if(s.down)return false;if(item==='potion'||item==='candy')return s.hp<s.max;if(item==='energy'||item==='battery')return s.en<BT.EN_MAX;if(item==='shield')return s.shield<1;return false}
+function btUseItem(s,item){if(!btItemOk(s,item))return false;if(item==='potion')btHeal(s,30);else if(item==='candy')btHeal(s,12);else if(item==='energy')s.en=Math.min(BT.EN_MAX,s.en+3);else if(item==='battery')s.en=Math.min(BT.EN_MAX,s.en+1);else if(item==='shield')s.shield=Math.max(s.shield,1);else if(item==='feather'){s.down=false;s.up=0;s.hp=40}return true}
 /* character level (1 to BT.LV_MAX, from play): +1 max HP per level above 1; +1 to normal hits from level 6 */
 function btLevel(s,lv){lv=Math.max(1,Math.min(BT.LV_MAX,lv|0||1));s.lv=lv;s.max+=lv-1;s.hp=s.max;s.hitPlus=lv>=6?1:0;return s}
 

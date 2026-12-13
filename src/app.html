@@ -173,7 +173,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .shelf{position:relative;display:flex;justify-content:space-around;align-items:flex-end;min-height:104px;padding:6px 4px 0;margin-bottom:18px;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05))}
 .shelf::after{content:'';position:absolute;left:-6px;right:-6px;bottom:-14px;height:14px;border-radius:3px;background:linear-gradient(180deg,#d9a066,#a86b35 60%,#7a4a1f);box-shadow:0 4px 4px rgba(0,0,0,.35)}
 .shelf .deco{font-size:30px;opacity:.9;align-self:flex-end;margin-bottom:-2px}
-.shitem{position:relative;width:88px;border:0;background:none;padding:0 0 4px;cursor:pointer;transition:transform .15s}.shitem svg{width:72px;height:72px;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.shitem{position:relative;width:31%;border:0;background:none;padding:0 0 4px;cursor:pointer;transition:transform .15s}.shitem svg{width:64px;height:64px;display:block;margin:0 auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .shitem:active{transform:translateY(2px)}.shitem.sel{transform:translateY(-8px)}.shitem.sel svg{filter:drop-shadow(0 0 10px #ffd43b) drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .shitem em{position:absolute;top:0;right:4px;font:800 12px Fredoka,sans-serif;font-style:normal;background:#2b8a3e;color:#fff;border-radius:99px;padding:1px 6px}
 .shitem .tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%) rotate(-4deg);background:#fff9db;color:#7a5a00;font:800 12px Fredoka,sans-serif;padding:1px 7px;border-radius:4px;border:1.5px solid #e0c068;white-space:nowrap;z-index:1}
@@ -1545,7 +1545,7 @@ function grant(kid,{coins=0,items=[],xp=0,char=null}){const v=inv(kid);v.coins+=
 /* online games: coins and XP ×1.5, plus a bonus chest (20 coins + an item) for the first online game each day */
 const ONLINE_X=1.5,ONLINE_CHEST=20;
 function onlineBonus(kid,g){const v=inv(kid);const first=v.onl!==today();v.onl=today();invSave(kid,v);return first}
-const randItem=()=>P(['potion','potion','energy','shield','feather']);
+const randItem=()=>P(['candy','candy','battery','battery','potion','potion','energy','shield','feather']);
 function lootHtml(g){const p=[];if(g.coins)p.push(`<span>🪙 +${g.coins}</span>`);for(const it of g.items)p.push(`<span>${BT_ITEMS[it].gl} ${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh))}</span>`);if(g.xp)p.push(`<span>⭐ +${g.xp} XP</span>`);
   if(g.online)p.push(`<span class="onl">🌐 ${tr('Online ×1.5','联机 ×1.5')}${g.first?' · 🎁 '+tr('first online game today','今天第一场联机'):''}</span>`);
   return p.length?`<div class="loot"><b>${tr('Loot','战利品')}</b>${p.join('')}</div>`:''}
@@ -1604,7 +1604,7 @@ function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),ids=Obj
   const say=it?`<b>${it.gl} ${esc(tr(it.en,it.zh))}</b>${esc(tr(it.desc.en,it.desc.zh))}${v.items[sel]?`<small>${tr(`You have ${v.items[sel]}.`,`你有 ${v.items[sel]} 个。`)}</small>`:''}`:esc(tr('Welcome to my shop! Tap something on the shelves.','欢迎光临！点一下架子上的东西看看吧。'));
   $('#bagBody').innerHTML=`<div class="shop"><div class="awning"></div><div class="shsign">${tr('🏪 Owl Shop','🏪 猫头鹰小店')}</div><span class="shcoins">🪙 ${v.coins}</span>
    <div class="shkeep"><svg viewBox="0 0 120 120" class="showl"><use href="#owl"/></svg><p class="shsay">${say}</p></div>
-   <div class="shelves"><div class="shelf"><span class="deco">🪴</span>${item(ids[0])}${item(ids[1])}</div><div class="shelf">${item(ids[2])}${item(ids[3])}<span class="deco">🏺</span></div></div>
+   <div class="shelves"><div class="shelf">${['candy','battery','potion'].map(item).join('')}</div><div class="shelf">${['energy','shield','feather'].map(item).join('')}</div></div>
    ${it?`<button class="big shbuy" data-buy="${sel}"${v.coins<it.price?' disabled':''}>${v.coins<it.price?tr(`Need ${it.price-v.coins} more coins`,`还差 ${it.price-v.coins} 金币`):tr(`Buy for 🪙${it.price}`,`花 🪙${it.price} 买`)}</button>`:''}
    <p class="hint">${tr('Use items during a battle or dungeon question (one per round). Earn coins from practice, battles, dungeons, adventure and quests.','在对战或地下城答题时使用道具（每回合一个）。练习、对战、地下城、冒险和每日任务都能赚金币。')}</p>
    <button class="ghost" id="bagOk">${tr('Leave the shop','离开商店')}</button></div>`}
