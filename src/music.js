@@ -255,3 +255,177 @@ const ANIME=[
 ['Spy x Family: Loid\'s cover job is a...','psychiatrist','teacher','chef','police officer','He works at a hospital as a cover.'],['Spy x Family: Yor\'s day job is at...','city hall','a bakery','a school','a bank','At night she is an assassin.'],['Spy x Family: what do Eden Academy students earn for doing great things?','Stella stars','gold coins','medals','Tonitrus bolts','Eight Stella make an Imperial Scholar.'],['Spy x Family: Loid\'s mission name for building a fake family is...','Operation Strix','Operation Owl','Operation Star','Operation Twilight','Strix is the Latin word for owl.']];
 function genAnime(){const it=zhItem(ANIME_ZH,P(ANIME));return choiceQ({prompt:it[0],correct:{t:it[1]},wrong:[it[2],it[3],it[4]].map(t=>({t})),steps:[qz(`The answer is ${it[1]}.`,`答案是${it[1]}。`),...(it[5]?[it[5]]:[])],say:[L(it[0])],sayAns:[L(it[1])],long:true})}
 if(typeof module!=='undefined')module.exports={genTheory,genEar,genSight,genLife,genAnime,staffSVG,ivName,fromDia,pname,majorScale,MAJ,MIN,tKey,tInterval,tTriad,tNote,tValue,tScale,lifeClock,lifeMoney,lifeUnits};
+/* ---------- RCM-aligned music (docs/music-rcm.md) ----------
+   App levels for theory, ear and sight: 1 = Preparatory, 2-9 = RCM Levels 1-8, 10 = adult.
+   Topics follow the RCM Theory Syllabus (2016) level by level; questions are our own, not RCM material. */
+const rcmOf=lv=>Math.max(0,Math.min(9,lv-1));
+function rcmKeys(r){if(r<=0)return{maj:[0],min:[0]};if(r===1)return{maj:[0,1,-1],min:[0]};if(r===2)return{maj:[0,1,-1],min:[0,1,-1]};
+  if(r===3)return{maj:[-2,-1,0,1,2],min:[-2,-1,0,1,2]};const n=r===4?3:r===5?4:r===6?5:7,a=[];for(let k=-n;k<=n;k++)a.push(k);return{maj:a,min:a}}
+const ZQ={perfect:'纯',major:'大',minor:'小',augmented:'增',diminished:'减'},ZN=['','一','二','三','四','五','六','七','八','九','十','十一','十二','十三'];
+/* "major 3rd" -> "大三度", "perfect octave" -> "纯八度", "C major" -> "C 大调", "A minor" -> "A 小调" (Chinese UI only) */
+function mzh(t){if(QLANG!=='zh'||typeof t!=='string')return t;
+  let m=t.match(/^(perfect|major|minor|augmented|diminished) (\d+)(st|nd|rd|th)$/);if(m)return ZQ[m[1]]+ZN[+m[2]]+'度';
+  if(/^(perfect|augmented|diminished) octave$/.test(t))return ZQ[t.split(' ')[0]]+'八度';if(/^(perfect|augmented|diminished) unison$/.test(t))return ZQ[t.split(' ')[0]]+'一度';
+  m=t.match(/^(.+) (major|minor)$/);if(m&&/^[A-G]/.test(m[1]))return`${m[1]} ${m[2]==='major'?'大调':'小调'}`;
+  m=t.match(/^(.+) (major|minor|diminished|augmented) triad$/);if(m)return`${m[1]} ${ZQ[m[2]]}三和弦`;
+  return t}
+const mzhQ=q=>{if(QLANG!=='zh')return q;q.choices.forEach(c=>{c.t=mzh(c.t)});q.ansText=mzh(q.ansText);return q};
+const sayZ=(en,zh)=>[{text:qz(en,zh),lang:QLANG==='zh'?'zh-CN':'en'}];
+/* a choice question in both languages; correct/wrong are [en, zh] pairs or plain strings */
+function rq(prompt,correct,wrong,steps,extra){const T=x=>Array.isArray(x)?qz(x[0],x[1]):x;
+  const o=choiceQ(Object.assign({prompt:T(prompt),correct:{t:T(correct)},wrong:wrong.map(w=>({t:T(w)})),steps:(steps||[]).map(T),say:sayZ(...(Array.isArray(prompt)?prompt:[prompt,prompt]))},extra||{}));
+  if(QLANG==='zh'){o.sayAns=[{text:o.ansText,lang:'zh-CN'}]}return o}
+/* ---- notes on the staff (ledger lines and accidentals by level) ---- */
+function rNote(r){const clef=P(['treble','bass']),C=CLEF[clef],led=r<=0?1:r===1?2:3,lo=C.ref-2*led,hi=C.ref+8+2*led;
+  const d=R(lo,hi),a=r>=1&&Math.random()<.3?P([1,-1]):0,p=fromDia(d,a);
+  const wrongL=pickN([0,1,2,3,4,5,6],3,s=>s===p.s).map(s=>LET[s]+accS(a));
+  return rq(['What is the name of this note?','这个音叫什么名字？'],pname(p),wrongL,[[`${clef==='treble'?'Treble':'Bass'} clef lines from the bottom: ${C.lines}. Spaces: ${C.spaces}.`,`${clef==='treble'?'高音':'低音'}谱号从下往上的线：${C.lines}；间：${C.spaces}。`],[`The note is ${pname(p)}.`,`这个音是 ${pname(p)}。`]],{vis:staffSVG({clef,notes:[{...p,showAcc:!!a}],width:150})})}
+/* ---- note and rest values ---- */
+const RVAL=[{k:'w',en:'whole',zh:'全',b:'4',r:0},{k:'h',en:'half',zh:'二分',b:'2',r:0},{k:'q',en:'quarter',zh:'四分',b:'1',r:0},{k:'e',en:'eighth',zh:'八分',b:'½',r:0},
+  {k:'dh',en:'dotted half',zh:'附点二分',b:'3',r:1},{k:'dq',en:'dotted quarter',zh:'附点四分',b:'1½',r:2},{k:'s',en:'sixteenth',zh:'十六分',b:'¼',r:3},{k:'de',en:'dotted eighth',zh:'附点八分',b:'¾',r:3},
+  {k:'br',en:'breve (double whole)',zh:'二全',b:'8',r:5},{k:'t',en:'thirty-second',zh:'三十二分',b:'⅛',r:6},{k:'ddh',en:'double-dotted half',zh:'复附点二分',b:'3½',r:7}];
+const DUR={w:[4],h:[2],q:[1],e:[.5],s:[.25],dh:[2,1],dq:[1,1],de:[.5,1]};
+function restSVG(k){const L=[0,1,2,3,4].map(i=>`<line x1="10" x2="90" y1="${20+i*10}" y2="${20+i*10}" stroke="currentColor" stroke-width="1.1"/>`).join('');
+  const g={w:'<rect x="40" y="30" width="20" height="6" fill="currentColor"/>',h:'<rect x="40" y="34" width="20" height="6" fill="currentColor"/>',
+    q:'<path d="M46 22l9 10-7 7 9 10q-8-3-10 4l-5-7q4-4 8-3l-9-9 6-6z" fill="currentColor"/>',
+    e:'<circle cx="45" cy="34" r="4" fill="currentColor"/><path d="M45 37q8 2 12-5L48 58" stroke="currentColor" stroke-width="2.6" fill="none"/>',
+    s:'<circle cx="47" cy="30" r="4" fill="currentColor"/><circle cx="43" cy="40" r="4" fill="currentColor"/><path d="M47 33q8 2 12-5L46 64M43 43q8 2 12-4" stroke="currentColor" stroke-width="2.6" fill="none"/>'}[k];
+  return`<svg class="staff" viewBox="0 0 100 80" width="130" height="104" role="img" aria-label="rest">${L}${g}</svg>`}
+function rValue(r){const pool=RVAL.filter(v=>v.r<=r),drawable=pool.filter(v=>DUR[v.k]);
+  if(r>=5&&Math.random()<.3){const it=P(pool.filter(v=>v.r>=3)||pool);return rq([`In 4/4, how many beats does a ${it.en} note get?`,`在 4/4 拍里，${it.zh}音符是几拍？`],it.b,pickN(RVAL.map(v=>v.b),3,b=>b===it.b),[[`A quarter note gets 1 beat, so a ${it.en} note gets ${it.b}.`,`四分音符是 1 拍，所以${it.zh}音符是 ${it.b} 拍。`]])}
+  const it=P(drawable),rest=['w','h','q','e','s'].includes(it.k)&&Math.random()<.4;
+  if(rest){const nm=['w','h','q','e','s'].filter(k=>pool.some(v=>v.k===k)),names=nm.map(k=>RVAL.find(v=>v.k===k));
+    return rq(['What is this rest called?','这是什么休止符？'],[`${it.en} rest`,`${it.zh}休止符`],pickN(names,3,v=>v.k===it.k).map(v=>[`${v.en} rest`,`${v.zh}休止符`]),
+      [[`It is a ${it.en} rest: silence for ${it.b} beat${it.b==='1'?'':'s'} in 4/4.`,`这是${it.zh}休止符：在 4/4 拍里休止 ${it.b} 拍。`],...(it.k==='w'||it.k==='h'?[['Whole rest hangs below a line; half rest sits on top of a line.','全休止符挂在线下面，二分休止符坐在线上面。']]:[])],{vis:restSVG(it.k)})}
+  const d=DUR[it.k];
+  return rq(['In 4/4 time, how many beats does this note get?','在 4/4 拍里，这个音符是几拍？'],it.b,pickN([...new Set(pool.map(v=>v.b))],3,b=>b===it.b),
+    [[`This is a ${it.en} note: ${it.b} beat${it.b==='1'?'':'s'}.`,`这是${it.zh}音符：${it.b} 拍。`],...(d[1]?[['A dot adds half of the note\'s value.','附点增加原来时值的一半。']]:[])],{vis:staffSVG({notes:[{s:6,o:4,a:0,dur:d[0],dot:!!d[1]}],width:130})})}
+/* ---- time signatures and meter ---- */
+function rMeter(r){const ch=[];
+  ch.push(()=>{const ts=P(r>=4?['2/4','3/4','4/4','2/2','3/8']:['2/4','3/4','4/4']),n=+ts.split('/')[0],u=ts.split('/')[1],unit={4:['quarter note','四分音符'],2:['half note','二分音符'],8:['eighth note','八分音符']}[u];
+    return Math.random()<.5?rq([`How many beats are in each measure of ${ts} time?`,`${ts} 拍每小节有几拍？`],String(n),pickN(['2','3','4','6'],3,x=>x===String(n)),[[`The top number ${n} tells how many beats in a measure.`,`上面的数字 ${n} 表示每小节几拍。`]],{big:ts})
+      :rq([`In ${ts} time, which note gets one beat?`,`在 ${ts} 拍里，哪种音符是一拍？`],unit,[['whole note','全音符'],['half note','二分音符'],['quarter note','四分音符'],['eighth note','八分音符']].filter(x=>x[0]!==unit[0]).slice(0,3),[[`The bottom number ${u} means the ${unit[0]} gets one beat.`,`下面的数字 ${u} 表示${unit[1]}为一拍。`]],{big:ts})});
+  if(r>=1)ch.push(()=>rq(['Common time (C) is the same as which time signature?','"C"（普通拍子）等于哪个拍号？'],'4/4',['2/4','3/4','2/2'],[['C stands for common time: 4/4.','C 代表普通拍子，也就是 4/4。']],{big:'𝄴'}));
+  if(r>=2)ch.push(()=>{const ts=P(['3/4','4/4']),ans=ts==='3/4'?['strong – weak – weak','强 – 弱 – 弱']:['strong – weak – medium – weak','强 – 弱 – 次强 – 弱'];
+    return rq([`What is the beat pattern of ${ts}?`,`${ts} 拍的强弱规律是？`],ans,[['strong – weak – weak','强 – 弱 – 弱'],['strong – weak – medium – weak','强 – 弱 – 次强 – 弱'],['strong – strong – weak','强 – 强 – 弱'],['weak – strong – weak – strong','弱 – 强 – 弱 – 强']].filter(x=>x[0]!==ans[0]).slice(0,3),[[`${ts}: ${ans[0]}.`,`${ts}：${ans[1]}。`]],{big:ts})});
+  if(r>=3)ch.push(()=>rq(['A note or notes before the first full measure is called…','第一个完整小节之前的音叫做…'],['an anacrusis (upbeat)','弱起（不完全小节）'],[['a fermata','延长记号'],['a tie','连音线'],['a cadence','终止式']],[['An anacrusis is a pick-up before the first strong beat.','弱起是在第一个强拍之前的音。']]));
+  if(r>=4)ch.push(()=>rq(['How many eighth notes are in a triplet that fills one quarter-note beat?','填满一个四分音符拍的三连音里有几个八分音符？'],'3',['2','4','6'],[['A triplet fits 3 notes into the time of 2.','三连音是用 2 个音的时间奏 3 个音。']]));
+  if(r>=5)ch.push(()=>rq(['Cut time (₵, alla breve) is the same as…','"₵"（二二拍）等于…'],'2/2',['4/4','2/4','3/2'],[['Cut time is 2/2: two half-note beats.','₵ 就是 2/2：每小节两个二分音符拍。']],{big:'𝄵'}));
+  if(r>=6)ch.push(()=>{const ts=P(['6/8','9/8','12/8']),n=+ts[0]/3;return rq([`${ts} is compound time. How many dotted-quarter beats are in each measure?`,`${ts} 是复拍子。每小节有几个附点四分音符拍？`],String(n),pickN(['2','3','4','6','9','12'],3,x=>x===String(n)),[[`Compound time groups eighth notes in threes: ${ts[0]} ÷ 3 = ${n} beats.`,`复拍子把八分音符三个一组：${ts[0]} ÷ 3 = ${n} 拍。`]],{big:ts})});
+  if(r>=6)ch.push(()=>{const ts=P(['2/4','3/4','6/8','9/8','4/4','12/8']),comp=['6/8','9/8','12/8'].includes(ts),n=comp?+ts[0]/3:+ts[0],kind=['','','duple','triple','quadruple'][n];
+    const ans=[`${comp?'compound':'simple'} ${kind}`,`${comp?'复':'单'}${{duple:'二',triple:'三',quadruple:'四'}[kind]}拍子`];
+    const all=['simple duple','simple triple','simple quadruple','compound duple','compound triple','compound quadruple'].map(x=>[x,`${x.startsWith('c')?'复':'单'}${{duple:'二',triple:'三',quadruple:'四'}[x.split(' ')[1]]}拍子`]);
+    return rq([`What kind of time is ${ts}?`,`${ts} 是什么拍子？`],ans,pickN(all,3,x=>x[0]===ans[0]),[[`${ts}: ${n} beats, ${comp?'each split in three (compound)':'each split in two (simple)'}.`,`${ts}：${n} 拍，${comp?'每拍分成三份（复拍子）':'每拍分成两份（单拍子）'}。`]],{big:ts})});
+  if(r>=8)ch.push(()=>{const ts=P(['5/8','7/8','5/4']);return rq([`${ts} has beats of different lengths. It is called a…`,`${ts} 的拍子长短不一样，叫做…`],['hybrid meter','混合拍子'],[['compound meter','复拍子'],['simple meter','单拍子'],['common time','普通拍子']],[[`${ts} groups beats like 2+3 or 3+2: a hybrid meter.`,`${ts} 的拍子像 2+3 或 3+2 那样组合：混合拍子。`]],{big:ts})});
+  return P(ch)()}
+/* ---- keys ---- */
+const kz=(t,minor)=>[`${t} ${minor?'minor':'major'}`,`${t} ${minor?'小调':'大调'}`];
+function rKey(r){const K=rcmKeys(r),minor=r>=1&&Math.random()<.4,ks=minor?K.min:K.maj,k=P(ks),T=minor?MIN:MAJ,clef=P(['treble','bass']),wide=rcmKeys(Math.max(r,4))[minor?'min':'maj'],wk=ks.length>=4?ks:wide;
+  if(r>=4&&Math.random()<.35){const n=Math.abs(k),ans=n?`${n} ${k>0?'sharp':'flat'}${n>1?'s':''}`:'none',z=n?`${n} 个${k>0?'升号':'降号'}`:'没有';
+    const opts=[...new Set([0,1,2,3,4,5,6,7].map(x=>x===0?'none':`${x} ${k>0||!k?'sharp':'flat'}${x>1?'s':''}`))].filter(x=>x!==ans);
+    return rq([`How many ${k>=0?'sharps':'flats'} are in the key of ${kz(T[k],minor)[0]}?`,`${kz(T[k],minor)[1]}有几个${k>=0?'升号':'降号'}？`],[ans,z],pickN(opts,3).map(x=>[x,x==='none'?'没有':`${x.split(' ')[0]} 个${x.includes('sharp')?'升号':'降号'}`]),[[`${kz(T[k],minor)[0]}: ${ans}.`,`${kz(T[k],minor)[1]}：${z}。`]])}
+  const n=Math.abs(k),list=(k>0?SHARP_ORDER:FLAT_ORDER).slice(0,n).map(s=>LET[s]+(k>0?'♯':'♭')).join(' ');
+  return rq([`Which ${minor?'minor':'major'} key has this key signature?`,`这个调号是哪个${minor?'小调':'大调'}？`],kz(T[k],minor),pickN(wk,3,x=>x===k).map(x=>kz(T[x],minor)),
+    [[k===0?'No sharps or flats: C major / A minor.':`${n} ${k>0?'sharp':'flat'}${n>1?'s':''}: ${list}. That is ${MAJ[k]} major${minor?`, and its relative minor ${MIN[k]} minor`:''}.`,k===0?'没有升降号：C 大调 / A 小调。':`${n} 个${k>0?'升号':'降号'}：${list}。是 ${MAJ[k]} 大调${minor?`，关系小调是 ${MIN[k]} 小调`:''}。`]],{vis:staffSVG({clef,key:k,notes:[],width:60+n*8+40})})}
+/* ---- scales ---- */
+const DEGZ={tonic:'主音',supertonic:'上主音',mediant:'中音',subdominant:'下属音',dominant:'属音',submediant:'下中音','leading tone':'导音',subtonic:'下主音（小调降七级）'};
+function rScale(r){const K=rcmKeys(r),ch=[];
+  ch.push(()=>{const k=P(K.maj),sc=majorScale(k),idx=r<=1?P([0,4]):r<=4?P([0,3,4,6]):P([1,2,3,4,5,6]);
+    return rq([`What is the ${DEG[idx]} of ${MAJ[k]} major?`,`${MAJ[k]} 大调的${DEGZ[DEG[idx]]}是哪个音？`],sc[idx],pickN(sc,3,x=>x===sc[idx]),[[`${MAJ[k]} major: ${sc.join(' ')}. The ${DEG[idx]} is degree ${idx+1}: ${sc[idx]}.`,`${MAJ[k]} 大调：${sc.join(' ')}。${DEGZ[DEG[idx]]}是第 ${idx+1} 级：${sc[idx]}。`]])});
+  if(r>=2)ch.push(()=>{const k=P(K.min.filter(x=>K.maj.includes(x))),toMin=Math.random()<.5;
+    return toMin?rq([`What is the relative minor of ${MAJ[k]} major?`,`${MAJ[k]} 大调的关系小调是？`],kz(MIN[k],true),pickN(rcmKeys(Math.max(r,4)).min,3,x=>x===k).map(x=>kz(MIN[x],true)),[[`Count down a minor 3rd from ${MAJ[k]}: ${MIN[k]}. They share the same key signature.`,`从 ${MAJ[k]} 往下数小三度：${MIN[k]}。它们的调号相同。`]])
+      :rq([`What is the relative major of ${MIN[k]} minor?`,`${MIN[k]} 小调的关系大调是？`],kz(MAJ[k],false),pickN(rcmKeys(Math.max(r,4)).maj,3,x=>x===k).map(x=>kz(MAJ[x],false)),[[`Count up a minor 3rd from ${MIN[k]}: ${MAJ[k]}.`,`从 ${MIN[k]} 往上数小三度：${MAJ[k]}。`]])});
+  if(r>=2)ch.push(()=>{const k=P(K.min),sc=majorScale(k),ms=[...sc.slice(5),...sc.slice(0,5)],up=n=>{const s=LET.indexOf(n[0]);return LET[s]+accS(keyAcc(k,s)+1)};
+    const mel=r>=3&&Math.random()<.5,ans=mel?`${up(ms[5])} and ${up(ms[6])}`:up(ms[6]),ansZ=mel?`${up(ms[5])} 和 ${up(ms[6])}`:up(ms[6]);
+    const wrong=mel?[`${ms[5]} and ${ms[6]}`,`${up(ms[2])} and ${up(ms[6])}`,`${up(ms[6])} only`]:pickN(ms,3,x=>x===ms[6]);
+    return rq(mel?[`Going up, which notes are raised in ${MIN[k]} melodic minor?`,`${MIN[k]} 旋律小调上行时，哪两个音要升高？`]:[`Which note is raised in ${MIN[k]} harmonic minor?`,`${MIN[k]} 和声小调要升高哪个音？`],[ans,ansZ],mel?wrong.map(w=>[w,w.replace(' and ',' 和 ').replace(' only',' 一个')]):wrong,
+      [[mel?`Melodic minor raises the 6th and 7th going up (and lowers them coming down).`:`Harmonic minor raises the 7th: ${ms[6]} becomes ${up(ms[6])}.`,mel?'旋律小调上行时升高第 6、7 级（下行还原）。':`和声小调升高第 7 级：${ms[6]} 变成 ${up(ms[6])}。`]])});
+  if(r>=5)ch.push(()=>{const k=P(K.maj.filter(x=>MIN[x+(-3)]!==undefined||true)),t=MAJ[k],par=Object.entries(MIN).find(([kk,v])=>v===t);if(!par)return rScale(Math.min(r,4));
+    return rq([`What is the parallel minor of ${t} major?`,`${t} 大调的同主音小调是？`],kz(t,true),pickN(Object.values(MIN).filter(x=>x!==t),3).map(x=>kz(x,true)),[[`Parallel keys share the same tonic: ${t} major and ${t} minor.`,`同主音调的主音相同：${t} 大调和 ${t} 小调。`]])});
+  if(r>=7)ch.push(()=>{const types=[['chromatic','半音阶',[0,1,2,3,4,5,6,7,8,9,10,11,12]],['whole-tone','全音阶',[0,2,4,6,8,10,12]],['major pentatonic','大调五声音阶',[0,2,4,7,9,12]],['blues','布鲁斯音阶',[0,3,5,6,7,10,12]],['octatonic','八声音阶',[0,2,3,5,6,8,9,11,12]]],t=P(types);
+    const spell=s=>{const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],b=s%12;return names[b]};
+    return rq(['What kind of scale is this?','这是什么音阶？'],[`${t[0]} scale`,t[1]],types.filter(x=>x!==t).slice(0,3).map(x=>[`${x[0]} scale`,x[1]]),[[`Steps from C: ${t[2].map(spell).join(' ')}.`,`从 C 开始：${t[2].map(spell).join(' ')}。`]],{big:t[2].map(spell).join(' ')})});
+  if(r>=8)ch.push(()=>{const M=[['Ionian','伊奥尼亚'],['Dorian','多利亚'],['Phrygian','弗里几亚'],['Lydian','利底亚'],['Mixolydian','混合利底亚'],['Aeolian','爱奥利亚'],['Locrian','洛克里亚']],i=R(0,6);
+    return rq([`Which mode starts on note ${i+1} of a major scale?`,`从大调音阶第 ${i+1} 个音开始的是哪个调式？`],[`${M[i][0]} mode`,`${M[i][1]}调式`],pickN(M,3,x=>x===M[i]).map(x=>[`${x[0]} mode`,`${x[1]}调式`]),[['Ionian 1, Dorian 2, Phrygian 3, Lydian 4, Mixolydian 5, Aeolian 6, Locrian 7.','伊奥尼亚 1、多利亚 2、弗里几亚 3、利底亚 4、混合利底亚 5、爱奥利亚 6、洛克里亚 7。']])});
+  return P(ch)()}
+/* ---- intervals ---- */
+function rInterval(r){
+  if(r>=7&&Math.random()<.4){const q=P(['major','minor','perfect','augmented','diminished']),n=q==='perfect'?P([4,5,1,8]):P([2,3,6,7]),inv=9-n,iq={major:'minor',minor:'major',perfect:'perfect',augmented:'diminished',diminished:'augmented'}[q];
+    const nm=(qq,nn)=>nn===8?`${qq} octave`:nn===1?`${qq} unison`:`${qq} ${ORDN(nn)}`;const ans=nm(iq,inv),opts=[nm(q,inv),nm(iq,n),nm(q==='major'?'major':'minor',inv===8?7:inv)].filter(x=>x!==ans);
+    return mzhQ(rq([`What is the inversion of a ${nm(q,n)}?`,`${mzh(nm(q,n))}的转位是？`],ans,[...new Set(opts)].slice(0,3),[['Inverted numbers add up to 9; major ↔ minor, augmented ↔ diminished, perfect stays perfect.','转位后度数相加等于 9；大 ↔ 小，增 ↔ 减，纯音程还是纯音程。']]))}
+  if(r>=8&&Math.random()<.35){const n=P([9,10,11,12]),q=n===11||n===12?'perfect':P(['major','minor']),simple=n-7,ans=`${q} ${ORDN(simple)}`;
+    return mzhQ(rq([`A ${q} ${n}th is a compound version of which interval?`,`${ZQ[q]}${ZN[n]}度是哪个音程的复音程？`],ans,[`${q} ${ORDN(simple+1)}`,`${q==='perfect'?'major':q} ${ORDN(simple===4?3:simple+2)}`,`${q} ${ORDN(n-8>1?n-8:simple-1)}`].filter(x=>x!==ans&&!/ 1st| 0th/.test(x)).slice(0,3),[[`Subtract 7: ${n} − 7 = ${simple}, so it is a compound ${ans}.`,`减去 7：${n} − 7 = ${simple}，所以是复${mzh(ans)}。`]]))}
+  const lv=r<=2?1:r<=4?4:r===5?5:6,q=tInterval(lv);
+  if(r>=3&&r<6){/* before Level 6 only major, minor and perfect intervals are taught, so wrong answers use those too */
+    const m=q.ansText.match(/^(\w+) (.+)$/),n=m?(['unison','2nd','3rd','4th','5th','6th','7th','octave'].indexOf(m[2])+1):0;
+    if(n>0){const alts=[];for(const nn of[n-1,n,n+1,n-2,n+2])if(nn>=2&&nn<=8)for(const qq of PERF.includes(nn)?['perfect']:['major','minor']){const t=nn===8?'perfect octave':`${qq} ${ORDN(nn)}`;if(t!==q.ansText)alts.push(t)}
+      const w=pickN([...new Set(alts)],3);q.choices.forEach((c,i)=>{if(i!==q.ans&&/augmented|diminished/.test(c.t)){const x=w.find(t=>!q.choices.some(cc=>cc.t===t));if(x)c.t=x}})}}
+  return mzhQ(q)}
+/* ---- triads and chords ---- */
+const ROMAN=['I','ii','iii','IV','V','vi','vii°'],ROMAN_MIN=['i','ii°','III','iv','V','VI','vii°'];
+function keyTriad(k,minor,deg){/* triad on a degree, spelled from the key signature (harmonic minor raises the 7th) */
+  const t=(minor?MIN:MAJ)[k],s0=LET.indexOf(t[0]),base=s0>=4?3:4,lt=(s0+6)%7;
+  return[0,2,4].map(i=>{const d=deg+i,st=(s0+d)%7,o=base+Math.floor((s0+d)/7);let a=keyAcc(k,st);if(minor&&st===lt)a+=1;return{s:st,o,a}})}
+function rTriad(r){const K=rcmKeys(r),ch=[];
+  ch.push(()=>{const minor=r>=1&&Math.random()<.4,k=P(minor?K.min:K.maj),t=(minor?MIN:MAJ)[k],ns=keyTriad(k,minor,0),ans=`${t} ${minor?'minor':'major'} triad`;
+    const wrong=[`${t} ${minor?'major':'minor'} triad`,...pickN(rcmKeys(Math.max(r,4))[minor?'min':'maj'].filter(x=>x!==k),2).map(x=>`${(minor?MIN:MAJ)[x]} ${minor?'minor':'major'} triad`)];
+    return mzhQ(rq(['This is the tonic triad of which key? Name it.','这是哪个调的主三和弦？'],ans,wrong,[[`Root ${pname(ns[0])}, third ${pname(ns[1])}, fifth ${pname(ns[2])}.`,`根音 ${pname(ns[0])}，三音 ${pname(ns[1])}，五音 ${pname(ns[2])}。`]],{vis:staffSVG({notes:ns.map(n=>({...n,showAcc:!!n.a})),chord:true,width:130})}))});
+  if(r>=2)ch.push(()=>{const minor=Math.random()<.4,k=P(minor?K.min:K.maj),t=(minor?MIN:MAJ)[k],sym=minor?t+'m':t;
+    return rq([`What is the chord symbol for the ${t} ${minor?'minor':'major'} triad?`,`${t} ${minor?'小':'大'}三和弦的和弦记号是？`],sym,[minor?t:t+'m',t+'7',t+'°'],[['Major triads use the letter alone; minor triads add "m".','大三和弦只写字母；小三和弦后面加 "m"。']])});
+  if(r>=3)ch.push(()=>{const minor=r>=4&&Math.random()<.4,k=P(minor?K.min:K.maj),t=(minor?MIN:MAJ)[k],degs=r>=6?[0,1,2,3,4,5]:r>=4?[0,3,4]:[0,4],deg=P(degs),ns=keyTriad(k,minor,deg),R_=(minor?ROMAN_MIN:ROMAN)[deg];
+    const opts=[...new Set(degs.concat(r>=6?[]:[1,5]).map(d=>(minor?ROMAN_MIN:ROMAN)[d]))].filter(x=>x!==R_);
+    return rq([`In ${t} ${minor?'minor':'major'}, which triad is this?`,`在 ${t} ${minor?'小调':'大调'}里，这是哪个三和弦？`],R_,pickN(opts,3),[[`Its root ${pname(ns[0])} is degree ${deg+1} of the scale: ${R_}.`,`根音 ${pname(ns[0])} 是第 ${deg+1} 级：${R_}。`]],{vis:staffSVG({clef:'treble',key:k,notes:ns,chord:true,width:150+Math.abs(k)*8})})});
+  if(r>=5)ch.push(()=>{const k=P(K.maj),t=MAJ[k],ns=keyTriad(k,false,4),st=(LET.indexOf(t[0])+3)%7,sev={s:st,o:ns[2].o+(st<ns[2].s?1:0),a:keyAcc(k,st)};
+    return mzhQ(rq(['This dominant 7th chord (V7) belongs to which major key?','这个属七和弦（V7）属于哪个大调？'],`${t} major`,pickN(rcmKeys(Math.max(r,4)).maj,3,x=>x===k).map(x=>`${MAJ[x]} major`),[[`V7 is built on the 5th degree: ${[...ns,sev].map(pname).join(' ')}. The root ${pname(ns[0])} is the dominant of ${t}.`,`V7 建立在第 5 级上：${[...ns,sev].map(pname).join(' ')}。根音 ${pname(ns[0])} 是 ${t} 的属音。`]],{vis:staffSVG({notes:[...ns,sev].map(n=>({...n,showAcc:!!n.a})),chord:true,width:130})}))});
+  if(r>=7)ch.push(()=>mzhQ(tTriad(7)));
+  if(r>=8)ch.push(()=>{const k=P(K.maj.filter(x=>Math.abs(x)<=3)),ns=keyTriad(k,false,0),inv=R(0,2),o=ns.map(n=>({...n}));for(let i=0;i<inv;i++){const n=o.shift();n.o+=1;o.push(n)}
+    const names=[['root position','原位'],['first inversion','第一转位'],['second inversion','第二转位']];
+    return rq(['Which position is this triad in?','这个三和弦是什么位置？'],names[inv],names.filter((_,i)=>i!==inv).concat([['third inversion','第三转位']]).slice(0,3),[[`The lowest note is the ${['root','third','fifth'][inv]}: ${names[inv][0]}.`,`最低的音是${['根音','三音','五音'][inv]}：${names[inv][1]}。`]],{vis:staffSVG({clef:'treble',key:k,notes:o,chord:true,width:150+Math.abs(k)*8})})});
+  return P(ch)()}
+/* ---- cadences, transposition, enharmonics ---- */
+function rCadence(r){const all=[['authentic cadence','完全终止（正格终止）','V – I'],['half cadence','半终止','I – V or IV – V'],['plagal cadence','变格终止','IV – I']].filter((_,i)=>r>=8||i<2),c=P(all);
+  return Math.random()<.5?rq([`Which cadence is ${c[2]}?`,`${c[2]} 是什么终止式？`],[c[0],c[1]],[...all.filter(x=>x!==c),['deceptive cadence','阻碍终止']].slice(0,3).map(x=>[x[0],x[1]]),[[`${c[0]}: ${c[2]}.`,`${c[1]}：${c[2]}。`]])
+    :rq([`Which chords make a ${c[0]}?`,`${c[1]}是哪几个和弦？`],c[2],[...all.filter(x=>x!==c).map(x=>x[2]),'V – vi','ii – I'].slice(0,3),[[`${c[0]}: ${c[2]}.`,`${c[1]}：${c[2]}。`]])}
+const ENH=[['C♯','D♭'],['D♯','E♭'],['F♯','G♭'],['G♯','A♭'],['A♯','B♭'],['E♯','F'],['B♯','C'],['C♭','B'],['F♭','E']];
+function rEnh(r){const p=P(ENH),i=R(0,1),a=p[i],b=p[1-i],all=ENH.flat().filter(x=>x!==b&&x!==a);
+  return rq([`Which note is enharmonic to ${a}? (same key on the piano)`,`哪个音和 ${a} 是等音？（钢琴上同一个键）`],b,pickN(all,3),[[`${a} and ${b} are the same piano key with different names.`,`${a} 和 ${b} 是钢琴上的同一个键，只是名字不同。`]])}
+function rTranspose(r){const ivs=[['major 2nd',2,1],['minor 3rd',3,2],['major 3rd',4,2],['perfect 4th',5,3],['perfect 5th',7,4]],iv=P(r>=6?ivs:ivs.slice(0,2)),ks=rcmKeys(r).maj;
+  const names=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],semi=t=>({C:0,'C♯':1,'D♭':1,D:2,'D♯':3,'E♭':3,E:4,F:5,'F♯':6,'G♭':6,G:7,'G♯':8,'A♭':8,A:9,'A♯':10,'B♭':10,B:11,'C♭':11})[t];
+  const cand=ks.map(k=>MAJ[k]).filter(t=>semi(t)!==undefined),from=P(cand),toS=(semi(from)+iv[1])%12,lf=LET.indexOf(from[0]),letter=LET[(lf+iv[2])%7];
+  const to=[letter,letter+'♯',letter+'♭'].find(x=>semi(x)===toS)||names[toS];
+  return mzhQ(rq([`A melody in ${from} major is transposed up a ${iv[0]}. What is the new key?`,`${from} 大调的旋律向上移${mzh(iv[0])}，新调是？`],`${to} major`,pickN(names.filter(n=>n!==to),3).map(n=>`${n} major`),[[`${from} up a ${iv[0]} (${iv[1]} half steps) is ${to}.`,`${from} 向上${mzh(iv[0])}（${iv[1]} 个半音）是 ${to}。`]]))}
+/* ---- terms and signs, by RCM level (cumulative) ---- */
+const RTERMS=[
+ [['accent','stress the note','重音（加重这个音）'],['crescendo','gradually louder','渐强'],['decrescendo','gradually softer','渐弱'],['forte','loud','强'],['legato','smooth and connected','连奏（圆滑连贯）'],['mezzo forte','medium loud','中强'],['mezzo piano','medium soft','中弱'],['piano','soft','弱'],['staccato','short and detached','断奏（短而分开）'],['slur','play the notes smoothly (legato)','圆滑线（连贯地演奏）']],
+ [['allegro','fast','快板'],['andante','at a walking pace','行板（像走路的速度）'],['a tempo','return to the original speed','回原速'],['diminuendo','gradually softer','渐弱'],['lento','slow','慢板'],['moderato','at a moderate speed','中板'],['ritardando','gradually slower','渐慢'],['fermata','hold the note longer','延长记号（把音延长）'],['tie','join two notes of the same pitch','连音线（把两个同音连起来）'],['double bar line','marks the end of a piece or section','终止线（曲子或段落结束）']],
+ [['allegretto','fairly fast','小快板'],['D.C. al Fine','repeat from the beginning and end at Fine','从头反复到 Fine 结束'],['fine','the end','结束'],['fortissimo','very loud','很强'],['pianissimo','very soft','很弱'],['molto','much, very','很、非常'],['poco','little','一点点'],['presto','very fast','急板'],['rallentando','slowing down','渐慢'],['tenuto','hold the note for its full value','保持音（奏满时值）']],
+ [['cantabile','in a singing style','如歌地'],['dal segno (D.S.)','repeat from the sign','从记号处反复'],['dolce','sweetly','柔和甜美地'],['grazioso','gracefully','优雅地'],['maestoso','majestic','庄严地'],['marcato','marked, stressed','加强、强调'],['ottava (8va)','play one octave higher','高八度演奏']],
+ [['accelerando','gradually faster','渐快'],['adagio','slow','柔板'],['mano destra (m.d.)','right hand','右手'],['mano sinistra (m.s.)','left hand','左手'],['prestissimo','as fast as possible','最急板'],['Tempo primo (Tempo I)','return to the first tempo','回到最初的速度'],['vivace','lively and quick','活泼的快板']],
+ [['andantino','a little faster than andante','小行板（比行板稍快）'],['espressivo','expressive','有表情地'],['larghetto','fairly slow (a little faster than largo)','小广板'],['largo','very slow and broad','广板'],['leggiero','lightly','轻巧地'],['rubato','with flexible tempo','自由速度'],['spiritoso','spirited','有精神地'],['tranquillo','calm','平静地'],['con pedale','with pedal','用踏板']],
+ [['ad libitum','at the performer\'s choice','随意（由演奏者决定）'],['con brio','with vigour','有活力地'],['più mosso','more movement, faster','更快一些'],['meno mosso','less movement, slower','稍慢一些'],['sforzando','a sudden strong accent','突强'],['sempre','always','始终'],['simile','continue in the same way','照前样'],['senza','without','不用、没有']],
+ [['agitato','agitated','激动地'],['dolente','sorrowful','悲伤地'],['giocoso','playful, humorous','诙谐地'],['sostenuto','sustained','持续地'],['subito','suddenly','突然'],['tutti','all (everyone plays)','全体'],['lunga','long (a long pause)','长（长的停顿）'],['risoluto','resolute','坚决地']],
+ [['langsam','slow (German)','慢（德语）'],['schnell','fast (German)','快（德语）'],['lebhaft','lively (German)','活泼（德语）'],['vite','fast (French)','快（法语）'],['lent','slow (French)','慢（法语）'],['très','very (French)','很（法语）'],['mässig','moderate (German)','中速（德语）'],['avec','with (French)','带着、用（法语）']]];
+function rTerm(r){const pool=RTERMS.slice(0,Math.min(r,8)+1).flat(),it=P(pool),seen=new Set([it[1],it[2]]),wrong=[];
+  for(const x of SH(pool)){if(wrong.length>=3)break;if(seen.has(x[1])||seen.has(x[2]))continue;seen.add(x[1]);seen.add(x[2]);wrong.push(x)}
+  return rq([`What does "${it[0]}" mean?`,`"${it[0]}" 是什么意思？`],[it[1],it[2]],wrong.map(x=>[x[1],x[2]]),[[`"${it[0]}" means ${it[1]}.`,`"${it[0]}" 的意思是：${it[2]}。`]],{big:it[0]})}
+/* level mix */
+function genRcmTheory(lv){const r=rcmOf(lv);
+  if(r>=9&&Math.random()<.4){const it=P(THADULT);return rq(it[0],it[1],[it[2],it[3],it[4]],[it[5]])}
+  const rr=Math.min(r,8),mix=[rNote,rValue,rMeter,rKey,rKey,rScale,rInterval,rInterval,rTriad,rTerm,rTerm];
+  if(rr<=1)mix.push(rNote,rValue);if(rr>=3)mix.push(rEnh);if(rr>=5)mix.push(rTranspose,rTriad);if(rr>=6)mix.push(rCadence);
+  return P(mix)(rr)}
+/* ---- ear training by RCM level ---- */
+const RCM_EAR_IV=[[],[],[4,7],[3,4,7,12],[3,4,5,7,9,12],[2,3,4,5,7,8,9,12],[1,2,3,4,5,7,8,9,10,12],[1,2,3,4,5,6,7,8,9,10,11,12],[1,2,3,4,5,6,7,8,9,10,11,12]];
+function genRcmEar(lv){const r=Math.min(rcmOf(lv),8),root=R(55,67);
+  const mk=(prompt,seq,correct,wrong,steps,step)=>{const o=rq(prompt,correct,wrong,steps);o.audio=()=>playSeq(seq,step);o.listen=true;return o};
+  if(r<=1&&Math.random()<(r===0?1:.5)){const semis=P([2,4,5,7,9,12,0]),dir=semis===0?0:P([1,-1]),b=root+dir*semis,ans=dir>0?['Higher','更高']:dir<0?['Lower','更低']:['The same','一样'];
+    return mk(['Listen. Is the second note higher, lower or the same?','听一听：第二个音更高、更低还是一样？'],[root,b],ans,[['Higher','更高'],['Lower','更低'],['The same','一样']].filter(x=>x[0]!==ans[0]),[[`The second note was ${ans[0].toLowerCase()}.`,`第二个音${ans[1]}。`]])}
+  if(r>=6&&Math.random()<.3){const C=[60,64,67],F=[60,65,69],G=[59,62,67],G7=[59,62,65,67],cads=[['authentic cadence','完全终止',[F,G7,C]],['half cadence','半终止',[C,F,G]],...(r>=7?[['plagal cadence','变格终止',[G,F,C]]]:[])],c=P(cads);
+    return mk(['Listen. Which cadence ends this phrase?','听一听：这个乐句用的是什么终止式？'],c[2],[c[0],c[1]],cads.filter(x=>x!==c).map(x=>[x[0],x[1]]).concat([['deceptive cadence','阻碍终止']]).slice(0,3),[[`It was a ${c[0]}.`,`这是${c[1]}。`]],.9)}
+  if(r<=2||Math.random()<.3){const types=r<=4?['major','minor']:r<=6?['major','minor','diminished']:r===7?['major','minor','diminished','augmented']:Object.keys(CH),t=P(types),notes=CH[t].map(x=>root+x);
+    const zh={major:'大三和弦',minor:'小三和弦',diminished:'减三和弦',augmented:'增三和弦','dominant 7th':'属七和弦'};
+    return mk(['Listen. What kind of chord is this?','听一听：这是什么和弦？'],[...notes,notes],[t,zh[t]],types.filter(x=>x!==t).slice(0,3).map(x=>[x,zh[x]]),[[`It was a ${t} chord.`,`这是${zh[t]}。`]],.4)}
+  const set=RCM_EAR_IV[r],s=P(set),up=r<6||Math.random()<.7,b=up?root+s:root-s;
+  return mzhQ(mk([`Listen. What interval is this${up?'':' (going down)'}?`,`听一听：这是什么音程${up?'':'（下行）'}？`],[root,b,[root,b]],IVT[s],pickN(set,3,x=>x===s).map(x=>IVT[x]),[[`It was a ${IVT[s]}: ${s} half step${s>1?'s':''}.${IVSONG[s]&&up?` It sounds ${IVSONG[s]}.`:''}`,`这是${mzh(IVT[s])}：${s} 个半音。`]]))}
+/* sight reading uses the RCM keys of the level */
+function genRcmSight(lv){const r=rcmOf(lv);return genSight(Math.max(1,Math.min(9,r+1)))}

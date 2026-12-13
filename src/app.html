@@ -712,9 +712,9 @@ const SUBJ=[
  {id:'sci',name:'Science',zh:'科学',ic:'⚗',c:'#12b886',lv:[2,10],kidMax:9,lab:'Grade',gen:genSci},
  {id:'geo',name:'Geography & flags',zh:'地理国旗',ic:'⚑',c:'#0ca678',lv:[1,5],kidMax:4,lab:'Level',gen:genGeo},
  {id:'biz',name:'Tech & business',zh:'名人·公司·商业',ic:'$',c:'#e8590c',lv:[1,5],kidMax:4,lab:'Level',gen:genBiz,noReward:true},
- {id:'theory',name:'Music theory',zh:'乐理',ic:'♪',c:'#7950f2',lv:[1,9],kidMax:8,lab:'Level',gen:genTheory},
- {id:'ear',name:'Ear training',zh:'练耳',ic:'♫',c:'#9c36b5',lv:[1,9],kidMax:8,lab:'Level',gen:genEar},
- {id:'sight',name:'Sight reading',zh:'视奏',ic:'♩',c:'#5f3dc4',lv:[1,9],kidMax:8,lab:'Level',gen:genSight}];
+ {id:'theory',name:'Music theory',zh:'乐理',ic:'♪',c:'#7950f2',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmTheory},
+ {id:'ear',name:'Ear training',zh:'练耳',ic:'♫',c:'#9c36b5',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmEar},
+ {id:'sight',name:'Sight reading',zh:'视奏',ic:'♩',c:'#5f3dc4',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmSight}];
 const subjOf=id=>SUBJ.find(s=>s.id===id)||SUBJ[0];
 const DEF={};
 const typeName=id=>S.lang==='zh'&&TYPEZH[id]?TYPEZH[id]:(TYPES.find(t=>t.id===id)||{name:String(id)}).name;
@@ -928,7 +928,7 @@ function refresh(){syncGuests();if($('#vHome').classList.contains('on'))renderHo
 const STAR_SVG=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="${on?'#ffcf3a':'#fff'}" stroke="${on?'#e0a800':'#e2c66d'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const starsHTML=n=>`<div class="stars">${[0,1,2].map(i=>STAR_SVG(i<n)).join('')}</div>`;
 const counts=(kid,sid,lv)=>!subjOf(sid).noReward&&lv>=rewardFrom(kid,sid);
-const lvName=(sid,v)=>{const sb=subjOf(sid);return sb.kidMax&&v>sb.kidMax?tr('Adult','大人'):sb.lab==='年级'?v+' 年级':tr(sb.lab+' '+v,v+(sb.lab==='Grade'?' 年级':' 级'))};
+const lvName=(sid,v)=>{const sb=subjOf(sid);if(sb.rcm&&v<=sb.kidMax)return v===1?tr('RCM Prep','RCM 预备级'):tr(`RCM ${v-1}`,`RCM ${v-1} 级`);return sb.kidMax&&v>sb.kidMax?tr('Adult','大人'):sb.lab==='年级'?v+' 年级':tr(sb.lab+' '+v,v+(sb.lab==='Grade'?' 年级':' 级'))};
 function renderBQ(k,sid,lv){const bs=bonusState(k.id),sb=subjOf(sid),el=$('#bq');el.classList.toggle('ready',bs.unlocked);
   if(bs.unlocked){el.innerHTML=`${starsHTML(3)}<div class="txt"><b>${tr('Anime Bonus Round unlocked!','动漫加分题已解锁！')}</b><p>${tr(`${esc(k.name)} got 3 perfect rounds in a row. Time to play!`,`${esc(k.name)}连续 3 次满分，开玩吧！`)}</p></div><button class="big" id="bonusBtn">${tr('Play bonus round','玩加分题')}</button>`;return}
   const ok=counts(k.id,sid,lv),note=ok?tr(`\u2714 ${esc(sb.name)} ${esc(lvName(sid,lv))} counts for a star`,`\u2714 ${esc(sb.zh)} ${esc(lvName(sid,lv))} 算星`):sb.noReward?tr(`\u2716 ${esc(sb.name)} does not count. Pick another subject.`,`\u2716 ${esc(sb.zh)}不算星，换个科目吧。`):tr(`\u2716 ${esc(lvName(sid,lv))} is too easy for a star. Pick ${esc(lvName(sid,rewardFrom(k.id,sid)))} or higher (★ tag).`,`\u2716 ${esc(lvName(sid,lv))}太简单，不算星。请选${esc(lvName(sid,rewardFrom(k.id,sid)))}或以上（★ 标签）。`);
