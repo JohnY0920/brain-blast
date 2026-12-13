@@ -4,7 +4,7 @@ All of this is per player, saved in localStorage and synced by cloud save.
 
 | Key | What it holds | Sync merge |
 |---|---|---|
-| `mq_inv` | `{[kid]: {coins, items:{potion,energy,shield,feather}, xp:{[char]:n}, q:{d,list,subs,chest}, ts}}` | per player, newer `ts` wins |
+| `mq_inv` | `{[kid]: {coins, items:{candy,battery,potion,energy,shield,feather}, xp:{[char]:n}, q:{d,list,subs,chest}, ts}}` | per player, newer `ts` wins |
 | `mq_wrong` | `{[kid]: {ts, list:[{sid,lv,q,ts}]}}` (last 60 wrong questions) | per player, newer `ts` wins |
 
 ## Coins and loot
@@ -19,12 +19,14 @@ All of this is per player, saved in localStorage and synced by cloud save.
 | Online battle or raid | coins and XP ×1.5; first online game each day: +20 coins and 1 item | | |
 | Daily quest | 25 each | chest for all 3: +30 coins and 1 item | – |
 
-Random item odds: potion 2/5, energy, shield, feather 1/5 each.
+Random item odds: candy, battery and potion 2/9 each; energy drink, shield and feather 1/9 each.
 
 ## Items (`BT_ITEMS` in `battle.js`)
 
 | Item | Price | Effect |
 |---|---|---|
+| 🍬 Candy | 12 | heal 12 |
+| 🔋 Mini Battery | 15 | +1 energy |
 | 🧪 Health Potion | 30 | heal 30 |
 | 🥤 Energy Drink | 40 | +3 energy |
 | 📜 Shield Scroll | 40 | block the next hit |
