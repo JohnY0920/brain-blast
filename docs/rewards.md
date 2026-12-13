@@ -30,7 +30,7 @@ Random item odds: potion 2/5, energy, shield, feather 1/5 each.
 | 📜 Shield Scroll | 40 | block the next hit |
 | 🪶 Phoenix Feather | 60 | dungeons: get back up with 40 HP |
 
-Items sit as round buttons next to the skill buttons. One item per round, during the question. Solo: works at once. Online: sent with the answer and applied first in the round.
+The shop (home "Shop" tile, or "Bag & shop" on the quests card) is the Owl Shop: items stand on wooden shelves with price tags; tap one to see what it does and how many you have, then buy. Items sit as round buttons next to the skill buttons in battles. One item per round, during the question. Solo: works at once. Online: sent with the answer and applied first in the round.
 
 ## Buddy levels
 
