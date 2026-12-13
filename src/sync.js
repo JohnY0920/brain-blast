@@ -6,6 +6,9 @@
    Loaded after online.js (uses NET_CFG, netLoadLib). The app sets window.bbReloadData. */
 const SYNC_KEYS=['mq_settings','mq_rounds','mq_battles','mq_dungeons','mq_prefs','mq_kid','mq_parent','mq_usage','mq_inv','mq_wrong','mq_adv','mq_wb'];
 const SYNC_AUTH_KEY='bb-auth';
+/* whose cloud data is on this device; data from another account is replaced, not merged, when someone signs in */
+const SYNC_OWNER='bb_owner';
+const syncOwner=()=>{try{return localStorage.getItem(SYNC_OWNER)||''}catch(e){return''}};
 let sbc=null,syncUser=null,syncT=null,syncBusy=false,syncAgain=false,syncLast=0,syncErr='';
 async function sbGet(){if(sbc)return sbc;await netLoadLib();
   sbc=window.supabase.createClient(NET_CFG.url,NET_CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:SYNC_AUTH_KEY},realtime:{params:{eventsPerSecond:20}}});
@@ -42,10 +45,16 @@ const syncLocal=()=>{const o={};for(const k of SYNC_KEYS)o[k]=syncRead(k);return
 /* pull the account's row, merge with this device, write both sides */
 async function syncNow(){if(!syncUser)return;if(syncBusy){syncAgain=true;return}syncBusy=true;syncErr='';syncUI();
   try{const c=await sbGet();const {data,error}=await c.from('bb_progress').select('data').eq('user_id',syncUser.id).maybeSingle();if(error)throw error;
-    const local=syncLocal(),merged=syncMerge(data&&data.data&&data.data.keys,local);
-    let changed=false;for(const k of SYNC_KEYS)if(JSON.stringify(merged[k])!==JSON.stringify(local[k])){syncWrite(k,merged[k]);changed=true}
+    const owner=syncOwner(),foreign=owner&&owner!==syncUser.id,remote=data&&data.data&&data.data.keys;
+    const local=foreign?{}:syncLocal(),merged=foreign?Object.assign({},remote||{}):syncMerge(remote,local),cur=syncLocal();
+    if(foreign)for(const k of SYNC_KEYS)if(!(k in merged))merged[k]=undefined;
+    let changed=false;for(const k of SYNC_KEYS)if(JSON.stringify(merged[k])!==JSON.stringify(cur[k])){if(merged[k]===undefined){try{localStorage.removeItem(k)}catch(e){}}else syncWrite(k,merged[k]);changed=true}
+    for(const k of SYNC_KEYS)if(merged[k]===undefined)delete merged[k];
+    try{localStorage.setItem(SYNC_OWNER,syncUser.id)}catch(e){}
+    if(changed&&foreign){syncBusy=false;await c.from('bb_progress').upsert({user_id:syncUser.id,data:{v:1,keys:merged},updated_at:new Date().toISOString()});location.reload();return}
     if(changed&&typeof window.bbReloadData==='function')window.bbReloadData();
     const up=await c.from('bb_progress').upsert({user_id:syncUser.id,data:{v:1,keys:merged},updated_at:new Date().toISOString()});if(up.error)throw up.error;
+    try{localStorage.setItem(SYNC_OWNER,syncUser.id)}catch(e){}
     syncLast=Date.now()}catch(e){syncErr=String(e&&e.message||e).slice(0,140)}
   syncBusy=false;syncUI();if(syncAgain){syncAgain=false;syncSoon(500)}}
 function syncSoon(ms=4000){if(!syncUser)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)}
@@ -54,7 +63,11 @@ window.bbSyncDirty=k=>{if(SYNC_KEYS.includes(k))syncSoon()};
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syncUser&&syncT){clearTimeout(syncT);syncNow()}});
 async function syncSendCode(email){const c=await sbGet();const {error}=await c.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw error}
 async function syncVerify(email,token){const c=await sbGet();const {data,error}=await c.auth.verifyOtp({email,token,type:'email'});if(error)throw error;syncUser=data.user;await syncNow();return data.user}
-async function syncSignOut(){const c=await sbGet();await syncNow();await c.auth.signOut();syncUser=null;syncUI()}
+/* sign out: save first, then remove this family's data from the device (it stays in the cloud and comes back on sign-in).
+   If the save fails, stay signed in so nothing is lost. */
+async function syncSignOut(){const c=await sbGet();await syncNow();if(syncErr)throw new Error(syncErr);await c.auth.signOut();syncUser=null;
+  try{for(const k of SYNC_KEYS)localStorage.removeItem(k);localStorage.removeItem(SYNC_OWNER);localStorage.removeItem('bb_wb_live')}catch(e){}
+  syncUI();location.reload()}
 /* on start: only load the library when this device has signed in before */
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
   if(netLocal&&!window.supabase)return;let has=false;try{has=!!localStorage.getItem(SYNC_AUTH_KEY)}catch(e){}if(!has)return;
