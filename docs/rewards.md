@@ -43,17 +43,17 @@ In battles and dungeons (`btLevel`): +1 max HP per level above 1, and +1 to ever
 
 Three per day per player, picked from the date and player id. Pool: answer 20 right, win a battle, clear a dungeon, perfect round, unleash 3 skills or ultimates, 5 fast answers, play 3 subjects, beat 2 old mistakes, play an online battle or raid, trigger a combo skill in a raid. Shown on the home screen with claim buttons.
 
-Pip the Fox (狐狸小皮) hands out the quests: a quest-giver NPC on the home card (`NPC_FOX`, flat shapes) with a speech bubble that changes with the day's state (`npcLine`):
+Professor Hoot (猫头鹰教授, the app's owl) hands out the quests. On the home card they are one slim bar (`#qToggle`): owl, "Quests" and the next quest (or "Reward ready!" / "All done today"), a 🎁 when a reward waits (the owl hops), three progress dots and ▼. Tap to open the list. Inside, a line from the owl (`npcLine`) changes with the day's state:
 
-| State | Pip says |
+| State | Hoot says |
 |---|---|
 | nothing done | greets the player by name and names the first quest |
 | some done | "n/3 done" and the next quest |
-| a reward to claim | asks the player to tap Claim; Pip hops |
+| a reward to claim | asks the player to tap Claim |
 | after a claim | thanks the player and says what they got (6 s), chest line for the third |
 | all claimed | "come back tomorrow" |
 
-Tap the bubble to open or close the list. Each open quest has a "Go" button (`QUEST_GO`) that opens the mode that counts for it: practice (right, perfect, fast, subjects, revenge), battle vs computer (battleWin, skill), battle vs a real player (online), dungeon (dungeon, combo). Test: `tests/e2e_quests.py`.
+Each open quest has a small "Go ›" link (`QUEST_GO`) that opens the mode that counts for it: practice (right, perfect, fast, subjects, revenge), battle vs computer (battleWin, skill), battle vs a real player (online), dungeon (dungeon, combo). Test: `tests/e2e_quests.py`.
 
 ## Revenge
 
