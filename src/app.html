@@ -141,11 +141,11 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .wbhp span{position:relative;font:800 12px Fredoka,sans-serif;display:block;text-align:center;line-height:18px}
 .wbtip{font:700 14px Fredoka,'Noto Sans SC',sans-serif;text-align:center}.wbme{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.wbme li{display:flex;justify-content:space-between;font:600 15px Fredoka,'Noto Sans SC',sans-serif;background:var(--line);border-radius:12px;padding:8px 12px}
 #types .chip,#levels .chip{padding:7px 13px;font-size:15px}#types.chips,#levels.chips{gap:6px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+#lvHint:empty{display:none}.modes{display:grid;grid-auto-rows:1fr;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .mode{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:0;border-radius:20px;padding:12px 14px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s}
 .mode:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}.mode i{grid-row:1/3;font-style:normal;font-size:32px;line-height:1}.mode b{font:800 18px Fredoka,'Noto Sans SC',sans-serif}.mode small{font:600 12px Fredoka,'Noto Sans SC',sans-serif;opacity:.88}
 .mode.battle{background:linear-gradient(135deg,#7048e8,#e64980)}.mode.dungeon{background:linear-gradient(135deg,#343a40,#5f3dc4 60%,#e8590c)}.mode.adv{background:linear-gradient(135deg,#2f9e44,#1098ad)}.mode.world{background:linear-gradient(135deg,#1c7ed6,#7048e8 60%,#e64980)}
-.mode i svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}.mode.practice{background:linear-gradient(135deg,#fa5252,#ff922b)}.mode.shop{background:linear-gradient(135deg,#e67700,#fab005)}
+.mode i svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}.mode.practice{background:linear-gradient(135deg,#fa5252,#ff922b)}.mode.mshop{background:linear-gradient(135deg,#e67700,#fab005)}
 .qhead{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;padding:4px 0;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left}.qhead span{margin-left:auto;color:var(--soft)}.qhead em{font-style:normal;color:#e67700;font-size:13px}
 .qbody[hidden]{display:none}.qbody .hint{font-size:12px;margin:6px 2px 0}
 .qbar{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;box-shadow:none;border:2px solid var(--line);border-radius:14px;background:rgba(250,176,5,.1);padding:4px 10px 4px 4px;font:700 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:40px}
@@ -565,8 +565,8 @@ td.n{text-align:right;white-space:nowrap}
     <button class="mode battle" id="battleBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_battle"/></svg></i><b data-zh="对战">Battle</b><small data-zh="电脑或真人">computer or friends</small></button>
     <button class="mode dungeon" id="dungeonBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_dungeon"/></svg></i><b data-zh="地下城">Dungeon</b><small data-zh="组队打 Boss">team up vs a boss</small></button>
     <button class="mode adv" id="advBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_adventure"/></svg></i><b data-zh="冒险">Adventure</b><small data-zh="闯关拿星星">stars on a map</small></button>
-    <button class="mode world" id="worldBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_world"/></svg></i><b data-zh="世界 Boss">World Boss</b><small data-zh="大家一起打">everyone together</small></button>
-    <button class="mode shop" id="shopBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_shop"/></svg></i><b data-zh="商店">Shop</b><small data-zh="道具和背包">items and bag</small></button>
+    <button class="mode world" id="worldBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_world"/></svg></i><b data-zh="世界 Boss">World Boss</b><small data-zh="大家一起打">fight together</small></button>
+    <button class="mode mshop" id="shopBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_shop"/></svg></i><b data-zh="商店">Shop</b><small data-zh="道具和背包">items and bag</small></button>
    </div>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
@@ -977,13 +977,13 @@ function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);se
   const rg=rangeOf(k.id,sid),lvs=[];for(let g=rg[0];g<=rg[1];g++)lvs.push(g);
   const om=openMax(k.id,sid),LOCK='<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
   $('#levels').innerHTML=lvs.map(g=>g>om?`<button class="chip" disabled title="${tr(`Get 10/10 at ${esc(lvName(sid,om))} to unlock`,`在${esc(lvName(sid,om))}拿 10/10 解锁`)}">${LOCK} ${esc(lvName(sid,g))}</button>`:`<button class="chip" data-g="${g}" aria-pressed="${lv===g}">${esc(lvName(sid,g))}${g>=rf&&!k.adult?'<span class="tag">\u2605</span>':''}</button>`).join('');
-  $('#lvHint').textContent=om<rg[1]?tr(`Get 10/10 at ${lvName(sid,om)} to unlock ${lvName(sid,om+1)}.`,`在${lvName(sid,om)}拿 10/10，解锁${lvName(sid,om+1)}。`):tr('All levels unlocked!','所有级别都已解锁！');
+  $('#lvHint').textContent=om<rg[1]?tr(`Get 10/10 at ${lvName(sid,om)} to unlock ${lvName(sid,om+1)}.`,`在${lvName(sid,om)}拿 10/10，解锁${lvName(sid,om+1)}。`):'';
   $('#typeWrap').style.display=sid==='math'?'':'none';
   if(sid==='math'){const t=typeNow();$('#types').innerHTML=TYPES.map(x=>`<button class="chip" data-t="${x.id}" aria-pressed="${t===x.id}" ${x.from>lv?'disabled':''}>${esc(typeName(x.id))}</button>`).join('')}
   const got=earnedSince(k.id,today()),wk=earnedSince(k.id,weekStart()),bk=bank(k.id);
   if(sb.noReward){$('#rewardRule').textContent=tr(`${sb.name} is just for fun: it does not give portal stars.`,`${sb.zh}只是玩玩，不给传送门星星。`);return}
-  if(k.noBank&&!k.adult){$('#rewardRule').textContent=tr(`10/10 at ${lvName(sid,rf)} or higher (★) earns a portal star. 3 stars in a row open a secret portal to the Anime Realm. Every perfect round also unlocks a new buddy.`,`在${lvName(sid,rf)}或以上（★）拿 10/10 得一颗传送门星星，连续 3 颗打开通往动漫秘境的传送门。每次满分还能解锁一个新伙伴。`);return}
-  if(k.adult){$('#rewardRule').textContent=tr(`Grown-up mode: only the hardest levels. Perfect rounds still earn anime bonus stars.`,`大人模式：只有最难的级别。满分照样能拿动漫加分星。`);return}
+  if(k.noBank&&!k.adult){const run=bonusState(k.id).run||0,st='★'.repeat(run)+'☆'.repeat(3-run);$('#rewardRule').innerHTML=tr(`<b>Portal stars ${st}</b> · 10/10 at ${esc(lvName(sid,rf))}+ gives a star and a new buddy`,`<b>传送门星星 ${st}</b> · 在${esc(lvName(sid,rf))}及以上拿 10/10，得一颗星和一个新伙伴`);return}
+  if(k.adult){$('#rewardRule').textContent=tr(`Grown-up mode: only the hardest levels. Perfect rounds still earn portal stars.`,`大人模式：只有最难的级别。满分照样能拿传送门星星。`);return}
   $('#rewardRule').textContent=tr(`10/10 at ${lvName(sid,rf)} or higher puts $1 in ${k.name}'s piggy bank (up to $${MAXDAY} a day and $${MAXWEEK} a week). Today: $${Math.min(got,MAXDAY)} of $${MAXDAY}. This week: $${Math.min(wk,MAXWEEK)} of $${MAXWEEK}. Piggy bank: $${bk.bal}. Payout every $${payEvery()}.`,`在${lvName(sid,rf)}或以上拿 10/10，${k.name}的存钱罐 +$1（每天最多 $${MAXDAY}，每周最多 $${MAXWEEK}）。今天：$${Math.min(got,MAXDAY)}/$${MAXDAY}。本周：$${Math.min(wk,MAXWEEK)}/$${MAXWEEK}。存钱罐：$${bk.bal}。家长每满 $${payEvery()} 发一次。`)}
 let delArm=null;
 $('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();sfx('click');
@@ -1849,7 +1849,10 @@ function wbWeek(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.get
   const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return`${y}-W${String(w).padStart(2,'0')}`}
 function wbEndsIn(){const n=new Date(),day=n.getUTCDay()||7,end=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+8-day),h=Math.max(0,Math.floor((end-n)/36e5));return h>=48?tr(`${Math.floor(h/24)} days left`,`还剩 ${Math.floor(h/24)} 天`):tr(`${h} hours left`,`还剩 ${h} 小时`)}
 const wbRuns=()=>perk('boss')?5:WB.RUNS;
-function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],R=ADV_REG[sid],H=holiday();if(H)return{sid,art:H.art,en:H.en,zh:H.zh,el:H.el,holi:H.id};return{sid,art:'titan',en:`Titan of ${R[0]}`,zh:`${R[1]}泰坦`,el:DG_BOSS_EL[sid]}}
+/* the holiday boss holds for the whole ISO week if any day of it is in the holiday, so the boss never changes mid-week */
+function wbHoliday(week){const y=+week.slice(0,4),n=+week.slice(6),j4=new Date(Date.UTC(y,0,4)),mon=new Date(j4);mon.setUTCDate(j4.getUTCDate()-((j4.getUTCDay()||7)-1)+(n-1)*7);
+  for(let i=0;i<7;i++){const d=new Date(mon.getUTCFullYear(),mon.getUTCMonth(),mon.getUTCDate()+i,12),H=holiday(d);if(H)return H}return null}
+function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],R=ADV_REG[sid],H=wbHoliday(week);if(H)return{sid,art:H.art,en:H.en,zh:H.zh,el:H.el,holi:H.id};return{sid,art:'titan',en:`Titan of ${R[0]}`,zh:`${R[1]}泰坦`,el:DG_BOSS_EL[sid]}}
 const wbAll=()=>store.get(WB.KEY,{});
 function wbMe(kid,week){const r=((wbAll()[kid]||{}).w||{})[week]||{};return{dmg:r.dmg||0,runs:r.runs||0,day:r.day||'',dayRuns:r.finDay===today()?r.fin||0:0,fin:r.finDay===today()?r.fin||0:0,finDay:r.finDay||'',claimed:!!r.claimed}}
 function wbSave(kid,week,r){if(!KIDS.some(x=>x.id===kid))return;const a=wbAll(),me=Object.assign({w:{}},a[kid]);me.w=Object.assign({},me.w,{[week]:r});
