@@ -66,3 +66,15 @@ Every wrong answer (not in the Anime Realm) is saved. Practice rounds get up to 
 ## Move recap
 
 After each round the answer panel shows a card for any skill, ultimate, fizzle or item you used: what the move does and what it did this round. Skill and ultimate cut-ins stay up longer and close on tap.
+
+## First-steps tour
+
+New players get a 3-step tour from Professor Hoot on the home screen (`TUT`, `renderTut`, state `mq_inv[kid].tut`: 0 play Practice, 1 open the quests bar, 2 open the shop, 3 "all set", 4 done). The target button glows (`.tutpulse`). "Skip tour" ends it. Players who already have rounds (from before the tour existed) never see it. Test: `tests/e2e_tour.py`.
+
+## Buddy book
+
+"📖 Buddy book n/43" next to the buddies opens a sheet with every buddy (`renderDex`): found ones in colour with element and level (tap opens the buddy card), the rest as silhouettes with how to get them (normal: perfect round or Mystery Egg; secret: the unlock hint, name hidden as ???). Filters: all, found, not yet. Test: `tests/e2e_tour.py`.
+
+## Coin ledger
+
+Every coin change is logged per day in `mq_inv[kid].led` (`ledger(v,'i'|'o',key,n)`, kept 21 days): earned by practice, battle, dungeon, adventure, world, realm, quests, gift; spent on shop, merchant, egg. `grant()` takes an optional `src`, otherwise it guesses from the current mode (`coinSrc`). The parent report shows the last 7 days.
