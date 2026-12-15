@@ -347,8 +347,9 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .evcard .big{padding:10px 24px;font-size:18px;margin:0}.evgl{width:64px;height:64px;flex:none}.evgl svg{width:100%;height:100%;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .evbar{display:flex;align-items:center;gap:8px;width:100%;margin:0;min-height:0;box-shadow:none;border:2px solid var(--line);border-radius:14px;background:rgba(130,90,240,.1);padding:8px 12px;font:700 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);text-align:left;cursor:pointer}
 .evbar span{font-size:20px}.evbar b{flex:none}.evbar small{flex:1;min-width:0;color:var(--soft);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evbar i{font-style:normal;color:var(--soft)}
-.evbar.xmas{background:rgba(64,192,87,.12)}.evbar.lny{background:rgba(224,49,49,.12)}
+.evbar.xmas{background:rgba(64,192,87,.12)}.evbar.week{cursor:default;background:rgba(250,176,5,.1)}.evbar.halloween{background:rgba(253,126,20,.14)}.evbar.lny{background:rgba(224,49,49,.12)}
 .evnews{margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(130,90,240,.14);font:700 15px Fredoka,'Noto Sans SC',sans-serif}
+.shegg{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 12px;border-radius:14px;background:linear-gradient(120deg,rgba(177,151,252,.25),rgba(255,212,59,.25));text-align:left}.shegg .eggic{font-size:34px}.shegg>div{flex:1}.shegg small{display:block;font-weight:600;color:var(--soft)}.shegg s{opacity:.6;font-size:13px}.shegg .chip{margin:0;min-height:0}
 .mh{font:700 22px Fredoka,'Noto Sans SC',sans-serif;margin:0 0 4px}.mquote{font:600 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);margin:4px 0 8px;line-height:1.35}.mrow{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);text-align:left}.mrow:last-child{border:0}.mrow .gl{font-size:30px}.mrow s{color:var(--soft);font-size:13px}.mrow small{display:block;color:var(--soft);font-weight:600}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}.snow i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh)}}
 @media (prefers-reduced-motion:reduce){.evgl svg,.snow i{animation:none}}
@@ -953,6 +954,7 @@ function renderBQ(k){const el=$('#bq'),e=evPeek(k.id),H=holiday();let h='';
   if(portalOpen(k.id))h+=`<div class="evcard portal"><span class="evgl">${PORTAL_SVG}</span><div class="txt"><b>${tr('A secret portal appeared!','神秘传送门出现了！')}</b><p>${tr('Anime Realm: 10 anime questions, big rewards. Open all day.','动漫秘境：10 道动漫题，奖励丰厚，今天一直有效。')}</p></div><button class="big" id="bonusBtn">${tr('Enter','进入')}</button></div>`;
   if(e.merch===1)h+=`<button class="evbar" id="merchBtn"><span>🧳</span><b>${tr('A wandering merchant is here today!','今天来了一位流浪商人！')}</b><small>${tr('Rare items at half price','稀有道具半价')}</small><i>›</i></button>`;
   if(H)h+=`<button class="evbar holi ${H.id}" id="holiBtn"><span>${H.gl}</span><b>${esc(tr(H.title.en,H.title.zh))}</b><small>${e.gift?tr(`Fight the ${H.en} in World Boss`,`去世界 Boss 打${H.zh}`):tr('Tap for today\'s gift!','点这里领今天的礼物！')}</small><i>${e.gift?'›':'🎁'}</i></button>`;
+  const W=weekTheme();if(W)h+=`<div class="evbar week"><span>${W.gl}</span><b>${esc(tr(W.t[0],W.t[1]))}</b><small>${esc(tr(W.d[0],W.d[1]))}</small></div>`;
   el.innerHTML=h;el.hidden=!h;holiDeco()}
 $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){sfx('unlock');start(true)}else if(e.target.closest('#merchBtn')){sfx('click');openMerch()}else if(e.target.closest('#holiBtn')){holiTap()}});
 /* ---------- home ---------- */
@@ -1564,7 +1566,7 @@ const XP_NEED=l=>10*l*l;
 function lvFromXp(x){let l=1;x=x||0;while(l<BT.LV_MAX&&x>=XP_NEED(l)){x-=XP_NEED(l);l++}return{l,cur:x,need:l<BT.LV_MAX?XP_NEED(l):0}}
 const charLv=(kid,ch)=>lvFromXp(inv(kid).xp[ch]).l;
 /* add coins, items and XP for the buddy that played; returns what was given (with a level-up, if any) */
-function grant(kid,{coins=0,items=[],xp=0,char=null}){const v=inv(kid);v.coins+=coins;for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
+function grant(kid,{coins=0,items=[],xp=0,char=null}){if(perk('gold'))coins=Math.round(coins*1.5);if(perk('xp'))xp*=2;if(perk('treasure')&&coins>0&&Math.random()<.25)items=[...items,randItem()];const v=inv(kid);v.coins+=coins;for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
   if(xp>0&&char){const b=lvFromXp(v.xp[char]).l;v.xp[char]=(v.xp[char]||0)+xp;const a=lvFromXp(v.xp[char]).l;if(a>b)lvUp={from:b,to:a,char}}
   invSave(kid,v);return{coins,items,xp,lvUp}}
 /* online games: coins and XP ×1.5, plus a bonus chest (20 coins + an item) for the first online game each day */
@@ -1591,7 +1593,7 @@ function questEvent(kid,id,n=1,tag){if(!kid)return;todayQuests(kid);const v=inv(
   const goal=QUESTS[id].goal,was=it.done;it.done=it.n>=goal;invSave(kid,v);
   if(it.done&&!was){setTimeout(()=>{banner(tr(`Quest done: ${QUESTS[id].en}!`,`任务完成：${QUESTS[id].zh}！`),'ch');sfx('crown')},400)}}
 function claimQuest(kid,idx){const v=inv(kid);todayQuests(kid);const q=inv(kid).q,it=q.list[idx];if(!it||!it.done||it.claimed)return null;it.claimed=true;
-  const w=inv(kid);w.q=q;w.coins+=Q_REWARD;const got={coins:Q_REWARD,items:[]};
+  const w=inv(kid),qr=Q_REWARD*(perk('quest')?2:1);w.q=q;w.coins+=qr;const got={coins:qr,items:[]};
   if(q.list.every(x=>x.claimed)&&!q.chest){q.chest=true;const item=randItem();w.coins+=Q_CHEST;w.items[item]=(w.items[item]||0)+1;got.coins+=Q_CHEST;got.items.push(item);got.chest=true}
   invSave(kid,w);return got}
 /* ---- revenge: questions a player got wrong come back later; beating one gives extra energy or coins ---- */
@@ -1617,10 +1619,34 @@ function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
 const EV={PORTAL_MIN:15,PORTAL_P:.3,MERCH_P:.25,MERCH_ITEMS:['potion','energy','shield','feather'],GIFT:{coins:20,items:['candy']}};
 const REALM={coins:sc=>sc*3+(sc===10?20:0),itemAt:8,items:['potion','energy','shield','feather']};
 const LNY={2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11'};
-function holiday(d=new Date()){const md=pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-  if(md>='12-15'||md<='01-02')return{id:'xmas',art:'snowman',gl:'🎄',en:'Snow King',zh:'雪人王',title:{en:'Winter Festival',zh:'冬日庆典'}};
-  const t=LNY[d.getFullYear()];if(t){const diff=(d-new Date(`${d.getFullYear()}-${t}T00:00`))/864e5;if(diff>=-7&&diff<16)return{id:'lny',art:'nian',gl:'🧧',en:'Nian Beast',zh:'年兽',title:{en:'Lunar New Year',zh:'春节'}}}
-  return null}
+/* Easter Sunday (anonymous Gregorian computus) and Canadian Thanksgiving (2nd Monday of October) */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+function thanksCA(y){const d=new Date(y,9,1);d.setDate(1+(8-d.getDay())%7+7);return d}
+const dayDiff=(d,t)=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+/* holidays, checked in this order; each has its own World Boss, a daily gift and a home bar (docs/events.md) */
+const HOLI=[
+  {id:'xmas',gl:'🎄',art:'snowman',el:'water',en:'Snow King',zh:'雪人王',t:['Winter Festival','冬日庆典'],when:md=>md>='12-15'||md<='01-02'},
+  {id:'val',gl:'💝',art:'heart',el:'wood',en:'Heart Golem',zh:'爱心魔像',t:["Valentine's Week",'情人节周'],when:md=>md>='02-12'&&md<='02-15'},
+  {id:'lny',gl:'🧧',art:'nian',el:'fire',en:'Nian Beast',zh:'年兽',t:['Lunar New Year','春节'],when:(md,d)=>{const t=LNY[d.getFullYear()];if(!t)return false;const x=dayDiff(d,new Date(`${d.getFullYear()}-${t}T00:00`));return x>=-3&&x<=8}},
+  {id:'pat',gl:'☘️',art:'clover',el:'wood',en:'Clover Sprite',zh:'三叶草精灵',t:["St. Patrick's Week",'圣帕特里克节周'],when:md=>md>='03-13'&&md<='03-18'},
+  {id:'easter',gl:'🐣',art:'egg',el:'thunder',en:'Giant Egg',zh:'巨蛋怪',t:['Spring Egg Hunt','春日寻蛋'],when:(md,d)=>{const x=dayDiff(d,easter(d.getFullYear()));return x>=-5&&x<=1}},
+  {id:'canada',gl:'🍁',art:'maple',el:'fire',en:'Maple Moose',zh:'枫叶驼鹿',t:['Canada Day','加拿大国庆'],when:md=>md>='06-28'&&md<='07-03'},
+  {id:'thanks',gl:'🦃',art:'turkey',el:'wood',en:'Gobble King',zh:'火鸡大王',t:['Thanksgiving','感恩节'],when:(md,d)=>{const x=dayDiff(d,thanksCA(d.getFullYear()));return x>=-4&&x<=1}},
+  {id:'halloween',gl:'🎃',art:'pumpkin',el:'dark',en:'Pumpkin King',zh:'南瓜王',t:['Halloween','万圣节'],when:md=>md>='10-24'&&md<='11-01'}];
+function holiday(d=new Date()){const md=pad2(d.getMonth()+1)+'-'+pad2(d.getDate()),H=HOLI.find(h=>h.when(md,d));return H?{...H,title:{en:H.t[0],zh:H.t[1]}}:null}
+/* weeks without a holiday get a theme with one perk, rotating by ISO week, so every week has something new */
+const WEEKS=[
+  {id:'gold',gl:'💰',t:['Gold Rush Week','淘金周'],d:['Coins ×1.5 from every game','所有游戏金币 ×1.5']},
+  {id:'xp',gl:'⭐',t:['Buddy Training Week','伙伴特训周'],d:['Buddy XP ×2','伙伴经验 ×2']},
+  {id:'merchant',gl:'🧳',t:['Market Week','集市周'],d:['The merchant comes every day','商人每天都来']},
+  {id:'portal',gl:'🌀',t:['Portal Week','传送门周'],d:['Secret portals open twice as often','神秘传送门出现几率翻倍']},
+  {id:'treasure',gl:'🗝️',t:['Treasure Week','寻宝周'],d:['1 in 4 games drops a free item','每 4 局约有 1 局掉落免费道具']},
+  {id:'boss',gl:'⚔️',t:['Boss Rush Week','Boss 狂潮周'],d:['5 World Boss attacks a day','世界 Boss 每天能打 5 次']},
+  {id:'quest',gl:'📜',t:['Quest Week','任务周'],d:["Hoot's quests give double coins",'猫头鹰任务金币翻倍']},
+  {id:'egg',gl:'🥚',t:['Egg Week','神秘蛋周'],d:['Mystery Eggs 30% off in the shop','商店神秘蛋打 7 折']}];
+const weekTheme=()=>holiday()?null:WEEKS[(+wbWeek().slice(6))%WEEKS.length];
+const perk=id=>{const w=weekTheme();return!!w&&w.id===id};
+const EGG={price:300,off:.7};const eggPrice=()=>perk('egg')?Math.round(EGG.price*EGG.off):EGG.price;
 const evFresh=()=>({d:today(),portal:0,merch:0,mb:[],gift:0});
 function evPeek(kid){const e=inv(kid).ev;return e&&e.d===today()?e:evFresh()}
 function evSet(kid,fn){const v=inv(kid);v.ev=evPeek(kid);fn(v.ev,v);invSave(kid,v)}
@@ -1630,8 +1656,8 @@ function portalUsed(kid){if(evPeek(kid).portal===1)evSet(kid,e=>{e.portal=2});el
 const rightToday=kid=>allRows().filter(r=>r.kid===kid&&r.date===today()).reduce((a,r)=>a+(r.score||0),0);
 /* after a normal round: maybe a portal (once a day, after 15 right answers today), else maybe the merchant (once a day) */
 function evRoll(kid){let got=null;evSet(kid,e=>{
-  if(!e.portal&&!bonusState(kid).unlocked&&rightToday(kid)>=EV.PORTAL_MIN&&Math.random()<EV.PORTAL_P){e.portal=1;got='portal'}
-  else if(!e.merch&&Math.random()<EV.MERCH_P){e.merch=1;got='merch'}});return got}
+  const pw=perk('portal');if(!e.portal&&!bonusState(kid).unlocked&&rightToday(kid)>=(pw?10:EV.PORTAL_MIN)&&Math.random()<EV.PORTAL_P*(pw?2:1)){e.portal=1;got='portal'}
+  else if(!e.merch&&(perk('merchant')||Math.random()<EV.MERCH_P)){e.merch=1;got='merch'}});return got}
 const evNews=ev=>`<div class="evnews">${ev==='portal'?tr('✨ Surprise! A secret portal opened. Enter the Anime Realm below or from home, any time today.','✨ 惊喜！一扇神秘传送门打开了。今天随时可以在下面或首页进入动漫秘境。'):tr('🧳 A wandering merchant arrived! Visit from home today: rare items at half price.','🧳 来了一位流浪商人！今天在首页找他：稀有道具半价。')}</div>`;
 const PORTAL_SVG=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#2b1a6b"/><path d="M32 6a26 26 0 0 1 0 52a18 18 0 0 1 0-36a10 10 0 0 1 0 20" fill="none" stroke="#e599f7" stroke-width="5" stroke-linecap="round"/><path d="M32 58a26 26 0 0 1 0-52" fill="none" stroke="#74c0fc" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="32" cy="32" r="4" fill="#fff"/><circle cx="14" cy="18" r="2" fill="#fff"/><circle cx="50" cy="46" r="2" fill="#fff"/></svg>`;
 /* the merchant: today's 3 items (fixed per player and day) at half price, one of each */
@@ -1682,6 +1708,13 @@ $('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('c
   if(e.target.closest('#bagBtn'))openBag()});
 function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false}
 /* the shop: a striped awning, the owl shopkeeper, items standing on wooden shelves with price tags; tap one to see it and buy */
+/* Mystery Egg: the big thing to save coins for; hatches a buddy you do not have yet (not the secret ones) */
+const eggPool=kid=>PETS.filter(p=>!p[2]&&!owned(kid).includes(p[0]));
+function eggRow(k,v){const pr=eggPrice(),left=eggPool(k.id).length,can=left&&v.coins>=pr;
+  return`<div class="shegg"><span class="eggic">🥚</span><div><b>${tr('Mystery Egg','神秘蛋')} ${perk('egg')?`<s>🪙${EGG.price}</s> `:''}🪙${pr}</b><small>${left?tr(`Hatches a buddy you don't have yet (${left} left to find).`,`孵出一个你还没有的伙伴（还有 ${left} 个）。`):tr('You have every buddy an egg can hatch!','蛋能孵出的伙伴你都有了！')}</small></div><button class="chip claim" id="eggBuy"${can?'':' disabled'}>${left?(v.coins>=pr?tr('Hatch','孵化'):tr(`Need ${pr-v.coins}`,`还差 ${pr-v.coins}`)):'✓'}</button></div>`}
+function eggHatch(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),pr=eggPrice(),pool=eggPool(k.id);if(!pool.length||v.coins<pr)return;
+  v.coins-=pr;invSave(k.id,v);const p=P(pool);grantAvatars(k.id,[p[0]]);sfx('unlock');confetti(80);$('#bagSheet').hidden=true;S.shopSel=null;renderHome();
+  queueReveal([{id:p[0],name:p[1],t:tr(`The egg hatched: ${p[1]}!`,`蛋孵化了：${p[1]}！`)}])}
 function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),ids=Object.keys(BT_ITEMS),sel=BT_ITEMS[S.shopSel]?S.shopSel:null,it=sel&&BT_ITEMS[sel];
   const item=id=>{const I=BT_ITEMS[id],n=v.items[id]||0;return`<button class="shitem${id===sel?' sel':''}" data-pick="${id}" aria-label="${esc(tr(I.en,I.zh))}"><svg viewBox="0 0 64 64"><use href="#it_${id}"/></svg>${n?`<em>×${n}</em>`:''}<span class="tag${v.coins<I.price?' poor':''}">🪙${I.price}</span></button>`};
   const say=it?`<b>${it.gl} ${esc(tr(it.en,it.zh))}</b>${esc(tr(it.desc.en,it.desc.zh))}${v.items[sel]?`<small>${tr(`You have ${v.items[sel]}.`,`你有 ${v.items[sel]} 个。`)}</small>`:''}`:esc(tr('Welcome to my shop! Tap something on the shelves.','欢迎光临！点一下架子上的东西看看吧。'));
@@ -1689,9 +1722,11 @@ function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),ids=Obj
    <div class="shkeep"><svg viewBox="0 0 120 120" class="showl"><use href="#owl"/></svg><p class="shsay">${say}</p></div>
    <div class="shelves"><div class="shelf">${['candy','battery','potion'].map(item).join('')}</div><div class="shelf">${['energy','shield','feather'].map(item).join('')}</div></div>
    ${it?`<button class="big shbuy" data-buy="${sel}"${v.coins<it.price?' disabled':''}>${v.coins<it.price?tr(`Need ${it.price-v.coins} more coins`,`还差 ${it.price-v.coins} 金币`):tr(`Buy for 🪙${it.price}`,`花 🪙${it.price} 买`)}</button>`:''}
+   ${eggRow(k,v)}
    <p class="hint">${tr('Use items during a battle or dungeon question (one per round). Earn coins from practice, battles, dungeons, adventure and quests.','在对战或地下城答题时使用道具（每回合一个）。练习、对战、地下城、冒险和每日任务都能赚金币。')}</p>
    <button class="ghost" id="bagOk">${tr('Leave the shop','离开商店')}</button></div>`}
 $('#bagSheet').addEventListener('click',e=>{if(e.target.id==='bagSheet'||e.target.id==='bagOk'){sfx('click');$('#bagSheet').hidden=true;S.shopSel=null;renderQCard();return}
+  if(e.target.closest('#eggBuy')){eggHatch();return}
   const p=e.target.closest('[data-pick]');if(p){sfx('pop');S.shopSel=p.dataset.pick;renderBag();return}
   const b=e.target.closest('[data-buy]');if(b&&!b.disabled){const v=inv(S.kid),id=b.dataset.buy,it=BT_ITEMS[id];if(v.coins<it.price)return;v.coins-=it.price;v.items[id]=(v.items[id]||0)+1;invSave(S.kid,v);sfx('coin');setTimeout(()=>sfx('crown'),150);renderBag();
     const el=$(`#bagBody [data-pick="${id}"]`);if(el){burstAt(el,'🪙',10);el.classList.add('bought')}}});
@@ -1813,7 +1848,8 @@ const WB={HP:30000,ROUNDS:10,RUNS:3,KEY:'mq_wb',CHEST:60,MAXDMG:800};
 function wbWeek(d=new Date()){const t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
   const y=t.getUTCFullYear(),w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7);return`${y}-W${String(w).padStart(2,'0')}`}
 function wbEndsIn(){const n=new Date(),day=n.getUTCDay()||7,end=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+8-day),h=Math.max(0,Math.floor((end-n)/36e5));return h>=48?tr(`${Math.floor(h/24)} days left`,`还剩 ${Math.floor(h/24)} 天`):tr(`${h} hours left`,`还剩 ${h} 小时`)}
-function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],R=ADV_REG[sid],H=holiday();if(H)return{sid,art:H.art,en:H.en,zh:H.zh,el:H.id==='lny'?'fire':'water',holi:H.id};return{sid,art:'titan',en:`Titan of ${R[0]}`,zh:`${R[1]}泰坦`,el:DG_BOSS_EL[sid]}}
+const wbRuns=()=>perk('boss')?5:WB.RUNS;
+function wbBoss(week){const n=+week.slice(0,4)+ +week.slice(6),sid=DG_SUBJ[n%DG_SUBJ.length],R=ADV_REG[sid],H=holiday();if(H)return{sid,art:H.art,en:H.en,zh:H.zh,el:H.el,holi:H.id};return{sid,art:'titan',en:`Titan of ${R[0]}`,zh:`${R[1]}泰坦`,el:DG_BOSS_EL[sid]}}
 const wbAll=()=>store.get(WB.KEY,{});
 function wbMe(kid,week){const r=((wbAll()[kid]||{}).w||{})[week]||{};return{dmg:r.dmg||0,runs:r.runs||0,day:r.day||'',dayRuns:r.finDay===today()?r.fin||0:0,fin:r.finDay===today()?r.fin||0:0,finDay:r.finDay||'',claimed:!!r.claimed}}
 function wbSave(kid,week,r){if(!KIDS.some(x=>x.id===kid))return;const a=wbAll(),me=Object.assign({w:{}},a[kid]);me.w=Object.assign({},me.w,{[week]:r});
@@ -1832,24 +1868,24 @@ const wbLeft=()=>Math.max(0,WB.HP-(WBT&&WBT.week===wbWeek()?WBT.dmg:0));
 function openWorld(){const k=kidOf(S.kid);if(!KIDS.length||!k)return;wbFlushLive();if(limitGate())return;unlockAudio();sfx('pop');show('vWorld');setTheme(homeTheme());renderWorld();
   const w=wbWeek();wbSend().then(()=>wbTotal(w)).then(t=>{WBT=t?Object.assign(t,{week:w}):WBT&&WBT.week===w?Object.assign(WBT,{off:true}):{off:true,week:w,dmg:0,players:0};renderWorld()})}
 function renderWorld(){const k=kidOf(S.kid);if(!k)return;const w=wbWeek(),B=wbBoss(w),me=wbMe(k.id,w),sb=subjOf(B.sid),known=WBT&&WBT.week===w&&!WBT.off,left=wbLeft(),dead=known&&left<=0;
-  const rel=btElemRel(btCharEl(petOf(k)),B.el),beat=Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===B.el),runs=Math.max(0,WB.RUNS-me.dayRuns);
+  const rel=btElemRel(btCharEl(petOf(k)),B.el),beat=Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===B.el),runs=Math.max(0,wbRuns()-me.dayRuns);
   $('#wbBody').innerHTML=`<div class="wbboss" style="--bc:${sb.c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${B.art}"/></svg>
     <div><small>${tr("THIS WEEK'S WORLD BOSS",'本周世界 Boss')}</small><b>${esc(tr(B.en,B.zh))}</b> <span class="elchip el-${B.el}">${BT_ELEM[B.el].gl} ${esc(elName(B.el))}</span>
     <div class="hp wbhp"><i style="width:${known?left/WB.HP*100:100}%"></i><span>${known?`${left.toLocaleString()} / ${WB.HP.toLocaleString()}`:tr('…','…')}</span></div>
     <p>${known?tr(`${WBT.players} player${WBT.players===1?'':'s'} attacking · ${wbEndsIn()}`,`${WBT.players} 位玩家在攻击 · ${wbEndsIn()}`):WBT&&WBT.off?tr("Can't reach the world right now. Your damage is saved and will be sent later.",'现在连不上世界服务器。你的伤害已保存，之后会自动发送。'):tr('Loading…','加载中…')}</p></div></div>
    <p class="wbtip">${rel==='strong'?`💪 ${tr(`Your ${petName(petOf(k))} is strong against this boss!`,`你的${petName(petOf(k))}克制这个 Boss！`)}`:rel==='weak'?`⚠️ ${tr(`This boss is strong against your ${petName(petOf(k))}. A ${BT_ELEM[beat].gl} buddy hits harder.`,`这个 Boss 克制你的${petName(petOf(k))}。${BT_ELEM[beat].gl} 属性的伙伴打得更狠。`)}`:`${BT_ELEM[beat].gl} ${tr(`${BT_ELEM[beat].en} buddies hit this boss harder.`,`${BT_ELEM[beat].zh}属性的伙伴打这个 Boss 更疼。`)}`}</p>
    ${wbPending()?`<p class="hint">⏳ ${tr(`${wbPending()} attack(s) waiting to be sent.`,`有 ${wbPending()} 次攻击还在等待发送。`)}${WBERR?` <small>(${tr('server','服务器')}: ${WBERR.status} ${esc(WBERR.text)})</small>`:''} <button class="chip" id="wbRetry">${tr('Send now','立即发送')}</button></p>`:''}
-   <ul class="wbme"><li><span>${tr('Your damage this week','你本周的伤害')}</span><b>${me.dmg.toLocaleString()}</b></li><li><span>${tr('Attacks left today','今天还能攻击')}</span><b>${runs}/${WB.RUNS}</b></li></ul>
+   <ul class="wbme"><li><span>${tr('Your damage this week','你本周的伤害')}</span><b>${me.dmg.toLocaleString()}</b></li><li><span>${tr('Attacks left today','今天还能攻击')}</span><b>${runs}/${wbRuns()}</b></li></ul>
    ${dead&&me.dmg>0&&!me.claimed?`<button class="big battle" id="wbClaim">🎁 ${tr(`The boss is down! Claim your chest`,`Boss 被打倒了！领取宝箱`)}</button>`:''}
    ${dead&&!(me.dmg>0&&!me.claimed)?`<p class="advstory">🏆 ${tr('Everyone beat the World Boss this week! A new one comes on Monday.','大家这周一起打倒了世界 Boss！周一会来新的 Boss。')}</p>`:''}
    ${dead?'':`<button class="big battle dungeon" id="wbGo"${runs?'':' disabled'}>⚔️ ${runs?tr('Attack!','出击！'):tr('Come back tomorrow','明天再来')}</button>`}
-   <p class="brules">${tr(`Everyone in Brain Blast fights this boss together. Each attack is ${WB.ROUNDS} rounds with two computer buddies, answering your own subject at your ★ level; all your damage counts. ${WB.RUNS} attacks a day. When the boss is down, everyone who hit it gets a chest (🪙 ${WB.CHEST} + 2 items). Only an anonymous device id and the damage are sent, no names.`,`Brain Blast 的所有玩家一起打这个 Boss。每次攻击 ${WB.ROUNDS} 回合，带两个电脑伙伴，答你自己科目 ★ 难度的题，打出的伤害全部算数。每天 ${WB.RUNS} 次。Boss 被打倒后，每个打过它的人都能领一个宝箱（🪙 ${WB.CHEST} + 2 个道具）。只发送匿名设备编号和伤害，不发送名字。`)}</p>`}
+   <p class="brules">${tr(`Everyone in Brain Blast fights this boss together. Each attack is ${WB.ROUNDS} rounds with two computer buddies, answering your own subject at your ★ level; all your damage counts. ${wbRuns()} attacks a day. When the boss is down, everyone who hit it gets a chest (🪙 ${WB.CHEST} + 2 items). Only an anonymous device id and the damage are sent, no names.`,`Brain Blast 的所有玩家一起打这个 Boss。每次攻击 ${WB.ROUNDS} 回合，带两个电脑伙伴，答你自己科目 ★ 难度的题，打出的伤害全部算数。每天 ${wbRuns()} 次。Boss 被打倒后，每个打过它的人都能领一个宝箱（🪙 ${WB.CHEST} + 2 个道具）。只发送匿名设备编号和伤害，不发送名字。`)}</p>`}
 $('#vWorld').addEventListener('click',e=>{if(e.target.closest('#wbBack')){sfx('click');renderHome();show('vHome');return}
   if(e.target.closest('#wbGo')&&!e.target.closest('#wbGo').disabled){wbAttack();return}
   if(e.target.closest('#wbRetry')){sfx('click');openWorld();return}
   if(e.target.closest('#wbClaim')){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(me.claimed||!(me.dmg>0)||wbLeft()>0)return;me.claimed=true;wbSave(k.id,w,me);
     const g=grant(k.id,{coins:WB.CHEST,items:[randItem(),randItem()]});sfx('unlock');confetti(140);banner(tr('World Boss chest!','世界 Boss 宝箱！'),'ch');advToast(lootHtml(g));renderWorld()}});
-function wbAttack(){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(limitGate()||me.dayRuns>=WB.RUNS)return;
+function wbAttack(){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(limitGate()||me.dayRuns>=wbRuns())return;
   const own=owned(k.id).filter(c=>c!==petOf(k)),pool=own.length>=2?own:PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);
   DGS.sid=DG_SUBJ.includes(subjNow())?subjNow():'math';DGS.tier=3;DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=null;S.wb={week:w,boss:wbBoss(w)};startDungeon();S.wb=null}
 /* add one attack's damage: saved for the player, queued for the server, and counted as one of today's attacks */
@@ -1865,7 +1901,7 @@ setTimeout(()=>{try{wbFlushLive()}catch(e){}},1500);/* an attack left by closing
 /* called by dungeonFinish for a world boss attack */
 function wbFinish(ctx,d){const k=kidOf(S.kid),w=ctx.week,dmg=Math.min(WB.MAXDMG,Math.max(0,d.dmg|0)),me=wbMe(k.id,w);
   if(w===wbWeek()){wbRecord(k.id,w,dmg);if(dmg>0)wbSend()}else try{localStorage.removeItem(WBLIVE)}catch(e){}
-  const loot=grant(k.id,{coins:Math.min(40,Math.round(dmg/8)),xp:(d.correct||0)+(dmg?10:0),char:d.char||petOf(k)});lvUpReveal(loot);const runs=Math.max(0,WB.RUNS-wbMe(k.id,w).dayRuns);
+  const loot=grant(k.id,{coins:Math.min(40,Math.round(dmg/8)),xp:(d.correct||0)+(dmg?10:0),char:d.char||petOf(k)});lvUpReveal(loot);const runs=Math.max(0,wbRuns()-wbMe(k.id,w).dayRuns);
   $('#bRes').innerHTML=`<h2>${dmg?tr(`You hit the World Boss for ${dmg}!`,`你对世界 Boss 造成了 ${dmg} 点伤害！`):tr('No damage this time','这次没有打出伤害')}</h2>
    <div class="vs" style="--bc:${subjOf(ctx.boss.sid).c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${ctx.boss.art}"/></svg></div>
    <ul><li><span>${tr('Your damage this week','你本周的伤害')}</span><b>${wbMe(k.id,w).dmg.toLocaleString()}</b></li><li><span>${tr('World Boss HP left','世界 Boss 剩余血量')}</span><b>${WBT&&WBT.week===w&&!WBT.off?wbLeft().toLocaleString():'?'}</b></li>
