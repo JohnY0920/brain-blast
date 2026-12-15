@@ -78,10 +78,34 @@ async def main():
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
         got=await pg.evaluate(roll,kid);v=await pg.evaluate(INV,kid);print('roll 2:',got,v['ev']);assert got=='portal' and v['ev']['portal']==1
         got=await pg.evaluate(roll,kid);print('roll 3:',got);assert got is None
+        # Mystery Egg in the shop: 300 coins, hatches a buddy you do not have
+        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_inv'));a[kid].coins=400;localStorage.setItem('mq_inv',JSON.stringify(a))}",kid)
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
+        n0=await pg.evaluate("kid=>(JSON.parse(localStorage.getItem('mq_settings')).avatars||{})[kid]?.length||0",kid)
+        await pg.click('#shopBtn');await pg.wait_for_timeout(400);await pg.screenshot(path='/tmp/ev_shop.png')
+        await pg.evaluate("()=>document.querySelector('#eggBuy').click()");await pg.wait_for_timeout(500)
+        n1=await pg.evaluate("kid=>(JSON.parse(localStorage.getItem('mq_settings')).avatars||{})[kid]?.length||0",kid);v=await pg.evaluate(INV,kid)
+        print('egg: buddies',n0,'->',n1,'coins',v['coins']);assert n1==n0+1 and v['coins']==100
+        if await pg.is_visible('#reveal'): await pg.click('#rvOk')
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
         # Chinese
         await pg.evaluate("()=>localStorage.setItem('mq_lang',JSON.stringify('zh'))")
         await setev(pg,kid,{'portal':1,'merch':1,'gift':0})
         t=await pg.inner_text('#bq');print('zh:',t.replace('\n',' | '));assert '传送门' in t and '流浪商人' in t and '冬日庆典' in t
         await pg.screenshot(path='/tmp/ev_zh.png')
+        # other dates: Halloween, Canada Day, Easter 2027, and a plain week with its theme
+        for day,want,boss in [('2026-10-28','Halloween','Pumpkin King'),('2027-07-01','Canada Day','Maple Moose'),('2027-03-27','Spring Egg Hunt','Giant Egg'),('2027-10-10','Thanksgiving','Gobble King'),('2027-02-13',"Valentine's Week",'Heart Golem'),('2027-02-08','Lunar New Year','Nian Beast'),('2027-05-12','Portal Week',None)]:
+            c2=await b.new_context(viewport={'width':420,'height':900})
+            await c2.add_init_script("{const T=new Date('%sT10:00:00').getTime(),R=Date,o=R.now();class D extends R{constructor(...a){super(...(a.length?a:[T+(R.now()-o)]))}static now(){return T+(R.now()-o)}};window.Date=D}"%day)
+            p2=await c2.new_page();p2.on('pageerror',lambda e:errs.append(str(e)))
+            await p2.goto(U+'?bbtest');await p2.wait_for_timeout(700)
+            await p2.fill('#gName','Bo');await p2.click('[data-gg="3"]');await p2.click('[data-sx="boy"]');await p2.click('#gOk');await p2.wait_for_timeout(400)
+            t=(await p2.inner_text('#bq')).replace('\n',' ');print(day,'|',t)
+            assert want in t,(day,t)
+            if boss:
+                await p2.click('#holiBtn');await p2.wait_for_timeout(300);await p2.click('#holiBtn');await p2.wait_for_timeout(600)
+                w=await p2.inner_text('#wbBody');assert boss in w,(day,w[:80])
+                await p2.screenshot(path=f'/tmp/ev_{day}.png')
+            await c2.close()
         print('errors',errs);await b.close()
 asyncio.run(main())

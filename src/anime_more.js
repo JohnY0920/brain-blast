@@ -218,18 +218,7 @@ animeAdd([
 ["Digimon: what is Digimon short for?","Digital Monsters","Digging Monsters","Dinosaur Monsters","Dragon Monsters","They live in the Digital World.","数码宝贝：Digimon 是哪两个词的缩写？","数码怪兽（Digital Monsters）","挖掘怪兽","恐龙怪兽","龙怪兽","它们住在数码世界里。"],
 ["Digimon: which Digimon is Matt's wolf-like partner?","Gabumon","Agumon","Patamon","Tentomon","It wears a fur pelt.","数码宝贝：大和的伙伴、像狼一样的数码宝贝是谁？","加布兽","亚古兽","巴达兽","甲虫兽","它披着一张毛皮。"],
 ["Beyblade: what is a Beyblade?","a spinning battle top","a sword","a card","a robot","The last one spinning wins.","战斗陀螺：战斗陀螺是什么？","一种对战的旋转陀螺","一把剑","一张卡","一个机器人","最后还在转的那个赢。"],
-["Beyblade: where do Beyblades battle?","in a stadium","in the sea","in the sky","on a train","The bowl-shaped arena keeps them in.","战斗陀螺：战斗陀螺在哪里对战？","对战盘里","海里","天上","火车上","碗形的对战盘能让陀螺不飞出去。"],
-/* Chinese animation */
-["Boonie Bears (熊出没): what are the two bear brothers called?","Briar and Bramble","Pooh and Tigger","Ice and Fire","Shiro and Kuro","In Chinese they are Xiong Da and Xiong Er.","熊出没：两只熊兄弟叫什么名字？","熊大和熊二","维尼和跳跳虎","冰和火","小白和小黑","英文叫 Briar 和 Bramble。"],
-["Boonie Bears: who is the logger the bears always stop from cutting trees?","Logger Vick","Gian","Baikinman","Team Rocket","In Chinese he is 光头强.","熊出没：熊兄弟总要阻止哪个伐木工砍树？","光头强","胖虎","细菌人","火箭队","英文叫 Logger Vick。"],
-["Boonie Bears: what does Bramble (Xiong Er) love to eat?","honey","fish","bamboo","pizza","He is the younger, chubbier brother.","熊出没：熊二最爱吃什么？","蜂蜜","鱼","竹子","披萨","他是又胖又可爱的弟弟。"],
-["Pleasant Goat and Big Big Wolf (喜羊羊与灰太狼): what is the wolf always trying to do?","catch the goats","bake a cake","win a race","find gold","He never succeeds.","喜羊羊与灰太狼：灰太狼总是想做什么？","抓羊","烤蛋糕","赢比赛","找金子","他从来没成功过。"],
-["Pleasant Goat and Big Big Wolf: what does Big Big Wolf always shout when he loses?","I'll be back!","Believe it!","Bye-bye-kiin!","Plus Ultra!","In Chinese: 我一定会回来的！","喜羊羊与灰太狼：灰太狼每次失败都会喊什么？","我一定会回来的！","我说到做到！","拜拜细菌！","更进一步！","他被打飞时总这样喊。"],
-["Pleasant Goat and Big Big Wolf: what is the wolf's wife called?","Red Wolf","Pretty Goat","Lazy Goat","Slow Goat","She hits him with a frying pan.","喜羊羊与灰太狼：灰太狼的老婆叫什么？","红太狼","美羊羊","懒羊羊","慢羊羊","她会用平底锅打他。"],
-["Pleasant Goat and Big Big Wolf: which goat loves sleeping and eating?","Lazy Goat","Pleasant Goat","Fit Goat","Warm Goat","In Chinese: 懒羊羊.","喜羊羊与灰太狼：哪只羊最爱睡觉和吃东西？","懒羊羊","喜羊羊","沸羊羊","暖羊羊","英文叫 Lazy Goat。"],
-["Ne Zha (哪吒): what weapon does Ne Zha spin around?","a fire-tipped spear and a golden ring","a sword","a bow","a hammer","He rides Wind Fire Wheels.","哪吒：哪吒用什么武器？","火尖枪和乾坤圈","一把剑","一张弓","一把锤子","他踩着风火轮。"],
-["Ne Zha: what does Ne Zha stand on to fly?","Wind Fire Wheels","a cloud","a broom","a dragon","The wheels spin with fire.","哪吒：哪吒踩着什么飞？","风火轮","筋斗云","扫帚","龙","轮子转起来会冒火。"],
-["Ne Zha: who is Ne Zha's dragon friend in the movie?","Ao Bing","Shenron","Haku","Kurama","He is the Dragon King's son.","哪吒：电影里哪吒的龙族朋友是谁？","敖丙","神龙","白龙","九喇嘛","他是龙王的儿子。"]
+["Beyblade: where do Beyblades battle?","in a stadium","in the sea","in the sky","on a train","The bowl-shaped arena keeps them in.","战斗陀螺：战斗陀螺在哪里对战？","对战盘里","海里","天上","火车上","碗形的对战盘能让陀螺不飞出去。"]
 ]);
 animeAdd([
 /* more Pokémon */
@@ -303,4 +292,76 @@ animeAdd([
 ["\"Howl's Moving Castle\": how does Howl's castle move?","it walks on legs","it flies with wings","it rolls on wheels","it floats on water","It looks like a walking pile of junk.","《哈尔的移动城堡》：哈尔的城堡怎么移动？","长着腿走路","长翅膀飞","装着轮子滚","浮在水上","看起来像一堆会走的破铜烂铁。"],
 ["\"Ponyo\": what is the name of the boy Ponyo loves?","Sosuke","Haku","Mahito","Nobita","He finds her in a jar on the beach.","《悬崖上的金鱼姬》：波妞喜欢的男孩叫什么？","宗介","白龙","真人","大雄","他在海边的瓶子里发现了她。"],
 ["\"My Neighbor Totoro\": what kind of tiny black creatures live in the old house?","soot sprites","ghosts","mice","bats","They are also in Spirited Away.","《龙猫》：旧房子里住着什么黑色小东西？","灰尘精灵（小煤球）","幽灵","老鼠","蝙蝠","《千与千寻》里也有它们。"]
+]);
+/* North American favourites (books, cartoons, movies, games), mixed in with the anime */
+animeAdd([
+/* Dog Man */
+["Dog Man: Dog Man is half dog and half...","police officer","cat","robot","firefighter","Greg the dog's head was put on Officer Knight's body.","神探狗狗（Dog Man）：神探狗狗一半是狗，一半是……","警察","猫","机器人","消防员","狗狗格雷格的头被接到了奈特警官的身上。"],
+["Dog Man: who is the evil cat who keeps causing trouble?","Petey","Garfield","Tom","Sylvester","He later tries to be good.","神探狗狗：总是捣乱的坏猫叫什么？","皮蒂","加菲猫","汤姆","傻大猫","后来他也想学好。"],
+["Dog Man: what is the name of the little kitten who is Petey's clone?","Li'l Petey","Baby Grogu","Kitty","Chopper","He is kind and sweet.","神探狗狗：皮蒂的克隆小猫叫什么？","小皮蒂","格鲁古宝宝","小猫咪","乔巴","他善良又可爱。"],
+["Dog Man: who wrote and drew Dog Man?","Dav Pilkey","J. K. Rowling","Jeff Kinney","Stephen Hillenburg","He also made Captain Underpants.","神探狗狗：《神探狗狗》是谁写的？","戴夫·皮尔奇","J·K·罗琳","杰夫·金尼","史蒂芬·海伦伯格","他也写了《内裤超人》。"],
+["Dog Man: Dog Man cannot talk, but he is great at...","sniffing out bad guys","flying","cooking","singing","And he loves to lick faces.","神探狗狗：神探狗狗不会说话，但很擅长……","嗅出坏人","飞","做饭","唱歌","他还特别爱舔人脸。"],
+["Captain Underpants: which two boys hypnotize their principal into a superhero?","George and Harold","Greg and Rodrick","Harry and Ron","Finn and Jake","They love making comic books.","内裤超人：哪两个男孩把校长催眠成了超级英雄？","乔治和哈罗德","格雷格和罗德里克","哈利和罗恩","芬恩和杰克","他们最爱画漫画。"],
+/* SpongeBob */
+["SpongeBob SquarePants: where does SpongeBob live?","in a pineapple under the sea","in a castle","in a treehouse","on a boat","His town is Bikini Bottom.","海绵宝宝：海绵宝宝住在哪里？","海底的一个菠萝里","城堡","树屋","船上","他住的小镇叫比奇堡。"],
+["SpongeBob: who is SpongeBob's best friend, a pink starfish?","Patrick","Squidward","Mr. Krabs","Plankton","He lives under a rock.","海绵宝宝：海绵宝宝最好的朋友、那颗粉色海星是谁？","派大星","章鱼哥","蟹老板","痞老板","他住在一块石头下面。"],
+["SpongeBob: where does SpongeBob work?","the Krusty Krab","the Chum Bucket","a bakery","a school","He makes Krabby Patties.","海绵宝宝：海绵宝宝在哪里工作？","蟹堡王","海之霸","面包店","学校","他负责做蟹黄堡。"],
+["SpongeBob: what is the name of SpongeBob's pet snail?","Gary","Shelly","Nemo","Squeaky","Gary says 'meow'.","海绵宝宝：海绵宝宝的宠物蜗牛叫什么？","小蜗","雪莉","尼莫","吱吱","小蜗会“喵”地叫。"],
+["SpongeBob: which tiny villain wants the secret Krabby Patty formula?","Plankton","Squidward","Patrick","Larry","He runs the Chum Bucket.","海绵宝宝：哪个小小的坏蛋想偷蟹黄堡秘方？","痞老板","章鱼哥","派大星","拉里","他开了一家海之霸餐厅。"],
+["SpongeBob: which grumpy neighbour plays the clarinet?","Squidward","Mr. Krabs","Patrick","Gary","He is an octopus.","海绵宝宝：哪个脾气古怪的邻居会吹单簧管？","章鱼哥","蟹老板","派大星","小蜗","他是一只章鱼。"],
+["SpongeBob: which squirrel lives under the sea in an air dome?","Sandy","Pearl","Karen","Mrs. Puff","She is from Texas and loves karate.","海绵宝宝：哪只松鼠住在海底的空气罩里？","珊迪","珍珍","凯伦","泡芙阿姨","她来自德州，喜欢空手道。"],
+["SpongeBob: Mr. Krabs loves...","money","singing","jellyfish","sleeping","He is a very cheap crab.","海绵宝宝：蟹老板最爱什么？","钱","唱歌","水母","睡觉","他是一只很小气的螃蟹。"],
+/* Marvel */
+["Marvel: what is Spider-Man's real name?","Peter Parker","Tony Stark","Bruce Banner","Steve Rogers","A spider bite gave him his powers.","漫威：蜘蛛侠的真名叫什么？","彼得·帕克","托尼·斯塔克","布鲁斯·班纳","史蒂夫·罗杰斯","一只蜘蛛咬了他，他就有了超能力。"],
+["Marvel: which hero wears a red and gold metal suit?","Iron Man","Captain America","Thor","Black Panther","He is Tony Stark.","漫威：哪位英雄穿着红金色的钢铁战衣？","钢铁侠","美国队长","雷神","黑豹","他就是托尼·斯塔克。"],
+["Marvel: what is the name of Thor's hammer?","Mjolnir","Excalibur","Tessaiga","Stormbreaker","Only the worthy can lift it.","漫威：雷神的锤子叫什么？","雷神之锤（妙尔尼尔）","石中剑","铁碎牙","风暴战斧","只有配得上的人才能举起它。"],
+["Marvel: which hero carries a round star shield?","Captain America","Iron Man","Hawkeye","Ant-Man","His name is Steve Rogers.","漫威：哪位英雄拿着圆形的星星盾牌？","美国队长","钢铁侠","鹰眼","蚁人","他叫史蒂夫·罗杰斯。"],
+["Marvel: which hero turns big and green when angry?","the Hulk","Groot","Thanos","Gamora","His name is Bruce Banner.","漫威：哪位英雄一生气就变成绿色大块头？","绿巨人","格鲁特","灭霸","卡魔拉","他叫布鲁斯·班纳。"],
+["Marvel: what is the only thing Groot says?","I am Groot","Hulk smash","Avengers assemble","I am Iron Man","He is a tree from space.","漫威：格鲁特只会说哪句话？","我是格鲁特","浩克砸","复仇者集结","我是钢铁侠","他是来自太空的一棵树。"],
+["Marvel: Black Panther is the king of which country?","Wakanda","Asgard","Ostania","Konoha","It has the metal vibranium.","漫威：黑豹是哪个国家的国王？","瓦坎达","阿斯加德","东国","木叶","那里有一种金属叫振金。"],
+["Marvel: which hero can shrink to the size of an ant?","Ant-Man","Spider-Man","Iron Man","Hawkeye","He uses a special suit.","漫威：哪位英雄能缩小到蚂蚁那么大？","蚁人","蜘蛛侠","钢铁侠","鹰眼","他用的是一件特别的战衣。"],
+["Marvel: what is the superhero team in the big movies called?","the Avengers","the Straw Hats","the Justice League","Team 7","Their call is 'Avengers, assemble!'","漫威：大电影里的超级英雄团队叫什么？","复仇者联盟","草帽团","正义联盟","第七班","他们的口号是“复仇者，集结！”"],
+/* Harry Potter */
+["Harry Potter: which school does Harry go to?","Hogwarts","Easton","U.A. High","Eden Academy","It is a school of witchcraft and wizardry.","哈利·波特：哈利上的是哪所学校？","霍格沃茨","伊斯顿","雄英高中","伊甸学园","那是一所魔法学校。"],
+["Harry Potter: what shape is the scar on Harry's forehead?","a lightning bolt","a star","a moon","a heart","Voldemort gave it to him as a baby.","哈利·波特：哈利额头上的伤疤是什么形状？","闪电","星星","月亮","爱心","是伏地魔在他还是婴儿时留下的。"],
+["Harry Potter: who are Harry's two best friends?","Ron and Hermione","Draco and Neville","Fred and George","Luna and Ginny","They are the Golden Trio.","哈利·波特：哈利最好的两个朋友是谁？","罗恩和赫敏","德拉科和纳威","弗雷德和乔治","卢娜和金妮","他们被叫做“铁三角”。"],
+["Harry Potter: which house is Harry sorted into?","Gryffindor","Slytherin","Hufflepuff","Ravenclaw","Its animal is a lion.","哈利·波特：哈利被分进了哪个学院？","格兰芬多","斯莱特林","赫奇帕奇","拉文克劳","它的代表动物是狮子。"],
+["Harry Potter: what is the name of Harry's snowy owl?","Hedwig","Errol","Pigwidgeon","Hoot","She carries his letters.","哈利·波特：哈利那只雪白的猫头鹰叫什么？","海德薇","埃罗尔","小猪","胡特","她帮他送信。"],
+["Harry Potter: what sport do wizards play on broomsticks?","Quidditch","soccer","volleyball","Beyblade","The Golden Snitch is the tiny ball to catch.","哈利·波特：巫师们骑着扫帚玩什么运动？","魁地奇","足球","排球","战斗陀螺","要抓的那个小球叫金色飞贼。"],
+["Harry Potter: who is the headmaster of Hogwarts with a long white beard?","Albus Dumbledore","Severus Snape","Rubeus Hagrid","Sirius Black","He loves lemon drops.","哈利·波特：留着白色长胡子的霍格沃茨校长是谁？","邓布利多","斯内普","海格","小天狼星","他喜欢柠檬雪糕糖。"],
+["Harry Potter: who wrote the Harry Potter books?","J. K. Rowling","Dav Pilkey","Roald Dahl","Rick Riordan","The first book came out in 1997.","哈利·波特：《哈利·波特》是谁写的？","J·K·罗琳","戴夫·皮尔奇","罗尔德·达尔","雷克·莱尔顿","第一本书 1997 年出版。"],
+["Harry Potter: from which train platform does the Hogwarts Express leave?","9 and 3/4","7","10 and 1/2","1","You run through a wall to get there.","哈利·波特：霍格沃茨特快列车从哪个站台出发？","九又四分之三","7","十又二分之一","1","要穿过一堵墙才能到。"],
+["Harry Potter: what kind of creature is Dobby?","a house-elf","a goblin","a dragon","a ghost","Dobby is free when given a sock.","哈利·波特：多比是什么生物？","家养小精灵","妖精","龙","幽灵","得到一只袜子，多比就自由了。"],
+/* Mario, Minecraft, Sonic */
+["Super Mario: what is the name of Mario's brother?","Luigi","Wario","Toad","Yoshi","He wears green.","超级马力欧：马力欧的弟弟叫什么？","路易吉","瓦里奥","奇诺比奥","耀西","他穿着绿色衣服。"],
+["Super Mario: which princess does Mario often rescue?","Princess Peach","Princess Zelda","Princess Daisy","Princess Elsa","She rules the Mushroom Kingdom.","超级马力欧：马力欧常常去救哪位公主？","碧姬公主","塞尔达公主","菊花公主","艾莎公主","她统治着蘑菇王国。"],
+["Super Mario: who is the big spiky turtle king who kidnaps Peach?","Bowser","Donkey Kong","Wario","King Boo","He breathes fire.","超级马力欧：哪个背上长刺的乌龟大王总抓走碧姬？","库巴","大金刚","瓦里奥","害羞幽灵王","他会喷火。"],
+["Super Mario: what makes Mario grow big?","a Super Mushroom","a Fire Flower","a star","a coin","A Fire Flower lets him throw fireballs.","超级马力欧：吃了什么能让马力欧变大？","超级蘑菇","火焰花","无敌星","金币","吃了火焰花就能扔火球。"],
+["Super Mario: which green dinosaur does Mario ride?","Yoshi","Bowser","Toad","Birdo","He catches things with his long tongue.","超级马力欧：马力欧骑的绿色恐龙是谁？","耀西","库巴","奇诺比奥","嘟嘟","他用长舌头抓东西。"],
+["Minecraft: which green mob explodes when it gets close?","Creeper","Zombie","Enderman","Skeleton","It hisses first: ssss!","我的世界：哪种绿色的怪物靠近你就会爆炸？","苦力怕","僵尸","末影人","骷髅","它会先“嘶嘶”响。"],
+["Minecraft: what do you need to make a Nether portal?","obsidian","diamonds","wool","sand","Light the frame with flint and steel.","我的世界：做下界传送门需要什么方块？","黑曜石","钻石","羊毛","沙子","再用打火石点燃框子。"],
+["Minecraft: which tall mob teleports and hates being looked at?","Enderman","Creeper","Villager","Steve","It carries blocks around.","我的世界：哪种高高的怪物会瞬移、讨厌被盯着看？","末影人","苦力怕","村民","史蒂夫","它会搬着方块走来走去。"],
+["Minecraft: what is the name of the big boss dragon?","the Ender Dragon","Shenron","Smaug","the Wither","It lives in the End.","我的世界：那条大 Boss 龙叫什么？","末影龙","神龙","史矛革","凋灵","它住在末地。"],
+["Sonic the Hedgehog: what colour is Sonic?","blue","red","yellow","green","He is super fast.","刺猬索尼克：索尼克是什么颜色的？","蓝色","红色","黄色","绿色","他跑得超级快。"],
+["Sonic: who is Sonic's two-tailed fox friend?","Tails","Knuckles","Shadow","Amy","He can fly by spinning his tails.","刺猬索尼克：索尼克那只有两条尾巴的狐狸朋友是谁？","塔尔斯","纳克鲁斯","夏特","艾咪","他转动尾巴就能飞。"],
+["Sonic: what does Sonic collect in his games?","gold rings","stars","coins","mushrooms","Get hit and the rings fly away.","刺猬索尼克：索尼克在游戏里收集什么？","金环","星星","金币","蘑菇","被打中时金环会飞散。"],
+/* Disney, Pixar, Star Wars */
+["Frozen: what is the name of Elsa's sister?","Anna","Moana","Rapunzel","Belle","She is brave and cheerful.","冰雪奇缘：艾莎的妹妹叫什么？","安娜","莫阿娜","长发公主","贝儿","她勇敢又开朗。"],
+["Frozen: what is the name of the funny snowman?","Olaf","Sven","Kristoff","Marshmallow","He likes warm hugs.","冰雪奇缘：那个好笑的雪人叫什么？","雪宝","斯文","克斯托夫","棉花糖","他喜欢温暖的拥抱。"],
+["Toy Story: what is the name of the cowboy toy?","Woody","Buzz","Rex","Andy","His catchphrase: 'There's a snake in my boot!'","玩具总动员：那个牛仔玩具叫什么？","胡迪","巴斯","雷克斯","安迪","他会说“我的靴子里有蛇！”"],
+["Toy Story: what does Buzz Lightyear say?","To infinity and beyond!","Believe it!","Hulk smash!","Let it go!","He is a space ranger toy.","玩具总动员：巴斯光年会说什么？","飞向宇宙，浩瀚无垠！","我说到做到！","浩克砸！","随它吧！","他是一个太空骑警玩具。"],
+["Moana: who is the shape-shifting demigod with a magic fishhook?","Maui","Olaf","Hercules","Thor","His tattoos move.","海洋奇缘：拿着魔法鱼钩、会变身的半神是谁？","毛伊","雪宝","赫拉克勒斯","雷神","他的纹身会动。"],
+["Inside Out: which emotion is blue and often sad?","Sadness","Joy","Anger","Fear","Joy is yellow and Anger is red.","头脑特工队：哪个情绪小人是蓝色的、常常很难过？","忧忧","乐乐","怒怒","怕怕","乐乐是黄色的，怒怒是红色的。"],
+["Star Wars: what is the name of the glowing laser sword?","lightsaber","Nichirin sword","Tessaiga","Mjolnir","Jedi use them.","星球大战：那种会发光的激光剑叫什么？","光剑","日轮刀","铁碎牙","雷神之锤","绝地武士用它。"],
+["Star Wars: which little green baby is also called Grogu?","Baby Yoda","Yoda's dog","Ewok","Jabba","He uses the Force to lift things.","星球大战：哪个绿色小宝宝也叫格鲁古？","尤达宝宝","尤达的狗","伊沃克人","贾巴","他会用原力把东西举起来。"],
+["Star Wars: which robot beeps and whistles instead of talking?","R2-D2","C-3PO","BB-8","Wall-E","His friend C-3PO talks a lot.","星球大战：哪个机器人不说话，只会哔哔和吹口哨？","R2-D2","C-3PO","BB-8","瓦力","他的朋友 C-3PO 很爱说话。"],
+["Star Wars: who is Luke Skywalker's father?","Darth Vader","Obi-Wan","Han Solo","Yoda","'I am your father.'","星球大战：卢克·天行者的爸爸是谁？","达斯·维德","欧比旺","汉·索罗","尤达","“我是你的父亲。”"],
+/* Kids' TV */
+["Bluey: what kind of dog is Bluey?","a Blue Heeler puppy","a poodle","a husky","a beagle","Her sister Bingo is a Red Heeler.","布鲁伊（Bluey）：布鲁伊是什么狗？","蓝色赫勒小狗","贵宾犬","哈士奇","比格犬","她的妹妹宾果是红色赫勒犬。"],
+["Bluey: what is the name of Bluey's dad?","Bandit","Chilli","Muffin","Socks","He plays the best games.","布鲁伊：布鲁伊的爸爸叫什么？","班迪特","奇莉","玛芬","袜子","他最会陪孩子玩游戏。"],
+["PAW Patrol: who is the boy who leads the PAW Patrol pups?","Ryder","Chase","Marshall","Rubble","He gives the pups their missions.","汪汪队立大功：带领狗狗们的男孩是谁？","莱德","阿奇","毛毛","小砾","他给狗狗们分配任务。"],
+["PAW Patrol: which pup is the police dog?","Chase","Marshall","Skye","Zuma","He is a German Shepherd.","汪汪队立大功：哪只狗狗是警犬？","阿奇","毛毛","天天","路马","他是一只德国牧羊犬。"],
+["PAW Patrol: which pup flies a helicopter?","Skye","Rocky","Zuma","Rubble","She is a cockapoo.","汪汪队立大功：哪只狗狗开直升机？","天天","灰灰","路马","小砾","她是一只可卡贵宾犬。"],
+["Diary of a Wimpy Kid: what is the name of the main character?","Greg Heffley","Harry Potter","George Beard","Percy Jackson","He keeps a journal, not a 'diary'!","小屁孩日记：主角叫什么？","格雷格·赫夫利","哈利·波特","乔治·比尔德","波西·杰克逊","他说这是“日志”，不是日记！"],
+["Diary of a Wimpy Kid: who is Greg's best friend?","Rowley","Rodrick","Manny","Fregley","He is always cheerful.","小屁孩日记：格雷格最好的朋友是谁？","罗利","罗德里克","曼尼","弗雷格利","他总是开开心心的。"]
 ]);
