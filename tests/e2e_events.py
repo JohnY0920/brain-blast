@@ -94,7 +94,7 @@ async def main():
         t=await pg.inner_text('#bq');print('zh:',t.replace('\n',' | '));assert '传送门' in t and '流浪商人' in t and '冬日庆典' in t
         await pg.screenshot(path='/tmp/ev_zh.png')
         # other dates: Halloween, Canada Day, Easter 2027, and a plain week with its theme
-        for day,want,boss in [('2026-10-28','Halloween','Pumpkin King'),('2027-07-01','Canada Day','Maple Moose'),('2027-03-27','Spring Egg Hunt','Giant Egg'),('2027-10-10','Thanksgiving','Gobble King'),('2027-02-13',"Valentine's Week",'Heart Golem'),('2027-02-08','Lunar New Year','Nian Beast'),('2027-05-12','Portal Week',None)]:
+        for day,want,boss in [('2026-10-28','Halloween','Pumpkin King'),('2027-07-01','Canada Day','Maple Moose'),('2027-03-27','Spring Egg Hunt','Giant Egg'),('2027-10-10','Thanksgiving','Gobble King'),('2028-02-13',"Valentine's Week",'Heart Golem'),('2027-02-08','Lunar New Year','Nian Beast'),('2027-05-12','Portal Week',None)]:
             c2=await b.new_context(viewport={'width':420,'height':900})
             await c2.add_init_script("{const T=new Date('%sT10:00:00').getTime(),R=Date,o=R.now();class D extends R{constructor(...a){super(...(a.length?a:[T+(R.now()-o)]))}static now(){return T+(R.now()-o)}};window.Date=D}"%day)
             p2=await c2.new_page();p2.on('pageerror',lambda e:errs.append(str(e)))

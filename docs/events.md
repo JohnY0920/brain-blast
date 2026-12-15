@@ -35,7 +35,7 @@ Checked in this order (`HOLI` in `src/app.html`); the first match wins.
 | 🦃 Thanksgiving | 4 days before to 1 day after Canadian Thanksgiving (2nd Monday of October) | Gobble King (`boss_turkey`, wood) |
 | 🎃 Halloween | Oct 24 to Nov 1 | Pumpkin King (`boss_pumpkin`, dark) |
 
-The holiday boss replaces the weekly titan in World Boss (same HP, rounds and chest; damage still counts for that week). The first tap on the holiday bar each day gives a gift (20 coins + a candy); after that it opens World Boss.
+The World Boss is decided per ISO week (`wbHoliday`): if any day of the week falls in a holiday, that holiday's boss holds for the whole week, so the boss never changes mid-week (when two holidays share a week, the first day that matches wins). The holiday boss replaces the weekly titan in World Boss (same HP, rounds and chest; damage still counts for that week). The first tap on the holiday bar each day gives a gift (20 coins + a candy); after that it opens World Boss.
 
 ## Weekly themes
 
