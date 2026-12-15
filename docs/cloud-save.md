@@ -34,4 +34,24 @@ A mock of the Supabase client stands in for Supabase: two browser contexts sign 
 
 ## Code emails landing in junk
 
-Supabase's built-in mailer sends from a shared address and is meant for testing, so mail providers often file it as junk. Fix it in the Supabase dashboard (Authentication → Emails → SMTP Settings → Enable custom SMTP) with a sending service (for example Resend, Brevo or Postmark) on your own domain, after adding that service's SPF/DKIM records to the brainblast.online DNS at your domain registrar. Then set a sender like `Brain Blast <login@brainblast.online>`.
+Supabase's built-in mailer sends from a shared address, has a low hourly limit and is meant for testing, so mail providers often file it as junk. The fix is custom SMTP on your own domain. Step by step with Resend (free tier is plenty for a family app; Brevo or Postmark work the same way):
+
+1. **Resend account**: sign up at resend.com.
+2. **Add the domain**: Resend → Domains → Add `brainblast.online`. Resend shows DNS records (an SPF `TXT`, a DKIM `TXT`/`CNAME`, and an `MX` for the bounce subdomain).
+3. **DNS**: add those records exactly as shown at the place that runs the brainblast.online DNS (the registrar or Vercel → Domains → DNS records). Also add a DMARC record: `TXT` name `_dmarc`, value `v=DMARC1; p=none;`. Wait until Resend shows the domain as **Verified** (minutes to a few hours). Sending fails until then.
+4. **API key**: Resend → API Keys → create one with "Sending access". Keep it only in Supabase; never put it in this repo.
+5. **Supabase**: Authentication → Emails → SMTP Settings → Enable custom SMTP:
+
+| Field | Value |
+|---|---|
+| Sender email | `login@brainblast.online` |
+| Sender name | `Brain Blast` |
+| Host | `smtp.resend.com` |
+| Port | `465` |
+| Username | `resend` |
+| Password | the Resend API key |
+
+   (Resend also offers a one-click Supabase integration that fills these in.)
+6. **Email template**: Authentication → Emails → Templates → **Magic Link** (the app signs in with a 6-digit code, `signInWithOtp` + `verifyOtp`, which uses this template). Subject: `Your Brain Blast code: {{ .Token }}`. Body: paste `docs/email-code-template.html`. It shows only the code, in English and Chinese, with no links, which also helps with spam filters.
+7. **Rate limit**: Authentication → Rate Limits → raise "emails per hour" from the default (custom SMTP allows it).
+8. **Test**: sign out, sign in with a Gmail and an Outlook address, and check the mail lands in the inbox. If it still goes to junk once, mark it "Not junk".

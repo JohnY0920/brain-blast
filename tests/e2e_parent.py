@@ -17,12 +17,16 @@ async def main():
         # fake 3 weeks of play time so the report has something to show
         await pg.evaluate("""kid=>{const u={dx:{[kid]:{}}};for(let i=0;i<21;i++){const d=new Date(Date.now()-i*864e5),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
           const h=[16,17,19,20][i%4],s=i?600+((i*7)%5)*300:1200;u.dx[kid][ds]={s,h:{[h]:s},sub:{math:s*.6,geo:s*.3,menu:s*.1},m:{normal:s*.5,dungeon:s*.4,menu:s*.1}}}
-          localStorage.setItem('mq_usage',JSON.stringify(u))}""",kid)
+          localStorage.setItem('mq_usage',JSON.stringify(u));
+          const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,a=JSON.parse(localStorage.getItem('mq_inv')||'{}');
+          a[kid]=Object.assign(a[kid]||{items:{},xp:{}},{coins:42,led:{[ds]:{i:{practice:30,quests:50},o:{shop:45}}}});localStorage.setItem('mq_inv',JSON.stringify(a))}""",kid)
         await pg.reload();await pg.wait_for_timeout(900)
         await pg.click('#setBtn');await pg.wait_for_timeout(200);await pg.click('#parentBtn');await pg.wait_for_timeout(200)
         print('gate:',await pg.text_content('#parBody p'))
         await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
         print('stats tiles',(await pg.inner_text('#parBody .pstats')).replace('\n',' '))
+        body=await pg.inner_text('#parBody');i=body.find('Coins');print('coins:',body[i:i+160].replace('\n',' '))
+        assert '80' in body[i:i+120] and 'Daily quests' in body and 'Shop items' in body
         await pg.screenshot(path='tests/out_parent_report.png',full_page=False)
         await pg.click('[data-pmin="15"]');await pg.wait_for_timeout(200)
         await pg.click('#parClose');await pg.wait_for_timeout(200)

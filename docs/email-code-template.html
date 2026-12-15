@@ -1,0 +1,9 @@
+<!-- Supabase → Authentication → Emails → Templates → Magic Link. Subject: Your Brain Blast code: {{ .Token }} -->
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:420px;margin:0 auto;padding:24px;color:#17263a">
+  <h2 style="margin:0 0 12px;color:#1c5fb5">Brain Blast</h2>
+  <p style="margin:0 0 16px">Here is your sign-in code. Type it in the app to keep your progress safe in the cloud.<br>
+  这是你的登录验证码，在 App 里输入它，就能把进度保存到云端。</p>
+  <p style="font-size:34px;font-weight:bold;letter-spacing:8px;text-align:center;background:#fff4d6;border-radius:12px;padding:14px 0;margin:0 0 16px">{{ .Token }}</p>
+  <p style="font-size:13px;color:#5b6b80;margin:0">The code works for a short time. If you did not ask for it, you can ignore this email.<br>
+  验证码只在短时间内有效。如果不是你本人申请的，忽略这封邮件即可。</p>
+</div>

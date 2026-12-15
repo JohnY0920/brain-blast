@@ -6,4 +6,4 @@ const m=require(require('os').tmpdir()+'/bb_music_check.cjs');const seen={};
 for(const gen of ['genRcmTheory','genRcmEar']){let err=0,n=0;for(const lang of ['en','zh']){m.setL(lang);for(let lv=1;lv<=10;lv++)for(let i=0;i<400;i++){n++;try{const q=m[gen](lv);
   const bad=!q||q.ans<0||!q.choices||q.choices.length<2||new Set(q.choices.map(c=>c.t)).size!==q.choices.length||q.choices.some(c=>!c.t&&!c.vis)||(lang==='zh'&&/[a-z]{4}/.test(q.q)&&!/["“]/.test(q.q)&&!/V7|RCM/.test(q.q));
   if(bad){err++;const key=gen+lv+lang+q.q.slice(0,30);if(!seen[key]){seen[key]=1;if(Object.keys(seen).length<25)console.log('bad',gen,lv,lang,q.q,'|',q.choices.map(c=>c.t).join(' / '))}}}catch(e){err++;if(err<6)console.log('throw',gen,lv,lang,e.stack.split('\n').slice(0,2).join(' '))}}}
-  console.log(gen,n,'errors',err)}
+  console.log(gen,n,'errors',err);if(err)process.exitCode=1}

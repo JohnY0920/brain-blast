@@ -341,6 +341,17 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .bonus{display:none;margin-top:16px;border-radius:20px;padding:14px 18px;background:linear-gradient(120deg,#ffe066,#ffb3d1);color:#3b2a00;align-items:center;gap:14px;flex-wrap:wrap;font-weight:800}
 .bonus.on{display:flex}.bonus .big{background:#7a4dff;box-shadow:0 6px 0 #5631c7;font-size:22px}
 /* events */
+.dexbar{position:relative;height:22px;border-radius:11px;background:var(--line);overflow:hidden;margin:6px 0 8px}.dexbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#fab005,#e64980)}.dexbar span{position:relative;display:block;text-align:center;font:700 13px/22px Fredoka,'Noto Sans SC',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.dexf{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.dexf .chip{margin:0;min-height:0}.dexf .chip.on{background:#fab005;color:#17263a}
+.dexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:55vh;overflow:auto;padding:2px}
+.dexc{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);border-radius:14px;padding:6px 4px;background:var(--card,transparent);margin:0;min-height:0;box-shadow:none;cursor:pointer;text-align:center}
+.dexc svg{width:56px;height:56px}.dexc b{font:700 13px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink)}.dexc small{font:600 11px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);line-height:1.2}
+.dexc.off{cursor:default;border-style:dashed}.dexc.off svg{filter:brightness(0);opacity:.35}
+.tut[hidden]{display:none}.tut{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border-radius:18px;border:2px solid #fab005;background:rgba(250,176,5,.12);text-align:left}
+.tut .tutowl{width:54px;height:54px;flex:none}.tuttx{flex:1}.tuttx p{margin:0;font:600 15px Fredoka,'Noto Sans SC',sans-serif;line-height:1.35;color:var(--ink)}.tutfoot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.tutdots{display:flex;gap:4px}.tutdots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.tutdots i.on{background:#fab005}
+.tutskip{background:none;border:0;margin:0;min-height:0;box-shadow:none;padding:2px 4px;color:var(--soft);font:700 13px Fredoka,'Noto Sans SC',sans-serif;cursor:pointer;text-decoration:underline}.tutfoot .chip{margin:0;min-height:0}
+.tutpulse{position:relative;z-index:1;animation:tutp 1.4s ease-in-out infinite}@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(250,176,5,.9)}50%{box-shadow:0 0 0 8px rgba(250,176,5,0)}}
 .evs{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .evcard{border-radius:20px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;text-align:left;color:#fff;background:linear-gradient(120deg,#5f3dc4,#c2255c);box-shadow:0 5px 0 #3b2a8a}
 .evcard .txt{flex:1;min-width:200px}.evcard b{font:700 20px Fredoka,'Noto Sans SC',sans-serif;display:block}.evcard p{margin:2px 0 0;font-weight:700;opacity:.9}
@@ -551,6 +562,7 @@ td.n{text-align:right;white-space:nowrap}
   <p class="hint first" id="firstRun" data-zh="欢迎！先添加一个玩家：名字和年级就够了。不用注册，进度保存在这台设备上。">Welcome! Add a player to start: just a name and a grade. No sign-up, and progress is saved on this device.</p>
   <div id="homeMain">
   <div class="pets"><span id="petLbl"></span> <button class="chip" id="petHelp" data-zh="ⓘ 我的技能">ⓘ My skill</button><div class="chips" id="pets"></div></div>
+  <div class="tut" id="tutCard" hidden></div>
   <div class="qcard" id="qCard"></div>
   <div class="evs" id="bq" hidden></div>
   <h2 class="lbl" data-zh="选科目">Pick a subject</h2>
@@ -664,6 +676,7 @@ td.n{text-align:right;white-space:nowrap}
  </section>
 </main>
 <div class="rv" id="reveal" hidden><div class="rv-card" id="rvCard"><div class="rv-rays"></div><div class="rv-stage" id="rvStage"></div><h2 id="rvTitle"></h2><p id="rvName"></p><button class="big" id="rvOk" data-zh="太棒了！">Awesome!</button></div></div>
+<div class="rv" id="dexSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Buddy book"><div id="dexBody"></div></div></div>
 <div class="rv" id="secSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Secret buddies"><div id="secBody"></div></div></div>
 <div class="rv" id="parSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Parent area"><div id="parBody"></div></div></div>
 <div class="rv" id="lockSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Time limit"><div id="lockBody"></div></div></div>
@@ -960,7 +973,7 @@ $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){sfx('unl
 /* ---------- home ---------- */
 function renderBPill(){const el=$('#bPill');if(!el||!KIDS.length)return;const st=bStats(S.kid);el.hidden=false;
   el.innerHTML=st.n?`<span>\u2b50 ${st.pts} ${tr('points','积分')}</span><span>\u2694 ${tr(`${st.w} won \u00b7 ${st.l} lost`,`赢 ${st.w} \u00b7 输 ${st.l}`)}</span>${st.tier?`<span>\ud83c\udfc6 ${esc(st.tier)}</span>`:''}${st.next?`<span>${tr(`${st.next-st.w} more win${st.next-st.w>1?'s':''} to the next trophy`,`再赢 ${st.next-st.w} 场得下一个奖杯`)}</span>`:''}`:`<span>\u2694 ${tr('Battle the computer or a real player to earn points and trophies!','和电脑或真人对战，赢积分和奖杯！')}</span>`}
-function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);setTimeout(renderQCard,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
+function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderTut,0);setTimeout(renderBPill,0);setTimeout(renderQCard,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
   if(none){$('#kids').innerHTML=`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`;return}
   if(!KIDS.some(x=>x.id===S.kid))S.kid=KIDS[0].id;const k=kidOf(S.kid),sid=subjNow(),sb=subjOf(sid),lv=lvNow(k.id,sid),rf=rewardFrom(k.id,sid);
   $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div>${true?`<span class="gdel" role="button" data-del="${x.id}" aria-label="${tr('Remove player','删除玩家')}">\u00d7</span>`:''}</button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
@@ -970,6 +983,7 @@ function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderBPill,0);se
   const lockedN=PETS.filter(p=>!p[2]&&!own.includes(p[0])).length;
   $('#pets').innerHTML=PETS.filter(p=>own.includes(p[0])||(!p[2]&&S.showLocked)).map(([id,nm,sec,hint])=>own.includes(id)?`<button class="pet" data-pet="${id}" aria-pressed="${petOf(k)===id}" aria-label="${nm}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${nm}</span></button>`
     :`<button class="pet locked ${sec?'secret':''}" data-info="${id}" title="${sec?tr('Secret buddy','神秘伙伴'):tr('Get a perfect round to unlock a random buddy','拿一次满分，随机解锁一个伙伴')}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><span>${tr('Locked','未解锁')}</span></button>`).join('')+(lockedN?`<button class="chip secmore" id="lockMore">${S.showLocked?tr('▲ Hide locked buddies','▲ 收起未解锁的伙伴'):tr(`🔒 ${lockedN} more buddies to unlock`,`🔒 还有 ${lockedN} 个伙伴待解锁`)}</button>`:'')+(secLeft.length?`<button class="chip secmore" id="secMore">🎁 ${tr(`${secLeft.length} secret buddies to find`,`还有 ${secLeft.length} 个神秘伙伴`)}</button>`:'');
+  $('#pets').insertAdjacentHTML('beforeend',`<button class="chip secmore" id="dexBtn">📖 ${tr('Buddy book','伙伴图鉴')} ${own.length}/${PETS.length}</button>`);
   $('#petLbl').textContent=tr(`${k.name}'s buddies (${own.length} unlocked). Tap your buddy again to see its skill:`,`${k.name}的伙伴（已解锁 ${own.length} 个）。再点一下自己的伙伴可以看技能：`);
   renderBQ(k);
   $('#subjects').innerHTML=SHOWN().map(s=>`<button class="subj" data-s="${s.id}" aria-pressed="${s.id===sid}" style="--sc:${s.c}"><i>${s.ic}</i><span><b>${tr(s.name,s.zh)}</b><small>${tr(s.zh,s.name)}</small></span></button>`).join('');
@@ -992,7 +1006,7 @@ $('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');i
   if(e.target.closest('#addGuest')){A();sfx('pop');openGuest();return}
   const b=e.target.closest('[data-kid]');if(!b)return;A();sfx('pop');S.kid=b.dataset.kid;store.set('mq_kid',S.kid);renderHome();setTheme(homeTheme())});
 $('#secSheet').addEventListener('click',e=>{if(e.target.id==='secSheet'||e.target.id==='secOk'){sfx('click');$('#secSheet').hidden=true}});
-$('#pets').addEventListener('click',e=>{if(e.target.closest('#lockMore')){sfx('pop');S.showLocked=!S.showLocked;renderHome();return}if(e.target.closest('#secMore')){A();sfx('pop');const own=owned(S.kid),left=PETS.filter(p=>p[2]&&!own.includes(p[0]));
+$('#pets').addEventListener('click',e=>{if(e.target.closest('#dexBtn')){sfx('pop');openDex();return}if(e.target.closest('#lockMore')){sfx('pop');S.showLocked=!S.showLocked;renderHome();return}if(e.target.closest('#secMore')){A();sfx('pop');const own=owned(S.kid),left=PETS.filter(p=>p[2]&&!own.includes(p[0]));
     $('#secBody').innerHTML=`<h2 style="text-align:center;margin:0 0 6px">🎁 ${tr('Secret buddies','神秘伙伴')}</h2><p class="hint" style="text-align:center">${tr('They appear here once you unlock them. How to find them:','解锁后才会出现在这里。获得方法：')}</p><ul class="seclist">${left.map(p=>`<li>❔ ${esc(unlockHint(p[0]))}</li>`).join('')}</ul><button class="big" id="secOk">${tr('OK','好的')}</button>`;
     $('#secSheet').hidden=false;return}
   const inf=e.target.closest('[data-info]');if(inf){A();showChar(inf.dataset.info,true);return}
@@ -1015,7 +1029,7 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
     inRound.add(k);out.push(q)}
   while(out.length<10)out.push(make());
   store.set(sk,[...(reset?[]:old),...inRound].slice(-400));return out}
-function show(v){setTimeout(holiDeco,0);if(v!=='vPlay'&&v!=='vBattle'&&S.dg&&S.dg.wb&&!S.dg.done)wbFlushLive();for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
+function show(v){setTimeout(holiDeco,0);if(v==='vHome')setTimeout(renderTut,0);if(v!=='vPlay'&&v!=='vBattle'&&S.dg&&S.dg.wb&&!S.dg.done)wbFlushLive();for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
 function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
@@ -1204,7 +1218,7 @@ function unlockStuff(k,perfect,omBefore){const out=[];if(!perfect)return;
 function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish(ctx,{right:S.res.filter(x=>x==='ok').length,correct:S.res.filter(x=>x==='ok').length});return}S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
   $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneLoot').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
   if(S.bonus){portalUsed(k.id);show('vDone');countUp(sc);
-    {const loot=grant(k.id,{coins:REALM.coins(sc),items:sc>=REALM.itemAt?[P(REALM.items)]:[],xp:sc,char:petOf(k)});$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
+    {const loot=grant(k.id,{src:'realm',coins:REALM.coins(sc),items:sc>=REALM.itemAt?[P(REALM.items)]:[],xp:sc,char:petOf(k)});$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
     const msg=perfect?tr(`Anime master, ${k.name}! 10 out of 10!`,`动漫大师，${k.name}！10 题全对！`):tr(`Anime Realm cleared, ${k.name}! You got ${sc} right.`,`动漫秘境通关，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(' The portal closes now. Keep playing: it opens again by surprise, or after 3 perfect rounds in a row.',' 传送门关上了。继续玩吧：它会突然再出现，连续 3 次满分也一定会打开。');
     sfx(perfect?'fanfare':'good');confetti(perfect?120:50);setTimeout(()=>say(msg),500);unlockStuff(k,perfect,0);return}
   const sid=S.sid,rf=rewardFrom(k.id,sid),earned=earnedSince(k.id,today()),week=earnedSince(k.id,weekStart()),eligible=perfect&&S.level>=rf&&!k.adult&&!k.noBank,weekCap=eligible&&week>=MAXWEEK,capped=eligible&&(earned>=MAXDAY||weekCap),reward=eligible&&!capped;
@@ -1566,7 +1580,10 @@ const XP_NEED=l=>10*l*l;
 function lvFromXp(x){let l=1;x=x||0;while(l<BT.LV_MAX&&x>=XP_NEED(l)){x-=XP_NEED(l);l++}return{l,cur:x,need:l<BT.LV_MAX?XP_NEED(l):0}}
 const charLv=(kid,ch)=>lvFromXp(inv(kid).xp[ch]).l;
 /* add coins, items and XP for the buddy that played; returns what was given (with a level-up, if any) */
-function grant(kid,{coins=0,items=[],xp=0,char=null}){if(perk('gold'))coins=Math.round(coins*1.5);if(perk('xp'))xp*=2;if(perk('treasure')&&coins>0&&Math.random()<.25)items=[...items,randItem()];const v=inv(kid);v.coins+=coins;for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
+/* coin ledger for the parent report: mq_inv[kid].led = {date:{i:{source:n},o:{use:n}}}, last 21 days */
+function ledger(v,kind,key,n){if(!n)return;const d=today(),L=(v.led=v.led||{}),e=(L[d]=L[d]||{i:{},o:{}}),m=e[kind];m[key]=(m[key]||0)+n;const cut=dayAdd(-21);for(const x in L)if(x<cut)delete L[x]}
+const coinSrc=()=>S.dg&&S.dg.wb&&!S.dg.done?'world':S.bonus?'realm':S.adv?'adventure':S.mode==='battle'?'battle':S.mode==='dungeon'?(S.dg&&S.dg.wb?'world':'dungeon'):'practice';
+function grant(kid,{coins=0,items=[],xp=0,char=null,src=null}){if(perk('gold'))coins=Math.round(coins*1.5);if(perk('xp'))xp*=2;if(perk('treasure')&&coins>0&&Math.random()<.25)items=[...items,randItem()];const v=inv(kid);v.coins+=coins;ledger(v,'i',src||coinSrc(),coins);for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
   if(xp>0&&char){const b=lvFromXp(v.xp[char]).l;v.xp[char]=(v.xp[char]||0)+xp;const a=lvFromXp(v.xp[char]).l;if(a>b)lvUp={from:b,to:a,char}}
   invSave(kid,v);return{coins,items,xp,lvUp}}
 /* online games: coins and XP ×1.5, plus a bonus chest (20 coins + an item) for the first online game each day */
@@ -1593,8 +1610,8 @@ function questEvent(kid,id,n=1,tag){if(!kid)return;todayQuests(kid);const v=inv(
   const goal=QUESTS[id].goal,was=it.done;it.done=it.n>=goal;invSave(kid,v);
   if(it.done&&!was){setTimeout(()=>{banner(tr(`Quest done: ${QUESTS[id].en}!`,`任务完成：${QUESTS[id].zh}！`),'ch');sfx('crown')},400)}}
 function claimQuest(kid,idx){const v=inv(kid);todayQuests(kid);const q=inv(kid).q,it=q.list[idx];if(!it||!it.done||it.claimed)return null;it.claimed=true;
-  const w=inv(kid),qr=Q_REWARD*(perk('quest')?2:1);w.q=q;w.coins+=qr;const got={coins:qr,items:[]};
-  if(q.list.every(x=>x.claimed)&&!q.chest){q.chest=true;const item=randItem();w.coins+=Q_CHEST;w.items[item]=(w.items[item]||0)+1;got.coins+=Q_CHEST;got.items.push(item);got.chest=true}
+  const w=inv(kid),qr=Q_REWARD*(perk('quest')?2:1);w.q=q;w.coins+=qr;ledger(w,'i','quests',qr);const got={coins:qr,items:[]};
+  if(q.list.every(x=>x.claimed)&&!q.chest){q.chest=true;const item=randItem();w.coins+=Q_CHEST;ledger(w,'i','quests',Q_CHEST);w.items[item]=(w.items[item]||0)+1;got.coins+=Q_CHEST;got.items.push(item);got.chest=true}
   invSave(kid,w);return got}
 /* ---- revenge: questions a player got wrong come back later; beating one gives extra energy or coins ---- */
 const qKey=q=>String(q.q||'')+'|'+String(q.big||'')+'|'+String(q.ansText||q.ans);
@@ -1613,6 +1630,38 @@ function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
   if(!ok&&!S.bonus&&!q.rev)wrongAdd(kid,S.sid,S.level,q);
   if(ok&&q.rev){wrongDel(kid,q);questEvent(kid,'revenge');setTimeout(()=>{banner(tr('REVENGE! You beat an old mistake','复仇成功！打败了一道错题'),'ch');sfx('crown')},250)}
   if(ok)questEvent(kid,'right')}
+/* ---- buddy book: every buddy, found ones in colour with level and element, the rest as silhouettes with how to get them ---- */
+function renderDex(){const k=kidOf(S.kid);if(!k)return;const own=owned(k.id),v=inv(k.id),f=S.dexF||'all';
+  const list=PETS.filter(p=>f==='all'||(f==='got'?own.includes(p[0]):!own.includes(p[0])));
+  const card=([id,nm,sec])=>{const got=own.includes(id),el=BT_ELEM[btCharEl(id)];
+    return got?`<button class="dexc" data-dex="${id}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><b>${esc(petName(id))}</b><small>${el?el.gl:''} ${tr('Lv','等级')} ${lvFromXp(v.xp[id]).l}</small></button>`
+      :`<div class="dexc off"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><b>${sec?'???':esc(petName(id))}</b><small>${esc(sec?unlockHint(id):tr('Perfect round or Mystery Egg','满分或神秘蛋'))}</small></div>`};
+  const pct=Math.round(own.length/PETS.length*100);
+  $('#dexBody').innerHTML=`<h2 class="mh" style="text-align:center">📖 ${tr('Buddy book','伙伴图鉴')}</h2>
+   <div class="dexbar"><i style="width:${pct}%"></i><span>${tr(`${own.length} of ${PETS.length} found`,`已找到 ${own.length}/${PETS.length}`)}</span></div>
+   <div class="dexf">${[['all',tr('All','全部')],['got',tr('Found','已找到')],['no',tr('Not yet','未找到')]].map(([x,t])=>`<button class="chip${x===f?' on':''}" data-dexf="${x}">${t}</button>`).join('')}</div>
+   <div class="dexg">${list.map(card).join('')||`<p class="hint">${tr('You found them all!','全部找到了！')}</p>`}</div>
+   <button class="big" id="dexOk">${tr('Close','关闭')}</button>`}
+function openDex(){S.dexF='all';renderDex();$('#dexSheet').hidden=false}
+$('#dexSheet').addEventListener('click',e=>{if(e.target.id==='dexSheet'||e.target.id==='dexOk'){sfx('click');$('#dexSheet').hidden=true;return}
+  const fb=e.target.closest('[data-dexf]');if(fb){sfx('pop');S.dexF=fb.dataset.dexf;renderDex();return}
+  const c=e.target.closest('[data-dex]');if(c){$('#dexSheet').hidden=true;showChar(c.dataset.dex,true)}});
+/* ---- first steps: Professor Hoot shows a new player around in 3 steps (mq_inv.tut, synced; docs/rewards.md) ----
+   0 play a practice round, 1 open the quests bar, 2 visit the shop, 3 "all set" card, 4 done. Players who already have rounds skip it. */
+const TUT=[
+  {sel:'#startBtn',en:'Hi! I am Professor Hoot. Let\'s start easy: tap <b>Practice</b> for 10 quick questions.',zh:'嗨！我是猫头鹰教授。先来个简单的：点<b>练习</b>，答 10 道快问快答。'},
+  {sel:'#qToggle',en:'Well done! Every day I give you 3 jobs with coin rewards. Tap the <b>Quests</b> bar to see them.',zh:'真棒！我每天给你 3 个任务，完成有金币。点<b>任务</b>栏看看吧。'},
+  {sel:'#shopBtn',en:'Coins buy helpful items and Mystery Eggs. Take a look in the <b>Shop</b>!',zh:'金币能买有用的道具和神秘蛋。去<b>商店</b>逛逛吧！'},
+  {sel:null,en:'You\'re all set! Try Battle, Dungeon, Adventure and World Boss whenever you like. Have fun!',zh:'你都会啦！对战、地下城、冒险和世界 Boss 想玩就玩。玩得开心！'}];
+function tutStep(kid){const t=inv(kid).tut;if(t!=null)return t;return allRows().some(r=>r.kid===kid)?4:0}
+function tutSet(kid,n){const v=inv(kid);if((v.tut??tutStep(kid))>=n&&n!==4)return;v.tut=n;invSave(kid,v)}
+function tutAdvance(from){const k=kidOf(S.kid);if(!k||tutStep(k.id)!==from)return;tutSet(k.id,from+1);renderTut()}
+function renderTut(){const el=$('#tutCard'),k=kidOf(S.kid);document.querySelectorAll('.tutpulse').forEach(x=>x.classList.remove('tutpulse'));if(!el)return;
+  if(!k||k.adult){el.hidden=true;return}{const v=inv(k.id);if(v.tut==null&&!allRows().some(r=>r.kid===k.id)){v.tut=0;invSave(k.id,v)}}let n=tutStep(k.id);if(n===0&&allRows().some(r=>r.kid===k.id)){tutSet(k.id,1);n=1}
+  if(n>=4){el.hidden=true;return}const T=TUT[n];
+  el.innerHTML=`<svg viewBox="0 0 120 120" class="tutowl" aria-hidden="true"><use href="#owl"/></svg><div class="tuttx"><p>${tr(T.en,T.zh)}</p><div class="tutfoot"><span class="tutdots">${TUT.map((_,i)=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>${n===3?`<button class="chip claim" id="tutOk">${tr('Got it!','知道了！')}</button>`:`<button class="tutskip" id="tutSkip">${tr('Skip tour','跳过')}</button>`}</div></div>`;
+  el.hidden=false;if(T.sel){const t=$(T.sel);if(t)t.classList.add('tutpulse')}}
+$('#tutCard').addEventListener('click',e=>{const k=kidOf(S.kid);if(!k)return;if(e.target.closest('#tutOk')||e.target.closest('#tutSkip')){sfx('click');tutSet(k.id,4);renderTut()}});
 /* ---- random and holiday events (docs/events.md) ----
    Stored per player in mq_inv.ev for today only: portal 0 none / 1 open / 2 used, merch 0 / 1 here, mb = bought, gift = holiday gift taken.
    Events come from playing (finishing rounds), never from the clock, and last the whole day: no "hurry or lose it". */
@@ -1669,10 +1718,10 @@ function renderMerch(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),e=evP
 function openMerch(){renderMerch();$('#merchSheet').hidden=false}
 $('#merchSheet').addEventListener('click',e=>{if(e.target.id==='merchSheet'||e.target.id==='merchOk'){sfx('click');$('#merchSheet').hidden=true;renderQCard();return}
   const b=e.target.closest('[data-mbuy]');if(!b||b.disabled)return;const id=b.dataset.mbuy,pr=Math.ceil(BT_ITEMS[id].price/2),v=inv(S.kid);if(v.coins<pr||evPeek(S.kid).mb.includes(id))return;
-  evSet(S.kid,(ev,w)=>{w.coins-=pr;w.items[id]=(w.items[id]||0)+1;ev.mb.push(id)});sfx('coin');renderMerch()});
+  evSet(S.kid,(ev,w)=>{w.coins-=pr;ledger(w,'o','merchant',pr);w.items[id]=(w.items[id]||0)+1;ev.mb.push(id)});sfx('coin');renderMerch()});
 /* holiday bar: first tap of the day gives a gift, later taps open the world boss (the holiday boss) */
 function holiTap(){const k=kidOf(S.kid),H=holiday();if(!k||!H)return;if(evPeek(k.id).gift){openWorld();return}
-  let g;evSet(k.id,(e,v)=>{e.gift=1;v.coins+=EV.GIFT.coins;for(const it of EV.GIFT.items)v.items[it]=(v.items[it]||0)+1;g={coins:EV.GIFT.coins,items:EV.GIFT.items,xp:0}});
+  let g;evSet(k.id,(e,v)=>{e.gift=1;v.coins+=EV.GIFT.coins;ledger(v,'i','gift',EV.GIFT.coins);for(const it of EV.GIFT.items)v.items[it]=(v.items[it]||0)+1;g={coins:EV.GIFT.coins,items:EV.GIFT.items,xp:0}});
   sfx('crown');confetti(60);renderHome();const el=$('#bq');if(el)el.insertAdjacentHTML('beforeend',`<div class="evnews">${H.gl} ${tr(`Happy ${H.title.en}! Your gift:`,`${H.title.zh}快乐！你的礼物：`)} ${lootHtml(g)}</div>`)}
 /* a little snow on the home screen in the winter festival */
 function holiDeco(){const H=holiday(),on=$('#vHome').classList.contains('on');let el=$('#snow');if(!(H&&H.id==='xmas'&&on)){if(el)el.remove();return}
@@ -1694,26 +1743,26 @@ function qShort(q){if(q.list.some(x=>x.done&&!x.claimed))return tr('Reward ready
 const QUEST_GO={right:'practice',perfect:'practice',fast:'practice',subjects:'practice',revenge:'practice',battleWin:'battle',skill:'battle',online:'online',dungeon:'dungeon',combo:'dungeon'};
 function questGo(id){const g=QUEST_GO[id];if(g==='practice')start(false);else if(g==='battle')openBattle(undefined,false);else if(g==='online')openBattle(undefined,true);else if(g==='dungeon')openDungeon()}
 /* ---- home card: coins, bag, today's quests ---- */
-function renderQCard(){const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen!=null?S.qOpen:q.list.some(x=>x.done&&!x.claimed);
+function renderQCard(){setTimeout(()=>{const k=kidOf(S.kid);if(k&&tutStep(k.id)===1){const t=$('#qToggle');if(t)t.classList.add('tutpulse')}},0);const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen!=null?S.qOpen:q.list.some(x=>x.done&&!x.claimed);
   const items=Object.keys(BT_ITEMS).filter(it=>(v.items[it]||0)>0).map(it=>`${BT_ITEMS[it].gl}${v.items[it]}`).join(' ');
   el.innerHTML=`<div class="qtop"><span class="coins">🪙 ${v.coins}</span><button class="chip" id="bagBtn">🎒 ${tr('Bag & shop','背包和商店')}${items?' · '+items:''}</button>
     <span class="blv" title="${tr('Buddy level','伙伴等级')}">⭐ ${esc(petName(petOf(k)))} Lv ${lv.l}${lv.need?`<i style="--p:${Math.round(lv.cur/lv.need*100)}%"></i>`:' MAX'}</span></div>
    <button class="qbar${q.list.some(x=>x.done&&!x.claimed)?' ready':''}" id="qToggle" aria-expanded="${qOpen}"><span class="qav">${OWL}</span><span class="qt"><b>${tr('Quests','任务')}</b> <span>${qShort(q)}</span></span>${q.list.some(x=>x.done&&!x.claimed)?'<em>🎁</em>':''}<span class="qdots">${q.list.map(x=>`<i class="${x.done?'on':''}"></i>`).join('')}</span><span class="qarr">${qOpen?'▲':'▼'}</span></button>
    <div class="qbody"${qOpen?'':' hidden'}><p class="qsay">🦉 ${npcLine(k,q)}</p><ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':`<button class="go" data-go="${it.id}">${tr('Go','去做')} ›</button>`}</li>`}).join('')}</ul>
    <p class="hint">${q.chest?tr('All done today! Chest opened.','今天全部完成！宝箱已打开。'):tr(`Finish all 3 for a bonus chest (🪙 ${Q_CHEST} + an item).`,`3 个全部完成可开宝箱（🪙 ${Q_CHEST} + 一个道具）。`)}</p></div>`}
-$('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('click');S.qOpen=$('#qToggle').getAttribute('aria-expanded')!=='true';renderQCard();return}const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);S.qOpen=true;
+$('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('click');tutAdvance(1);S.qOpen=$('#qToggle').getAttribute('aria-expanded')!=='true';renderQCard();return}const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);S.qOpen=true;
     S.npcSay={until:Date.now()+6000,txt:g.chest?tr(`Wow, all 3! Here is a bonus chest: 🪙 ${g.coins} and ${BT_ITEMS[g.items[0]].gl}!`,`哇，3 个全完成！奖励宝箱：🪙 ${g.coins} 和 ${BT_ITEMS[g.items[0]].gl}！`):tr(`Here you go: 🪙 ${g.coins}! Thanks for the help!`,`给你：🪙 ${g.coins}！谢谢你帮忙！`)};setTimeout(()=>{if($('#vHome').classList.contains('on'))renderQCard()},6100);
     if(g.chest)setTimeout(()=>banner(tr('Bonus chest!','奖励宝箱！'),'ch'),300)}renderQCard();return}
   const go=e.target.closest('[data-go]');if(go){sfx('click');questGo(go.dataset.go);return}
   if(e.target.closest('#bagBtn'))openBag()});
-function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false}
+function openBag(){sfx('pop');renderBag();$('#bagSheet').hidden=false;tutAdvance(2)}
 /* the shop: a striped awning, the owl shopkeeper, items standing on wooden shelves with price tags; tap one to see it and buy */
 /* Mystery Egg: the big thing to save coins for; hatches a buddy you do not have yet (not the secret ones) */
 const eggPool=kid=>PETS.filter(p=>!p[2]&&!owned(kid).includes(p[0]));
 function eggRow(k,v){const pr=eggPrice(),left=eggPool(k.id).length,can=left&&v.coins>=pr;
   return`<div class="shegg"><span class="eggic">🥚</span><div><b>${tr('Mystery Egg','神秘蛋')} ${perk('egg')?`<s>🪙${EGG.price}</s> `:''}🪙${pr}</b><small>${left?tr(`Hatches a buddy you don't have yet (${left} left to find).`,`孵出一个你还没有的伙伴（还有 ${left} 个）。`):tr('You have every buddy an egg can hatch!','蛋能孵出的伙伴你都有了！')}</small></div><button class="chip claim" id="eggBuy"${can?'':' disabled'}>${left?(v.coins>=pr?tr('Hatch','孵化'):tr(`Need ${pr-v.coins}`,`还差 ${pr-v.coins}`)):'✓'}</button></div>`}
 function eggHatch(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),pr=eggPrice(),pool=eggPool(k.id);if(!pool.length||v.coins<pr)return;
-  v.coins-=pr;invSave(k.id,v);const p=P(pool);grantAvatars(k.id,[p[0]]);sfx('unlock');confetti(80);$('#bagSheet').hidden=true;S.shopSel=null;renderHome();
+  v.coins-=pr;ledger(v,'o','egg',pr);invSave(k.id,v);const p=P(pool);grantAvatars(k.id,[p[0]]);sfx('unlock');confetti(80);$('#bagSheet').hidden=true;S.shopSel=null;renderHome();
   queueReveal([{id:p[0],name:p[1],t:tr(`The egg hatched: ${p[1]}!`,`蛋孵化了：${p[1]}！`)}])}
 function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),ids=Object.keys(BT_ITEMS),sel=BT_ITEMS[S.shopSel]?S.shopSel:null,it=sel&&BT_ITEMS[sel];
   const item=id=>{const I=BT_ITEMS[id],n=v.items[id]||0;return`<button class="shitem${id===sel?' sel':''}" data-pick="${id}" aria-label="${esc(tr(I.en,I.zh))}"><svg viewBox="0 0 64 64"><use href="#it_${id}"/></svg>${n?`<em>×${n}</em>`:''}<span class="tag${v.coins<I.price?' poor':''}">🪙${I.price}</span></button>`};
@@ -1728,7 +1777,7 @@ function renderBag(){const k=kidOf(S.kid);if(!k)return;const v=inv(k.id),ids=Obj
 $('#bagSheet').addEventListener('click',e=>{if(e.target.id==='bagSheet'||e.target.id==='bagOk'){sfx('click');$('#bagSheet').hidden=true;S.shopSel=null;renderQCard();return}
   if(e.target.closest('#eggBuy')){eggHatch();return}
   const p=e.target.closest('[data-pick]');if(p){sfx('pop');S.shopSel=p.dataset.pick;renderBag();return}
-  const b=e.target.closest('[data-buy]');if(b&&!b.disabled){const v=inv(S.kid),id=b.dataset.buy,it=BT_ITEMS[id];if(v.coins<it.price)return;v.coins-=it.price;v.items[id]=(v.items[id]||0)+1;invSave(S.kid,v);sfx('coin');setTimeout(()=>sfx('crown'),150);renderBag();
+  const b=e.target.closest('[data-buy]');if(b&&!b.disabled){const v=inv(S.kid),id=b.dataset.buy,it=BT_ITEMS[id];if(v.coins<it.price)return;v.coins-=it.price;ledger(v,'o','shop',it.price);v.items[id]=(v.items[id]||0)+1;invSave(S.kid,v);sfx('coin');setTimeout(()=>sfx('crown'),150);renderBag();
     const el=$(`#bagBody [data-pick="${id}"]`);if(el){burstAt(el,'🪙',10);el.classList.add('bought')}}});
 /* ---- using an item in a battle or dungeon question ---- */
 $('#skBar').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b||b.disabled||S.phase!=='ask'||S.itemUsed)return;const it=b.dataset.item,me=armSide();if(!me||!btItemOk(me,it))return;
@@ -1808,7 +1857,7 @@ function advNodeSheet(i){sfx('pop');const k=kidOf(S.kid),sid=ADV.sid,kind=ADV_NO
 $('#advSheet').addEventListener('click',e=>{if(e.target.id==='advSheet'||e.target.id==='advNo'){sfx('click');$('#advSheet').hidden=true;return}
   if(e.target.id==='advGo'&&!e.target.disabled){$('#advSheet').hidden=true;advPlay(+e.target.dataset.i)}});
 function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,kind=ADV_NODES[i],ctx={sid,i,kind};if(limitGate())return;
-  if(kind==='chest'){const reg=advReg(k.id,sid);if(reg.stars[i])return;reg.stars[i]=3;advSaveReg(k.id,sid,reg);const g=grant(k.id,{coins:ADV_COINS.chest,items:[randItem()]});
+  if(kind==='chest'){const reg=advReg(k.id,sid);if(reg.stars[i])return;reg.stars[i]=3;advSaveReg(k.id,sid,reg);const g=grant(k.id,{src:'adventure',coins:ADV_COINS.chest,items:[randItem()]});
     sfx('unlock');confetti(90);banner(tr('Treasure!','宝藏！'),'ch');advToast(lootHtml(g));renderAdv();return}
   if(kind==='shop'){const reg=advReg(k.id,sid);if(!reg.stars[i]){reg.stars[i]=3;advSaveReg(k.id,sid,reg)}renderAdv();openBag();return}
   if(kind==='puzzle'){start(false,Object.assign(ctx,{n:5}));return}
@@ -1860,7 +1909,9 @@ function wbSave(kid,week,r){if(!KIDS.some(x=>x.id===kid))return;const a=wbAll(),
 /* hits wait in a local queue (this device only) until the server takes them */
 const WBQ='bb_wb_pending';let WBERR=null;/* last failed send, shown on the World Boss screen */
 const wbPending=()=>{try{return JSON.parse(localStorage.getItem(WBQ)||'[]').filter(h=>h.week===wbWeek()).length}catch(e){return 0}};
-async function wbSend(){let q=[];try{q=JSON.parse(localStorage.getItem(WBQ)||'[]')}catch(e){}if(!q.length)return;const left=[];
+/* only the real site talks to the shared boss; local copies and tests (CI) never add damage. ?bbworld forces it for debugging */
+const WB_LIVE=()=>/(^|\.)brainblast\.online$|\.vercel\.app$/.test(location.hostname)||/[?&]bbworld\b/.test(location.search);
+async function wbSend(){if(!WB_LIVE())return;let q=[];try{q=JSON.parse(localStorage.getItem(WBQ)||'[]')}catch(e){}if(!q.length)return;const left=[];
   for(const h of q){if(h.week!==wbWeek())continue;try{const r=await fetch(NET_CFG.url+'/rest/v1/bb_world_hits',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({week:h.week,dev:STAT.dev,dmg:h.dmg})});
     if(r.ok)WBERR=null;else{WBERR={status:r.status,text:(await r.text().catch(()=>'')).slice(0,160)};console.warn('world boss send failed',WBERR);if(![400,409,422].includes(r.status))left.push(h)}}catch(e){WBERR={status:0,text:String(e&&e.message||e).slice(0,160)};console.warn('world boss send failed',WBERR);left.push(h)}}
   try{localStorage.setItem(WBQ,JSON.stringify(left))}catch(e){}}
@@ -1887,7 +1938,7 @@ $('#vWorld').addEventListener('click',e=>{if(e.target.closest('#wbBack')){sfx('c
   if(e.target.closest('#wbGo')&&!e.target.closest('#wbGo').disabled){wbAttack();return}
   if(e.target.closest('#wbRetry')){sfx('click');openWorld();return}
   if(e.target.closest('#wbClaim')){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(me.claimed||!(me.dmg>0)||wbLeft()>0)return;me.claimed=true;wbSave(k.id,w,me);
-    const g=grant(k.id,{coins:WB.CHEST,items:[randItem(),randItem()]});sfx('unlock');confetti(140);banner(tr('World Boss chest!','世界 Boss 宝箱！'),'ch');advToast(lootHtml(g));renderWorld()}});
+    const g=grant(k.id,{coins:WB.CHEST,items:[randItem(),randItem()],src:'world'});sfx('unlock');confetti(140);banner(tr('World Boss chest!','世界 Boss 宝箱！'),'ch');advToast(lootHtml(g));renderWorld()}});
 function wbAttack(){const k=kidOf(S.kid),w=wbWeek(),me=wbMe(k.id,w);if(limitGate()||me.dayRuns>=wbRuns())return;
   const own=owned(k.id).filter(c=>c!==petOf(k)),pool=own.length>=2?own:PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);
   DGS.sid=DG_SUBJ.includes(subjNow())?subjNow():'math';DGS.tier=3;DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=null;S.wb={week:w,boss:wbBoss(w)};startDungeon();S.wb=null}
@@ -1904,7 +1955,7 @@ setTimeout(()=>{try{wbFlushLive()}catch(e){}},1500);/* an attack left by closing
 /* called by dungeonFinish for a world boss attack */
 function wbFinish(ctx,d){const k=kidOf(S.kid),w=ctx.week,dmg=Math.min(WB.MAXDMG,Math.max(0,d.dmg|0)),me=wbMe(k.id,w);
   if(w===wbWeek()){wbRecord(k.id,w,dmg);if(dmg>0)wbSend()}else try{localStorage.removeItem(WBLIVE)}catch(e){}
-  const loot=grant(k.id,{coins:Math.min(40,Math.round(dmg/8)),xp:(d.correct||0)+(dmg?10:0),char:d.char||petOf(k)});lvUpReveal(loot);const runs=Math.max(0,wbRuns()-wbMe(k.id,w).dayRuns);
+  const loot=grant(k.id,{src:'world',coins:Math.min(40,Math.round(dmg/8)),xp:(d.correct||0)+(dmg?10:0),char:d.char||petOf(k)});lvUpReveal(loot);const runs=Math.max(0,wbRuns()-wbMe(k.id,w).dayRuns);
   $('#bRes').innerHTML=`<h2>${dmg?tr(`You hit the World Boss for ${dmg}!`,`你对世界 Boss 造成了 ${dmg} 点伤害！`):tr('No damage this time','这次没有打出伤害')}</h2>
    <div class="vs" style="--bc:${subjOf(ctx.boss.sid).c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${ctx.boss.art}"/></svg></div>
    <ul><li><span>${tr('Your damage this week','你本周的伤害')}</span><b>${wbMe(k.id,w).dmg.toLocaleString()}</b></li><li><span>${tr('World Boss HP left','世界 Boss 剩余血量')}</span><b>${WBT&&WBT.week===w&&!WBT.off?wbLeft().toLocaleString():'?'}</b></li>
@@ -2286,6 +2337,12 @@ async function pinOk(pin){const p=parentCfg();if(!p.pin||!/^\d{4}$/.test(pin||''
 /* ---- parent area ---- */
 let PAR={kid:null,open:false,step:'gate',pin1:''};
 function openParent(){sfx('pop');PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:''};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
+/* coins earned and spent in the last 7 days, by source (from the ledger; sources are by game mode) */
+function coinReport(k){const v=inv(k.id),L=v.led||{},from=dayAdd(-6),I={},O={};for(const d in L)if(d>=from){for(const x in L[d].i)I[x]=(I[x]||0)+L[d].i[x];for(const x in L[d].o)O[x]=(O[x]||0)+L[d].o[x]}
+  const nm={practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋')};
+  const row=([x,n])=>`<li><span>${esc(nm[x]||x)}</span><b>🪙 ${n}</b></li>`,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),sort=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
+  return`<h3>${tr('Coins (last 7 days)','金币（近 7 天）')}</h3><div class="pstats"><div><b>${sum(I)}</b><span>${tr('earned','赚到')}</span></div><div><b>${sum(O)}</b><span>${tr('spent','花掉')}</span></div><div><b>${v.coins}</b><span>${tr('saved now','现在存着')}</span></div></div>
+   <ul class="plist">${sort(I).map(row).join('')||`<li><span>${tr('No coins earned yet.','还没赚到金币。')}</span></li>`}${sort(O).length?`<li class="pmode"><span><b>${tr('Spent on','花在')}</b></span><b></b></li>`+sort(O).map(row).join(''):''}</ul>`}
 function renderParent(){const el=$('#parBody'),p=parentCfg();
   if(!PAR.open){const forgot=PAR.step==='forgot';PAR.q=PAR.q||[23+Math.floor(Math.random()*60),13+Math.floor(Math.random()*40)];
     el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
@@ -2317,6 +2374,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <ul class="plist">${subs.length?subs.map(([s,v])=>{const sb=subjOf(s);return`<li><span>${esc(sb?sName(sb):s)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`}).join(''):`<li><span>${tr('No play time yet.','还没有游戏时间。')}</span></li>`}
     ${Object.entries(mode).filter(([m])=>m!=='menu').map(([m,v])=>`<li class="pmode"><span>${esc(modeName[m]||m)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`).join('')}
     <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
+   ${coinReport(k)}
    <h3>${tr('Daily limit','每日时长')}</h3>
    <div class="chips" id="parMin">${[0,15,30,45,60,90,120].map(m=>`<button class="chip" data-pmin="${m}" aria-pressed="${(L.min||0)===m}">${m?m+' '+tr('min','分钟'):tr('No limit','不限')}</button>`).join('')}</div>
    <h3>${tr('Quiet hours','休息时间')}</h3>

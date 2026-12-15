@@ -17,5 +17,8 @@
 - Question content follows the UI language: `core.js` has global `QLANG` (set in `applyLang()`) and `qz(en, zh)` for generator text; `banks.js` translates fixed prompts via `PROMPT_ZH`/`PROMPT_RX` inside `choiceQ`; geography names live in `src/geo_zh.js`; the country table and extra facts (with their Chinese) live in `src/geo_data.js` (loaded before `banks.js`; `geoBuild()` turns countries into capital/continent questions); science, tech & business and anime questions have Chinese twins in `src/content_zh.js` (keyed by the English question, applied with `zhItem`). Adding or editing a question in those banks needs the matching Chinese entry. New generator text needs a `qz(...)` twin.
 - Music subjects (theory, ear, sight) use RCM levels (1 = Prep, 2-9 = RCM 1-8, 10 = adult): generators `genRcmTheory`, `genRcmEar`, `genRcmSight` at the end of `src/music.js`, spec `docs/music-rcm.md`, check `node tests/check_music.cjs`.
 - Every new UI string needs both languages: `tr('English', '中文')`, or `data-zh` on static HTML.
+- New players: Hoot's 3-step tour (`mq_inv.tut`), buddy book (`renderDex`), coin ledger for the parent report (`mq_inv.led`, `grant({src})`); see `docs/rewards.md`, test `tests/e2e_tour.py`.
+- World Boss hits are sent only from brainblast.online / *.vercel.app (`WB_LIVE`, or `?bbworld`), so local copies and CI never touch the shared boss.
+- CI: `.github/workflows/tests.yml` runs `bash tests/ci.sh` (build, music/anime checks, browser tests) on every PR and push to main.
 - Run `python3 tests/e2e_smoke.py` against a local server (`BB_URL`, default http://localhost:5173/) before pushing; it must print `errors []`.
 - Git: branch → PR → merge to `main`; Vercel deploys `main`. Never commit `.env` or keys.

@@ -54,3 +54,7 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 
 - On the live site the page loads `/_vercel/insights/script.js` (page views and visitors).
 - Turn it on in Vercel → project → Analytics → Enable. Until then that script returns 404, which is harmless.
+
+## Coins in the report
+
+The report has a "Coins (last 7 days)" section: earned, spent, saved now, then earned by source and spent by use, from the coin ledger (`coinReport`, see `docs/rewards.md`). Time per mode was already there (practice, battles, dungeons; adventure and World Boss fights count under battles/dungeons).
