@@ -57,7 +57,7 @@ Each open quest has a small "Go ›" link (`QUEST_GO`) that opens the mode that 
 
 ## Revenge
 
-Every wrong answer (not in the anime bonus round) is saved. Practice rounds get up to 2 old mistakes of that subject; battles and dungeons get 1. A revenge question that you get right is removed, shows "REVENGE!", gives +1 extra energy in battles and dungeons, and counts for the quest.
+Every wrong answer (not in the Anime Realm) is saved. Practice rounds get up to 2 old mistakes of that subject; battles and dungeons get 1. A revenge question that you get right is removed, shows "REVENGE!", gives +1 extra energy in battles and dungeons, and counts for the quest.
 
 ## Move recap
 

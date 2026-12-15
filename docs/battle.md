@@ -83,7 +83,7 @@ Shown as "???" (dark silhouette). Tapping one shows its stats, skill and how to 
 
 | Secret | How to unlock |
 |---|---|
-| Galaxy Ghost | 10/10 in the anime bonus round |
+| Galaxy Ghost | 10/10 in the Anime Realm |
 | Space Alien | 3 perfect rounds in one day |
 | Golden Dragon | 10 perfect rounds in total |
 | Shadow Ninja | a perfect round in under 90 seconds |

@@ -3,7 +3,7 @@
 A fun quiz game for kids: math, Chinese characters, spelling, French, Japanese, science,
 geography and flags, tech and business, music theory, ear training and sight reading.
 Questions are read aloud, with a 20-second timer, challenge questions, unlockable buddies,
-an anime trivia bonus round, and battles against the computer (see `docs/battle.md`).
+random events (an Anime Realm portal, a wandering merchant, holiday bosses; see `docs/events.md`), and battles against the computer (see `docs/battle.md`).
 
 **Phase 1 (this version):** anyone can play right away. No sign-up. Players and progress are saved
 in the browser on that device. Works as a PWA (add to home screen, offline after first visit).
@@ -33,7 +33,7 @@ Note: Vercel's free Hobby plan is for non-commercial personal use. Move to Pro b
 | `src/app.html` | Page, styles and game logic (UI, players, rounds, timer, effects, music, settings, history) |
 | `src/core.js` | Math question generators and answer parsing |
 | `src/banks.js` | Question banks: Chinese, spelling, French, Japanese, science, geography, tech and business |
-| `src/music.js` | Music theory, ear training, sight reading, staff rendering, audio rendering, anime bonus bank |
+| `src/music.js` | Music theory, ear training, sight reading, staff rendering, audio rendering, base anime bank (more in `src/anime_more.js`) |
 | `src/symbols.part`, `src/owl.part` | SVG art for buddies and the owl host, inlined at build time |
 | `public/` | Icons, web manifest, service worker |
 | `build.mjs` | Inlines the art, copies files into `dist/`, stamps a cache version |
@@ -55,8 +55,8 @@ Music and sound-effect volume, voice speed, and English or Chinese interface.
 
 ## Stars and unlocks
 
-A perfect 10/10 at a player's star level or higher (levels marked ★) earns a bonus star;
-3 stars in a row unlock the anime trivia bonus round. Every perfect round unlocks a new buddy,
+A perfect 10/10 at a player's star level or higher (levels marked ★) earns a portal star;
+3 stars in a row open a portal to the Anime Realm (10 anime questions); a portal can also open by surprise. Every perfect round unlocks a new buddy,
 and five secret buddies unlock through special achievements. There is no money or allowance feature
 in the web version (the payout code is still in `src/app.html` but switched off).
 
