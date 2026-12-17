@@ -1,6 +1,6 @@
 # Adventure (single player)
 
-Home → "🗺️ Adventure". There is one land per subject (11 lands), and every land is open from the start. Each land has 12 stops on a path. A stop opens once the stop before it has at least 1 star. Stars are saved per player in `mq_adv` (`{[kid]: {r: {[sid]: {stars:[12]}}, ts}}`), which cloud save syncs, newest record per player wins.
+Home → "🗺️ Adventure". There is one land per subject (11 lands), and every land is open from the start. Each land has endless **worlds** (see below), each with 12 stops on a path. A stop opens once the stop before it has at least 1 star. Stars are saved per player in `mq_adv` (`{[kid]: {r: {[sid]: {stars:[12]}}, ts}}`), which cloud save syncs, newest record per player wins.
 
 | Lands | |
 |---|---|
@@ -26,3 +26,18 @@ A failed stop gives 2 coins (0 if you quit). XP for the buddy you played with: r
 Adventure fights and boss raids are not saved as battle or dungeon records, so they do not change trophies, dungeon tiers or buddy unlocks.
 
 Code: the `S.adv` context (`{sid, i, kind}`) goes into `start(false, adv)`, `startBattle()` (as `S.bt.adv`) or `startDungeon()` (as `S.dg.adv`). `finish`, `battleFinish` and `dungeonFinish` hand off to `advFinish`. Test: `tests/e2e_adventure.py`.
+
+## Worlds
+
+Like a platformer overworld: each land has World 1, 2, 3 and so on. Beating a world's boss (stop 12) opens the next world; the world map strip above the path shows done worlds (🚩), the newest one and the next locked one. Opening Adventure jumps to the newest world of the land; tapping a world on the map switches to it. The land tabs show the newest world and its stars.
+
+| | World 1 | World n |
+|---|---|---|
+| Look | the land's scenery | a theme: Twilight, Frozen, Lava, Night, Crystal, Jungle, Golden, then again (`ADV_CH`; colour filter plus extra decorations) |
+| Story | the boss stole the Golden Star | the boss stole that world's star (Sunset, Ice, Fire, Moon, Crystal, Emerald, Royal) |
+| Questions | ★ level | ★ level + 1 every 2 worlds, up to the subject's top (`advLv`) |
+| Fight monsters | slime (1-6), golem (7-12) | golem and dragon with the theme name, HP × (1 + 15% per world) (`advHpX`) |
+| Boss | Expert dragon | World 2 Master (Shadow), 3 Legend, 4+ Mythic 1, 2... (`advBossTier`); still 70% HP |
+| Coins | as in the table above | × (1 + 25% per world), at most double (`advCoinX`) |
+
+Storage: world 1 stars stay in `r[sid].stars` (so old progress counts as World 1); world n uses `r[sid]['c'+n].stars`. Test: `tests/e2e_worlds.py`.

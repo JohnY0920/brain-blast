@@ -237,6 +237,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .dhud{position:relative;overflow:hidden;isolation:isolate;margin:0 0 12px;padding:12px;border-radius:24px;color:#fff;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--bc,#7950f2) 45%,transparent),transparent 65%),linear-gradient(180deg,#2b2350,#151030)}
 .dhud[hidden]{display:none}.dhud.quake{animation:quake .5s}
 .dboss{display:flex;align-items:center;gap:12px}.dbav.bav{width:128px;height:128px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}.dbav.bav>svg{width:124px;height:124px;animation:bob 2.6s ease-in-out infinite}
+.dgboss[data-tier="m"] svg,.dbav[data-tier="m"]>svg{filter:saturate(1.6) drop-shadow(0 0 10px #ffd43b) drop-shadow(0 0 4px #f03e3e)}
 .dgboss[data-tier="4"] svg,.dbav[data-tier="4"]>svg{filter:brightness(.7) hue-rotate(200deg) drop-shadow(0 0 8px #845ef7)}.dgboss[data-tier="5"] svg,.dbav[data-tier="5"]>svg{filter:brightness(.8) saturate(1.5) drop-shadow(0 0 12px #fcc419)}.dbav.enraged>svg{filter:drop-shadow(0 0 10px #fa5252) saturate(1.4)}
 .dbinfo{flex:1;min-width:0}.dbinfo b{display:block;font:800 19px Fredoka,'Noto Sans SC',sans-serif}.dhud .hp{background:rgba(255,255,255,.18)}.dhud .hp span{color:#fff;text-shadow:0 1px 2px #000}.hp.boss{height:20px}.hp.boss span{line-height:20px;font-size:12px}
 .dhud .bfx span{background:rgba(255,255,255,.16);color:#fff}.dnext{margin:6px 0 0;font-size:13px;font-weight:700;color:#ffd43b;line-height:1.35}.dnext:empty{display:none}
@@ -341,6 +342,13 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .bonus{display:none;margin-top:16px;border-radius:20px;padding:14px 18px;background:linear-gradient(120deg,#ffe066,#ffb3d1);color:#3b2a00;align-items:center;gap:14px;flex-wrap:wrap;font-weight:800}
 .bonus.on{display:flex}.bonus .big{background:#7a4dff;box-shadow:0 6px 0 #5631c7;font-size:22px}
 /* events */
+.aworlds{margin:2px 0 6px}.awtitle{font:800 13px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft);margin:0 4px 4px}
+.awrow{display:flex;align-items:center;overflow-x:auto;padding:6px 4px 8px;scroll-snap-type:x proximity}
+.awroad{flex:none;width:26px;height:0;border-top:4px dotted #fab005;margin:0 2px}.awroad.off{border-color:var(--line)}
+.awn{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:84px;margin:0;min-height:0;padding:6px 8px;border-radius:18px;border:3px solid var(--line);background:linear-gradient(180deg,#74c0fc,#40c057);box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.awn{filter:var(--wf)}.awn .awi{font-size:24px;filter:none}.awn b{font:800 13px Fredoka,'Noto Sans SC',sans-serif}.awn small{font:700 10px Fredoka,'Noto Sans SC',sans-serif;opacity:.95}
+.awn.on{border-color:#fab005;transform:translateY(-3px);box-shadow:0 0 0 3px rgba(250,176,5,.5),0 6px 0 rgba(0,0,0,.25)}.awn.done{border-color:#2f9e44}.awn.lock{background:#495057;filter:none;opacity:.7;cursor:default}
+#advMap .advbg{filter:var(--wf)}.advnew{font:700 16px Fredoka,'Noto Sans SC',sans-serif;color:#e67700}
 .dexbar{position:relative;height:22px;border-radius:11px;background:var(--line);overflow:hidden;margin:6px 0 8px}.dexbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#fab005,#e64980)}.dexbar span{position:relative;display:block;text-align:center;font:700 13px/22px Fredoka,'Noto Sans SC',sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .dexf{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.dexf .chip{margin:0;min-height:0}.dexf .chip.on{background:#fab005;color:#17263a}
 .dexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:55vh;overflow:auto;padding:2px}
@@ -642,6 +650,7 @@ td.n{text-align:right;white-space:nowrap}
  <section class="view card" id="vAdv">
   <div class="advhead"><button class="ghost" id="advBack" data-zh="← 首页">← Home</button><h2 data-zh="🗺️ 冒险">🗺️ Adventure</h2></div>
   <div class="advregs" id="advRegs"></div>
+  <div class="aworlds" id="advWorlds"></div>
   <div class="advtalk" id="advTalk"></div>
   <div class="advmap" id="advMap"></div>
   <div class="advtoast" id="advToast" hidden></div>
@@ -1033,7 +1042,7 @@ function show(v){setTimeout(holiDeco,0);if(v==='vHome')setTimeout(renderTut,0);i
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
 function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
-  const k=kidOf(S.kid),sid=bonus?'anime':adv?adv.sid:subjNow(),lv=bonus?1:adv?battleDefLv(k,sid):lvNow(k.id,sid);
+  const k=kidOf(S.kid),sid=bonus?'anime':adv?adv.sid:subjNow(),lv=bonus?1:adv?advLv(k,sid,adv.ch):lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus&&!adv,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
   const sb=bonus?{name:'Anime Realm',zh:'动漫秘境',lab:''}:subjOf(sid);
@@ -1369,7 +1378,7 @@ function startBattle(net){const k=kidOf(S.kid),sid=S.bSid,lv=S.bLv,rg=rangeOf(k.
   $('#vPlay').classList.add('battle');$('#vPlay').classList.remove('dungeon');$('#dhud').hidden=true;$('#bhud').hidden=false;
   $('#buddy').innerHTML=kidSvg(k);$('#bMeAv').innerHTML='';$('#bMeAv').appendChild($('#buddy'));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 120 120"><use href="#${S.bFoe}"/></svg>`;
   $('#bMeName').textContent=elGl(petOf(k))+' '+k.name;$('#bFoeName').textContent=elGl(S.bFoe)+' '+(net?foeNm():tr('Computer · ','电脑 · ')+petName(S.bFoe));if(net){S.bt.me.pvp=S.bt.foe.pvp=true}
-  if(S.bt.adv){const A=S.bt.adv,f=S.bt.foe;f.max=f.hp=Math.round(f.max*(.6+.04*A.i));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 160 160" style="--bc:${subjOf(sid).c};--bc2:#17263a"><use href="#boss_${A.art}"/></svg>`;$('#bFoeName').textContent=elGl(S.bFoe)+' '+A.name}
+  if(S.bt.adv){const A=S.bt.adv,f=S.bt.foe;f.max=f.hp=Math.round(f.max*(.6+.04*A.i)*advHpX(A.ch));$('#bFoeAv').innerHTML=`<svg viewBox="0 0 160 160" style="--bc:${subjOf(sid).c};--bc2:#17263a"><use href="#boss_${A.art}"/></svg>`;$('#bFoeName').textContent=elGl(S.bFoe)+' '+A.name}
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#buddy').innerHTML=kidSvg(k);$('#quitBtn').textContent=tr('Stop','停止');drawBHud();show('vPlay');
   setTimeout(()=>{banner(tr('BATTLE!','对战开始！'),'ch');sfx('drumroll')},100);
@@ -1524,7 +1533,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve,evRoll};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve,evRoll,advFinish};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -1599,7 +1608,8 @@ const QUESTS={right:{goal:20,gl:'✅',en:'Answer 20 questions right',zh:'答对 
   dungeon:{goal:1,gl:'🏰',en:'Clear a dungeon',zh:'通关 1 个地下城'},perfect:{goal:1,gl:'💯',en:'Get a perfect round',zh:'拿 1 次满分'},
   skill:{goal:3,gl:'⚡',en:'Unleash 3 skills or ultimates',zh:'放出 3 次技能或大招'},fast:{goal:5,gl:'⏱️',en:'Answer 5 questions fast',zh:'快速答对 5 题'},
   subjects:{goal:3,gl:'📚',en:'Play 3 different subjects',zh:'玩 3 个不同的科目'},revenge:{goal:2,gl:'🔁',en:'Beat 2 old mistakes',zh:'复仇 2 道错题'},
-  online:{goal:1,gl:'🌐',en:'Play an online battle or raid',zh:'玩 1 场在线对战或组队'},combo:{goal:1,gl:'🌩️',en:'Trigger a combo skill in a raid',zh:'在地下城触发 1 次组合技'}};
+  online:{goal:1,gl:'🌐',en:'Play an online battle or raid',zh:'玩 1 场在线对战或组队'},combo:{goal:1,gl:'🌩️',en:'Trigger a combo skill in a raid',zh:'在地下城触发 1 次组合技'},
+  adv:{goal:2,gl:'🗺️',en:'Clear 2 Adventure stops',zh:'通过 2 个冒险关卡'},advBoss:{goal:1,gl:'👹',en:'Beat an Adventure boss',zh:'打败 1 个冒险 Boss'}};
 const Q_REWARD=25,Q_CHEST=30;
 function todayQuests(kid){const v=inv(kid),d=today();if(v.q&&v.q.d===d)return v.q;
   const ids=Object.keys(QUESTS),pick=[];let h=7;for(const c of kid+d)h=(h*31+c.charCodeAt(0))>>>0;
@@ -1740,8 +1750,8 @@ function npcLine(k,q){if(S.npcSay&&S.npcSay.until>Date.now())return S.npcSay.txt
 /* one short line for the closed bar */
 function qShort(q){if(q.list.some(x=>x.done&&!x.claimed))return tr('Reward ready!','可以领奖了！');if(q.chest)return tr('All done today','今天全部完成');const nx=q.list.find(x=>!x.done),Q=QUESTS[nx.id];return `${Q.gl} ${esc(tr(Q.en,Q.zh))}`}
 /* the "Go" button next to a quest opens the mode that counts for it */
-const QUEST_GO={right:'practice',perfect:'practice',fast:'practice',subjects:'practice',revenge:'practice',battleWin:'battle',skill:'battle',online:'online',dungeon:'dungeon',combo:'dungeon'};
-function questGo(id){const g=QUEST_GO[id];if(g==='practice')start(false);else if(g==='battle')openBattle(undefined,false);else if(g==='online')openBattle(undefined,true);else if(g==='dungeon')openDungeon()}
+const QUEST_GO={right:'practice',perfect:'practice',fast:'practice',subjects:'practice',revenge:'practice',battleWin:'battle',skill:'battle',online:'online',dungeon:'dungeon',combo:'dungeon',adv:'adventure',advBoss:'adventure'};
+function questGo(id){const g=QUEST_GO[id];if(g==='practice')start(false);else if(g==='battle')openBattle(undefined,false);else if(g==='online')openBattle(undefined,true);else if(g==='dungeon')openDungeon();else if(g==='adventure')openAdv()}
 /* ---- home card: coins, bag, today's quests ---- */
 function renderQCard(){setTimeout(()=>{const k=kidOf(S.kid);if(k&&tutStep(k.id)===1){const t=$('#qToggle');if(t)t.classList.add('tutpulse')}},0);const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen!=null?S.qOpen:q.list.some(x=>x.done&&!x.claimed);
   const items=Object.keys(BT_ITEMS).filter(it=>(v.items[it]||0)>0).map(it=>`${BT_ITEMS[it].gl}${v.items[it]}`).join(' ');
@@ -1794,19 +1804,34 @@ const ADV_REG={math:['Number Mountains','数字山脉','🏔️'],zh:['Ink Valle
   sci:['Lab Volcano','实验火山','🌋'],geo:['Atlas Plains','地图平原','🧭'],biz:['Market Town','集市小镇','🏙️'],theory:['Melody Meadow','旋律草原','🎼'],ear:['Echo Caves','回声洞穴','🦇'],sight:['Note Tower','音符高塔','🗼']};
 const ADV_COINS={fight:12,puzzle:10,chest:20,shop:0,boss:60};
 const advAll=()=>store.get(AKEY,{});
-function advReg(kid,sid){const r=((advAll()[kid]||{}).r||{})[sid];return{stars:ADV_NODES.map((_,i)=>r&&r.stars?Number(r.stars[i])||0:0)}}
-function advSaveReg(kid,sid,reg){if(!KIDS.some(x=>x.id===kid))return;const a=advAll(),me=Object.assign({r:{}},a[kid]);me.r=Object.assign({},me.r,{[sid]:{stars:reg.stars}});me.ts=Date.now();a[kid]=me;store.set(AKEY,a)}
+/* each land has endless worlds (chapters): world 1 keeps its stars in r[sid].stars, world n in r[sid]['c'+n].stars (docs/adventure.md) */
+function advReg(kid,sid,ch=1){const r0=((advAll()[kid]||{}).r||{})[sid],r=ch>1?(r0||{})['c'+ch]:r0;return{stars:ADV_NODES.map((_,i)=>r&&r.stars?Number(r.stars[i])||0:0)}}
+function advSaveReg(kid,sid,reg,ch=1){if(!KIDS.some(x=>x.id===kid))return;const a=advAll(),me=Object.assign({r:{}},a[kid]),old=Object.assign({},(me.r||{})[sid]);if(ch>1)old['c'+ch]={stars:reg.stars};else old.stars=reg.stars;me.r=Object.assign({},me.r,{[sid]:old});me.ts=Date.now();a[kid]=me;store.set(AKEY,a)}
 const advOpen=(reg,i)=>i===0||reg.stars[i-1]>0;
 const advRegName=sid=>tr(ADV_REG[sid][0],ADV_REG[sid][1]);
-const advMonster=(sid,i)=>{const b=dgBoss(sid,i<6?1:2);return{art:b[0],name:tr(b[1],b[2])}};
-const advBossOf=sid=>{const b=dgBoss(sid,3);return{art:b[0],name:tr(b[1],b[2])}};
-function advStory(sid,i,kind){const R=advRegName(sid),M=advMonster(sid,i).name,B=advBossOf(sid).name;
-  if(i===0)return tr(`Welcome to ${R}! ${B} stole the Golden Star. Beat the monsters on the path and win it back. First up: a wild ${M}!`,`欢迎来到${R}！${B}偷走了金星星。打败路上的怪兽，把它夺回来！第一关：一只野生的${M}！`);
+/* worlds: a new look and a new star to win back every world; tougher monsters, questions and boss as the number goes up */
+const ADV_CH=[{en:'',zh:'',star:['Golden','金'],f:'',deco:[]},{en:'Twilight',zh:'黄昏',star:['Sunset','夕阳'],f:'sepia(.35) hue-rotate(-25deg) saturate(1.4)',deco:['🌅','🦉']},
+  {en:'Frozen',zh:'冰雪',star:['Ice','冰'],f:'hue-rotate(170deg) saturate(.6) brightness(1.12)',deco:['❄️','⛄','🐧']},{en:'Lava',zh:'熔岩',star:['Fire','火'],f:'sepia(.6) hue-rotate(-35deg) saturate(2.2) brightness(.95)',deco:['🔥','🌋']},
+  {en:'Night',zh:'夜晚',star:['Moon','月'],f:'brightness(.5) saturate(1.3) hue-rotate(15deg)',deco:['🌙','⭐','🦇'],dark:1},{en:'Crystal',zh:'水晶',star:['Crystal','水晶'],f:'hue-rotate(250deg) saturate(1.5)',deco:['💎','✨']},
+  {en:'Jungle',zh:'丛林',star:['Emerald','翡翠'],f:'hue-rotate(70deg) saturate(1.6)',deco:['🌴','🐒','🦜']},{en:'Golden',zh:'黄金',star:['Royal','皇家'],f:'sepia(.75) saturate(1.9) brightness(1.05)',deco:['👑','🪙']}];
+const advChT=ch=>ADV_CH[(ch-1)%ADV_CH.length];
+const advChName=(sid,ch)=>{const T=advChT(ch),R=advRegName(sid);return ch===1?R:tr(`${T.en} ${ADV_REG[sid][0]}`,`${T.zh}${ADV_REG[sid][1]}`)};
+const advStarName=ch=>tr(`${advChT(ch).star[0]} Star`,`${advChT(ch).star[1]}星星`);
+/* the newest open world: world n opens when world n-1's boss has a star */
+function advMaxCh(kid,sid){let c=1;while(advReg(kid,sid,c).stars[11]>0&&c<99)c++;return c}
+const advLv=(k,sid,ch)=>Math.min(rangeOf(k.id,sid)[1],battleDefLv(k,sid)+Math.floor(((ch||1)-1)/2));
+const advBossTier=ch=>(ch||1)+2;/* world 1 Expert, 2 Master, 3 Legend, 4+ Mythic */
+const advHpX=ch=>1+.15*((ch||1)-1);
+const advCoinX=ch=>Math.min(2,1+.25*((ch||1)-1));
+const advMonster=(sid,i,ch=1)=>{const b=dgBoss(sid,Math.min(3,(i<6?1:2)+(ch>1?1:0))),T=advChT(ch);return{art:b[0],name:ch>1?tr(`${T.en} ${b[1]}`,`${T.zh}${b[2]}`):tr(b[1],b[2])}};
+const advBossOf=(sid,ch=1)=>{const b=dgBoss(sid,advBossTier(ch));return{art:b[0],name:tr(b[1],b[2])}};
+function advStory(sid,i,kind,ch=1){const R=advChName(sid,ch),M=advMonster(sid,i,ch).name,B=advBossOf(sid,ch).name,ST=advStarName(ch);
+  if(i===0)return tr(`Welcome to ${R}! ${B} stole the ${ST}. Beat the monsters on the path and win it back. First up: a wild ${M}!`,`欢迎来到${R}！${B}偷走了${ST}。打败路上的怪兽，把它夺回来！第一关：一只野生的${M}！`);
   return{fight:tr(`A wild ${M} blocks the path! Beat it in a battle.`,`一只野生的${M}挡住了去路！打败它！`),
     puzzle:tr('A stone gate asks 5 riddles. Get at least 3 right to open it.','一扇石门出了 5 道谜题，答对至少 3 道就能打开。'),
     chest:tr('You found a treasure chest! Open it.','你发现了一个宝箱！打开看看吧。'),
     shop:tr('A friendly trader sets up shop. Stock up before the boss!','一位友好的商人摆起了小摊。打 Boss 前先补给一下吧！'),
-    boss:tr(`${B} is here! Team up with two buddies and win back the Golden Star!`,`${B}出现了！和两个伙伴组队，夺回金星星！`)}[kind]}
+    boss:tr(`${B} is here! Team up with two buddies and win back the ${ST}!`,`${B}出现了！和两个伙伴组队，夺回${ST}！`)}[kind]}
 /* scenery behind the adventure map: sky/ground colours, hills, clouds and land-themed decorations (seeded, so it never jumps) */
 const ADV_SCENE={math:{sky:'#a5d8ff',mid:'#d0ebff',gnd:'#b2f2bb',hill:'#8ce99a',big:'🏔️',deco:['⛰️','🌲','🪨','🦅','🌲']},
   zh:{sky:'#dee2e6',mid:'#f1f3f5',gnd:'#c3fae8',hill:'#96f2d7',big:'🏯',deco:['🎋','⛰️','🐼','🎋','🏮']},
@@ -1819,7 +1844,7 @@ const ADV_SCENE={math:{sky:'#a5d8ff',mid:'#d0ebff',gnd:'#b2f2bb',hill:'#8ce99a',
   theory:{sky:'#e5dbff',mid:'#f3f0ff',gnd:'#d8f5a2',hill:'#c0eb75',big:'🎼',deco:['🌼','🎵','🦋','🌷','🎶']},
   ear:{sky:'#3b2f63',mid:'#5f3dc4',gnd:'#2b2148',hill:'#3b2f63',big:'💎',deco:['🦇','💎','🪨','🕯️','🍄'],dark:1},
   sight:{sky:'#1c2541',mid:'#3a506b',gnd:'#1c2541',hill:'#0b132b',big:'🗼',deco:['⭐','🌙','🎶','✨','⭐'],dark:1}};
-function advScene(sid){const T=ADV_SCENE[sid]||ADV_SCENE.math;let h=0;for(const c of sid)h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>((h=(h*1103515245+12345)>>>0)>>>8)/16777216;
+function advScene(sid,ch=1){const T0=ADV_SCENE[sid]||ADV_SCENE.math,C=advChT(ch),T=Object.assign({},T0,{deco:[...T0.deco,...C.deco,...C.deco]});let h=ch*977;for(const c of sid)h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>((h=(h*1103515245+12345)>>>0)>>>8)/16777216;
   const deco=[];for(let y=120;y<1300;y+=78){const left=rnd()<.5,x=left?14+rnd()*60:326+rnd()*60,sz=30+rnd()*26;deco.push(`<text x="${x|0}" y="${y+(rnd()*40|0)}" font-size="${sz|0}" opacity="${(.55+rnd()*.35).toFixed(2)}" text-anchor="middle">${T.deco[(rnd()*T.deco.length)|0]}</text>`)}
   const clouds=T.dark?Array.from({length:14},()=>`<circle cx="${rnd()*400|0}" cy="${rnd()*1300|0}" r="${(1+rnd()*2).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.5).toFixed(2)}"/>`).join(''):
     Array.from({length:5},(_,i)=>{const x=rnd()*340|0,y=40+i*260+(rnd()*80|0);return`<g opacity=".8" fill="#fff"><ellipse cx="${x+30}" cy="${y}" rx="34" ry="14"/><ellipse cx="${x+52}" cy="${y-8}" rx="22" ry="14"/><ellipse cx="${x+12}" cy="${y-4}" rx="16" ry="10"/></g>`}).join('');
@@ -1827,70 +1852,77 @@ function advScene(sid){const T=ADV_SCENE[sid]||ADV_SCENE.math;let h=0;for(const 
    <rect width="400" height="1400" fill="url(#advsky)"/>${clouds}
    <path d="M0 520q60-40 120-10t140-20 140 30V1400H0z" fill="${T.hill}" opacity=".18"/><path d="M0 900q80-50 170-15t130-25 100 20V1400H0z" fill="${T.hill}" opacity=".25"/>
    <path d="M0 1240q70-60 160-30t150-40 90 25V1400H0z" fill="${T.hill}" opacity=".7"/><text x="200" y="1385" font-size="150" text-anchor="middle" opacity=".28">${T.big}</text>${deco.join('')}</svg>`}
-let ADV={sid:null};
-function openAdv(sid){const k=kidOf(S.kid);if(!KIDS.length||!k||limitGate())return;unlockAudio();sfx('pop');ADV.sid=sid||ADV.sid||subjNow();if(!ADV_REG[ADV.sid])ADV.sid='math';renderAdv();show('vAdv');setTheme(homeTheme())}
-function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,reg=advReg(k.id,sid),sb=subjOf(sid);
-  const tot=s=>advReg(k.id,s).stars.reduce((a,b)=>a+b,0);
-  $('#advRegs').innerHTML=DG_SUBJ.filter(s=>ADV_REG[s]).map(s=>`<button class="areg" data-areg="${s}" aria-pressed="${s===sid}" style="--rc:${subjOf(s).c}"><i>${ADV_REG[s][2]}</i><b>${esc(sName(subjOf(s)))}</b><small>${esc(advRegName(s))}</small><em>⭐ ${tot(s)}/36</em></button>`).join('');
+let ADV={sid:null,ch:1};
+function openAdv(sid){const k=kidOf(S.kid);if(!KIDS.length||!k||limitGate())return;unlockAudio();sfx('pop');{let ns=sid||ADV.sid||subjNow();if(!ADV_REG[ns])ns='math';if(ns!==ADV.sid||!ADV.ch||ADV.kid!==k.id){ADV.sid=ns;ADV.kid=k.id;ADV.ch=advMaxCh(k.id,ns)}}renderAdv();show('vAdv');setTheme(homeTheme())}
+function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,maxC=advMaxCh(k.id,sid);if(!ADV.ch||ADV.ch>maxC)ADV.ch=maxC;const ch=ADV.ch,reg=advReg(k.id,sid,ch),sb=subjOf(sid),C=advChT(ch);
+  const tot=(s,c)=>advReg(k.id,s,c).stars.reduce((a,b)=>a+b,0);
+  $('#advRegs').innerHTML=DG_SUBJ.filter(s=>ADV_REG[s]).map(s=>{const m=advMaxCh(k.id,s);return`<button class="areg" data-areg="${s}" aria-pressed="${s===sid}" style="--rc:${subjOf(s).c}"><i>${ADV_REG[s][2]}</i><b>${esc(sName(subjOf(s)))}</b><small>${esc(advRegName(s))}</small><em>🌍 ${tr('World','世界')} ${m} · ⭐ ${tot(s,m)}/36</em></button>`}).join('');
   {const a=$('#advRegs [aria-pressed="true"]');if(a)setTimeout(()=>a.scrollIntoView({inline:'center',block:'nearest'}),30)}
+  /* world map: islands joined by a dotted road, like a platformer overworld; done worlds have a flag, the newest glows, the next is locked */
+  const ws=Array.from({length:maxC+1},(_,i)=>i+1);
+  $('#advWorlds').innerHTML=`<div class="awtitle">🗺️ ${tr('World map','世界地图')}</div><div class="awrow">${ws.map(w=>{const T=advChT(w),done=w<maxC,lock=w>maxC,st=lock?0:tot(sid,w);
+    return`${w>1?`<i class="awroad${lock?' off':''}"></i>`:''}<button class="awn${w===ch?' on':''}${done?' done':''}${lock?' lock':''}" data-ach="${w}" ${lock?'disabled':''} style="--wf:${T.f||'none'}"><span class="awi">${lock?'🔒':done?'🚩':ADV_REG[sid][2]}</span><b>${tr('World','世界')} ${w}</b><small>${lock?tr('beat the boss','打败 Boss 解锁'):esc(w===1?tr('Start','起点'):tr(T.en,T.zh))+(lock?'':` · ⭐${st}`)}</small></button>`}).join('')}</div>`;
+  {const a=$('#advWorlds .awn.on');if(a)setTimeout(()=>a.scrollIntoView({inline:'center',block:'nearest'}),40)}
   const cur=reg.stars.findIndex((st,i)=>st===0&&advOpen(reg,i)),done=reg.stars[11]>0;
-  $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?tr(`You saved ${advRegName(sid)} and won the Golden Star! Go back for 3 stars on every stop, or visit another land.`,`你拯救了${advRegName(sid)}，夺回了金星星！可以回去把每一关打到 3 颗星，或者去别的地方冒险。`):advStory(sid,Math.max(0,cur),ADV_NODES[Math.max(0,cur)]))}</p>`;
-  $('#advMap').style.setProperty('--bc',sb.c);$('#advMap').classList.toggle('dark',!!(ADV_SCENE[sid]||{}).dark);
-  $('#advMap').innerHTML=`<div class="advbg">${advScene(sid)}</div><div class="advtitle">${ADV_REG[sid][2]} ${esc(advRegName(sid))} <small>${esc(sName(sb))}</small></div>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i],x=[0,40,70,40,0,-40,-70,-40,0,40,70,0][i];
+  $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?(ch===maxC-1?tr(`You saved ${advChName(sid,ch)} and won the ${advStarName(ch)}! World ${ch+1} is open: tap it on the world map.`,`你拯救了${advChName(sid,ch)}，夺回了${advStarName(ch)}！世界 ${ch+1} 已经开放：在世界地图上点它。`):tr(`You saved ${advChName(sid,ch)}! Go back for 3 stars on every stop.`,`你拯救了${advChName(sid,ch)}！可以回去把每一关打到 3 颗星。`)):advStory(sid,Math.max(0,cur),ADV_NODES[Math.max(0,cur)],ch))}</p>`;
+  $('#advMap').style.setProperty('--bc',sb.c);$('#advMap').classList.toggle('dark',!!((ADV_SCENE[sid]||{}).dark||C.dark));$('#advMap').style.setProperty('--wf',C.f||'none');
+  $('#advMap').innerHTML=`<div class="advbg">${advScene(sid,ch)}</div><div class="advtitle">${ADV_REG[sid][2]} ${esc(advChName(sid,ch))} <small>${tr('World','世界')} ${ch} · ${esc(sName(sb))}</small></div>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i],x=[0,40,70,40,0,-40,-70,-40,0,40,70,0][i];
     return`<div class="anode-wrap" style="--x:${x}px">${i?'<i class="apath"></i>':''}<button class="anode k-${kind}${open?'':' locked'}${i===cur?' cur':''}${st?' done':''}" data-anode="${i}" ${open?'':'disabled'} aria-label="${i+1}">
-      <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(sid).art}"/></svg>`:ADV_GL[kind]):'🔒'}</span><span class="anum">${i+1}</span></button>
+      <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(sid,ch).art}"/></svg>`:ADV_GL[kind]):'🔒'}</span><span class="anum">${i+1}</span></button>
       <span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span></div>`}).join('');
   const c=$('#advMap .anode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}
-$('#vAdv').addEventListener('click',e=>{const r=e.target.closest('[data-areg]');if(r){sfx('click');ADV.sid=r.dataset.areg;renderAdv();return}
+$('#vAdv').addEventListener('click',e=>{const r=e.target.closest('[data-areg]');if(r){sfx('click');ADV.sid=r.dataset.areg;ADV.ch=advMaxCh(S.kid,ADV.sid);renderAdv();return}
+  const w=e.target.closest('[data-ach]');if(w&&!w.disabled){sfx('click');ADV.ch=+w.dataset.ach;renderAdv();return}
   const n=e.target.closest('[data-anode]');if(n&&!n.disabled){advNodeSheet(+n.dataset.anode);return}
   if(e.target.closest('#advBack')){sfx('click');renderHome();show('vHome')}});
-function advNodeSheet(i){sfx('pop');const k=kidOf(S.kid),sid=ADV.sid,kind=ADV_NODES[i],st=advReg(k.id,sid).stars[i],M=kind==='fight'?advMonster(sid,i):kind==='boss'?advBossOf(sid):null;
+function advNodeSheet(i){sfx('pop');const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,kind=ADV_NODES[i],st=advReg(k.id,sid,ch).stars[i],M=kind==='fight'?advMonster(sid,i,ch):kind==='boss'?advBossOf(sid,ch):null,cx=advCoinX(ch),coin=Math.round(ADV_COINS[kind]*cx);
   const how={fight:tr('Win: 1 star. Win with half your HP left: 2 stars. 80% HP left: 3 stars.','赢：1 颗星。赢的时候还剩一半血：2 颗星。还剩 80% 血：3 颗星。'),
     puzzle:tr('3 right: 1 star. 4 right: 2 stars. 5 right: 3 stars.','答对 3 题：1 颗星。4 题：2 颗星。5 题：3 颗星。'),chest:tr('Open it for coins and an item.','打开得金币和一个道具。'),
     shop:tr('Buy potions and other items with your coins.','用金币买药水和其他道具。'),boss:tr('Win: 1 star. Win with you still standing: 2 stars. Nobody knocked out: 3 stars.','赢：1 颗星。赢的时候你还站着：2 颗星。全队没人倒下：3 颗星。')}[kind];
   $('#advBody').innerHTML=`<h2>${ADV_GL[kind]} ${tr(`Stop ${i+1}`,`第 ${i+1} 关`)}${st?` <span class="astars big">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span>`:''}</h2>
    ${M?`<div class="advmon" style="--bc:${subjOf(sid).c}"><svg viewBox="0 0 160 160"><use href="#boss_${M.art}"/></svg><b>${esc(M.name)}</b></div>`:''}
-   <p class="advstory">${esc(advStory(sid,i,kind))}</p><p class="hint">${esc(how)}</p>
-   ${ADV_COINS[kind]?`<p class="hint">🪙 ${st?tr(`Replay: ${Math.ceil(ADV_COINS[kind]/4)} coins`,`再玩：${Math.ceil(ADV_COINS[kind]/4)} 金币`):tr(`First clear: ${ADV_COINS[kind]} coins${kind==='boss'?' + 2 items':kind==='chest'?' + 1 item':''}`,`首次通关：${ADV_COINS[kind]} 金币${kind==='boss'?' + 2 个道具':kind==='chest'?' + 1 个道具':''}`)}</p>`:''}
+   <p class="advstory">${esc(advStory(sid,i,kind,ch))}</p><p class="hint">${esc(how)}</p>
+   ${coin?`<p class="hint">🪙 ${st?tr(`Replay: ${Math.ceil(coin/4)} coins`,`再玩：${Math.ceil(coin/4)} 金币`):tr(`First clear: ${coin} coins${kind==='boss'?' + 2 items':kind==='chest'?' + 1 item':''}`,`首次通关：${coin} 金币${kind==='boss'?' + 2 个道具':kind==='chest'?' + 1 个道具':''}`)}</p>`:''}
    <div class="row" style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="advNo">${tr('Not now','等一下')}</button><button class="big battle" id="advGo" data-i="${i}">${kind==='chest'?(st?tr('Already open','已经打开了'):tr('Open it!','打开！')):kind==='shop'?tr('Shop','进店'):tr('Go!','出发！')}</button></div>`;
   $('#advGo').disabled=kind==='chest'&&st>0;$('#advSheet').hidden=false}
 $('#advSheet').addEventListener('click',e=>{if(e.target.id==='advSheet'||e.target.id==='advNo'){sfx('click');$('#advSheet').hidden=true;return}
   if(e.target.id==='advGo'&&!e.target.disabled){$('#advSheet').hidden=true;advPlay(+e.target.dataset.i)}});
-function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,kind=ADV_NODES[i],ctx={sid,i,kind};if(limitGate())return;
-  if(kind==='chest'){const reg=advReg(k.id,sid);if(reg.stars[i])return;reg.stars[i]=3;advSaveReg(k.id,sid,reg);const g=grant(k.id,{src:'adventure',coins:ADV_COINS.chest,items:[randItem()]});
+function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,kind=ADV_NODES[i],ctx={sid,i,kind,ch};if(limitGate())return;
+  if(kind==='chest'){const reg=advReg(k.id,sid,ch);if(reg.stars[i])return;reg.stars[i]=3;advSaveReg(k.id,sid,reg,ch);const g=grant(k.id,{src:'adventure',coins:Math.round(ADV_COINS.chest*advCoinX(ch)),items:[randItem()]});questEvent(k.id,'adv');
     sfx('unlock');confetti(90);banner(tr('Treasure!','宝藏！'),'ch');advToast(lootHtml(g));renderAdv();return}
-  if(kind==='shop'){const reg=advReg(k.id,sid);if(!reg.stars[i]){reg.stars[i]=3;advSaveReg(k.id,sid,reg)}renderAdv();openBag();return}
+  if(kind==='shop'){const reg=advReg(k.id,sid,ch);if(!reg.stars[i]){reg.stars[i]=3;advSaveReg(k.id,sid,reg,ch)}renderAdv();openBag();return}
   if(kind==='puzzle'){start(false,Object.assign(ctx,{n:5}));return}
-  if(kind==='fight'){const M=advMonster(sid,i),pool=PETS.filter(p=>!p[2]).map(p=>p[0]);ctx.name=M.name;ctx.art=M.art;
-    S.bSid=sid;S.bLv=battleDefLv(k,sid);S.bFoe=pool[(i*7+sid.length)%pool.length];S.adv=ctx;startBattle();return}
+  if(kind==='fight'){const M=advMonster(sid,i,ch),pool=PETS.filter(p=>!p[2]).map(p=>p[0]);ctx.name=M.name;ctx.art=M.art;
+    S.bSid=sid;S.bLv=advLv(k,sid,ch);S.bFoe=pool[(i*7+sid.length)%pool.length];S.adv=ctx;startBattle();return}
   if(kind==='boss'){const own=owned(k.id).filter(c=>c!==petOf(k)),pool=own.length>=2?own:PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);
-    DGS.sid=sid;DGS.tier=3;DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=ctx;startDungeon()}}
+    DGS.sid=sid;DGS.tier=advBossTier(ch);DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=ctx;startDungeon()}}
 function advToast(html){const el=$('#advToast');el.innerHTML=html;el.hidden=false;clearTimeout(advToast.t);advToast.t=setTimeout(()=>{el.hidden=true},3200)}
 /* called by battleFinish / dungeonFinish / finish when the round was an adventure stop */
-function advFinish(ctx,d){const k=kidOf(S.kid),reg=advReg(k.id,ctx.sid),i=ctx.i,kind=ctx.kind,prev=reg.stars[i];S.adv=null;
+function advFinish(ctx,d){const k=kidOf(S.kid),ch=ctx.ch||1,reg=advReg(k.id,ctx.sid,ch),i=ctx.i,kind=ctx.kind,prev=reg.stars[i],newWorld=kind==='boss'&&!prev&&advMaxCh(k.id,ctx.sid)===ch;S.adv=null;
   let stars=0;if(kind==='fight')stars=d.win?(d.hp>=d.max*.8?3:d.hp>=d.max*.5?2:1):0;
   else if(kind==='puzzle')stars=d.right>=5?3:d.right>=4?2:d.right>=3?1:0;
   else if(kind==='boss')stars=d.win?(d.allUp?3:d.meUp?2:1):0;
-  if(stars>prev){reg.stars[i]=stars;advSaveReg(k.id,ctx.sid,reg)}
-  const first=!prev&&stars>0,base=ADV_COINS[kind],items=first?(kind==='boss'?[randItem(),randItem()]:kind==='fight'&&Math.random()<.3?[randItem()]:[]):[];
+  if(stars>prev){reg.stars[i]=stars;advSaveReg(k.id,ctx.sid,reg,ch)}if(stars)questEvent(k.id,'adv');
+  const first=!prev&&stars>0,base=Math.round(ADV_COINS[kind]*advCoinX(ch)),items=first?(kind==='boss'?[randItem(),randItem()]:kind==='fight'&&Math.random()<.3?[randItem()]:[]):[];
   const loot=grant(k.id,{coins:stars?(first?base:Math.ceil(base/4)):(d.forfeit?0:2),items,xp:(d.correct||0)+(stars?(kind==='boss'?20:kind==='fight'?8:4):0),char:d.char||petOf(k)});
-  if(stars&&kind==='fight')questEvent(k.id,'battleWin');if(stars&&kind==='boss')questEvent(k.id,'dungeon');lvUpReveal(loot);
+  if(stars&&kind==='fight')questEvent(k.id,'battleWin');if(stars&&kind==='boss'){questEvent(k.id,'dungeon');questEvent(k.id,'advBoss')}lvUpReveal(loot);
   const nextOk=stars>0&&i<11,saved=kind==='boss'&&stars>0;
-  const title=saved?tr(`${advRegName(ctx.sid)} is saved!`,`${advRegName(ctx.sid)}得救了！`):stars?tr('Stop cleared!','过关啦！'):kind==='puzzle'?tr('The gate stays shut','石门没打开'):tr('Not this time','这次没成功');
+  const title=saved?tr(`${advChName(ctx.sid,ch)} is saved!`,`${advChName(ctx.sid,ch)}得救了！`):stars?tr('Stop cleared!','过关啦！'):kind==='puzzle'?tr('The gate stays shut','石门没打开'):tr('Not this time','这次没成功');
   $('#bRes').innerHTML=`<h2>${title}</h2>
    <div class="advres"><span class="astars huge">${[0,1,2].map(n=>`<i class="${n<stars?'on':''}" style="animation-delay:${.3+n*.35}s">★</i>`).join('')}</span></div>
-   ${saved?`<p class="advstory">🌟 ${esc(tr(`You beat ${advBossOf(ctx.sid).name} and won back the Golden Star!`,`你打败了${advBossOf(ctx.sid).name}，夺回了金星星！`))}</p>`:''}
+   ${saved?`<p class="advstory">🌟 ${esc(tr(`You beat ${advBossOf(ctx.sid,ch).name} and won back the ${advStarName(ch)}!`,`你打败了${advBossOf(ctx.sid,ch).name}，夺回了${advStarName(ch)}！`))}</p>`:''}${saved&&newWorld&&stars?`<p class="advnew">🗺️ <b>${esc(tr(`New world unlocked: World ${ch+1}, ${advChName(ctx.sid,ch+1)}!`,`新世界解锁：世界 ${ch+1}「${advChName(ctx.sid,ch+1)}」！`))}</b></p>`:''}
    ${stars>prev&&prev?`<p><b>${tr('New best!','新纪录！')}</b></p>`:''}
    ${kind==='puzzle'?`<p class="hint">${tr(`${d.right} of 5 right`,`5 题答对 ${d.right} 题`)}</p>`:''}
    ${lootHtml(loot)}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-    ${nextOk?`<button class="big battle" data-advgo="${i+1}">${tr('Next stop','下一关')} ▶</button>`:''}
+    ${nextOk?`<button class="big battle" data-advgo="${i+1}">${tr('Next stop','下一关')} ▶</button>`:''}${saved&&stars&&newWorld?`<button class="big battle" data-advch="${ch+1}">${tr(`World ${ch+1}`,`世界 ${ch+1}`)} ▶</button>`:''}
     <button class="big ${nextOk?'ghost':'battle'}" data-advgo="${i}">${stars?tr('Play again','再玩一次'):tr('Try again','再试一次')}</button>
     <button class="ghost" data-advmap="1">🗺️ ${tr('Map','地图')}</button></div>`;
   $('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
   if(stars){sfx('fanfare');confetti(saved?160:90);setTimeout(()=>sfx('coin'),500)}else sfx('bad');
   say(LL(saved?`You saved ${ADV_REG[ctx.sid][0]}!`:stars?`Stop cleared! ${stars} star${stars>1?'s':''}.`:'Not this time. Try again!',saved?`你拯救了${ADV_REG[ctx.sid][1]}！`:stars?`过关啦！${stars} 颗星。`:'这次没成功，再试一次！'))}
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-advgo]');if(g){sfx('click');const i=+g.dataset.advgo,kind=ADV_NODES[i];if(kind==='chest'||kind==='shop'){openAdv();advNodeSheet(i)}else advPlay(i);return}
+  const wc=e.target.closest('[data-advch]');if(wc){sfx('unlock');ADV.ch=+wc.dataset.advch;openAdv();return}
   if(e.target.closest('[data-advmap]')){sfx('click');openAdv()}});
 /* ---------- world boss: every player fights the same boss each week (rules: docs/world-boss.md, SQL: docs/world-boss.sql) ---------- */
 const WB={HP:30000,ROUNDS:10,RUNS:3,KEY:'mq_wb',CHEST:60,MAXDMG:800};
@@ -1971,10 +2003,11 @@ const DREC_KEY='mq_dungeons';/* a run counts as a clear only when the player got
 const dRuns=kid=>store.get(DREC_KEY,[]).filter(r=>r&&r.kid===kid);
 const dClears=kid=>dRuns(kid).filter(r=>r.result==='win').map(r=>({sid:r.sid,tier:r.tier,team:!!(r.online&&r.n>=2)}));
 const DG_LV_UP=[0,1,2,2,3];/* question level above the player's ★ level, per difficulty */
-const dgLevel=(k,sid,tier)=>Math.min(rangeOf(k.id,sid)[1],battleDefLv(k,sid)+DG_LV_UP[tier-1]);
+const dgLevel=(k,sid,tier)=>Math.min(rangeOf(k.id,sid)[1],battleDefLv(k,sid)+DG_LV_UP[Math.min(tier,DG_LV_UP.length)-1]);
 const dgBossName=(sid,tier)=>{const b=dgBoss(sid,tier);return tr(b[1],b[2])};
-const DG_TIER_LIST=Array.from({length:DG.TIERS},(_,i)=>i+1);
-const dgTierName=t=>[tr('Easy','简单'),tr('Hard','困难'),tr('Expert','专家'),tr('Master','大师'),tr('Legend','传说')][t-1];
+/* difficulties shown in the raid sheet: the 5 named ones, then Mythic ones up to one past the best cleared */
+const dgTierList=open=>Array.from({length:Math.max(DG.TIERS,open)},(_,i)=>i+1);
+const dgTierName=t=>t>DG.TIERS?tr(`Mythic ${t-DG.TIERS}`,`神话 ${t-DG.TIERS}`):[tr('Easy','简单'),tr('Hard','困难'),tr('Expert','专家'),tr('Master','大师'),tr('Legend','传说')][t-1];
 const dgSpecName=k=>tr(DG_SPECIALS[k].en,DG_SPECIALS[k].zh);
 function dgPassText(id){const p=DG_PASSIVE[id];if(!p)return'';const sb=p.subj&&subjOf(p.subj);
   if(p.atk&&p.def)return tr(`Dungeon power: hits ${Math.round(p.atk*100)}% harder and takes ${Math.round(p.def*100)}% less damage in ${sb.name} dungeons.`,`地下城能力：在${sb.zh}地下城伤害 +${Math.round(p.atk*100)}%，受到的伤害 −${Math.round(p.def*100)}%。`);
@@ -1996,14 +2029,14 @@ function openDungeon(){const k=kidOf(S.kid);if(!KIDS.length||limitGate())return;
   const pool=PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);DGS.mates=[];while(DGS.mates.length<2){const c=P(pool);if(!DGS.mates.includes(c))DGS.mates.push(c)}
   DGS.tier=dgOpenTier(dClears(k.id),DGS.sid);renderDgSheet();$('#dgSheet').hidden=false}
 function renderDgSheet(){const k=kidOf(S.kid),sid=DGS.sid,cl=dClears(k.id),open=dgOpenTier(cl,sid);if(DGS.tier>open)DGS.tier=open;
-  const tier=DGS.tier,T=DG_TIERS[tier-1],sb=subjOf(sid),lv=dgLevel(k,sid,tier),done=t=>cl.some(c=>c.sid===sid&&c.tier===t),bk=dgBoss(sid,tier)[0];
+  const tier=DGS.tier,T=dgT(tier),sb=subjOf(sid),lv=dgLevel(k,sid,tier),done=t=>cl.some(c=>c.sid===sid&&c.tier===t),bk=dgBoss(sid,tier)[0];
   const moves=[...new Set(T.cycle)].map(m=>`<li>${DG_SPECIALS[m].gl} <b>${esc(dgSpecName(m))}</b>: ${esc(tr(DG_SPECIALS[m].desc.en,DG_SPECIALS[m].desc.zh))}</li>`).join('')+(T.twin?`<li>${DG_SPECIALS.twin.gl} <b>${esc(dgSpecName('twin'))}</b>: ${esc(tr(DG_SPECIALS.twin.desc.en,DG_SPECIALS.twin.desc.zh))}</li>`:'')+`<li>${DG_SPECIALS.enrage.gl} <b>${esc(dgSpecName('enrage'))}</b>: ${esc(tr(`Hits harder as it loses HP, up to +${Math.round(T.fury*100)}% at the end.`,`血越少攻击越高，最后最多 +${Math.round(T.fury*100)}%。`))}</li>`;
   const goals=dgGoals(k.id,sid);
   $('#dgBody').innerHTML=`<h2 id="dgTitle" style="text-align:center;margin:0 0 6px">🏰 ${tr('Dungeon raid','地下城')}</h2>
    <div class="chips" id="dgSubj">${DG_SUBJ.map(s=>`<button class="chip" data-dgs="${s}" aria-pressed="${s===sid}">${esc(subjOf(s).ic)} ${esc(sName(subjOf(s)))}</button>`).join('')}</div>
-   <div class="chips" id="dgTier">${DG_TIER_LIST.map(t=>`<button class="chip" data-dgt="${t}" aria-pressed="${t===tier}"${t>open?' disabled':''}>${t>open?'🔒 ':done(t)?'✓ ':''}${esc(dgTierName(t))}</button>`).join('')}</div>
+   <div class="chips" id="dgTier">${dgTierList(open).map(t=>`<button class="chip" data-dgt="${t}" aria-pressed="${t===tier}"${t>open?' disabled':''}>${t>open?'🔒 ':done(t)?'✓ ':''}${esc(dgTierName(t))}</button>`).join('')}</div>
    ${open<DG.TIERS?`<p class="hint" style="text-align:center;margin:2px 0">${tr(`Clear ${dgTierName(open)} to open ${dgTierName(open+1)}.`,`通关「${dgTierName(open)}」解锁「${dgTierName(open+1)}」。`)}</p>`:''}
-   <div class="dgboss" data-tier="${tier}" style="--bc:${sb.c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg><div><b>${esc(dgBossName(sid,tier))}</b> <span class="elchip el-${DG_BOSS_EL[sid]}">${BT_ELEM[DG_BOSS_EL[sid]].gl} ${esc(elName(DG_BOSS_EL[sid]))}</span>
+   <div class="dgboss" data-tier="${tier>DG.TIERS?"m":tier}" style="--bc:${sb.c};--bc2:#17263a"><svg viewBox="0 0 160 160"><use href="#boss_${bk}"/></svg><div><b>${esc(dgBossName(sid,tier))}</b> <span class="elchip el-${DG_BOSS_EL[sid]}">${BT_ELEM[DG_BOSS_EL[sid]].gl} ${esc(elName(DG_BOSS_EL[sid]))}</span>
     <p>${(rel=>rel==='strong'?`💪 ${tr(`Your ${petName(petOf(k))} is strong against this boss: hits ×1.25.`,`你的${petName(petOf(k))}克制这个 Boss：伤害 ×1.25。`)}`:rel==='weak'?`⚠️ ${tr(`This boss is strong against your ${petName(petOf(k))}: your hits ×0.85. A ${BT_ELEM[Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===DG_BOSS_EL[sid])].gl} buddy would do better.`,`这个 Boss 克制你的${petName(petOf(k))}：伤害 ×0.85。换一个 ${BT_ELEM[Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===DG_BOSS_EL[sid])].gl} 属性的伙伴会更好。`)}`:`${BT_ELEM[DG_BOSS_EL[sid]].gl} ${tr(`Weak against ${BT_ELEM[Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===DG_BOSS_EL[sid])].gl} buddies.`,`怕 ${BT_ELEM[Object.keys(BT_BEATS).find(x=>BT_BEATS[x]===DG_BOSS_EL[sid])].gl} 属性的伙伴。`)}`)(btElemRel(btCharEl(petOf(k)),DG_BOSS_EL[sid]))}${tier>=DG_PHASE.tier?' · '+tr(`At half HP it enters phase 2: heals ${DG_PHASE.heal*100}%, hits ${DG_PHASE.atk} harder and calls a Question Storm.`,`血量降到一半时进入第二阶段：回血 ${DG_PHASE.heal*100}%，攻击 +${DG_PHASE.atk}，并发动题目风暴。`):''}</p>
     <p>❤️ ${T.hp} ${tr('HP per team member (+5% each beyond 3)','血 × 队员人数（超过 3 人每多 1 人 +5%）')} · ⚔ ${T.atk} ${tr('per hit','每次攻击')} · ${tr(`a special move every ${T.every} rounds`,`每 ${T.every} 回合放一次特殊技能`)}</p><ul>${moves}</ul></div></div>
    <p class="dglv">${tr('Your questions','你的题目')}: <b>${esc(sName(sb))} · ${esc(lvName(sid,lv))}</b></p>
@@ -2023,7 +2056,7 @@ $('#dgSheet').addEventListener('click',e=>{if(e.target.id==='dgSheet'||e.target.
 $('#dgSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dgCodeIn')$('#dgJoin').click()});
 $('#dungeonBtn').addEventListener('click',openDungeon);
 const dgMeM=()=>S.dg.st.team.find(m=>m.id===S.dg.me);
-function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,adv=net?null:S.adv,wb=net?null:S.wb,lv=adv||wb?battleDefLv(k,sid):dgLevel(k,sid,tier),lvC=Math.min(subjOf(sid).lv[1],lv+1);
+function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,adv=net?null:S.adv,wb=net?null:S.wb,lv=adv?advLv(k,sid,adv.ch):wb?battleDefLv(k,sid):dgLevel(k,sid,tier),lvC=Math.min(subjOf(sid).lv[1],lv+1);
   unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;setTheme(PLAY_T[rot%PLAY_T.length]);battleRestoreBuddy();
   S.mode='dungeon';Object.assign(S,{t0:Date.now(),bonus:false,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:false,tsec:DG.TSEC});
   const myLv=charLv(k.id,petOf(k));questEvent(k.id,'subjects',1,sid);
@@ -2033,7 +2066,7 @@ function startDungeon(net){const k=kidOf(S.kid),sid=DGS.sid,tier=DGS.tier,adv=ne
   if(adv){const B=S.dg.st.boss;B.max=B.hp=Math.round(B.max*.7)}
   $('#vPlay').classList.add('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=false;$('#dLair').innerHTML=dLairSvg(!!wb);
   const bk=dgBoss(sid,tier)[0];$('#dhud').style.setProperty('--bc',subjOf(sid).c);
-  $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${wb?wb.boss.art:bk}"/></svg>`;$('#dBossAv').dataset.tier=wb?5:tier;if(wb)$('#dhud').style.setProperty('--bc',subjOf(wb.boss.sid).c);$('#dBossName').textContent=wb?'🌍 '+BT_ELEM[wb.boss.el].gl+' '+tr(wb.boss.en,wb.boss.zh):BT_ELEM[DG_BOSS_EL[sid]].gl+' '+dgBossName(sid,tier);$('#dBossAv').classList.remove('phase2');
+  $('#dBossAv').innerHTML=`<svg viewBox="0 0 160 160"><use href="#boss_${wb?wb.boss.art:bk}"/></svg>`;$("#dBossAv").dataset.tier=wb?5:tier>DG.TIERS?"m":tier;if(wb)$('#dhud').style.setProperty('--bc',subjOf(wb.boss.sid).c);$('#dBossName').textContent=wb?'🌍 '+BT_ELEM[wb.boss.el].gl+' '+tr(wb.boss.en,wb.boss.zh):BT_ELEM[DG_BOSS_EL[sid]].gl+' '+dgBossName(sid,tier);$('#dBossAv').classList.remove('phase2');
   $('#dTeam').innerHTML=team.map(m=>`<div class="dmem${m.id===S.dg.me?' me':''}" data-mid="${m.id}"><div class="bav dmav"><svg viewBox="0 0 120 120"><use href="#${m.char}"/></svg><span class="dans"></span></div><b>${esc(m.bot?tr('Computer','电脑'):m.name)}</b><em class="mel">${elGl(m.char)}</em><div class="hp"><i></i><span></span></div><div class="bfx"></div></div>`).join('');
   $('#whoTag').innerHTML=`${kidSvg(k)}<span>${esc(sName(subjOf(sid)))} · ${esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#quitBtn').textContent=tr('Leave','离开');drawDHud();show('vPlay');
@@ -2183,7 +2216,7 @@ function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;cl
   const all=store.get(DREC_KEY,[]);all.push(rec);store.set(DREC_KEY,all.slice(-2000));
   const cl1=dClears(k.id),have=owned(k.id),fresh=dgEarned(cl1).filter(id=>!before.includes(id)&&!have.includes(id)),open1=dgOpenTier(cl1,st.subj);
   if(fresh.length)grantAvatars(k.id,fresh);
-  const won=res==='win'&&tried,onl=!!D.net&&!forfeit,ox=onl?ONLINE_X:1,first=onl&&onlineBonus(k.id),loot=grant(k.id,{coins:Math.round((won?15*st.tier:forfeit?0:5)*ox)+(first?ONLINE_CHEST:0),items:[...(won?(st.tier>=3?[randItem(),randItem()]:[randItem()]):[]),...(first?[randItem()]:[])],xp:Math.round((me.correct+(won?5*st.tier:0))*ox),char:me.char});loot.online=onl;loot.first=first;if(onl)questEvent(k.id,'online');if(won)questEvent(k.id,'dungeon');lvUpReveal(loot);
+  const won=res==='win'&&tried,onl=!!D.net&&!forfeit,ox=onl?ONLINE_X:1,first=onl&&onlineBonus(k.id),loot=grant(k.id,{coins:Math.round((won?15*Math.min(st.tier,8):forfeit?0:5)*ox)+(first?ONLINE_CHEST:0),items:[...(won?(st.tier>=3?[randItem(),randItem()]:[randItem()]):[]),...(first?[randItem()]:[])],xp:Math.round((me.correct+(won?5*Math.min(st.tier,8):0))*ox),char:me.char});loot.online=onl;loot.first=first;if(onl)questEvent(k.id,'online');if(won)questEvent(k.id,'dungeon');lvUpReveal(loot);
   const B=st.boss,title=D.hostLeft?tr('The host left the raid','房主离开了'):res==='win'?tr('DUNGEON CLEARED!','地下城通关！'):forfeit?tr('You left the dungeon','你离开了地下城'):st.team.every(m=>m.down)?tr('The team was knocked out','全队被打倒了'):tr('Out of rounds!','回合用完了！');
   const sb=subjOf(st.subj),bk=dgBoss(st.subj,st.tier)[0];
   $('#bRes').innerHTML=`<h2>${title}</h2>
@@ -2195,8 +2228,8 @@ function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;cl
    ${lootHtml(loot)}
    ${(g=>g.length?`<p class="bgoals">🎁 ${g.slice(0,3).map(esc).join(' · ')}</p>`:'')(dgGoals(k.id,st.subj))}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-    ${res==='win'&&tried&&st.tier<DG.TIERS?`<button class="big battle dungeon" data-dgtier="${st.tier+1}" data-dgsid="${st.subj}">${tr('Next difficulty','下一个难度')}: ${esc(dgTierName(st.tier+1))}</button>`:''}
-    <button class="big ${res==='win'&&tried&&st.tier<DG.TIERS?'ghost':'battle dungeon'}" data-dgtier="${st.tier}" data-dgsid="${st.subj}">${tr('Raid again','再打一次')}</button>
+    ${res==='win'&&tried?`<button class="big battle dungeon" data-dgtier="${st.tier+1}" data-dgsid="${st.subj}">${tr('Next difficulty','下一个难度')}: ${esc(dgTierName(st.tier+1))}</button>`:''}
+    <button class="big ${res==='win'&&tried?'ghost':'battle dungeon'}" data-dgtier="${st.tier}" data-dgsid="${st.subj}">${tr('Raid again','再打一次')}</button>
     <button class="ghost" id="bHome">${tr('Home','回首页')}</button></div>`;
   $('#vPlay').classList.remove('battle','dungeon');$('#dhud').hidden=true;S.mode='normal';show('vBattle');
   if(res==='win'){sfx('fanfare');confetti(140)}else sfx('bad');

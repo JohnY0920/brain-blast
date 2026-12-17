@@ -15,6 +15,9 @@ Every visible subject has five dungeons, one per difficulty (11 subjects, 55 dun
 | 3 Expert | ★ + 2 | 140 × team size | 11 | up to +50% | every 3 rounds | Curse, Ground Smash, Rock Shield, Crushing Blow; Twin Strike (teams of 3+); phase 2 |
 | 4 Master | ★ + 2 | 158 × team size | 12 | up to +60% | every 3 rounds | Ground Smash, Curse, Crushing Blow, Life Drain, Silence; Twin Strike; phase 2 |
 | 5 Legend | ★ + 3 | 162 × team size | 13 | up to +70% | every 3 rounds | Ground Smash, Crushing Blow, Curse, Life Drain, Silence, Ground Smash; Twin Strike; phase 2 |
+| 6+ Mythic 1, 2, 3... | ★ + 3 | Legend × (1 + 3% per step) | 13 + 1 per 3 steps | +2% fury per step (max 95%) | every 3 rounds | as Legend |
+
+Past Legend the ladder never ends (`dgT` in `src/dungeon.js`, `DG_MYTHIC`): clearing Mythic n opens Mythic n+1. Mythic bosses are the dragon with a gold glow. Coins and XP for a win grow with the difficulty up to Mythic 3 (15 × 8 coins), then stay. Simulated wins for a team of 3 at 90% right: Expert 75%, Legend 46%, Mythic 1 34%, Mythic 3 24%, Mythic 5 15%, Mythic 10 4%.
 
 **Team size**: boss HP is the table value × team size, plus 5% for every member beyond 3 (bigger teams share the boss's hits and heal each other).
 
