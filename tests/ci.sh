@@ -9,7 +9,7 @@ node tests/check_anime.cjs || exit 1
 python3 -m http.server 5173 --directory dist >/dev/null 2>&1 &
 SRV=$!; trap 'kill $SRV' EXIT; sleep 1
 fail=0
-for t in ${BB_TESTS:-e2e_smoke e2e_quests e2e_events e2e_tour e2e_parent e2e_account e2e_world e2e_adventure}; do
+for t in ${BB_TESTS:-e2e_smoke e2e_quests e2e_events e2e_tour e2e_worlds e2e_parent e2e_account e2e_world e2e_adventure}; do
   out=$(timeout 600 python3 "tests/$t.py" 2>&1); last=$(printf '%s\n' "$out" | grep '^errors' | tail -1)
   if [ "$last" = "errors []" ]; then echo "ok   $t"; else echo "FAIL $t"; printf '%s\n' "$out" | tail -25; fail=1; fi
 done

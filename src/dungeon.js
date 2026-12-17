@@ -27,6 +27,10 @@ const DG_TIERS=[
   {tier:5,hp:162,atk:13,every:3,fury:.7,cycle:['smash','focus','curse','drain','silence','smash'],twin:true}];
 /* bosses for difficulties 4 and 5 are darker versions of the difficulty-3 boss */
 const DG_TIER_PREFIX=[null,null,null,['Shadow ','暗影'],['Legendary ','传说']];
+/* past Legend the difficulties go on forever as Mythic 1, 2, 3...: each step +3% boss HP, +1 attack every 3 steps, a bit more fury */
+const DG_MYTHIC={HP:.03,ATK_EVERY:3,FURY:.02};
+function dgT(t){if(t<=DG_TIERS.length)return DG_TIERS[t-1];const L=DG_TIERS[DG_TIERS.length-1],m=t-DG_TIERS.length;
+  return{tier:t,hp:Math.round(L.hp*(1+DG_MYTHIC.HP*m)),atk:L.atk+Math.ceil(m/DG_MYTHIC.ATK_EVERY),every:3,fury:Math.min(.95,L.fury+DG_MYTHIC.FURY*m),cycle:L.cycle,twin:true}}
 const DG_BOSSES={
   math:[['slime','Number Slime','数字史莱姆'],['golem','Fraction Golem','分数石巨人'],['drake','Equation Dragon','方程巨龙']],
   zh:[['slime','Ink Slime','墨水史莱姆'],['golem','Stroke Golem','笔画石巨人'],['drake','Brush Dragon','毛笔巨龙']],
@@ -41,9 +45,9 @@ const DG_BOSSES={
   sight:[['slime','Staff Slime','五线谱史莱姆'],['golem','Tempo Golem','节拍石巨人'],['drake','Clef Dragon','谱号巨龙']]};
 const DG_SPECIALS={
   smash:{gl:'💥',en:'Ground Smash',zh:'震地猛击',desc:{en:'Hits every team member at once.',zh:'同时攻击所有队员。'}},
-  focus:{gl:'🎯',en:'Crushing Blow',zh:'重击弱者',desc:{en:'A huge hit (×1.8) on the member with the least HP.',zh:'对血量最少的队员造成重击（×1.8）。'}},
-  drain:{gl:'🩸',en:'Life Drain',zh:'生命吸取',desc:{en:'Hits one member and heals the boss by 1.5 times that much.',zh:'攻击一名队员，并给自己回复 1.5 倍的血。'}},
-  curse:{gl:'☠️',en:'Curse',zh:'诅咒',desc:{en:'Everyone loses 4 HP a round for 3 rounds (a cleanse removes it).',zh:'全队每回合 −4 血，持续 3 回合（净化技能可以解除）。'}},
+  focus:{gl:'🎯',en:'Crushing Blow',zh:'重击弱者',desc:{en:`A huge hit (×${DG.FOCUS}) on the member with the least HP.`,zh:`对血量最少的队员造成重击（×${DG.FOCUS}）。`}},
+  drain:{gl:'🩸',en:'Life Drain',zh:'生命吸取',desc:{en:`Hits one member and heals the boss by ${DG.DRAIN_HEAL} times that much.`,zh:`攻击一名队员，并给自己回复 ${DG.DRAIN_HEAL} 倍的血。`}},
+  curse:{gl:'☠️',en:'Curse',zh:'诅咒',desc:{en:`Everyone loses ${DG.CURSE[0]} HP a round for ${DG.CURSE[1]} rounds (a cleanse removes it).`,zh:`全队每回合 −${DG.CURSE[0]} 血，持续 ${DG.CURSE[1]} 回合（净化技能可以解除）。`}},
   shield:{gl:'🛡️',en:'Rock Shield',zh:'岩石护盾',desc:{en:'Blocks the next 10 damage per team member.',zh:'挡住接下来的伤害（每个队员 10 点）。'}},
   regen:{gl:'💚',en:'Regenerate',zh:'再生',desc:{en:'The boss heals 10% of its HP.',zh:'Boss 回复 10% 的血。'}},
   rush:{gl:'⏱️',en:'Hurry Up',zh:'催促',desc:{en:'Next round everyone gets only 10 seconds.',zh:'下一回合每人只有 10 秒。'}},
@@ -69,16 +73,16 @@ const DG_TEAM_SKILLS=['anthem','blessing','starfall'];
 const DG_SELF_SKILLS=['soulsteal','rebirth','meteor','magic','powerup','magma'];
 
 function dgMember(id,char,name,bot,lv){return Object.assign(btLevel(btSide(char),lv||1),{id,name,bot:!!bot,down:false,up:0})}
-function dgBoss(subj,tier){const b=DG_BOSSES[subj][Math.min(tier,3)-1],p=DG_TIER_PREFIX[tier-1];return p?[b[0],p[0]+b[1],p[1]+b[2]]:b}
+function dgBoss(subj,tier){const b=DG_BOSSES[subj][Math.min(tier,3)-1],p=tier>DG_TIERS.length?[`Mythic ${tier-DG_TIERS.length} `,`神话 ${tier-DG_TIERS.length} `]:DG_TIER_PREFIX[tier-1];return p?[b[0],p[0]+b[1],p[1]+b[2]]:b}
 /* boss HP: per-member HP × team size, plus 5% for every member beyond 3 (bigger teams share hits and heal each other) */
-const dgBossHp=(tier,n)=>Math.round(DG_TIERS[tier-1].hp*n*(1+DG.CROWD*Math.max(0,n-3)));
-function dgStart(subj,tier,members){const T=DG_TIERS[tier-1],n=members.length,[key,en,zh]=dgBoss(subj,tier),hp=dgBossHp(tier,n);
+const dgBossHp=(tier,n)=>Math.round(dgT(tier).hp*n*(1+DG.CROWD*Math.max(0,n-3)));
+function dgStart(subj,tier,members){const T=dgT(tier),n=members.length,[key,en,zh]=dgBoss(subj,tier),hp=dgBossHp(tier,n);
   return{subj,tier,round:0,rushAt:0,silenceAt:0,team:members,
     boss:{key,en,zh,hp,max:hp,atk:T.atk,shield:0,dot:null,weak:null,frozen:0,fury:0,el:DG_BOSS_EL[subj]||'thunder',phase:1}}}
 /* the boss's current hit, before weaken and auras */
-const dgBossAtk=(st)=>{const B=st.boss,T=DG_TIERS[st.tier-1];return Math.round(B.atk*(1+T.fury*(1-Math.max(0,B.hp)/B.max)))};
+const dgBossAtk=(st)=>{const B=st.boss,T=dgT(st.tier);return Math.round(B.atk*(1+T.fury*(1-Math.max(0,B.hp)/B.max)))};
 /* the boss's special move in a given round (1-based), or null */
-function dgSpecialAt(st,round){const T=DG_TIERS[st.tier-1];if(round%T.every)return null;return T.cycle[(round/T.every-1)%T.cycle.length]}
+function dgSpecialAt(st,round){const T=dgT(st.tier);if(round%T.every)return null;return T.cycle[(round/T.every-1)%T.cycle.length]}
 /* what the boss does next: {k, in} (in = rounds from now, 1 = this coming round) */
 function dgNext(st){for(let r=st.round+1;r<=(st.rounds||DG.ROUNDS);r++){const k=dgSpecialAt(st,r);if(k)return{k,in:r-st.round}}return null}
 const dgAlive=st=>st.team.filter(m=>!m.down);
@@ -101,7 +105,7 @@ function dgAutoTarget(st,m){const up=dgAlive(st).filter(x=>x.hp>0);if(!up.length
    Order: 0) armed skills and ultimates fire (unless silenced), 1) the team hits the boss, 2) wrong answers cost HP,
    3) energy and streaks, 4) the boss acts (normal hit and/or its special move), 5) ongoing effects tick, 6) knock-outs and the result. */
 function dgResolve(st,ans,rng=Math.random){
-  st.round++;const ev=[],B=st.boss,T=DG_TIERS[st.tier-1],silenced=st.silenceAt===st.round,storm=st.stormAt===st.round,cast=[],might=dgAura(st,'might'),ward=dgAura(st,'ward');
+  st.round++;const ev=[],B=st.boss,T=dgT(st.tier),silenced=st.silenceAt===st.round,storm=st.stormAt===st.round,cast=[],might=dgAura(st,'might'),ward=dgAura(st,'ward');
   /* team combo: 2+ standing members and every one of them answered right this round */
   const standing=st.team.filter(m=>!m.down),combo=standing.length>=2&&standing.every(m=>(ans[m.id]||{}).ok),cboost=combo?DG.COMBO+dgAura(st,'combo'):0;
   if(combo)ev.push({t:'combo',n:Math.round(cboost*100)});
@@ -215,6 +219,6 @@ function dgTeamCombo(st,cast,ev){const B=st.boss,[a,b]=cast,key=dgComboKey(a[0].
 function dgEarned(clears){const best={},seen=new Set();let team=0;for(const c of clears){best[c.sid]=Math.max(best[c.sid]||0,c.tier);seen.add(c.sid+':'+c.tier);if(c.team)team++}
   return Object.keys(DG_UNLOCK).filter(id=>{const u=DG_UNLOCK[id];return u[0]==='tier'?(best[u[1]]||0)>=u[2]:u[0]==='team'?team>=u[1]:seen.size>=u[1]})}
 /* highest tier a player may enter for a subject: 1 + best cleared tier */
-function dgOpenTier(clears,sid){let b=0;for(const c of clears)if(c.sid===sid)b=Math.max(b,c.tier);return Math.min(DG.TIERS,b+1)}
+function dgOpenTier(clears,sid){let b=0;for(const c of clears)if(c.sid===sid)b=Math.max(b,c.tier);return b+1}
 
-if(typeof module!=='undefined')module.exports={DG_BOSS_EL,DG_PHASE,DG_TCOMBO,DG_FUSION,dgComboKey,dgStorm,dgTeamCombo,DG,DG_SUBJ,DG_TIERS,DG_BOSSES,DG_SPECIALS,DG_PASSIVE,DG_UNLOCK,DG_TEAM_SKILLS,DG_SELF_SKILLS,dgMember,dgStart,dgBossHp,dgBoss,dgBossAtk,dgSpecialAt,dgNext,dgResolve,dgEarned,dgOpenTier,dgRush,dgSilenced,dgNeedsTarget,dgAutoTarget};
+if(typeof module!=='undefined')module.exports={dgT,DG_MYTHIC,DG_BOSS_EL,DG_PHASE,DG_TCOMBO,DG_FUSION,dgComboKey,dgStorm,dgTeamCombo,DG,DG_SUBJ,DG_TIERS,DG_BOSSES,DG_SPECIALS,DG_PASSIVE,DG_UNLOCK,DG_TEAM_SKILLS,DG_SELF_SKILLS,dgMember,dgStart,dgBossHp,dgBoss,dgBossAtk,dgSpecialAt,dgNext,dgResolve,dgEarned,dgOpenTier,dgRush,dgSilenced,dgNeedsTarget,dgAutoTarget};
