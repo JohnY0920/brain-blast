@@ -2006,6 +2006,8 @@ const DG_LV_UP=[0,1,2,2,3];/* question level above the player's ★ level, per d
 const dgLevel=(k,sid,tier)=>Math.min(rangeOf(k.id,sid)[1],battleDefLv(k,sid)+DG_LV_UP[Math.min(tier,DG_LV_UP.length)-1]);
 const dgBossName=(sid,tier)=>{const b=dgBoss(sid,tier);return tr(b[1],b[2])};
 /* difficulties shown in the raid sheet: the 5 named ones, then Mythic ones up to one past the best cleared */
+/* a tier number from the network must be a whole number in range (Mythic tiers are open-ended) */
+const dgTierOk=t=>Number.isInteger(t)&&t>=1&&t<=99;
 const dgTierList=open=>Array.from({length:Math.max(DG.TIERS,open)},(_,i)=>i+1);
 const dgTierName=t=>t>DG.TIERS?tr(`Mythic ${t-DG.TIERS}`,`神话 ${t-DG.TIERS}`):[tr('Easy','简单'),tr('Hard','困难'),tr('Expert','专家'),tr('Master','大师'),tr('Legend','传说')][t-1];
 const dgSpecName=k=>tr(DG_SPECIALS[k].en,DG_SPECIALS[k].zh);
@@ -2263,7 +2265,7 @@ function dgLobbyCheck(){const L=DGN;if(!L)return;const ps=dgLobbyList(),i=ps.fin
 function dgLobbyFail(key){const L=DGN;if(!L)return;L.fail=key;try{L.chan&&L.chan.leave()}catch(e){}L.chan=null;renderLobby();sfx('bad')}
 function renderLobby(){const L=DGN,el=$('#dglBody');if(!L||!el)return;const ps=dgLobbyList().slice(0,DG.MAX),h=ps.find(p=>p.host),k=kidOf(S.kid);
   const sig=JSON.stringify([L.fail,L.st,ps.map(p=>[p.id,p.char,p.name,p.host])]);if(sig===L.sig&&el.innerHTML)return;L.sig=sig;
-  const sid=h&&DG_SUBJ.includes(h.sid)?h.sid:null,tier=h&&DG_TIER_LIST.includes(h.tier)?h.tier:null;
+  const sid=h&&DG_SUBJ.includes(h.sid)?h.sid:null,tier=h&&dgTierOk(h.tier)?h.tier:null;
   el.innerHTML=`<h2 id="dglTitle" style="text-align:center;margin:0 0 6px">🌐 ${tr('Team raid','组队地下城')}</h2>
    ${L.mode==='host'&&!L.fail?`<div class="netcode">${esc(L.code)}</div>`:''}
    ${sid?`<p class="dglv">🏰 <b>${esc(dgBossName(sid,tier))}</b> · ${esc(sName(subjOf(sid)))} · ${esc(dgTierName(tier))}<br>${tr('Your questions','你的题目')}: ${esc(lvName(sid,dgLevel(k,sid,tier)))}</p>`:''}
@@ -2277,7 +2279,7 @@ $('#dgLobby').addEventListener('click',e=>{if(e.target.id==='dglCancel'){sfx('cl
     const m={k:'start',sid:L.me.sid,tier:L.me.tier,host:L.me.id,members:ps.map(p=>({id:p.id,char:netCharOk(p.char),name:String(p.name||'?').slice(0,16),lv:Math.max(1,Math.min(BT.LV_MAX,Number(p.lv)||1))}))};
     L.chan.send(m);L.chan.track(Object.assign({},L.me,{go:m}));dgNetBegin(m)}});
 function dgNetBegin(m){const L=DGN;if(!L||L.started)return;if(!m.members.some(x=>x.id===L.me.id)){dgLobbyFail('full');return}
-  if(!DG_SUBJ.includes(m.sid)||!DG_TIER_LIST.includes(m.tier))return;L.started=true;clearTimeout(L.joinT);$('#dgLobby').hidden=true;
+  if(!DG_SUBJ.includes(m.sid)||!dgTierOk(m.tier))return;L.started=true;clearTimeout(L.joinT);$('#dgLobby').hidden=true;
   DGS.sid=m.sid;DGS.tier=m.tier;startDungeon({host:m.host===L.me.id,hostId:m.host,members:m.members.slice(0,DG.MAX),chan:L.chan,me:L.me.id})}
 function dgNetMsg(p){if(!p||typeof p!=='object'||!DGN)return;const L=DGN;
   if(!L.started){if(p.k==='start'&&Array.isArray(p.members))dgNetBegin(p);return}
