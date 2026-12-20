@@ -1,5 +1,5 @@
 """Random and holiday events: the home event bars, the holiday gift, the merchant (half price, one each),
-the Anime Realm portal (10 anime questions, rewards, closes after use), the holiday world boss, and Chinese text.
+the secret portal (only after 3 perfect rounds in a row; Anime or Game Realm; 3 tries; closes after use), the holiday world boss, and Chinese text.
 The page clock is fixed to Dec 20 so the winter festival is on. Run against BB_URL."""
 import asyncio,os
 from playwright.async_api import async_playwright
@@ -57,27 +57,41 @@ async def main():
         v=await pg.evaluate(INV,kid);price=int(offers[0][1].split()[-1]);print('bought',first,'coins',v['coins']);assert v['coins']==100-price and first in v['ev']['mb']
         assert await pg.locator(f'[data-mbuy="{first}"]').count()==0
         await pg.click('#merchOk');await pg.wait_for_timeout(200)
-        # portal: card on home, 10 anime questions, reward, then closed
-        await setev(pg,kid,{'portal':1,'gift':1})
-        assert await pg.locator('#bonusBtn').count()==1
+        # portal: ordinary rounds never open it; 3 perfect rounds in a row do
+        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),t=Date.now();for(let i=0;i<5;i++)a.push({id:'o'+i,kid,date:new Date().toISOString().slice(0,10),ts:t-1e5+i,subject:'math',type:'mix',level:10,score:8,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
+        await setev(pg,kid,{'gift':1})
+        assert await pg.locator('#bonusBtn').count()==0;print('5 non-perfect rounds: no portal')
+        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),st=JSON.parse(localStorage.getItem('mq_settings')),t=Math.max(Date.now(),(Number((st.bonusTs||{})[kid])||0)+1000);for(let i=0;i<3;i++)a.push({id:'p'+t+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:10,score:10,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
+        await setev(pg,kid,{'gift':1})
+        card=await pg.inner_text('#bq .evcard.portal');print('portal card:',card.replace('\n',' | '));assert 'Tries left: 3 of 3' in card
         await pg.screenshot(path='/tmp/ev_portal.png')
+        # a try is used even when leaving early
+        await pg.click('#bonusBtn');await pg.wait_for_timeout(600)
+        kind=await pg.evaluate('()=>window.__bb.S.sid');print('realm kind:',kind);assert kind in ('anime','games')
+        await pg.evaluate("()=>document.querySelector('#quitBtn').click()");await pg.wait_for_timeout(500)
+        if await pg.locator('#quitYes, [data-quit="yes"]').count(): await pg.click('#quitYes, [data-quit="yes"]')
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
+        card=await pg.inner_text('#bq .evcard.portal');print('after quitting:',card.split('|')[-1]);assert 'Tries left: 2 of 3' in card
         c1=(await pg.evaluate(INV,kid))['coins']
         await pg.click('#bonusBtn');await pg.wait_for_timeout(600)
         q=await pg.evaluate('()=>window.__bb.S.qs.map(q=>q.prompt||q.q||"").slice(0,2)');print('realm q:',q)
-        r=await play10(pg);print('played',r)
-        await pg.wait_for_timeout(800)
-        v=await pg.evaluate(INV,kid);loot=await pg.inner_text('#doneLoot');print('realm loot:',loot.replace('\n',' '),'| coins',c1,'->',v['coins'],'| portal',v['ev']['portal'])
-        assert v['coins']==c1+50 and v['ev']['portal']==2
+        r=await play10(pg);print('played',r);await pg.wait_for_timeout(800)
+        v=await pg.evaluate(INV,kid);loot=await pg.inner_text('#doneLoot');print('realm loot:',loot.replace('\n',' '),'| coins',c1,'->',v['coins'])
+        assert v['coins']==c1+50
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        assert await pg.locator('#bonusBtn').count()==0
-        # surprise rolls (random forced to 0 just for the roll): under 15 right today gives the merchant, then 15+ gives the portal
+        assert await pg.locator('#bonusBtn').count()==0;print('portal closed after finishing')
+        # three tries used up by quitting also closes it
+        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),st=JSON.parse(localStorage.getItem('mq_settings')),t=Math.max(Date.now(),(Number((st.bonusTs||{})[kid])||0)+1000);for(let i=0;i<3;i++)a.push({id:'p'+t+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:10,score:10,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid);await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
+        for i in range(3):
+            await pg.click('#bonusBtn');await pg.wait_for_timeout(500);await pg.evaluate("()=>document.querySelector('#quitBtn').click()");await pg.wait_for_timeout(300)
+            await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800)
+        assert await pg.locator('#bonusBtn').count()==0;print('portal closed after 3 tries')
+        # the merchant still comes by chance after a round (random forced to 0 just for the roll)
         await setev(pg,kid,{'gift':1})
         roll="kid=>{const r=Math.random;Math.random=()=>0;try{return window.__bb.evRoll(kid)}finally{Math.random=r}}"
-        got=await pg.evaluate(roll,kid);v=await pg.evaluate(INV,kid);print('roll 1:',got,v['ev']);assert got=='merch' and v['ev']['merch']==1
-        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]');a.push({id:'t1',kid,date:new Date().toISOString().slice(0,10),ts:Date.now(),subject:'math',type:'mix',level:3,score:9,total:10},{id:'t2',kid,date:new Date().toISOString().slice(0,10),ts:Date.now(),subject:'math',type:'mix',level:3,score:7,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
-        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        got=await pg.evaluate(roll,kid);v=await pg.evaluate(INV,kid);print('roll 2:',got,v['ev']);assert got=='portal' and v['ev']['portal']==1
-        got=await pg.evaluate(roll,kid);print('roll 3:',got);assert got is None
+        got=await pg.evaluate(roll,kid);print('roll:',got);assert got=='merch'
+        # Game Realm questions come from the game bank
+        g=await pg.evaluate("()=>Array.from({length:20},()=>genGames().q)");print('game q:',g[:2]);assert all(isinstance(x,str) and x for x in g)
         # Mystery Egg in the shop: 300 coins, hatches a buddy you do not have
         await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_inv'));a[kid].coins=400;localStorage.setItem('mq_inv',JSON.stringify(a))}",kid)
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
@@ -90,7 +104,8 @@ async def main():
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
         # Chinese
         await pg.evaluate("()=>localStorage.setItem('mq_lang',JSON.stringify('zh'))")
-        await setev(pg,kid,{'portal':1,'merch':1,'gift':0})
+        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),st=JSON.parse(localStorage.getItem('mq_settings')),t=Math.max(Date.now(),(Number((st.bonusTs||{})[kid])||0)+1000);for(let i=0;i<3;i++)a.push({id:'p'+t+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:10,score:10,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
+        await setev(pg,kid,{'merch':1,'gift':0})
         t=await pg.inner_text('#bq');print('zh:',t.replace('\n',' | '));assert '传送门' in t and '流浪商人' in t and '冬日庆典' in t
         await pg.screenshot(path='/tmp/ev_zh.png')
         # other dates: Halloween, Canada Day, Easter 2027, and a plain week with its theme

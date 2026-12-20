@@ -4,21 +4,22 @@ Events come from playing, not from the clock, and last the whole day, so nobody 
 
 The events show as cards under the quest bar on the home screen (`#bq`). The old home "anime bonus" card is gone.
 
-## Anime Realm portal
+## Secret portal (Anime Realm or Game Realm)
 
 | | |
 |---|---|
-| Sure way | 3 perfect rounds in a row at a ★ level (the old bonus stars, now "portal stars") opens a portal. It stays open until used. |
-| Surprise | After a normal round, once a day: if the player has 15+ right answers today, 30% chance (`EV.PORTAL_MIN`, `EV.PORTAL_P`). Open for the rest of the day. |
-| Inside | 10 anime questions (`genAnime`), not counted for stars, levels or revenge questions. |
+| Opens | only after 3 perfect rounds in a row at a ★ level ("portal stars"; 2 in Portal Week, `portalNeed`). No random portals. |
+| Where to | each portal leads at random to the Anime Realm or the Game Realm (`portalKind`, fixed per portal from its key) |
+| Tries | 3 per portal (`PORTAL_TRIES`, `mq_inv[kid].pt = {key, n}`): starting the realm uses a try, leaving early does not give it back. After the last try the portal closes and the stars start again (`portalTidy`). |
+| Inside | 10 anime questions (`genAnime`) or 10 video game questions (`genGames`), not counted for stars, levels or revenge questions. Both pick a show/series first (`showPick`: weight = square root of its question count, shows with fewer than 4 questions share one group). |
 | Reward | coins = 3 x right (+20 for 10/10), an item at 8+ right (potion, energy, shield or feather), XP = right. 10/10 unlocks the secret buddy Galaxy Ghost. |
-| After | The portal closes (`portal: 2` for the surprise one; the 3-star one resets the star count). |
+| After finishing | the portal closes and the star count restarts (`portalReset`, after the newest round even if the device clock is behind). |
 
-The anime bank is `ANIME` in `src/music.js` plus `src/anime_more.js` (about 615 questions, mostly Japanese anime plus North American favourites such as Dog Man, SpongeBob, Marvel and Harry Potter; each with a Chinese twin in `ANIME_ZH`). Questions are picked by show first (`animePick`: weight = square root of the show's question count, shows with fewer than 4 questions share one group), so Pokémon and Naruto don't crowd out the rest. Check: `node tests/check_anime.cjs` (no duplicates, every question has Chinese, 4 different options, answer not given away in the prompt).
+Question banks: anime in `ANIME` (`src/music.js` + `src/anime_more.js`), games in `GAMES` (`src/games.js`: Mario, Zelda, Kirby, Sonic, Minecraft, Animal Crossing, Splatoon, Donkey Kong, Smash Bros., Pac-Man, Tetris and more; game questions that used to be in the anime bank are moved there on load). Every item has a Chinese twin in `ANIME_ZH`. Check: `node tests/check_anime.cjs` (both banks: no duplicates, Chinese for every item, 4 different options, answer not given away in the prompt).
 
 ## Wandering merchant
 
-After a normal round, once a day, 25% chance (`EV.MERCH_P`) if no portal opened from that round. The merchant sells 3 of potion, energy, shield, feather (fixed per player and day) at half price (rounded up), one of each, until the end of the day.
+After a normal round, once a day, 25% chance (`EV.MERCH_P`). The merchant sells 3 of potion, energy, shield, feather (fixed per player and day) at half price (rounded up), one of each, until the end of the day.
 
 ## Holidays
 
@@ -46,7 +47,7 @@ Every week without a holiday has a theme with one perk (`WEEKS`, picked by ISO w
 | 💰 Gold Rush Week | coins x1.5 from every game (`grant`) |
 | ⭐ Buddy Training Week | buddy XP x2 |
 | 🧳 Market Week | the merchant comes every day |
-| 🌀 Portal Week | surprise portal chance x2, needs only 10 right today |
+| 🌀 Portal Week | 2 perfect rounds in a row open the portal (instead of 3) |
 | 🗝️ Treasure Week | 1 in 4 games drops a free item |
 | ⚔️ Boss Rush Week | 5 World Boss attacks a day instead of 3 |
 | 📜 Quest Week | Hoot's quests give 50 coins instead of 25 |
