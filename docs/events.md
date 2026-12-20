@@ -14,7 +14,7 @@ The events show as cards under the quest bar on the home screen (`#bq`). The old
 | Reward | coins = 3 x right (+20 for 10/10), an item at 8+ right (potion, energy, shield or feather), XP = right. 10/10 unlocks the secret buddy Galaxy Ghost. |
 | After | The portal closes (`portal: 2` for the surprise one; the 3-star one resets the star count). |
 
-The anime bank is `ANIME` in `src/music.js` plus `src/anime_more.js` (about 430 questions, mostly Japanese anime plus North American favourites such as Dog Man, SpongeBob, Marvel and Harry Potter; each with a Chinese twin in `ANIME_ZH`). Check: `node tests/check_anime.cjs` (no duplicates, every question has Chinese, 4 different options, answer not given away in the prompt).
+The anime bank is `ANIME` in `src/music.js` plus `src/anime_more.js` (about 530 questions, mostly Japanese anime plus North American favourites such as Dog Man, SpongeBob, Marvel and Harry Potter; each with a Chinese twin in `ANIME_ZH`). Check: `node tests/check_anime.cjs` (no duplicates, every question has Chinese, 4 different options, answer not given away in the prompt).
 
 ## Wandering merchant
 
