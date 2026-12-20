@@ -3,7 +3,7 @@
 A fun quiz game for kids: math, Chinese characters, spelling, French, Japanese, science,
 geography and flags, tech and business, music theory, ear training and sight reading.
 Questions are read aloud, with a 20-second timer, challenge questions, unlockable buddies,
-random events (an Anime Realm portal, a wandering merchant, holiday bosses; see `docs/events.md`), and battles against the computer (see `docs/battle.md`).
+events (a secret portal to the Anime or Game Realm, a wandering merchant, holiday bosses; see `docs/events.md`), and battles against the computer (see `docs/battle.md`).
 
 **Phase 1 (this version):** anyone can play right away. No sign-up. Players and progress are saved
 in the browser on that device. Works as a PWA (add to home screen, offline after first visit).
@@ -56,7 +56,7 @@ Music and sound-effect volume, voice speed, and English or Chinese interface.
 ## Stars and unlocks
 
 A perfect 10/10 at a player's star level or higher (levels marked ★) earns a portal star;
-3 stars in a row open a portal to the Anime Realm (10 anime questions); a portal can also open by surprise. Every perfect round unlocks a new buddy,
+3 stars in a row open a secret portal to the Anime Realm or the Game Realm (10 questions, 3 tries). Every perfect round unlocks a new buddy,
 and five secret buddies unlock through special achievements. There is no money or allowance feature
 in the web version (the payout code is still in `src/app.html` but switched off).
 
