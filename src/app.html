@@ -210,6 +210,9 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .skbtn span{font-size:30px;line-height:1}.skbtn i{position:absolute;top:-6px;right:-8px;font:800 11px Fredoka,sans-serif;font-style:normal;background:#5f3dc4;color:#fff;border-radius:99px;padding:2px 6px;border:2px solid var(--card)}
 .skbtn em{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font:700 10.5px/1.1 Fredoka,'Noto Sans SC',sans-serif;font-style:normal;color:var(--soft);white-space:nowrap;max-width:84px;overflow:hidden;text-overflow:ellipsis}
 .skbar{padding-bottom:16px}
+.skbar .skbtn:disabled,.skbar .itbtn:disabled{pointer-events:none}
+.sktip{position:absolute;z-index:30;padding:8px 11px;border-radius:12px;background:#17263a;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left;font:600 13px/1.35 Fredoka,'Noto Sans SC',sans-serif;pointer-events:none}
+.sktip[hidden]{display:none}.sktip b{display:block;font:800 14px Fredoka,'Noto Sans SC',sans-serif;color:#ffd43b;margin-bottom:2px}.sktip span{display:block}.sktip small{display:block;margin-top:4px;color:#a5d8ff;font-weight:700}
 .skbtn:disabled{filter:grayscale(.9);opacity:.45;cursor:default;box-shadow:none}
 .skbtn.ready{border-color:#fab005}.skbtn.ult{background:radial-gradient(circle at 35% 30%,#fff3bf,#ffd8a8)}
 .skbtn.ult.ready{background:radial-gradient(circle at 35% 30%,#fff3bf,#ff922b);animation:ultready .9s ease-in-out infinite alternate}@keyframes ultready{to{box-shadow:0 0 18px 6px rgba(255,212,59,.85),0 4px 0 rgba(95,61,196,.35)}}
@@ -622,6 +625,7 @@ td.n{text-align:right;white-space:nowrap}
    <span class="itrow" id="itRow"></span>
    <strong class="skstreak" id="skStreak"></strong>
    <p class="skhint" id="skHint"></p>
+   <div class="sktip" id="skTip" role="tooltip" hidden></div>
   </div>
   <div class="ans" id="ansArea">
    <div class="pad" id="pad"></div>
@@ -727,6 +731,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="content_zh.js"></script>
 <script src="music.js"></script>
 <script src="anime_more.js"></script>
+<script src="science_more.js"></script>
 <script src="online.js"></script>
 <script src="sync.js"></script>
 <script>
@@ -1548,11 +1553,26 @@ function renderSkBar(){const el=$('#skBar'),me=armSide();if(!me||!S.bt&&!S.dg||(
   b2.innerHTML=`<span>${U.gl}</span><i>⚡${BT.ULT_COST}</i><em>${esc(tr(U.en,U.zh))}</em>`;
   b1.disabled=!ask||down||sil||en<BT.SKILL_COST;b2.disabled=!ask||down||sil||en<BT.ULT_COST;
   b1.classList.toggle('armed',S.arm==='skill');b2.classList.toggle('armed',S.arm==='ult');b2.classList.toggle('ready',en>=BT.ULT_COST&&!down&&!sil);b1.classList.toggle('ready',en>=BT.SKILL_COST&&!down&&!sil);
-  b1.title=tr(sk.en,sk.zh)+': '+tr(sk.desc.en,sk.desc.zh);b2.title=tr(U.en,U.zh)+': '+tr(U.desc.en,U.desc.zh);b1.setAttribute('aria-label',b1.title);b2.setAttribute('aria-label',b2.title);
+  b1.dataset.tip=JSON.stringify([`${SKFX[me.skill][0]} ${tr(sk.en,sk.zh)} · ⚡${BT.SKILL_COST}`,tr(sk.desc.en,sk.desc.zh),en<BT.SKILL_COST?tr(`Needs ${BT.SKILL_COST} energy (you have ${en}).`,`需要 ${BT.SKILL_COST} 点能量（你现在有 ${en}）。`):tr('Tap, then answer right to use it.','点一下，再答对就能放出来。')]);
+  b2.dataset.tip=JSON.stringify([`${U.gl} ${tr(U.en,U.zh)} · ⚡${BT.ULT_COST}`,tr(U.desc.en,U.desc.zh),en<BT.ULT_COST?tr(`Needs ${BT.ULT_COST} energy (you have ${en}).`,`需要 ${BT.ULT_COST} 点能量（你现在有 ${en}）。`):tr('Tap, then answer right to use it.','点一下，再答对就能放出来。')]);
+  b1.removeAttribute('title');b2.removeAttribute('title');b1.setAttribute('aria-label',tr(sk.en,sk.zh)+': '+tr(sk.desc.en,sk.desc.zh));b2.setAttribute('aria-label',tr(U.en,U.zh)+': '+tr(U.desc.en,U.desc.zh));
   const iv=inv(S.kid).items,its=Object.keys(BT_ITEMS).filter(it=>(iv[it]||0)>0);
-  $('#itRow').innerHTML=its.map(it=>`<button class="itbtn" type="button" data-item="${it}" title="${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh)+': '+tr(BT_ITEMS[it].desc.en,BT_ITEMS[it].desc.zh))}"${!ask||S.itemUsed||!btItemOk(me,it)?' disabled':''}>${BT_ITEMS[it].gl}<i>${iv[it]}</i></button>`).join('');
+  $('#itRow').innerHTML=its.map(it=>`<button class="itbtn" type="button" data-item="${it}" aria-label="${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh)+': '+tr(BT_ITEMS[it].desc.en,BT_ITEMS[it].desc.zh))}" data-tip="${esc(JSON.stringify([`${BT_ITEMS[it].gl} ${tr(BT_ITEMS[it].en,BT_ITEMS[it].zh)} × ${iv[it]}`,tr(BT_ITEMS[it].desc.en,BT_ITEMS[it].desc.zh),tr('One item per round.','每回合只能用一个道具。')]))}"${!ask||S.itemUsed||!btItemOk(me,it)?' disabled':''}>${BT_ITEMS[it].gl}<i>${iv[it]}</i></button>`).join('');
   const h=$('#skHint');h.textContent=S.arm?tr('Armed! Answer right to unleash it.','已就绪！答对就能放出来！'):sil?tr('Silenced this round','本回合被沉默'):'';h.classList.toggle('on',!!h.textContent);
   $('#skStreak').textContent=me.streak>=2?`🔥${me.streak}`:''}
+/* skill and item tips: hover with a mouse shows what a button does; on a touch screen a tap (or a long press on a greyed-out button) shows it for a few seconds.
+   Greyed-out buttons ignore the pointer (CSS) so the bar can still find them by position. */
+const skTipEl=()=>$('#skTip');
+function skTipAt(x,y){for(const b of $('#skBar').querySelectorAll('[data-tip]')){const r=b.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return b}return null}
+function skTipShow(b,ms){const t=skTipEl();if(!t||!b)return;let d;try{d=JSON.parse(b.dataset.tip)}catch(e){return}
+  t.innerHTML=`<b>${esc(d[0])}</b><span>${esc(d[1])}</span>${d[2]?`<small>${esc(d[2])}</small>`:''}`;t.hidden=false;
+  const bar=$('#skBar').getBoundingClientRect(),r=b.getBoundingClientRect(),w=Math.min(260,bar.width-8);t.style.width=w+'px';
+  t.style.left=Math.max(4,Math.min(bar.width-w-4,r.left+r.width/2-bar.left-w/2))+'px';t.style.bottom=(bar.bottom-r.top+8)+'px';t.dataset.for=b.id||b.dataset.item||'';
+  clearTimeout(skTipShow.t);if(ms)skTipShow.t=setTimeout(skTipHide,ms)}
+function skTipHide(){const t=skTipEl();if(t)t.hidden=true;clearTimeout(skTipShow.t)}
+$('#skBar').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const b=skTipAt(e.clientX,e.clientY);if(b){if(skTipEl().hidden||skTipEl().dataset.for!==(b.id||b.dataset.item||''))skTipShow(b)}else skTipHide()});
+$('#skBar').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')skTipHide()});
+$('#skBar').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=skTipAt(e.clientX,e.clientY);if(b)skTipShow(b,3500)});
 $('#skBar').addEventListener('click',e=>{const b=e.target.closest('.skbtn');if(!b||b.disabled||S.phase!=='ask')return;const u=b.id==='ultBtn'?'ult':'skill';
   S.arm=S.arm===u?null:u;sfx(S.arm?(u==='ult'?'crown':'unlock'):'click');if(S.arm){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');burstAt(b,u==='ult'?'🌟':'⚡',6)}renderSkBar()});
 /* a fast answer: under 40% of the time, and (in battles) a question at the player's grade level or harder */
