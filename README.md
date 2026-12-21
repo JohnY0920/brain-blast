@@ -56,7 +56,7 @@ Music and sound-effect volume, voice speed, and English or Chinese interface.
 ## Stars and unlocks
 
 A perfect 10/10 at a player's star level or higher (levels marked ★) earns a portal star;
-3 stars in a row open a secret portal to the Anime Realm or the Game Realm (10 questions, 3 tries). Every perfect round unlocks a new buddy,
+3 stars (perfect rounds, not necessarily in a row) open a secret portal to the Anime Realm or the Game Realm (10 questions, 3 tries). Every perfect round unlocks a new buddy,
 and five secret buddies unlock through special achievements. There is no money or allowance feature
 in the web version (the payout code is still in `src/app.html` but switched off).
 

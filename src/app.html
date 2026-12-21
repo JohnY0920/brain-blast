@@ -125,7 +125,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .astars.big{display:inline-flex;font-size:22px;vertical-align:middle}
 .astars.huge{justify-content:center;font-size:64px;gap:8px}.astars.huge i.on{animation:astar .5s backwards cubic-bezier(.3,1.6,.5,1)}@keyframes astar{from{transform:scale(0) rotate(-90deg)}}
 .advmon{display:flex;flex-direction:column;align-items:center}.advmon svg{width:110px;height:110px}.advstory{font:600 15px/1.45 Fredoka,'Noto Sans SC',sans-serif}
-.advtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:6px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:60}
+.advtoast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:6px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:60}
 .elchip{display:inline-block;font:800 11px Fredoka,'Noto Sans SC',sans-serif;border-radius:99px;padding:1px 7px;vertical-align:middle;background:#f1f3f5;color:#495057}
 .el-fire{background:#ffe3e3;color:#c92a2a}.el-wood{background:#d3f9d8;color:#2b8a3e}.el-water{background:#d0ebff;color:#1864ab}.el-thunder{background:#fff3bf;color:#a06a00}.el-dark{background:#e5dbff;color:#5f3dc4}
 .dmg.elstrong{color:#e8590c!important;margin-top:-34px;font-size:15px}.dmg.elweak{color:#868e96!important;margin-top:-30px;font-size:13px}.dmem .mel{position:absolute;top:2px;left:4px;font-style:normal;font-size:14px}.dmem{position:relative}
@@ -929,8 +929,8 @@ function saveSettings(ch){const s=Object.assign(settings(),ch);localSet=s;store.
 const payEvery=()=>settings().payEvery;
 const rewardFrom=(kid,subj)=>{if(subjOf(subj).noReward)return 99;if(isAdult(kid))return rangeOf(kid,subj)[0];const v=Number(((settings().reward||{})[kid]||{})[subj]),sb=subjOf(subj);return v>=sb.lv[0]&&v<=sb.lv[1]?v:DEF[kid][subj][1]};
 function bank(kid){const earned=allRows().filter(r=>r.kid===kid&&r.reward).length,paid=payouts().filter(p=>p.kid===kid).reduce((s,p)=>s+p.amount,0);return{earned,paid,bal:Math.max(0,earned-paid)}}
-function bonusState(kid){const since=Number(settings().bonusTs[kid])||0,need=portalNeed(),rs=allRows().filter(r=>r.kid===kid&&r.ts>since&&!subjOf(r.subject).noReward&&r.level>=rewardFrom(kid,r.subject));let run=0,unlocked=false,at=0;for(const r of rs){run=r.score===10?run+1:0;if(run>=need&&!unlocked){unlocked=true;at=r.ts||1}}return{run:Math.min(run,need),unlocked,need,key:`${since}:${at}`}}
-/* perfect rounds in a row that open a portal: 3, or 2 in Portal Week */
+function bonusState(kid){const since=Number(settings().bonusTs[kid])||0,need=portalNeed(),rs=allRows().filter(r=>r.kid===kid&&r.ts>since&&!subjOf(r.subject).noReward&&r.level>=rewardFrom(kid,r.subject));let run=0,unlocked=false,at=0;for(const r of rs){if(r.score===10)run++;if(run>=need&&!unlocked){unlocked=true;at=r.ts||1}}return{run:Math.min(run,need),unlocked,need,key:`${since}:${at}`}}
+/* perfect rounds (in total, not in a row) that open a portal: 3, or 2 in Portal Week */
 const portalNeed=()=>typeof perk==='function'&&perk('portal')?2:3;
 function dbSet(path,v){if(!db)return;try{Promise.resolve(db.doc(path).set(v)).catch(()=>{})}catch(e){}}
 function dbDel(path){if(!db)return;try{Promise.resolve(db.doc(path).delete()).catch(()=>{})}catch(e){}}
@@ -1236,7 +1236,7 @@ function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish
   $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneLoot').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
   if(S.bonus){portalUsed(k.id);show('vDone');countUp(sc);
     {const loot=grant(k.id,{src:'realm',coins:REALM.coins(sc),items:sc>=REALM.itemAt?[P(REALM.items)]:[],xp:sc,char:petOf(k)});$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
-    const RN=tr(realmName(S.sid,'en'),realmName(S.sid,'zh')),msg=perfect?tr(`${S.sid==='games'?'Game':'Anime'} master, ${k.name}! 10 out of 10!`,`${S.sid==='games'?'游戏':'动漫'}大师，${k.name}！10 题全对！`):tr(`${RN} cleared, ${k.name}! You got ${sc} right.`,`${RN}通关，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(` The portal closes now. Get ${portalNeed()} perfect rounds in a row to open the next one.`,` 传送门关上了。再连续 ${portalNeed()} 次满分，就能打开下一扇。`);
+    const RN=tr(realmName(S.sid,'en'),realmName(S.sid,'zh')),msg=perfect?tr(`${S.sid==='games'?'Game':'Anime'} master, ${k.name}! 10 out of 10!`,`${S.sid==='games'?'游戏':'动漫'}大师，${k.name}！10 题全对！`):tr(`${RN} cleared, ${k.name}! You got ${sc} right.`,`${RN}通关，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(` The portal closes now. Get ${portalNeed()} more perfect rounds to open the next one.`,` 传送门关上了。再拿 ${portalNeed()} 次满分，就能打开下一扇。`);
     sfx(perfect?'fanfare':'good');confetti(perfect?120:50);setTimeout(()=>say(msg),500);unlockStuff(k,perfect,0);return}
   const sid=S.sid,rf=rewardFrom(k.id,sid),earned=earnedSince(k.id,today()),week=earnedSince(k.id,weekStart()),eligible=perfect&&S.level>=rf&&!k.adult&&!k.noBank,weekCap=eligible&&week>=MAXWEEK,capped=eligible&&(earned>=MAXDAY||weekCap),reward=eligible&&!capped;
   const before=bonusState(k.id).unlocked;
@@ -1248,8 +1248,8 @@ function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish
   {const bs=bonusState(k.id),q=counts(k.id,sid,S.level),ds=$('#doneStars');let t,p;
    if(bs.unlocked){t=tr(`All ${bs.need} stars! A secret portal opened!`,`${bs.need} 颗星集齐！神秘传送门打开了！`);p=tr('Tap "Enter the realm" below.','点下面的「进入秘境」。');ds.classList.add('ready')}
    else if(!q){t=tr(`Portal stars: ${bs.run} of ${bs.need} (no change)`,`传送门星星：${bs.run}/${bs.need}（没变化）`);p=subjOf(sid).noReward?tr(`${subjOf(sid).name} is just for fun, so it does not give portal stars.`,`${subjOf(sid).zh}只是玩玩，不给传送门星星。`):tr(`${lvName(sid,S.level)} is a practice level. Play ${lvName(sid,rf)} or higher to earn stars.`,`${lvName(sid,S.level)}是练习级别。玩${lvName(sid,rf)}或以上才能拿星。`)}
-   else if(perfect){t=tr(`+1 portal star! ${bs.run} of ${bs.need}`,`+1 颗传送门星星！${bs.run}/${bs.need}`);p=tr(`${bs.need-bs.run} more perfect round${3-bs.run>1?'s':''} in a row at a ★ level to open a portal to the Anime Realm.`,`在 ★ 级别再连续 ${bs.need-bs.run} 次满分，就能打开神秘传送门。`);setTimeout(()=>sfx('coin'),700)}
-   else{t=tr(`Portal stars: 0 of ${portalNeed()}`,`传送门星星：0/${portalNeed()}`);p=tr('Not 10/10 this time, so the stars start again. You can do it!','这次没拿 10/10，星星重新算。你可以的！')}
+   else if(perfect){t=tr(`+1 portal star! ${bs.run} of ${bs.need}`,`+1 颗传送门星星！${bs.run}/${bs.need}`);p=tr(`${bs.need-bs.run} more perfect round${bs.need-bs.run>1?'s':''} at a ★ level open a secret portal.`,`在 ★ 级别再拿 ${bs.need-bs.run} 次满分，就能打开神秘传送门。`);setTimeout(()=>sfx('coin'),700)}
+   else{t=tr(`Portal stars: ${bs.run} of ${bs.need}`,`传送门星星：${bs.run}/${bs.need}`);p=tr('Not 10/10 this time, but you keep your stars. You can do it!','这次没拿 10/10，不过星星还在。你可以的！')}
    ds.innerHTML=`${starsHTML(bs.unlocked?3:bs.run)}<div class="txt"><b>${esc(t)}</b><p>${esc(p)}</p></div>`}
   const sb=subjOf(sid),rfl=lvName(sid,rf);let msg;const zh=S.lang==='zh';
   if(zh){if(k.adult&&perfect)msg=`满分，${k.name}！大人级天才。孩子们能赢你吗？`;else if(reward)msg=`满分，${k.name}！存钱罐 +$1，现在有 $${bk.bal}。`+(ready?`找家长领 $${Math.floor(bk.bal/pe)*pe} 吧！`:`再赢 $${pe-bk.bal}，家长就发 $${pe}！`)+(week+1>=MAXWEEK?` 本周已经 $${MAXWEEK}，一周最多就这么多。`:earned+1>=MAXDAY?` 今天已经 $${MAXDAY}，一天最多就这么多。`:'');else if(capped)msg=weekCap?`满分，${k.name}！本周已经赢满 $${MAXWEEK}，周一重新开始！`:`满分，${k.name}！今天已经赢满 $${MAXDAY}，明天再来！`;else if(k.adult)msg=sc>=8?`不错，${k.name}！大人级答对 ${sc}/10。`:`${sc}/10，${k.name}。孩子们快追上你了！`;else if(perfect&&(sb.noReward||k.noBank))msg=`满分，${k.name}！你真懂行。`;else if(perfect)msg=`满分，${k.name}！试试${rfl}或以上（★），就能拿加分星。`;else if(sc>=8)msg=`太棒了，${k.name}！差一点就满分。`;else if(sc>=5)msg=`做得好，${k.name}！每次练习都让大脑更强。`;else msg=`很努力，${k.name}！多练练，下次超过它。`}
@@ -1721,7 +1721,7 @@ const WEEKS=[
   {id:'gold',gl:'💰',t:['Gold Rush Week','淘金周'],d:['Coins ×1.5 from every game','所有游戏金币 ×1.5']},
   {id:'xp',gl:'⭐',t:['Buddy Training Week','伙伴特训周'],d:['Buddy XP ×2','伙伴经验 ×2']},
   {id:'merchant',gl:'🧳',t:['Market Week','集市周'],d:['The merchant comes every day','商人每天都来']},
-  {id:'portal',gl:'🌀',t:['Portal Week','传送门周'],d:['2 perfect rounds in a row open a secret portal','连续 2 次满分就能打开神秘传送门']},
+  {id:'portal',gl:'🌀',t:['Portal Week','传送门周'],d:['2 perfect rounds open a secret portal','2 次满分就能打开神秘传送门']},
   {id:'treasure',gl:'🗝️',t:['Treasure Week','寻宝周'],d:['1 in 4 games drops a free item','每 4 局约有 1 局掉落免费道具']},
   {id:'boss',gl:'⚔️',t:['Boss Rush Week','Boss 狂潮周'],d:['5 World Boss attacks a day','世界 Boss 每天能打 5 次']},
   {id:'quest',gl:'📜',t:['Quest Week','任务周'],d:["Hoot's quests give double coins",'猫头鹰任务金币翻倍']},
@@ -1732,7 +1732,7 @@ const EGG={price:300,off:.7};const eggPrice=()=>perk('egg')?Math.round(EGG.price
 const evFresh=()=>({d:today(),portal:0,merch:0,mb:[],gift:0});
 function evPeek(kid){const e=inv(kid).ev;return e&&e.d===today()?e:evFresh()}
 function evSet(kid,fn){const v=inv(kid);v.ev=evPeek(kid);fn(v.ev,v);invSave(kid,v)}
-/* the secret portal: opened only by perfect rounds in a row (bonusState). Each portal leads at random to the Anime Realm or the Game Realm
+/* the secret portal: opened only by perfect rounds, counted in total (bonusState). Each portal leads at random to the Anime Realm or the Game Realm
    (fixed per portal by its key) and can be tried 3 times: starting the realm uses a try, quitting does not give it back (mq_inv.pt). */
 const PORTAL_TRIES=3;
 const portalKind=kid=>{const k=bonusState(kid).key;let h=7;for(const c of k+kid)h=(h*31+c.charCodeAt(0))>>>0;return h%2?'games':'anime'};
