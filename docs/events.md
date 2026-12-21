@@ -8,7 +8,7 @@ The events show as cards under the quest bar on the home screen (`#bq`). The old
 
 | | |
 |---|---|
-| Opens | only after 3 perfect rounds in a row at a ★ level ("portal stars"; 2 in Portal Week, `portalNeed`). No random portals. |
+| Opens | only after 3 perfect rounds at a ★ level (in total, they need not be in a row; a non-perfect round keeps the stars) ("portal stars"; 2 in Portal Week, `portalNeed`). No random portals. |
 | Where to | each portal leads at random to the Anime Realm or the Game Realm (`portalKind`, fixed per portal from its key) |
 | Tries | 3 per portal (`PORTAL_TRIES`, `mq_inv[kid].pt = {key, n}`): starting the realm uses a try, leaving early does not give it back. After the last try the portal closes and the stars start again (`portalTidy`). |
 | Inside | 10 anime questions (`genAnime`) or 10 video game questions (`genGames`), not counted for stars, levels or revenge questions. Both pick a show/series first (`showPick`: weight = square root of its question count, shows with fewer than 4 questions share one group). |
@@ -47,7 +47,7 @@ Every week without a holiday has a theme with one perk (`WEEKS`, picked by ISO w
 | 💰 Gold Rush Week | coins x1.5 from every game (`grant`) |
 | ⭐ Buddy Training Week | buddy XP x2 |
 | 🧳 Market Week | the merchant comes every day |
-| 🌀 Portal Week | 2 perfect rounds in a row open the portal (instead of 3) |
+| 🌀 Portal Week | 2 perfect rounds open the portal (instead of 3) |
 | 🗝️ Treasure Week | 1 in 4 games drops a free item |
 | ⚔️ Boss Rush Week | 5 World Boss attacks a day instead of 3 |
 | 📜 Quest Week | Hoot's quests give 50 coins instead of 25 |

@@ -1,5 +1,5 @@
 """Random and holiday events: the home event bars, the holiday gift, the merchant (half price, one each),
-the secret portal (only after 3 perfect rounds in a row; Anime or Game Realm; 3 tries; closes after use), the holiday world boss, and Chinese text.
+the secret portal (only after 3 perfect rounds in total; Anime or Game Realm; 3 tries; closes after use), the holiday world boss, and Chinese text.
 The page clock is fixed to Dec 20 so the winter festival is on. Run against BB_URL."""
 import asyncio,os
 from playwright.async_api import async_playwright
@@ -57,11 +57,11 @@ async def main():
         v=await pg.evaluate(INV,kid);price=int(offers[0][1].split()[-1]);print('bought',first,'coins',v['coins']);assert v['coins']==100-price and first in v['ev']['mb']
         assert await pg.locator(f'[data-mbuy="{first}"]').count()==0
         await pg.click('#merchOk');await pg.wait_for_timeout(200)
-        # portal: ordinary rounds never open it; 3 perfect rounds in a row do
+        # portal: ordinary rounds never open it; 3 perfect rounds do, even with misses in between
         await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),t=Date.now();for(let i=0;i<5;i++)a.push({id:'o'+i,kid,date:new Date().toISOString().slice(0,10),ts:t-1e5+i,subject:'math',type:'mix',level:10,score:8,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
         await setev(pg,kid,{'gift':1})
         assert await pg.locator('#bonusBtn').count()==0;print('5 non-perfect rounds: no portal')
-        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),st=JSON.parse(localStorage.getItem('mq_settings')),t=Math.max(Date.now(),(Number((st.bonusTs||{})[kid])||0)+1000);for(let i=0;i<3;i++)a.push({id:'p'+t+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:10,score:10,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
+        await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_rounds')||'[]'),st=JSON.parse(localStorage.getItem('mq_settings')),t=Math.max(Date.now(),(Number((st.bonusTs||{})[kid])||0)+1000);for(let i=0;i<5;i++)a.push({id:'p'+t+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:10,score:i%2?7:10,total:10});localStorage.setItem('mq_rounds',JSON.stringify(a))}",kid)
         await setev(pg,kid,{'gift':1})
         card=await pg.inner_text('#bq .evcard.portal');print('portal card:',card.replace('\n',' | '));assert 'Tries left: 3 of 3' in card
         await pg.screenshot(path='/tmp/ev_portal.png')
