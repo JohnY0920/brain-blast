@@ -48,4 +48,4 @@ async def main():
         print('B on a device holding A data, players',await players(pg))
         print('cloud',await pg.evaluate("()=>Object.fromEntries(Object.entries(JSON.parse(localStorage.__fakecloud)).map(([k,v])=>[k,Object.values(v.keys.mq_settings.guests||{}).map(g=>g.name)]))"))
         print('errors',errs);await b.close()
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())
