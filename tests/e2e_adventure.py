@@ -21,6 +21,10 @@ async def play(pg,shot=None):
             await pg.click('#pad [data-k="ok"]')
         await pg.wait_for_timeout(250)
     return -1
+async def tap_node(pg,i):
+    await pg.wait_for_selector(f'[data-anode="{i}"]:not([disabled])',timeout=10000)
+    await pg.eval_on_selector(f'[data-anode="{i}"]','e=>e.click()')
+    await pg.wait_for_selector('#advSheet:not([hidden])',timeout=5000)
 async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
@@ -32,7 +36,7 @@ async def main():
         await pg.screenshot(path='tests/out_adv_map.png')
         print('open nodes',await pg.eval_on_selector_all('.anode:not(:disabled)','e=>e.length'))
         # stop 1: fight
-        await pg.click('[data-anode="0"]',force=True);await pg.wait_for_timeout(300);await pg.screenshot(path='tests/out_adv_sheet.png');await pg.click('#advGo');await pg.wait_for_timeout(500)
+        await tap_node(pg,0);await pg.wait_for_timeout(300);await pg.screenshot(path='tests/out_adv_sheet.png');await pg.click('#advGo');await pg.wait_for_timeout(500)
         print('foe',await pg.text_content('#bFoeName'),'hp',await pg.evaluate('()=>[window.__bb.S.bt.foe.hp,window.__bb.S.bt.foe.max]'))
         await pg.screenshot(path='tests/out_adv_fight.png')
         r=await play(pg);await pg.wait_for_timeout(1500)
@@ -46,13 +50,13 @@ async def main():
         r=await play(pg);await pg.wait_for_timeout(800)
         print('puzzle',r,'|',await pg.text_content('#bRes h2'),'| stars',await pg.eval_on_selector_all('#bRes .astars i.on','e=>e.length'))
         # stop 3: chest
-        await pg.click('[data-advmap]');await pg.wait_for_timeout(300);await pg.click('[data-anode="2"]',force=True);await pg.click('#advGo');await pg.wait_for_timeout(500)
+        await pg.click('[data-advmap]');await pg.wait_for_timeout(300);await tap_node(pg,2);await pg.click('#advGo');await pg.wait_for_timeout(500)
         print('coins after chest',await pg.evaluate('()=>JSON.parse(localStorage.mq_inv)'))
         # jump to the boss
         await pg.evaluate('''()=>{const a=JSON.parse(localStorage.mq_adv);const k=Object.keys(a)[0];a[k].r.spell.stars=[3,3,3,1,1,3,1,1,3,1,1,0];a[k].ts=Date.now();localStorage.mq_adv=JSON.stringify(a)}''')
-        await pg.click('[data-areg="math"]',force=True);await pg.click('[data-areg="spell"]',force=True);await pg.wait_for_timeout(1500)
+        await pg.eval_on_selector('[data-areg="math"]','e=>e.click()');await pg.eval_on_selector('[data-areg="spell"]','e=>e.click()');await pg.wait_for_selector('[data-anode="11"]:not([disabled])',timeout=10000);await pg.wait_for_timeout(400)
         await pg.screenshot(path='tests/out_adv_map2.png')
-        await pg.click('[data-anode="11"]',force=True);await pg.click('#advGo');await pg.wait_for_timeout(600)
+        await tap_node(pg,11);await pg.click('#advGo');await pg.wait_for_timeout(600)
         print('boss team',await pg.eval_on_selector_all('#dTeam .dmem','e=>e.length'),'level',await pg.evaluate('()=>window.__bb.S.level'))
         r=await play(pg);await pg.wait_for_timeout(1500)
         print('boss state',await pg.evaluate('()=>{const d=window.__bb.S.dg;return d&&{round:d.st.round,boss:[d.st.boss.hp,d.st.boss.max],team:d.st.team.map(m=>[m.char,m.hp,m.down,m.correct,m.answered])}}'));print('boss',r,'|',await pg.text_content('#bRes h2'),'| stars',await pg.eval_on_selector_all('#bRes .astars i.on','e=>e.length'))

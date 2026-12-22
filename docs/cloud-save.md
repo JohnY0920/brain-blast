@@ -55,3 +55,15 @@ Supabase's built-in mailer sends from a shared address, has a low hourly limit a
 6. **Email template**: Authentication → Emails → Templates → **Magic Link** (the app signs in with a 6-digit code, `signInWithOtp` + `verifyOtp`, which uses this template). Subject: `Your Brain Blast code: {{ .Token }}`. Body: paste `docs/email-code-template.html`. It shows only the code, in English and Chinese, with no links, which also helps with spam filters.
 7. **Rate limit**: Authentication → Rate Limits → raise "emails per hour" from the default (custom SMTP allows it).
 8. **Test**: sign out, sign in with a Gmail and an Outlook address, and check the mail lands in the inbox. If it still goes to junk once, mark it "Not junk".
+
+## Sign-in code reminder
+
+Phones often reload the page after a switch to the mail app, which used to drop the parent back on the email step;
+tapping "Send code" again then made the first code stop working. Now:
+
+- After a code is sent, the device remembers the email and the time for an hour (`localStorage.bb_otp`, never synced).
+  On reload the account box opens on "Enter the code", and the home hint says a code was emailed (tap goes straight to the code box).
+- The code step explains the two steps and says not to tap "Send code" again.
+- "Send a new code" waits 60 s; "Send code" for the same email inside those 60 s goes to the code step without sending.
+- Signing in or "Use a different email" clears the reminder.
+- Test: `tests/e2e_signin.py`.

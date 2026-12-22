@@ -284,7 +284,9 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .acct{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:0 0 12px;text-align:start}.acct b{font-size:15px}.acct .hint{margin:4px 0 8px;font-size:13px}
 .acctrow{display:grid;grid-template-columns:1fr auto;gap:8px}.acctrow input{min-width:0;width:100%;font:600 16px Fredoka,'Noto Sans SC',sans-serif;border-radius:12px;border:2px solid var(--line);padding:8px 10px;background:var(--card);color:var(--ink)}
 .acctrow button{width:auto!important;margin:0;padding-inline:18px;font-size:16px}.acctbtns{display:flex;gap:8px;flex-wrap:wrap}.acctmsg:empty{display:none}
-.cloudhint[hidden]{display:none}.cloudhint{display:block;width:100%;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1.5px dashed light-dark(#e8590c,#ffa94d);background:light-dark(#fff4e6,#3a2a1a);color:light-dark(#9a3b00,#ffd8a8);font:600 13.5px Fredoka,'Noto Sans SC',sans-serif;text-align:start;cursor:pointer}
+.cloudhint[hidden]{display:none}.cloudhint.otp{border-style:solid;border-color:#2f9e44;background:light-dark(#ebfbee,#1f3324);color:light-dark(#2b8a3e,#b2f2bb)}
+.otpnote{margin:8px 0;padding:10px 12px;border-radius:12px;background:light-dark(#ebfbee,#1f3324);border:1.5px solid #2f9e44;color:var(--ink);font-size:14px}#acct .otpnote ol{margin:6px 0 4px;padding-left:20px;font:600 14px/1.4 Nunito,"Noto Sans SC",sans-serif}#acct .otpnote p{margin:4px 0 0;font:600 13px/1.4 Nunito,"Noto Sans SC",sans-serif;color:inherit;opacity:.85}.otpnote small{font-weight:600;opacity:.7}
+.cloudhint{display:block;width:100%;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1.5px dashed light-dark(#e8590c,#ffa94d);background:light-dark(#fff4e6,#3a2a1a);color:light-dark(#9a3b00,#ffd8a8);font:600 13.5px Fredoka,'Noto Sans SC',sans-serif;text-align:start;cursor:pointer}
 .bproj{position:fixed;left:0;top:0;z-index:90;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}.bproj.bbig{font-size:52px;filter:drop-shadow(0 0 14px #ffd43b)}
 .bspark{position:fixed;z-index:89;pointer-events:none;font-size:18px;animation:sparkOut .7s ease-out forwards}
 @keyframes sparkOut{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
@@ -948,27 +950,43 @@ const DBZH={'Progress is saved on this device. Sign-in to sync across devices is
 window.bbReloadData=()=>{setTimeout(()=>{try{renderQCard()}catch(e){}},0);local=store.get('mq_rounds',[]);usage=store.get('mq_usage',{});localSet=store.get('mq_settings',{});S.prefs=store.get('mq_prefs',{});S.kid=store.get('mq_kid',S.kid)||S.kid;
   syncGuests();if(!KIDS.some(k=>k.id===S.kid))S.kid=(KIDS[0]||{}).id||'';if(S.phase==='home'||!S.phase)refresh()};
 let ACCT={user:null,busy:false,last:0,err:''},acctStep='email',acctEmail='',acctMsg='';
+/* a code that was sent is remembered on this device for an hour (only here, never synced), so coming back from the
+   mail app, even after the page reloads, lands on "enter the code" instead of the email step */
+const OTPK='bb_otp',OTP_TTL=36e5,OTP_WAIT=60;
+const otpGet=()=>{try{const o=JSON.parse(localStorage.getItem(OTPK)||'null');return o&&o.email&&Date.now()-o.ts<OTP_TTL?o:null}catch(e){return null}};
+const otpSet=email=>{try{localStorage.setItem(OTPK,JSON.stringify({email,ts:Date.now()}))}catch(e){}};
+const otpClear=()=>{try{localStorage.removeItem(OTPK)}catch(e){}};
+const otpWait=()=>{const o=otpGet();return o?Math.max(0,OTP_WAIT-Math.floor((Date.now()-o.ts)/1000)):0};
+{const o=otpGet();if(o){acctStep='code';acctEmail=o.email}}
+setInterval(()=>{if(acctStep==='code'&&!ACCT.user&&$('#acctResend')){const w=otpWait(),b=$('#acctResend');b.disabled=w>0;b.textContent=w>0?tr(`Send a new code (wait ${w}s)`,`重新发送（${w} 秒后）`):tr('Send a new code','重新发送验证码')}},1000);
 const maskEmail=e=>{const [a,b]=String(e||'').split('@');return b?a.slice(0,2)+'***@'+b:String(e||'')};
 function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
   if(u){const t=ACCT.last?new Date(ACCT.last).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
     el.innerHTML=`<b>☁ ${tr('Cloud save is on','云端保存已开启')}</b><p class="hint">${tr('Signed in as','已登录：')} ${esc(maskEmail(u.email))}<br>${ACCT.busy?tr('Saving...','保存中…'):ACCT.err?'⚠ '+tr('Could not save just now; will try again.','刚才没保存成功，稍后会自动重试。'):t?tr(`Last saved ${t}`,`上次保存 ${t}`):''}</p>
       ${acctStep==='out'?`<p class="hint acctmsg">${tr('Signing out removes this family\'s players and progress from this device. Everything stays in the cloud and comes back when you sign in again.','退出登录会把这个家庭的玩家和进度从这台设备上移除。数据都保存在云端，重新登录就会回来。')}</p>${acctMsg?`<p class="hint acctmsg">${esc(acctMsg)}</p>`:''}<div class="acctbtns"><button class="chip" id="acctOutNo">${tr('Cancel','取消')}</button><button class="chip" id="acctOutYes">${tr('Sign out and clear this device','退出并清除本设备')}</button></div>`
       :`<div class="acctbtns"><button class="chip" id="acctSync">${tr('Save now','立即保存')}</button><button class="chip" id="acctOut">${tr('Sign out','退出登录')}</button></div>`}`;}
-  else if(acctStep==='code'){el.innerHTML=`<b>☁ ${tr('Enter the code','输入验证码')}</b><p class="hint">${tr(`We emailed a code to ${esc(acctEmail)}. Check spam if you do not see it.`,`验证码已发到 ${esc(acctEmail)}。没看到的话，请看看垃圾邮件。`)}</p>
+  else if(acctStep==='code'){const o=otpGet(),at=o?new Date(o.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'',w=otpWait();
+    el.innerHTML=`<b>☁ ${tr('Enter the code','输入验证码')}</b>
+      <div class="otpnote"><b>📩 ${tr('Code sent!','验证码已发送！')}${at?` <small>${tr(`at ${at}`,`${at} 发出`)}</small>`:''}</b>
+      <ol><li>${tr(`Open the email sent to <b>${esc(acctEmail)}</b> (check spam too).`,`打开发到 <b>${esc(acctEmail)}</b> 的邮件（也看看垃圾邮件）。`)}</li>
+      <li>${tr('Come back here and type the number code below.','回到这里，在下面输入数字验证码。')}</li></ol>
+      <p>${tr('No need to tap "Send code" again: every new code makes the old one stop working.','不用再点「发送验证码」：每发一次新码，旧的码就失效了。')}</p></div>
       <div class="acctrow"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="12345678" aria-label="${tr('Code','验证码')}"><button class="big" id="acctVerify">${tr('Sign in','登录')}</button></div>
-      <p class="hint acctmsg">${esc(acctMsg)}</p><button class="chip" id="acctBack">${tr('Use a different email','换一个邮箱')}</button>`}
+      <p class="hint acctmsg">${esc(acctMsg)}</p><div class="acctbtns"><button class="chip" id="acctResend" ${w>0?'disabled':''}>${w>0?tr(`Send a new code (wait ${w}s)`,`重新发送（${w} 秒后）`):tr('Send a new code','重新发送验证码')}</button><button class="chip" id="acctBack">${tr('Use a different email','换一个邮箱')}</button></div>`}
   else{el.innerHTML=`<b>☁ ${tr('Save progress to the cloud','云端保存进度')}</b><p class="hint">${tr('Right now progress is kept only in this browser. A parent can sign in with an email code (no password) so progress, players and unlocked buddies are kept safe and show up on every device.','现在进度只保存在这个浏览器里。家长用邮箱验证码登录（不用密码）后，进度、玩家和解锁的伙伴都会保存在云端，在任何设备上都能接着玩。')}</p>
       <div class="acctrow"><input id="acctEmail" type="email" inputmode="email" autocomplete="email" placeholder="${tr('Parent email','家长邮箱')}" aria-label="${tr('Parent email','家长邮箱')}" value="${esc(acctEmail)}"><button class="big" id="acctSend">${tr('Send code','发送验证码')}</button></div>
       <p class="hint acctmsg">${esc(acctMsg)}</p>`}}
 window.bbSyncUI=st=>{ACCT=st;renderAcct();renderCloudHint()};
-function renderCloudHint(){const h=$('#cloudHint');if(!h)return;h.hidden=!!ACCT.user||!KIDS.length;h.textContent=tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
-$('#cloudHint').addEventListener('click',()=>{A();renderSet();$('#setSheet').hidden=false;sfx('pop');setTimeout(()=>{const i=$('#acctEmail');i&&i.focus()},200)});
+function renderCloudHint(){const h=$('#cloudHint');if(!h)return;h.hidden=!!ACCT.user||!KIDS.length;const o=!ACCT.user&&otpGet();h.classList.toggle('otp',!!o);h.textContent=o?tr(`📩 A sign-in code was emailed to ${maskEmail(o.email)}. Tap here to type it.`,`📩 登录验证码已发到 ${maskEmail(o.email)}。点这里输入。`):tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
+$('#cloudHint').addEventListener('click',()=>{A();renderSet();$('#setSheet').hidden=false;sfx('pop');setTimeout(()=>{const i=$('#acctCode')||$('#acctEmail');if(i){i.scrollIntoView({block:'center'});i.focus()}},200)});
 $('#acct').addEventListener('click',async e=>{const id=e.target.id;
   if(id==='acctSend'){const em=$('#acctEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){acctMsg=tr('Please enter a valid email.','请输入正确的邮箱。');renderAcct();return}
-    acctEmail=em;acctMsg=tr('Sending...','发送中…');renderAcct();try{await syncSendCode(em);acctStep='code';acctMsg=''}catch(er){acctMsg=tr('Could not send the code: ','验证码发送失败：')+String(er&&er.message||er).slice(0,120)}renderAcct();const c=$('#acctCode');c&&c.focus()}
+    const o=otpGet();if(o&&o.email===em&&otpWait()>0){acctEmail=em;acctStep='code';acctMsg=tr('We just sent a code to this email. Type it here.','刚刚已经给这个邮箱发了验证码，在这里输入就行。');renderAcct();const c=$('#acctCode');c&&c.focus();return}
+    acctEmail=em;acctMsg=tr('Sending...','发送中…');renderAcct();try{await syncSendCode(em);otpSet(em);acctStep='code';acctMsg='';sfx('coin')}catch(er){acctMsg=tr('Could not send the code: ','验证码发送失败：')+String(er&&er.message||er).slice(0,120)}renderAcct();const c=$('#acctCode');c&&c.focus()}
   else if(id==='acctVerify'){const code=$('#acctCode').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(code)){acctMsg=tr('Enter the number code from the email.','请输入邮件里的数字验证码。');renderAcct();return}
-    acctMsg=tr('Signing in...','登录中…');renderAcct();try{await syncVerify(acctEmail,code);acctStep='email';acctMsg='';sfx('unlock')}catch(er){acctMsg=tr('That code did not work. Check it, or send a new one.','验证码不对，请检查一下，或者重新发送。');sfx('bad')}renderAcct()}
-  else if(id==='acctBack'){acctStep='email';acctMsg='';renderAcct()}
+    acctMsg=tr('Signing in...','登录中…');renderAcct();try{await syncVerify(acctEmail,code);otpClear();acctStep='email';acctMsg='';sfx('unlock');renderCloudHint()}catch(er){acctMsg=tr('That code did not work. Check it, or send a new one.','验证码不对，请检查一下，或者重新发送。');sfx('bad')}renderAcct()}
+  else if(id==='acctBack'){otpClear();acctStep='email';acctMsg='';renderAcct();renderCloudHint()}
+  else if(id==='acctResend'){if(otpWait()>0)return;acctMsg=tr('Sending...','发送中…');renderAcct();try{await syncSendCode(acctEmail);otpSet(acctEmail);acctMsg=tr('New code sent. Use the newest email only.','新验证码已发送。只用最新那封邮件里的码。');sfx('coin')}catch(er){acctMsg=tr('Could not send the code: ','验证码发送失败：')+String(er&&er.message||er).slice(0,120)}renderAcct();const c=$('#acctCode');c&&c.focus()}
   else if(id==='acctSync'){syncNow()}
   else if(id==='acctOut'){acctStep='out';acctMsg='';renderAcct()}
   else if(id==='acctOutNo'){acctStep='email';acctMsg='';renderAcct()}
