@@ -121,3 +121,31 @@ Like a platformer overworld: each land has World 1, 2, 3 and so on. Beating a wo
 | Coins | as in the table above | × (1 + 25% per world), at most double (`advCoinX`) |
 
 Storage: world 1 stars stay in `r[sid].stars` (so old progress counts as World 1); world n uses `r[sid]['c'+n].stars`. Test: `tests/e2e_worlds.py`.
+
+## Badges
+
+🏅 on the map opens the badge sheet (`advBadgeSheet`). Six badges, counted from the map (`advBadgeCounts`), each with
+bronze / silver / gold steps (`ADV_BADGES`):
+
+| Badge | Counts | Steps |
+|---|---|---|
+| 🏰 Castle Breaker | castles beaten | 1 / 5 / 15 |
+| 🛡️ Guardian Hunter | mini bosses beaten | 1 / 5 / 15 |
+| 💎 Vault Raider | treasure vaults opened | 1 / 4 / 10 |
+| 🌈 Bridge Walker | middle bridges opened | 1 / 3 / 8 |
+| ⭐ Star Collector | stars on the map | 50 / 200 / 500 |
+| 🗺️ Explorer | lands with stars | 2 / 4 / 7 |
+
+A new step pays 20 / 40 / 80 coins once (`ADV_BADGE_COINS`; steps seen in `mq_inv.bdg`), with a banner. Test: `tests/e2e_badges.py`.
+
+## Hoot's pick of the day
+
+The owl's bar shows one land a day (`advRoutePick`, saved in `mq_inv.rt = {d, sid, done}`): among the lands the kid has
+practised, the one with the most mistakes due for review, else the fewest stars in its newest world. "Go" moves the map
+there. The first stop cleared there that day (first clear) pays its coins twice.
+
+## Drawing a big map
+
+Land labels and bridges are drawn at once. Each island (shape and stops) is a chunk: the ones near the camera are built
+for the first paint, the rest in batches of 4 right after (`ADV.built` turns true when all are in), so a map with many
+worlds opens quickly.

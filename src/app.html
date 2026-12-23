@@ -134,6 +134,8 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .anode.apad.cur{animation:apadcur 1s ease-in-out infinite alternate}@keyframes apadcur{to{box-shadow:0 6px 0 #c92a2a,0 0 0 7px rgba(255,212,59,.7)}}
 .apadw .astars{margin-top:2px;color:#adb5bd;background:rgba(255,255,255,.85);border-radius:99px;padding:0 4px;font-size:10px;line-height:1.3}
 .aland{position:absolute;transform:translate(0,-50%);white-space:nowrap;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:#fff;border:3px solid var(--rc,#339af0);border-radius:99px;padding:2px 10px;z-index:3;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}.aland.w{font-size:12px;border-width:2px;border-color:#868e96}
+.aroute{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:14px;background:rgba(255,212,59,.18);font-size:14px}.aroute span{flex:1}.aroute.done{opacity:.7}
+.abdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0}.abdgi{border-radius:16px;padding:10px;background:rgba(127,127,127,.12);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}.abdgi .g{font-size:34px;filter:grayscale(1) opacity(.5)}.abdgi.t1 .g,.abdgi.t2 .g,.abdgi.t3 .g{filter:none}.abdgi.t1{box-shadow:inset 0 0 0 3px #d9a066}.abdgi.t2{box-shadow:inset 0 0 0 3px #adb5bd}.abdgi.t3{box-shadow:inset 0 0 0 3px #fcc419;background:rgba(252,196,25,.15)}.abdgi small{font-size:12px;opacity:.85}.abdgi i{display:block;width:100%;height:6px;border-radius:3px;background:linear-gradient(90deg,#51cf66 var(--p),rgba(127,127,127,.25) var(--p));margin-top:4px}
 .sndt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.sndt td{padding:3px 6px;border-bottom:1px solid rgba(127,127,127,.2)}.sndt td:last-child{text-align:right}.sndlog{max-height:180px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.12);border-radius:10px;padding:8px;white-space:pre-wrap;text-align:left}
 .alockboss{position:absolute;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.alockboss svg{width:74px;height:74px;filter:grayscale(.35) drop-shadow(0 4px 2px rgba(0,0,0,.3));animation:bossidle 1.6s ease-in-out infinite alternate}@keyframes bossidle{to{transform:translateY(-5px)}}.alockboss small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#fff;background:rgba(23,38,58,.85);border-radius:99px;padding:1px 8px;white-space:nowrap;margin-top:-4px}
 .alockisle{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:40px;z-index:2;pointer-events:none}.alockisle small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:rgba(255,255,255,.9);border-radius:99px;padding:1px 8px}
@@ -2130,6 +2132,31 @@ function advG(kid){ADV.lands=advOrder(kid);const L=ADV.lands,g={max:{},reg:{},ac
   for(const s of L){g.max[s]=Math.max(...g.acc[s]);for(let w=1;w<=g.max[s]+1;w++){R(s,w);g.start[s+'|'+w]=w===1||(g.acc[s].has(w-1)&&R(s,w-1).stars[11]>0)}}
   return g}
 const advHas=(s,w)=>!!(ADVG&&ADVG.acc[s]&&ADVG.acc[s].has(w));
+/* adventure badges: bronze, silver and gold steps of things done on the map; a new step pays ADV_BADGE_COINS[tier] once
+   (seen steps in mq_inv.bdg) */
+const ADV_BADGES=[{id:'castle',gl:'🏰',en:'Castle Breaker',zh:'城堡破坏王',d:['castles beaten','打败的城堡'],t:[1,5,15]},{id:'mini',gl:'🛡️',en:'Guardian Hunter',zh:'守卫猎人',d:['mini bosses beaten','打败的小 Boss'],t:[1,5,15]},
+  {id:'vault',gl:'💎',en:'Vault Raider',zh:'宝库探险家',d:['treasure vaults opened','打开的大宝库'],t:[1,4,10]},{id:'bridge',gl:'🌈',en:'Bridge Walker',zh:'过桥达人',d:['bridges opened between lands','打开的科目之间的桥'],t:[1,3,8]},
+  {id:'stars',gl:'⭐',en:'Star Collector',zh:'星星收集者',d:['stars on the map','地图上的星星'],t:[50,200,500]},{id:'lands',gl:'🗺️',en:'Explorer',zh:'探险家',d:['lands with stars','有星星的科目'],t:[2,4,7]}];
+const ADV_BADGE_COINS=[20,40,80];
+function advBadgeCounts(){const G=ADVG,c={castle:0,mini:0,vault:0,bridge:Object.keys(G.bin).length,stars:0,lands:0};
+  for(const s of advLands()){let any=false;for(const w of G.acc[s]){const R=G.reg[s+'|'+w];if(!R)continue;const L=advLay(s,w);R.stars.forEach((st,i)=>{if(!st)return;any=true;c.stars+=st;if(i===11)c.castle++;if(L.N[i]==='mini')c.mini++;if(L.N[i]==='treasure')c.vault++})}if(any)c.lands++}return c}
+const advTier=(b,n)=>b.t.filter(x=>n>=x).length;
+/* new badge steps since last time: pay and show them */
+function advBadgeCheck(kid){const c=advBadgeCounts(),v=inv(kid),seen=v.bdg||{},got=[];
+  for(const b of ADV_BADGES){const t=advTier(b,c[b.id]),was=seen[b.id]||0;for(let k=was;k<t;k++)got.push([b,k])}if(!got.length)return;
+  v.bdg=Object.assign({},seen);for(const b of ADV_BADGES)v.bdg[b.id]=Math.max(seen[b.id]||0,advTier(b,c[b.id]));invSave(kid,v);
+  const g=grant(kid,{src:'adventure',coins:got.reduce((a,[,k])=>a+ADV_BADGE_COINS[k],0)});const [b,k]=got[got.length-1],tn=[tr('Bronze','铜'),tr('Silver','银'),tr('Gold','金')];
+  setTimeout(()=>{sfx('crown');banner(`${b.gl} ${tr('New badge','新徽章')}: ${tr(b.en,b.zh)} · ${tn[k]}`,'ch');advToast(lootHtml(g))},600)}
+function advBadgeSheet(){const c=advBadgeCounts(),seen=inv(S.kid).bdg||{},tn=[tr('Bronze','铜'),tr('Silver','银'),tr('Gold','金')];sfx('pop');
+  $('#advBody').innerHTML=`<h2>🏅 ${tr('Adventure badges','冒险徽章')}</h2><div class="abdg">${ADV_BADGES.map(b=>{const t=Math.max(seen[b.id]||0,advTier(b,c[b.id])),nx=b.t[t];
+    return`<div class="abdgi t${t}"><span class="g">${b.gl}</span><b>${esc(tr(b.en,b.zh))}</b><small>${t?tn[t-1]:tr('Not yet','还没有')} · ${c[b.id]} ${esc(tr(...b.d))}</small>${nx!=null?`<i style="--p:${Math.min(100,Math.round(100*c[b.id]/nx))}%"></i><small>${tr(`Next: ${nx}`,`下一级：${nx}`)}</small>`:`<small>🏆 ${tr('All done!','全部完成！')}</small>`}</div>`}).join('')}</div>
+   <p class="hint">${tr(`Each new step pays ${ADV_BADGE_COINS.join(' / ')} coins.`,`每升一级奖励 ${ADV_BADGE_COINS.join(' / ')} 金币。`)}</p><div class="row" style="display:flex;justify-content:center"><button class="big" id="advNo">${tr('Close','关闭')}</button></div>`;$('#advSheet').hidden=false}
+/* Hoot's pick of the day: the played land with the most mistakes due for review (else the fewest stars in its newest
+   world); the first stop cleared there today pays its coins twice (mq_inv.rt = {d, sid, done}) */
+function advRoutePick(kid){const v=inv(kid),t=today();if(v.rt&&v.rt.d===t&&advLands().includes(v.rt.sid))return v.rt;
+  let used=[];try{used=[...new Set(allRows().filter(r=>r.kid===kid).map(r=>r.subject))].filter(s=>advLands().includes(s))}catch(e){}if(!used.length)used=[ADV.sid||advLands()[0]];
+  const due=s=>wrongs(kid).filter(w=>w.sid===s&&(w.due||0)<=Date.now()).length,st=s=>{const m=ADVG.max[s],R=ADVG.reg[s+'|'+m];return R?R.stars.reduce((a,b)=>a+b,0):0};
+  const sid=[...used].sort((a,b)=>due(b)-due(a)||st(a)-st(b))[0];v.rt={d:t,sid,done:false};invSave(kid,v);return v.rt}
 function advIsOpen(id){const n=advNode(id),G=ADVG;if(!G||!advHas(n.s,n.w))return false;const key=n.s+'|'+n.w;return G.bin[key]===n.i||advOpen(G.reg[key],n.i,advLay(n.s,n.w),G.start[key])}
 const advOk=(s,w,i)=>advIsOpen(`${s}|${w}|${i}`);
 function advNbrs(id){const {s,w,i}=advNode(id),out=[],L=advLands(),r=L.indexOf(s);
@@ -2164,38 +2191,50 @@ function renderAdv(focus){const k=kidOf(S.kid);if(!k)return;ADVG=advG(k.id);cons
     return`${w>1?`<i class="awroad${lock?' off':''}"></i>`:''}<button class="awn${w===ch?' on':''}${done?' done':''}${lock?' lock':''}" data-ach="${w}" ${lock?'disabled':''}><span class="awi">${lock?'🔒':done?'🚩':ADV_REG[sid][2]}</span><b>${tr('World','世界')} ${w}</b><small>${lock?tr('locked','未解锁'):esc(w===1?tr('Start','起点'):tr(T.en,T.zh))+` · ⭐${st}`}</small></button>`}).join('')}</div>`;
   const LY=advLay(sid,ch),cur=reg.stars.findIndex((st,i)=>st===0&&advOk(sid,ch,i)),done=reg.stars[11]>0;
   $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?(advHas(sid,ch+1)&&!ADVG.reg[sid+'|'+(ch+1)].stars.some(x=>x)?tr(`You saved ${advChName(sid,ch)} and won the ${advStarName(ch)}! A bridge to World ${ch+1} is open behind the castle.`,`你拯救了${advChName(sid,ch)}，夺回了${advStarName(ch)}！城堡后面通往世界 ${ch+1} 的桥打开了。`):tr(`You saved ${advChName(sid,ch)}! Go back for 3 stars on every stop.`,`你拯救了${advChName(sid,ch)}！可以回去把每一关打到 3 颗星。`)):advStory(sid,Math.max(0,cur),LY.N[Math.max(0,cur)],ch))}</p>`;
+  {const rt=advRoutePick(k.id);if(rt)$('#advTalk').insertAdjacentHTML('beforeend',`<div class="aroute${rt.done?' done':''}"><span>📍 ${rt.done?tr(`Today's pick done: ${advRegName(rt.sid)}. See you tomorrow!`,`今天的推荐完成了：${advRegName(rt.sid)}。明天见！`):tr(`Hoot's pick today: ${advRegName(rt.sid)}. The first stop you clear there today pays double coins.`,`猫头鹰今天推荐：${advRegName(rt.sid)}。今天在那里第一个过关的关卡金币翻倍。`)}</span>${rt.done?'':`<button class="chip" data-aroute="${rt.sid}">${tr('Go','去看看')}</button>`}</div>`)}
   const L=advLands(),wmax=Math.max(...L.map(s=>ADVG.max[s]+1)),O=ADV.E=ADVW.O,WW=wmax*(ADVW.ISW+ADVW.GAPX)+2*O,WH=L.length*ADVW.ROW+2*O-ADVW.ROW+200,X=v=>(v+O)|0;
   /* rainbow bridge (open) or grey planks (locked) between two points, arched over the river */
   const bridge=(p,q,off)=>{const dx=q[0]-p[0],dy=q[1]-p[1],dl=Math.hypot(dx,dy)||1,nx=-dy/dl,ny=dx/dl,ln=(o,c,w,extra='')=>`<line x1="${(p[0]+nx*o)|0}" y1="${(p[1]+ny*o)|0}" x2="${(q[0]+nx*o)|0}" y2="${(q[1]+ny*o)|0}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
     if(off)return ln(0,'#868e96',40,'stroke-linecap="round" opacity=".35"')+ln(0,'#dee2e6',30,'stroke-dasharray="8 8" opacity=".7"');
     return ln(0,'rgba(0,0,0,.18)',48,'stroke-linecap="round" transform="translate(0 8)"')+ln(0,'#fff',46,'stroke-linecap="round"')+['#ff6b6b','#ffa94d','#ffe066','#69db7c','#4dabf7','#9775fa'].map((c,k)=>ln((k-2.5)*6,c,6.5)).join('')};
   let svg=`<rect x="${-O}" y="${-O}" width="${WW}" height="${WH}" fill="url(#awaves)"/>`,top='',html='';
-  L.forEach((s,r)=>{const m=ADVG.max[s];for(let w=1;w<=m+1;w++)svg+=advIsland(s,w,!advHas(s,w),ADVG.reg[s+'|'+w]);
+  L.forEach((s,r)=>{const m=ADVG.max[s];
     if(r<L.length-1){const t=L[r+1];for(let w=1;w<=Math.min(m,ADVG.max[t])+1;w++){const a=advBrg(s,w).dn,b=advBrg(t,w).up,p=advXY(s,w,a),q=advXY(t,w,b),
       on=(advHas(s,w)&&ADVG.reg[s+'|'+w].stars[a]>0)||(advHas(t,w)&&ADVG.reg[t+'|'+w].stars[b]>0),f=.3;
       top+=`<path class="aroad" d="M${p[0]|0} ${p[1]|0}L${q[0]|0} ${q[1]|0}"/>`+bridge([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],[p[0]+(q[0]-p[0])*(1-f),p[1]+(q[1]-p[1])*(1-f)],!on)}}
     if(r<L.length-1){const p=advXY(s,1,0),q=advXY(L[r+1],1,0),y1=p[1]+200,y2=q[1]-200;top+=`<path class="aroad" d="M${p[0]|0} ${p[1]|0}V${y1|0}M${q[0]|0} ${y2|0}V${q[1]|0}"/>`+bridge([p[0],y1],[q[0],y2],false)}
     for(let w=2;w<=m+1;w++){const p=advXY(s,w-1,11),q=advXY(s,w,0);top+=bridge([p[0]+60,p[1]],[q[0]-50,q[1]],!ADVG.start[s+'|'+w])}});
-  svg+=top;
-  /* stops: buttons on every open island; data-anode only on the land/world in focus (land tabs, world strip) */
+  /* labels now; each island (shape + stops) is a chunk, built nearest the camera first and the rest in small batches after
+     the first paint (advChunk), so a big map opens quickly */
+  const chunks=[];
   for(const s of L){const m=ADVG.max[s],lp=advXY(s,1,0);
     html+=`<div class="aland" style="left:${X(lp[0]+20)}px;top:${X(lp[1]-150)}px;--rc:${subjOf(s).c}">${ADV_REG[s][2]} ${esc(advRegName(s))}</div>`;
-    for(let w=1;w<=m+1;w++){const lk=!advHas(s,w);if(w>1){const c=advXY(s,w,0);html+=`<div class="aland w" style="left:${X(c[0]+40)}px;top:${X(c[1]-150)}px">${lk?'🔒 ':''}${tr('World','世界')} ${w}</div>`}
-      if(lk){const c=advXY(s,w,6),bp=advXY(s,w,11),B=advBossOf(s,w);html+=`<div class="alockisle" style="left:${X(c[0])}px;top:${X(c[1])}px">🔒<small>${tr('Beat the castle boss before it, or cross a bridge','打败前一个城堡 Boss，或者从桥上过来')}</small></div>
-        <div class="alockboss" style="left:${X(bp[0])}px;top:${X(bp[1])}px"><svg viewBox="0 0 160 160"><use href="#boss_${B.art}"/></svg><small>👑 ${esc(B.name)}</small></div>`;continue}
-      const R=ADVG.reg[s+'|'+w],foc=s===sid&&w===ch;
-      const LY=advLay(s,w);
-      for(const e of LY.E)if(e[2]){const p=advXY(s,w,e[0]),q=advXY(s,w,e[1]),ok=R.stars[e[0]]>=e[2];html+=`<div class="agate${ok?' ok':''}" style="left:${X((p[0]+q[0])/2)}px;top:${X((p[1]+q[1])/2)}px" title="${esc(tr(`Needs ${e[2]} stars on stop ${e[0]+1}`,`第 ${e[0]+1} 关要 ${e[2]} 颗星`))}">${ok?'🔓':'🔒'}${'★'.repeat(e[2])}</div>`}
-      LY.N.forEach((kind,i)=>{const open=advOk(s,w,i),st=R.stars[i],[x,y]=advXY(s,w,i);
-        html+=`<div class="apadw" style="left:${X(x)}px;top:${X(y)}px"><button class="anode apad k-${kind}${open?'':' locked'}${open&&!st?' cur':''}${st?' done':''}" data-node="${s}|${w}|${i}"${foc?` data-anode="${i}"`:''} ${open?'':'disabled'} aria-label="${esc(advRegName(s))} ${w}-${i+1}">
-          <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(s,w).art}"/></svg>`:kind==='mini'?`<svg viewBox="0 0 160 160"><use href="#boss_${advMonster(s,i,w).art}"/></svg><em>🛡️</em>`:ADV_GL[kind]):'🔒'}</span></button>${open?`<span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span>`:''}</div>`});
-      if(w===m||foc)for(const wd of advWild(k.id,s,w,R)){const p=advXY(s,w,wd.a),q=advXY(s,w,wd.b);const dx=q[0]-p[0],dy=q[1]-p[1],dl=Math.hypot(dx,dy)||1;html+=`<button class="awild" data-awild="${wd.ei}" data-wsid="${s}" data-wch="${w}" style="left:${X((p[0]+q[0])/2-dy/dl*40)}px;top:${X((p[1]+q[1])/2+dx/dl*40)}px" aria-label="${esc(wd.M.name)}"><svg viewBox="0 0 160 160"><use href="#boss_${wd.M.art}"/></svg></button>`}}}
-  const at=ADV.pos=advPosGet(k.id),ap=advPosXY(at);
+    for(let w=1;w<=m+1;w++){if(w>1){const c=advXY(s,w,0);html+=`<div class="aland w" style="left:${X(c[0]+40)}px;top:${X(c[1]-150)}px">${!advHas(s,w)?'🔒 ':''}${tr('World','世界')} ${w}</div>`}
+      chunks.push({s,w,c:advXY(s,w,6)})}}
+  const advChunk=(s,w)=>{const lk=!advHas(s,w),R=ADVG.reg[s+'|'+w],foc=s===sid&&w===ch;let h='';const isl=advIsland(s,w,lk,R);
+    if(lk){const c=advXY(s,w,6),bp=advXY(s,w,11),B=advBossOf(s,w);h+=`<div class="alockisle" style="left:${X(c[0])}px;top:${X(c[1])}px">🔒<small>${tr('Beat the castle boss before it, or cross a bridge','打败前一个城堡 Boss，或者从桥上过来')}</small></div>
+        <div class="alockboss" style="left:${X(bp[0])}px;top:${X(bp[1])}px"><svg viewBox="0 0 160 160"><use href="#boss_${B.art}"/></svg><small>👑 ${esc(B.name)}</small></div>`;return{isl,h}}
+    const LY=advLay(s,w);
+    for(const e of LY.E)if(e[2]){const p=advXY(s,w,e[0]),q=advXY(s,w,e[1]),ok=R.stars[e[0]]>=e[2];h+=`<div class="agate${ok?' ok':''}" style="left:${X((p[0]+q[0])/2)}px;top:${X((p[1]+q[1])/2)}px" title="${esc(tr(`Needs ${e[2]} stars on stop ${e[0]+1}`,`第 ${e[0]+1} 关要 ${e[2]} 颗星`))}">${ok?'🔓':'🔒'}${'★'.repeat(e[2])}</div>`}
+    LY.N.forEach((kind,i)=>{const open=advOk(s,w,i),st=R.stars[i],[x,y]=advXY(s,w,i);
+      h+=`<div class="apadw" style="left:${X(x)}px;top:${X(y)}px"><button class="anode apad k-${kind}${open?'':' locked'}${open&&!st?' cur':''}${st?' done':''}" data-node="${s}|${w}|${i}"${foc?` data-anode="${i}"`:''} ${open?'':'disabled'} aria-label="${esc(advRegName(s))} ${w}-${i+1}">
+        <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(s,w).art}"/></svg>`:kind==='mini'?`<svg viewBox="0 0 160 160"><use href="#boss_${advMonster(s,i,w).art}"/></svg><em>🛡️</em>`:ADV_GL[kind]):'🔒'}</span></button>${open?`<span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span>`:''}</div>`});
+    if(w===ADVG.max[s]||foc)for(const wd of advWild(k.id,s,w,R)){const p=advXY(s,w,wd.a),q=advXY(s,w,wd.b);const dx=q[0]-p[0],dy=q[1]-p[1],dl=Math.hypot(dx,dy)||1;h+=`<button class="awild" data-awild="${wd.ei}" data-wsid="${s}" data-wch="${w}" style="left:${X((p[0]+q[0])/2-dy/dl*40)}px;top:${X((p[1]+q[1])/2+dx/dl*40)}px" aria-label="${esc(wd.M.name)}"><svg viewBox="0 0 160 160"><use href="#boss_${wd.M.art}"/></svg></button>`}
+    return{isl,h}};
+  const at=ADV.pos=advPosGet(k.id),ap=advPosXY(at),f=focus||ap,d2=c=>(c[0]-f[0])**2+((c[1]-f[1])*1.6)**2;
+  chunks.sort((a,b)=>d2(a.c)-d2(b.c));
+  const NEAR=900*900,first=chunks.filter((c,i)=>i<6||d2(c.c)<NEAR),rest=chunks.slice(first.length);
+  let isl='';for(const c of first){const r=advChunk(c.s,c.w);isl+=r.isl;html+=r.h}
   html+=`<div class="aavatar" id="advMe" style="left:${X(ap[0])}px;top:${X(ap[1])}px">${kidSvg(k)}</div>`;
   $('#advMap').style.setProperty('--bc',sb.c);
-  $('#advMap').innerHTML=`<div class="avp" id="advVp"><div class="aworld2" id="advW" style="width:${WW}px;height:${WH}px"><svg class="asea" viewBox="${-O} ${-O} ${WW} ${WH}" width="${WW}" height="${WH}" aria-hidden="true"><defs><pattern id="awaves" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#4dabf7"/><path d="M8 20q12-8 24 0M66 46q12-8 24 0" stroke="#a5d8ff" stroke-width="3" fill="none" stroke-linecap="round"/></pattern></defs>${svg}</svg>${html}</div>
-   <div class="actl"><button class="chip" data-azoom="-1" aria-label="${tr('Zoom out','缩小')}">－</button><button class="chip" data-azoom="1" aria-label="${tr('Zoom in','放大')}">＋</button><button class="chip" data-ame aria-label="${tr('Find me','找到我')}">📍</button></div></div>`;
-  advDrag($('#advVp'));const f=focus||ap;requestAnimationFrame(()=>advCam(f[0],f[1],0))}
+  $('#advMap').innerHTML=`<div class="avp" id="advVp"><div class="aworld2" id="advW" style="width:${WW}px;height:${WH}px"><svg class="asea" viewBox="${-O} ${-O} ${WW} ${WH}" width="${WW}" height="${WH}" aria-hidden="true"><defs><pattern id="awaves" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#4dabf7"/><path d="M8 20q12-8 24 0M66 46q12-8 24 0" stroke="#a5d8ff" stroke-width="3" fill="none" stroke-linecap="round"/></pattern></defs>${svg}<g id="advIsl">${isl}</g>${top}</svg>${html}</div>
+   <div class="actl"><button class="chip" data-azoom="-1" aria-label="${tr('Zoom out','缩小')}">－</button><button class="chip" data-azoom="1" aria-label="${tr('Zoom in','放大')}">＋</button><button class="chip" data-ame aria-label="${tr('Find me','找到我')}">📍</button><button class="chip" data-abadge aria-label="${tr('Badges','徽章')}">🏅</button></div></div>`;
+  advBadgeCheck(k.id);
+  const tok=ADV.tok=(ADV.tok||0)+1,me=$('#advMe');
+  const more=()=>{if(ADV.tok!==tok||!rest.length){if(ADV.tok===tok)ADV.built=true;return}let a='',b='';for(const c of rest.splice(0,4)){const r=advChunk(c.s,c.w);a+=r.isl;b+=r.h}
+    const g=$('#advIsl');if(g)g.insertAdjacentHTML('beforeend',a);if(me)me.insertAdjacentHTML('beforebegin',b);setTimeout(more,0)};
+  ADV.built=!rest.length;setTimeout(more,30);
+  advDrag($('#advVp'));requestAnimationFrame(()=>advCam(f[0],f[1],0))}
 /* drag the map to look around (a drag never counts as a tap) */
 function advDrag(vp){let d=null;vp.addEventListener('pointerdown',e=>{if(e.target.closest('.actl'))return;d={x:e.clientX,y:e.clientY,cx:ADV.cam.x,cy:ADV.cam.y,moved:false}});
   vp.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;ADV.dragged=true;advCam(d.cx-dx/ADV.cam.z,d.cy-dy/ADV.cam.z,0)});
@@ -2217,6 +2256,7 @@ $('#vAdv').addEventListener('click',e=>{const r=e.target.closest('[data-areg]');
   if(ADV.dragged)return;
   const zb=e.target.closest('[data-azoom]');if(zb){ADV.cam.z=Math.max(.35,Math.min(1.2,ADV.cam.z*(+zb.dataset.azoom>0?1.25:.8)));advCam(ADV.cam.x,ADV.cam.y,250);return}
   if(e.target.closest('[data-ame]')){const p=advPosXY(ADV.pos);advCam(p[0],p[1],350);return}
+  if(e.target.closest('[data-abadge]')){advBadgeSheet();return}
   const n=e.target.closest('[data-node]');if(n&&!n.disabled){advGo(n.dataset.node);return}
   const wm=e.target.closest('[data-awild]');if(wm){ADV.sid=wm.dataset.wsid;ADV.ch=+wm.dataset.wch;advWildSheet(+wm.dataset.awild);return}
   if(e.target.closest('#advBack')){sfx('click');renderHome();show('vHome')}});
@@ -2244,6 +2284,7 @@ function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,kind=advLay(si
     S.bSid=sid;S.bLv=kind==='mini'?Math.min(rangeOf(k.id,sid)[1],advLv(k,sid,ch)+1):advLv(k,sid,ch);S.bFoe=pool[(i*7+sid.length)%pool.length];S.adv=ctx;startBattle();return}
   if(kind==='boss'){const own=owned(k.id).filter(c=>c!==petOf(k)),pool=own.length>=2?own:PETS.filter(p=>!p[2]&&p[0]!==petOf(k)).map(p=>p[0]);
     DGS.sid=sid;DGS.tier=advBossTier(ch);DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=ctx;startDungeon()}}
+$('#advTalk').addEventListener('click',e=>{const b=e.target.closest('[data-aroute]');if(!b)return;sfx('click');ADV.sid=b.dataset.aroute;ADVG=advG(S.kid);ADV.ch=ADVG.max[ADV.sid];renderAdv(advFocus(S.kid,ADV.sid))});
 function advToast(html){const el=$('#advToast');el.innerHTML=html;el.hidden=false;clearTimeout(advToast.t);advToast.t=setTimeout(()=>{el.hidden=true},3200)}
 /* called by battleFinish / dungeonFinish / finish when the round was an adventure stop */
 function advWildFinish(ctx,d){const k=kidOf(S.kid),ch=ctx.ch||1,win=d.right>=2;S.adv=null;if(win)advWildBeat(k.id,ctx.key);
@@ -2258,14 +2299,15 @@ function advFinish(ctx,d){if(ctx.kind==='wild')return advWildFinish(ctx,d);const
   else if(kind==='boss')stars=d.win?(d.allUp?3:d.meUp?2:1):0;
   if(stars>prev){reg.stars[i]=stars;advSaveReg(k.id,ctx.sid,reg,ch)}if(stars)questEvent(k.id,'adv');
   const first=!prev&&stars>0,base=Math.round(ADV_COINS[kind]*advCoinX(ch)),items=first?(kind==='boss'?[randItem(),randItem()]:kind==='mini'?[randItem()]:kind==='fight'&&Math.random()<.3?[randItem()]:[]):[];
-  const loot=grant(k.id,{coins:stars?(first?base:Math.ceil(base/4)):(d.forfeit?0:2),items,xp:(d.correct||0)+(stars?(kind==='boss'?20:kind==='mini'?14:kind==='fight'?8:4):0),char:d.char||petOf(k)});
+  const v0=inv(k.id),rtB=!!(stars&&first&&base&&v0.rt&&v0.rt.d===today()&&v0.rt.sid===ctx.sid&&!v0.rt.done);if(rtB){v0.rt.done=true;invSave(k.id,v0)}
+  const loot=grant(k.id,{coins:(stars?(first?base:Math.ceil(base/4)):(d.forfeit?0:2))*(rtB?2:1),items,xp:(d.correct||0)+(stars?(kind==='boss'?20:kind==='mini'?14:kind==='fight'?8:4):0),char:d.char||petOf(k)});
   if(stars&&(kind==='fight'||kind==='mini'))questEvent(k.id,'battleWin');if(stars&&kind==='boss'){questEvent(k.id,'dungeon');questEvent(k.id,'advBoss')}lvUpReveal(loot);
   const nextOk=stars>0&&i<11,saved=kind==='boss'&&stars>0;
   const title=saved?tr(`${advChName(ctx.sid,ch)} is saved!`,`${advChName(ctx.sid,ch)}得救了！`):stars?tr('Stop cleared!','过关啦！'):kind==='puzzle'?tr('The gate stays shut','石门没打开'):tr('Not this time','这次没成功');
   $('#bRes').innerHTML=`<h2>${title}</h2>
    <div class="advres"><span class="astars huge">${[0,1,2].map(n=>`<i class="${n<stars?'on':''}" style="animation-delay:${.3+n*.35}s">★</i>`).join('')}</span></div>
    ${saved?`<p class="advstory">🌟 ${esc(tr(`You beat ${advBossOf(ctx.sid,ch).name} and won back the ${advStarName(ch)}!`,`你打败了${advBossOf(ctx.sid,ch).name}，夺回了${advStarName(ch)}！`))}</p>`:''}${saved&&newWorld&&stars?`<p class="advnew">🗺️ <b>${esc(tr(`New world unlocked: World ${ch+1}, ${advChName(ctx.sid,ch+1)}!`,`新世界解锁：世界 ${ch+1}「${advChName(ctx.sid,ch+1)}」！`))}</b></p>`:''}
-   ${stars>prev&&prev?`<p><b>${tr('New best!','新纪录！')}</b></p>`:''}
+   ${rtB?`<p class="advnew">📍 <b>${tr("Hoot's pick: double coins!",'猫头鹰推荐：金币翻倍！')}</b></p>`:''}${stars>prev&&prev?`<p><b>${tr('New best!','新纪录！')}</b></p>`:''}
    ${kind==='puzzle'?`<p class="hint">${tr(`${d.right} of 5 right`,`5 题答对 ${d.right} 题`)}</p>`:''}
    ${lootHtml(loot)}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
