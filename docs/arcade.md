@@ -1,8 +1,12 @@
-# Game Hall (arcade mini games)
+# Portal games (hidden arcade mini games)
 
-The Game Hall is a tile on the home screen. It opens after **10 rounds at a ★ level** (adults: always open).
+The games are a surprise: nothing on the home screen mentions them. After a normal round, **once a day, 35% chance**
+(`EV.ARC_P`, rolled in `evRoll`), a flickering portal appears for a kid who has done **10 rounds at a ★ level** (adults: no minimum).
+The result screen asks right away: "Spend 🪙100 to jump in?" (Yes / Not now). The portal then waits on the home screen
+(event card) until the end of the day; tapping Yes there starts the game too. Today's game is stored in `mq_inv.ev.arcG`.
+The game uses the subject just played (or the current subject) if it is one of the game subjects, else math.
 Each game costs coins to enter and pays coins back for right answers, so it is both a reward and a coin sink.
-Rules live in `src/arcade.js` (no DOM); the UI is the "Game Hall" block in `src/app.html`.
+Rules live in `src/arcade.js` (no DOM); the UI is the "portal games" block in `src/app.html`.
 Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
 
 ## Games
@@ -10,9 +14,11 @@ Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
 | Game | Status |
 |---|---|
 | Stone Hop | live |
-| Lane Runner | coming soon |
-| Sky Gates | coming soon |
-| Tower Defense | coming soon |
+| Lane Runner | planned |
+| Sky Gates | planned |
+| Tower Defense | planned |
+
+Planned games are not shown anywhere until they are live; then the portal picks one of the live games at random each day (`ARC_LIVE`).
 
 ## Stone Hop
 
@@ -26,7 +32,7 @@ Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
   Math typed answers get two nearby numbers as wrong stones; choice questions keep the right answer and 2 wrong ones.
 - Level: the kid's current level, but **never below their ★ level** (`rewardFrom`), so an easy level cannot be used to farm coins.
 - Right answers count for the "answer 20 right" daily quest; wrong ones go to the revenge list.
-- Time in the Game Hall counts toward the parent play-time limits (mode "Game Hall" in the parent report).
+- Time in portal games counts toward the parent play-time limits (mode "Portal games" in the parent report).
 
 ## Coins (`ARC`)
 
@@ -40,7 +46,7 @@ Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
 | Runs per game per day with full rewards | 2; later runs pay half |
 | Stopping early | pays what was earned so far |
 
-Coins go in and out through the coin ledger as `arcade` (parent report: "Game Hall"). Week perks (gold, treasure) do not apply.
+Coins go in and out through the coin ledger as `arcade` (parent report: "Portal games"). Week perks (gold, treasure) do not apply.
 Per-day run counts and the best distance are kept in `mq_inv.arc` (synced).
 
 ## Balance (simulated, `node tests/sim_arcade.cjs`)

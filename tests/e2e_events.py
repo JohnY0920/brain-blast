@@ -123,4 +123,4 @@ async def main():
                 await p2.screenshot(path=f'/tmp/ev_{day}.png')
             await c2.close()
         print('errors',errs);await b.close()
-asyncio.run(main())
+if __name__=="__main__":asyncio.run(main())
