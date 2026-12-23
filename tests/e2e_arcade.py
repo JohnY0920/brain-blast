@@ -79,8 +79,9 @@ async def main():
         f0=(await arc(pg))['f'];await pg.mouse.down(button='right');await pg.wait_for_timeout(300)
         b1=await pg.evaluate("()=>window.__bb.arc().boost");fast=await pg.evaluate("()=>document.querySelector('#arcScene').classList.contains('fast')");await pg.mouse.up(button='right');await pg.wait_for_timeout(150)
         b2=await pg.evaluate("()=>window.__bb.arc().boost");print('right button: boost',b1,'fast look',fast,'-> released',b2);assert b1 and fast and not b2
-        await pg.evaluate("()=>{window.__bb.arc().f=0}");await pg.mouse.down();await pg.wait_for_timeout(1000);f1=(await arc(pg))['f'];await pg.mouse.up()
-        print('long press 1 s: gates moved',round(f1,2),'of the way');assert f1>0.25
+        await pg.evaluate("()=>{window.__bb.arc().f=0}");await pg.mouse.down();await pg.wait_for_timeout(600);held=await pg.evaluate("()=>window.__bb.arc().boost");await pg.wait_for_timeout(400);f1=(await arc(pg))['f'];await pg.mouse.up()
+        # without boost 1 s moves the gates about 0.11 of the way (8.6 s to arrive); with it about 0.27
+        print('long press 1 s: boost',held,'gates moved',round(f1,2),'of the way');assert held and f1>0.17
         c0=await coins(pg);await unlocked(pg);await pg.evaluate("()=>{window.__bb.arc().st.n=9}");await answer(pg,True);await pg.wait_for_timeout(800)
         end=await pg.inner_text('#arcBody');print('run end:',end.replace('\n',' | ')[:160]);assert 'made it' in end and '10/10 questions' in end
         c1=await coins(pg);inv=await pg.evaluate(f"()=>JSON.parse(localStorage.mq_inv)[{KID}].items||{{}}");print('finish reward: coins',c1-c0,'items',inv);assert c1-c0==13 and sum(inv.values())>=1;await home(pg)
