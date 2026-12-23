@@ -58,3 +58,13 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 ## Coins in the report
 
 The report has a "Coins (last 7 days)" section: earned, spent, saved now, then earned by source and spent by use, from the coin ledger (`coinReport`, see `docs/rewards.md`). Time per mode was already there (practice, battles, dungeons; adventure and World Boss fights count under battles/dungeons).
+
+## Sound check
+
+Parent area → "Sound check" (jump chip 🔊). Shows what the sound engine is doing right now (engine state, music loop and
+theme, music/effects volume and mute, main volume, whether music is lowered for a voice line, page visibility, voice
+engine, browser) and the last 40 sound events on this device (`bb_audlog` in localStorage, not synced): engine created /
+state changes, page hidden/visible, resume refused, music loop waking the engine, music falling behind, slow voice lines,
+mute. Buttons: test sound, restart sound (closes and rebuilds the audio context, restarts music), refresh, copy report
+(state + user agent + log to the clipboard), clear log. Used to diagnose sound that drops on a real phone.
+Test: `tests/e2e_audio.py`.
