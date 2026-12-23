@@ -1,23 +1,39 @@
-"""Background audio: when the page is hidden (browser minimised, another tab, phone locked) the music stops and the audio
-context is suspended; when the page is visible again the music picks up again (if it is on)."""
+"""Background audio. The music starts on the first tap (also a plain click/touchend: Safari needs a full tap, not pointerdown);
+when the page is hidden (browser minimised, another tab, phone locked) it fades out and the audio context is suspended;
+when the page is visible again the music picks up again, and if the browser refuses to resume without a tap
+(Safari), the next tap or click wakes it."""
 import asyncio,os
 from playwright.async_api import async_playwright
 U=os.environ.get('BB_URL','http://localhost:5173/')
 VIS="v=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>v});document.dispatchEvent(new Event('visibilitychange'))}"
+AU="()=>window.__bb.audio"
 async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
         pg=await b.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700)
         await pg.fill('#gName','Ava');await pg.click('[data-gg="4"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>{window.__bb.S.music=true}");await pg.click('#startBtn');await pg.wait_for_timeout(900)
-        a=await pg.evaluate("()=>window.__bb.audio");print('playing:',a);assert a['ctx']=='running' and a['music']
+        await pg.evaluate("()=>{localStorage.mq_music=JSON.stringify(true);localStorage.mq_mute=JSON.stringify(false)}")
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700)
+        a=await pg.evaluate(AU);print('fresh page, no tap yet:',a);assert not a['music']
+        # a plain click (what Safari counts as a tap) starts the music on the home screen
+        await pg.evaluate("()=>document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))");await pg.wait_for_timeout(500)
+        a=await pg.evaluate(AU);print('after a click:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
         await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(400)
-        a=await pg.evaluate("()=>window.__bb.audio");print('hidden:',a);assert a['ctx']=='suspended' and not a['music']
+        a=await pg.evaluate(AU);print('hidden:',a);assert a['ctx']=='suspended' and not a['music'] and a['gain']<.05
         await pg.evaluate(VIS,'visible');await pg.wait_for_timeout(400)
-        a=await pg.evaluate("()=>window.__bb.audio");print('visible again:',a);assert a['ctx']=='running' and a['music']
-        # music off stays off after coming back
+        a=await pg.evaluate(AU);print('visible again:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
+        # Safari: resume without a tap is refused; the next tap wakes it
+        await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(400)
+        await pg.evaluate("()=>{const c=window.__bb.ac,r=c.resume.bind(c);window.__tap=false;c.resume=()=>window.__tap?r():Promise.reject(new Error('needs a tap'))}")
+        await pg.evaluate(VIS,'visible');await pg.wait_for_timeout(400)
+        a=await pg.evaluate(AU);print('visible, resume refused:',a);assert a['ctx']=='suspended'
+        await pg.evaluate("()=>{window.__tap=true;document.body.dispatchEvent(new Event('touchend',{bubbles:true}))}");await pg.wait_for_timeout(500)
+        a=await pg.evaluate(AU);print('after a tap:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
+        # mute and unmute still work; music off stays off after coming back
+        await pg.click('#muteBtn');await pg.wait_for_timeout(300);a=await pg.evaluate(AU);assert a['gain']<.05
+        await pg.click('#muteBtn');await pg.wait_for_timeout(300);a=await pg.evaluate(AU);print('mute and unmute:',a);assert a['gain']>.9 and a['music']
         await pg.evaluate("()=>{window.__bb.S.music=false}");await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(200);await pg.evaluate(VIS,'visible');await pg.wait_for_timeout(300)
-        a=await pg.evaluate("()=>window.__bb.audio");print('music off, back:',a);assert not a['music']
+        a=await pg.evaluate(AU);print('music off, back:',a);assert not a['music']
         print('errors',errs);await b.close()
 asyncio.run(main())
