@@ -11,9 +11,18 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Brain Blast">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&family=Noto+Music&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* fonts are served from this site (public/fonts, OFL), not Google, so the page loads where Google is slow or blocked;
+   Chinese and Japanese use the device's own fonts (PingFang, Hiragino, Microsoft YaHei...) */
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/fredoka-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/nunito-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/nunito-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Noto Music';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/noto-music-music-400-normal.woff2) format('woff2');unicode-range:U+25CC,U+2669-266F,U+1D000-1D0F5,U+1D100-1D245}
+
 /* VOICE: playful game-show host for two kids, loud with praise, gentle when wrong
    IDEA: a sunny schoolyard quiz show; each kid's buddy is the player on stage, Professor Hoot reads the questions
    PICTURE: the buddy on stage beside a big question bubble, with staff, clock, flag or character as the question picture
@@ -2276,11 +2285,11 @@ const wbPending=()=>{try{return JSON.parse(localStorage.getItem(WBQ)||'[]').filt
 /* only the real site talks to the shared boss; local copies and tests (CI) never add damage. ?bbworld forces it for debugging */
 const WB_LIVE=()=>/(^|\.)brainblast\.online$|\.vercel\.app$/.test(location.hostname)||/[?&]bbworld\b/.test(location.search);
 async function wbSend(){if(!WB_LIVE())return;let q=[];try{q=JSON.parse(localStorage.getItem(WBQ)||'[]')}catch(e){}if(!q.length)return;const left=[];
-  for(const h of q){if(h.week!==wbWeek())continue;try{const r=await fetch(NET_CFG.url+'/rest/v1/bb_world_hits',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({week:h.week,dev:STAT.dev,dmg:h.dmg})});
+  for(const h of q){if(h.week!==wbWeek())continue;try{const r=await netFetch(NET_CFG.url+'/rest/v1/bb_world_hits',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({week:h.week,dev:STAT.dev,dmg:h.dmg})});
     if(r.ok)WBERR=null;else{WBERR={status:r.status,text:(await r.text().catch(()=>'')).slice(0,160)};console.warn('world boss send failed',WBERR);if(![400,409,422].includes(r.status))left.push(h)}}catch(e){WBERR={status:0,text:String(e&&e.message||e).slice(0,160)};console.warn('world boss send failed',WBERR);left.push(h)}}
   try{localStorage.setItem(WBQ,JSON.stringify(left))}catch(e){}}
 let WBT=null;/* last total from the server: {dmg, players, week} */
-async function wbTotal(week){if(window.__wbFake)return window.__wbFake(week);try{const r=await fetch(NET_CFG.url+'/rest/v1/rpc/bb_world_total',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json'},body:JSON.stringify({w:week})});
+async function wbTotal(week){if(window.__wbFake)return window.__wbFake(week);try{const r=await netFetch(NET_CFG.url+'/rest/v1/rpc/bb_world_total',{method:'POST',headers:{apikey:NET_CFG.key,'Content-Type':'application/json'},body:JSON.stringify({w:week})});
   if(!r.ok)return null;const j=await r.json(),x=Array.isArray(j)?j[0]:j;return x?{dmg:Number(x.dmg)||0,players:Number(x.players)||0}:null}catch(e){return null}}
 const wbLeft=()=>Math.max(0,WB.HP-(WBT&&WBT.week===wbWeek()?WBT.dmg:0));
 function openWorld(){const k=kidOf(S.kid);if(!KIDS.length||!k)return;wbFlushLive();if(limitGate())return;unlockAudio();sfx('pop');show('vWorld');setTheme(homeTheme());renderWorld();

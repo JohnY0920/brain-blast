@@ -11,7 +11,7 @@ const SYNC_OWNER='bb_owner';
 const syncOwner=()=>{try{return localStorage.getItem(SYNC_OWNER)||''}catch(e){return''}};
 let sbc=null,syncUser=null,syncT=null,syncBusy=false,syncAgain=false,syncLast=0,syncErr='';
 async function sbGet(){if(sbc)return sbc;await netLoadLib();
-  sbc=window.supabase.createClient(NET_CFG.url,NET_CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:SYNC_AUTH_KEY},realtime:{params:{eventsPerSecond:20}}});
+  sbc=window.supabase.createClient(NET_CFG.url,NET_CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:SYNC_AUTH_KEY},realtime:{params:{eventsPerSecond:20}},global:{fetch:netFetch}});
   sbc.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user||null;const was=syncUser&&syncUser.id;syncUser=u;
     if(u&&u.id!==was)syncNow();syncUI()});
   return sbc}
