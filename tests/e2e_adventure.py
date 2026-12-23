@@ -32,7 +32,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
         await pg.fill('#gName','Ava');await pg.click('[data-gg="2"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(300)
-        await pg.click('[data-s=spell]');await pg.click('#advBtn');await pg.wait_for_timeout(500)
+        await pg.click('[data-s=math]');await pg.click('#advBtn');await pg.wait_for_timeout(500)
         await pg.screenshot(path='tests/out_adv_map.png')
         print('open nodes',await pg.eval_on_selector_all('.anode:not(:disabled)','e=>e.length'))
         # stop 1: fight
@@ -53,8 +53,8 @@ async def main():
         await pg.click('[data-advmap]');await pg.wait_for_timeout(300);await tap_node(pg,2);await pg.click('#advGo');await pg.wait_for_timeout(500)
         print('coins after chest',await pg.evaluate('()=>JSON.parse(localStorage.mq_inv)'))
         # jump to the boss
-        await pg.evaluate('''()=>{const a=JSON.parse(localStorage.mq_adv);const k=Object.keys(a)[0];a[k].r.spell.stars=[3,3,3,1,1,3,1,1,3,1,1,0];a[k].ts=Date.now();localStorage.mq_adv=JSON.stringify(a)}''')
-        await pg.eval_on_selector('[data-areg="math"]','e=>e.click()');await pg.eval_on_selector('[data-areg="spell"]','e=>e.click()');await pg.wait_for_selector('[data-anode="11"]:not([disabled])',timeout=10000);await pg.wait_for_timeout(400)
+        await pg.evaluate('''()=>{const a=JSON.parse(localStorage.mq_adv);const k=Object.keys(a)[0];a[k].r.math.stars=[3,3,3,1,1,3,1,1,3,1,1,0];a[k].ts=Date.now();localStorage.mq_adv=JSON.stringify(a)}''')
+        await pg.eval_on_selector('[data-areg="spell"]','e=>e.click()');await pg.eval_on_selector('[data-areg="math"]','e=>e.click()');await pg.wait_for_selector('[data-anode="11"]:not([disabled])',timeout=10000);await pg.wait_for_timeout(400)
         await pg.screenshot(path='tests/out_adv_map2.png')
         await tap_node(pg,11);await pg.click('#advGo');await pg.wait_for_timeout(600)
         print('boss team',await pg.eval_on_selector_all('#dTeam .dmem','e=>e.length'),'level',await pg.evaluate('()=>window.__bb.S.level'))

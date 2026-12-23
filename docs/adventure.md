@@ -15,7 +15,20 @@ One big world map, like a platformer overworld (code: the "big world map" block 
 - Each land is **one row** of big islands in the ocean; its worlds run left to right (`advXY`, row `advRow`, sizes in `ADVW`).
   The rows are stacked (Math on top). Small **rainbow bridges** join the first stop of each land to the land rows above and
   below, so every land can be reached from the start; no central island.
-  The 12 stops of an island sit on roads (`ADV_EDGES`) with two forks:
+- Every island has **12 stops on roads**, but the road map changes from island to island (`advLay(sid, w)`, layouts in
+  `ADV_LAYS`). Lands and worlds step through the 6 layouts, and every second lap is mirrored, so there are 12 different
+  islands and neighbouring lands never share one. Stop 1 is always the start and stop 12 always the castle.
+
+| Layout | Shape | Mini boss | Star-gated treasure road |
+|---|---|---|---|
+| Forks | two forks that meet again (picture below) | stop 8 | – |
+| Ladder | two parallel roads with a rung between them | stop 5 | stop 7 → 9 |
+| Lake | a ring of roads around a lake | stop 8 | stop 8 → 10 |
+| Pockets | a zigzag main road with dead-end side pockets (chest, shop) | stop 7 | stop 5 → 6 |
+| Three roads | three roads from the start that meet at the mini boss before the castle | stop 10 | stop 3 → 6 |
+| Diamonds | two diamonds one after the other | stop 5 | stop 5 → 8 |
+
+  The Forks layout (Math world 1):
 
 ```
                  12 castle (boss)  →  bridge to the next world's island
@@ -24,7 +37,7 @@ One big world map, like a platformer overworld (code: the "big world map" block 
                  /    \
           9 chest      10 fight
                |        |
-          8 fight       |
+          8 mini boss   |
                  \    /
                     7
                  /    \
@@ -38,7 +51,10 @@ One big world map, like a platformer overworld (code: the "big world map" block 
 ```
 (stop numbers as shown in the game, 1-based)
 
-- A stop opens when a stop on a road leading to it has a star. The bridge behind a castle (and the next island) opens when the
+- A stop opens when a stop on a road leading to it has a star (a stop that already has stars stays open, so old saves keep
+  working when a world's layout changes).
+- **Star gates**: a road drawn dotted with a 🔒★★★ sign opens only when the stop before it has 3 stars (`[a, b, 3]` in a
+  layout's roads, `advGate`). It always leads to a 💎 treasure vault. Gates only start from fights, mini bosses or puzzles. The bridge behind a castle (and the next island) opens when the
   castle has a star (a locked bridge is grey planks); the next locked island is drawn faded with a lock.
 - Pads: red = open, not cleared yet (pulsing); blue = cleared; grey = locked. Stars under each pad. Later worlds tint the island
   (`ADV_TINT`, Twilight, Frozen, Lava...).
@@ -57,22 +73,25 @@ One big world map, like a platformer overworld (code: the "big world map" block 
 - Old progress stays valid (stars are stored per land and world as before).
 
 Tests: `tests/e2e_bigmap.py` (start point, walking across lands, land tab focus, drag, zoom, saved position), `tests/e2e_advmap.py`
-(forks, walking, wandering monsters).
+(forks, walking, wandering monsters), `tests/e2e_layouts.py` (all layouts connected, no overlapping pads, star gates,
+vault, mini boss).
 
 ## Stops
 
-Order: fight, puzzle, chest, fight, fight, shop, puzzle, fight, chest, fight, puzzle, boss.
+Which stop is which depends on the island's layout (see Map).
 Questions use the player's ★ level for that subject (`battleDefLv`).
 
 | Stop | How it plays | Stars | First clear | Replay |
 |---|---|---|---|---|
 | ⚔️ Fight | battle vs the computer. The monster is the land's slime (stops 1–6) or golem (7–12). Monster HP is the buddy's HP × (0.6 + 0.04 × stop index) | win 1, win with ≥50% HP 2, ≥80% HP 3 | 12 coins, 30% chance of an item | 3 coins |
 | ❓ Puzzle | 5 questions, no challenge questions | 3 right 1, 4 right 2, 5 right 3 | 10 coins | 3 coins |
+| 🛡️ Mini boss | a fight against a stronger monster: questions one ★ level higher (up to the top of the player's range) | as a fight | 30 coins + 1 item | 8 coins |
 | 🎁 Chest | opens at once | 3 | 20 coins + 1 item | – |
+| 💎 Treasure vault | at the end of a star-gated road; opens at once | 3 | 45 coins + 2 items | – |
 | 🏪 Shop | opens the bag & shop | 3 | – | – |
 | 👹 Boss | solo raid at tier 3 against the land's dragon, with 2 computer buddies (from the player's own buddies when possible); questions at ★ level, not tier-3 level; boss HP is 70% of a normal tier-3 raid | win 1, win and you are standing 2, nobody knocked out 3 | 60 coins + 2 items | 15 coins |
 
-A failed stop gives 2 coins (0 if you quit). XP for the buddy you played with: right answers, plus 8 (fight), 4 (puzzle) or 20 (boss) when you get a star. A fight win counts for the "win a battle" quest and a boss win for "clear a dungeon".
+A failed stop gives 2 coins (0 if you quit). XP for the buddy you played with: right answers, plus 8 (fight), 14 (mini boss), 4 (puzzle) or 20 (boss) when you get a star. A fight or mini boss win counts for the "win a battle" quest and a boss win for "clear a dungeon".
 
 Adventure fights and boss raids are not saved as battle or dungeon records, so they do not change trophies, dungeon tiers or buddy unlocks.
 
