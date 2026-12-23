@@ -49,6 +49,10 @@ Level 2 also asks which meaning clue (radical, 意符) a character uses, from th
 Wrong pinyin choices never include another valid reading of the same character.
 Data lives in `ZH_ML` and `ZH_RAD` in `src/banks.js`. The Adult level is chengyu (idioms).
 
+## Game Hall
+
+After 10 rounds at a ★ level the Game Hall opens: mini games that cost coins to enter and pay coins back for right answers. First game: Stone Hop (hop onto the stone with the right answer before the monster catches you). Rules and balance: `docs/arcade.md`.
+
 ## Settings
 
 Music and sound-effect volume, voice speed, and English or Chinese interface.
