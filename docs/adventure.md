@@ -13,8 +13,17 @@ Each land has its own scenery behind the path (sky, hills, clouds and themed dec
 One big world map, like a platformer overworld (code: the "big world map" block in `src/app.html`):
 
 - Each land is **one row** of big islands in the ocean; its worlds run left to right (`advXY`, row `advRow`, sizes in `ADVW`).
-  The rows are stacked (Math on top). Small **rainbow bridges** join the first stop of each land to the land rows above and
-  below, so every land can be reached from the start; no central island.
+  The rows are stacked: the lands the kid plays (practice rounds or adventure stars) come first, the rest after, each group in
+  subject order (`advOrder`), so the kid's own lands are neighbours. Small **rainbow bridges** join the first stop of each
+  land to the land rows above and below, so every land can be reached from the start; no central island.
+- **Middle bridges** (`advBrg`): every island has a bridge stop facing the row below (`dn`, the stop in the middle band
+  nearest that side) and one facing the row above (`up`). A rainbow bridge joins `dn` of land A world w to `up` of the
+  next land B **same world w**. When the bridge stop on one side has a star, the bridge opens and so does the stop across it,
+  even if B has not reached world w yet (a locked bridge is grey planks). From there the kid plays forward; stops behind open
+  as the stops after them get stars, so they can walk back and fill in. Stop 1 of that world opens only the usual way.
+- Which worlds are open (`advG`, `ADVG.acc`): world 1; the world after any beaten castle; the same world across an open
+  middle bridge (repeated until nothing changes). `ADVG.max` = the newest open world, `ADVG.start` = stop 1 open.
+- A locked island shows its castle boss (art and name) where the castle is.
 - Every island has **12 stops on roads**, but the road map changes from island to island (`advLay(sid, w)`, layouts in
   `ADV_LAYS`). Lands and worlds step through the 6 layouts, and every second lap is mirrored, so there are 12 different
   islands and neighbouring lands never share one. Stop 1 is always the start and stop 12 always the castle.
@@ -55,7 +64,7 @@ One big world map, like a platformer overworld (code: the "big world map" block 
   working when a world's layout changes).
 - **Star gates**: a road drawn dotted with a 🔒★★★ sign opens only when the stop before it has 3 stars (`[a, b, 3]` in a
   layout's roads, `advGate`). It always leads to a 💎 treasure vault. Gates only start from fights, mini bosses or puzzles. The bridge behind a castle (and the next island) opens when the
-  castle has a star (a locked bridge is grey planks); the next locked island is drawn faded with a lock.
+  castle has a star (a locked bridge is grey planks); a locked island is drawn faded with a lock and its boss.
 - Pads: red = open, not cleared yet (pulsing); blue = cleared; grey = locked. Stars under each pad. Later worlds tint the island
   (`ADV_TINT`, Twilight, Frozen, Lava...).
 - **Moving**: tap any open point on the map (any land, any open world): the buddy walks there along open roads and bridges
@@ -73,7 +82,8 @@ One big world map, like a platformer overworld (code: the "big world map" block 
 - Old progress stays valid (stars are stored per land and world as before).
 
 Tests: `tests/e2e_bigmap.py` (start point, walking across lands, land tab focus, drag, zoom, saved position), `tests/e2e_advmap.py`
-(forks, walking, wandering monsters), `tests/e2e_layouts.py` (all layouts connected, no overlapping pads, star gates,
+(forks, walking, wandering monsters), `tests/e2e_bridges.py` (row order, middle bridges, walking over, castle in a bridged
+world, bosses on locked islands), `tests/e2e_layouts.py` (all layouts connected, no overlapping pads, star gates,
 vault, mini boss).
 
 ## Stops
