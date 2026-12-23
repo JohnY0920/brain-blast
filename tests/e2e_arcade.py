@@ -1,7 +1,7 @@
 """Portal games (hidden): no tile; after a normal round a flickering portal may appear (EV.ARC_P, at most 4 a day, one open
-at a time, only after 10 star rounds) and asks whether to jump in (free); it waits on home and closes once entered.
+at a time, only after 5 things done: practice rounds, battles or adventure stops) and asks whether to jump in (free); it waits on home and closes once entered.
 Plays all four games: Stone Hop (chaser), Lane Runner and Sky Gates (gates arrive, lanes, swipe/keys, hold to speed up),
-Tower Defense (build, energy, leaks, questions stop after 10, win). A run is 10 questions with 3 hearts; checks the
+Tower Defense (build, energy, leaks, questions stop after 10, win). A portal can also open after an adventure stop. A run is 10 questions with 3 hearts; checks the
 reward (coins per right answer + finishing bonus + item), quitting, the daily cap, Chinese, the parent try button."""
 import asyncio,os,json
 from playwright.async_api import async_playwright
@@ -37,7 +37,7 @@ async def main():
         pg=await b.new_page(viewport={'width':400,'height':860});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await add_player(pg,'Ava')
         assert await pg.locator('#arcBtn').count()==0;print('no tile on home')
-        r=await pg.evaluate(f"()=>{{const k={KID},r=Math.random;Math.random=()=>0;try{{window.__bb.evRoll(k)}}finally{{Math.random=r}}return JSON.parse(localStorage.mq_inv)[k].ev.ao}}");print('roll before 10 star rounds:',r);assert not r
+        r=await pg.evaluate(f"()=>{{const k={KID},r=Math.random;Math.random=()=>0;try{{window.__bb.evRoll(k)}}finally{{Math.random=r}}return JSON.parse(localStorage.mq_inv)[k].ev.ao}}");print('roll before 5 things done:',r);assert not r
         await pg.evaluate("""()=>{const st=JSON.parse(localStorage.mq_settings),kid=st.guests[0].id,a=[],t=Date.now()-1e6;for(let i=0;i<10;i++)a.push({id:'r'+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:9,score:7,total:10});
           localStorage.mq_rounds=JSON.stringify(a);const v=JSON.parse(localStorage.mq_inv||'{}');v[kid]=Object.assign(v[kid]||{},{coins:400});delete v[kid].ev;localStorage.mq_inv=JSON.stringify(v)}""")
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
@@ -132,5 +132,11 @@ async def main():
                 await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
         await pg.click('[data-ptry="fly"]');await pg.wait_for_timeout(500)
         t=await pg.inner_text('#bq .arcp');print('parent try:',t.replace('\n',' ')[:60]);assert '穿越天门' in t
+        # after an adventure stop (EV.ARC_P2): the card shows on the result screen and opens the game
+        await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev={{}};localStorage.mq_inv=JSON.stringify(a)}}")
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700)
+        await pg.evaluate("()=>{window.__bb.EV.ARC_P2=1;window.__bb.advFinish({sid:'math',i:0,kind:'fight',ch:1},{win:true,hp:10,max:10,correct:5})}");await pg.wait_for_timeout(400)
+        t=await pg.inner_text('#bRes .arcp');print('after an adventure stop:',t.replace('\n',' ')[:60]);assert 'flickering portal' in t or '传送门' in t
+        await pg.click('#bRes [data-arcgo]');await pg.wait_for_timeout(600);assert await pg.locator('#arcGame').count()==1;print('jumped in from the adventure result')
         print('errors',errs);await b.close()
 asyncio.run(main())

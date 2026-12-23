@@ -1690,7 +1690,7 @@ function battleFinish(forfeit){const B=S.bt;if(!B||S.phase==='done'&&B.done)retu
   const rg=rangeOf(k.id,S.sid),up=S.level<rg[1]&&res==='win',down=S.level>rg[0]&&lossRun>=2;
   const title=B.oppLeft?tr('The other player left. You win!','对方离开了，你赢了！'):res==='win'?tr('YOU WIN!','你赢了！'):res==='draw'?tr('DRAW!','平局！'):forfeit?tr('You gave up','你认输了'):tr('Good fight!','虽败犹荣！');
   const tierUp=after.tier&&after.tier!==before.tier;
-  $('#bRes').innerHTML=`<h2>${title}</h2>
+  setTimeout(()=>arcAfterAct(k.id),0);$('#bRes').innerHTML=`<h2>${title}</h2>
    <div class="vs"><svg viewBox="0 0 120 120" class="${res==='lose'?'lose':''}"><use href="#${B.me.char}"/></svg><b>VS</b><svg viewBox="0 0 120 120" class="${res==='win'?'lose':''}"><use href="#${B.foe.char}"/></svg></div>
    <ul><li><span>${tr('Your HP','你的血量')}</span><b>${B.me.hp}/${B.me.max}</b></li><li><span>${B.net?esc(foeNm())+tr(' HP','的血量'):tr('Computer HP','电脑血量')}</span><b>${B.foe.hp}/${B.foe.max}</b></li>
    <li><span>${tr('Right answers','答对')}</span><b>${B.me.correct}/${B.me.answered}</b></li><li><span>${tr('Points earned','获得积分')}</span><b>+${pts}</b></li>
@@ -1889,7 +1889,7 @@ $('#tutCard').addEventListener('click',e=>{const k=kidOf(S.kid);if(!k)return;if(
 /* ---- random and holiday events (docs/events.md) ----
    Stored per player in mq_inv.ev for today only: portal 0 none / 1 open / 2 used, merch 0 / 1 here, mb = bought, gift = holiday gift taken.
    Events come from playing (finishing rounds), never from the clock, and last the whole day: no "hurry or lose it". */
-const EV={PORTAL_MIN:15,PORTAL_P:.3,MERCH_P:.25,ARC_P:.15,MERCH_ITEMS:['potion','energy','shield','feather'],GIFT:{coins:20,items:['candy']}};
+const EV={PORTAL_MIN:15,PORTAL_P:.3,MERCH_P:.25,ARC_P:.25,ARC_P2:.15,MERCH_ITEMS:['potion','energy','shield','feather'],GIFT:{coins:20,items:['candy']}};
 const REALM={coins:sc=>sc*3+(sc===10?20:0),itemAt:8,items:['potion','energy','shield','feather']};
 const LNY={2027:'02-06',2028:'01-26',2029:'02-13',2030:'02-03',2031:'01-23',2032:'02-11'};
 /* Easter Sunday (anonymous Gregorian computus) and Canadian Thanksgiving (2nd Monday of October) */
@@ -1940,7 +1940,10 @@ const rightToday=kid=>allRows().filter(r=>r.kid===kid&&r.date===today()).reduce(
 /* after a normal round: maybe a portal (once a day, after 15 right answers today), else maybe the merchant (once a day) */
 function evRoll(kid){let got=null;evSet(kid,e=>{
   if(!e.merch&&(perk('merchant')||Math.random()<EV.MERCH_P)){e.merch=1;got='merch'}
-  evArcNew=false;if(e.ao!==1&&(e.an||0)<ARC_PER_DAY&&arcOpen(kid)&&Math.random()<EV.ARC_P){e.ao=1;e.an=(e.an||0)+1;e.arcG=ARC_LIVE[Math.floor(Math.random()*ARC_LIVE.length)];evArcNew=true}});return got}
+  evArcNew=arcRollIn(kid,e,EV.ARC_P)});return got}
+/* a portal game may open after a practice round (EV.ARC_P) or after an adventure stop, battle or dungeon raid (EV.ARC_P2) */
+function arcRollIn(kid,e,p){if(e.ao!==1&&(e.an||0)<ARC_PER_DAY&&arcOpen(kid)&&Math.random()<p){e.ao=1;e.an=(e.an||0)+1;e.arcG=ARC_LIVE[Math.floor(Math.random()*ARC_LIVE.length)];return true}return false}
+function arcAfterAct(kid){if(!kid)return;let got=false;evSet(kid,e=>{got=arcRollIn(kid,e,EV.ARC_P2)});if(got){const r=$('#bRes');if(r){r.insertAdjacentHTML('beforeend',arcAsk(kid,'done'));sfx('unlock')}}}
 let evArcNew=false;
 const evNews=ev=>`<div class="evnews">${tr('🧳 A wandering merchant arrived! Visit from home today: rare items at half price.','🧳 来了一位流浪商人！今天在首页找他：稀有道具半价。')}</div>`;
 const PORTAL_SVG=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#2b1a6b"/><path d="M32 6a26 26 0 0 1 0 52a18 18 0 0 1 0-36a10 10 0 0 1 0 20" fill="none" stroke="#e599f7" stroke-width="5" stroke-linecap="round"/><path d="M32 58a26 26 0 0 1 0-52" fill="none" stroke="#74c0fc" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cx="32" cy="32" r="4" fill="#fff"/><circle cx="14" cy="18" r="2" fill="#fff"/><circle cx="50" cy="46" r="2" fill="#fff"/></svg>`;
@@ -2308,7 +2311,7 @@ function advToast(html){const el=$('#advToast');el.innerHTML=html;el.hidden=fals
 /* called by battleFinish / dungeonFinish / finish when the round was an adventure stop */
 function advWildFinish(ctx,d){const k=kidOf(S.kid),ch=ctx.ch||1,win=d.right>=2;S.adv=null;if(win)advWildBeat(k.id,ctx.key);
   const loot=grant(k.id,{coins:win?Math.round(6*advCoinX(ch)):1,xp:(d.correct||0)+(win?3:0),char:petOf(k)});lvUpReveal(loot);
-  $('#bRes').innerHTML=`<h2>${win?tr('You beat it!','打赢啦！'):tr('It got away!','它跑掉了！')}</h2><div class="advmon"><svg viewBox="0 0 160 160"><use href="#boss_${ctx.art}"/></svg><b>${esc(ctx.name)}</b></div>
+  setTimeout(()=>arcAfterAct(k.id),0);$('#bRes').innerHTML=`<h2>${win?tr('You beat it!','打赢啦！'):tr('It got away!','它跑掉了！')}</h2><div class="advmon"><svg viewBox="0 0 160 160"><use href="#boss_${ctx.art}"/></svg><b>${esc(ctx.name)}</b></div>
    <p class="hint">${tr(`${d.right} of 3 right`,`3 题答对 ${d.right} 题`)}</p>${lootHtml(loot)}<div class="row" style="display:flex;gap:10px;justify-content:center"><button class="big battle" data-advmap="1">🗺️ ${tr('Map','地图')}</button></div>`;
   $('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
   if(win){sfx('fanfare');confetti(60)}else sfx('bad');say(LL(win?'You beat it!':'It got away!',win?'打赢啦！':'它跑掉了！'))}
@@ -2323,7 +2326,7 @@ function advFinish(ctx,d){if(ctx.kind==='wild')return advWildFinish(ctx,d);const
   if(stars&&(kind==='fight'||kind==='mini'))questEvent(k.id,'battleWin');if(stars&&kind==='boss'){questEvent(k.id,'dungeon');questEvent(k.id,'advBoss')}lvUpReveal(loot);
   const nextOk=stars>0&&i<11,saved=kind==='boss'&&stars>0;
   const title=saved?tr(`${advChName(ctx.sid,ch)} is saved!`,`${advChName(ctx.sid,ch)}得救了！`):stars?tr('Stop cleared!','过关啦！'):kind==='puzzle'?tr('The gate stays shut','石门没打开'):tr('Not this time','这次没成功');
-  $('#bRes').innerHTML=`<h2>${title}</h2>
+  setTimeout(()=>arcAfterAct(k.id),0);$('#bRes').innerHTML=`<h2>${title}</h2>
    <div class="advres"><span class="astars huge">${[0,1,2].map(n=>`<i class="${n<stars?'on':''}" style="animation-delay:${.3+n*.35}s">★</i>`).join('')}</span></div>
    ${saved?`<p class="advstory">🌟 ${esc(tr(`You beat ${advBossOf(ctx.sid,ch).name} and won back the ${advStarName(ch)}!`,`你打败了${advBossOf(ctx.sid,ch).name}，夺回了${advStarName(ch)}！`))}</p>`:''}${saved&&newWorld&&stars?`<p class="advnew">🗺️ <b>${esc(tr(`New world unlocked: World ${ch+1}, ${advChName(ctx.sid,ch+1)}!`,`新世界解锁：世界 ${ch+1}「${advChName(ctx.sid,ch+1)}」！`))}</b></p>`:''}
    ${rtB?`<p class="advnew">📍 <b>${tr("Hoot's pick: double coins!",'猫头鹰推荐：金币翻倍！')}</b></p>`:''}${stars>prev&&prev?`<p><b>${tr('New best!','新纪录！')}</b></p>`:''}
@@ -2636,7 +2639,7 @@ function dungeonFinish(forfeit){const D=S.dg;if(!D||D.done)return;D.done=true;cl
   const won=res==='win'&&tried,onl=!!D.net&&!forfeit,ox=onl?ONLINE_X:1,first=onl&&onlineBonus(k.id),loot=grant(k.id,{coins:Math.round((won?15*Math.min(st.tier,8):forfeit?0:5)*ox)+(first?ONLINE_CHEST:0),items:[...(won?(st.tier>=3?[randItem(),randItem()]:[randItem()]):[]),...(first?[randItem()]:[])],xp:Math.round((me.correct+(won?5*Math.min(st.tier,8):0))*ox),char:me.char});loot.online=onl;loot.first=first;if(onl)questEvent(k.id,'online');if(won)questEvent(k.id,'dungeon');lvUpReveal(loot);
   const B=st.boss,title=D.hostLeft?tr('The host left the raid','房主离开了'):res==='win'?tr('DUNGEON CLEARED!','地下城通关！'):forfeit?tr('You left the dungeon','你离开了地下城'):st.team.every(m=>m.down)?tr('The team was knocked out','全队被打倒了'):tr('Out of rounds!','回合用完了！');
   const sb=subjOf(st.subj),bk=dgBoss(st.subj,st.tier)[0];
-  $('#bRes').innerHTML=`<h2>${title}</h2>
+  setTimeout(()=>arcAfterAct(k.id),0);$('#bRes').innerHTML=`<h2>${title}</h2>
    <div class="vs" style="--bc:${sb.c};--bc2:#17263a">${st.team.map(m=>`<svg viewBox="0 0 120 120" class="${m.down?'lose':''}"><use href="#${m.char}"/></svg>`).join('')}<b>VS</b><svg viewBox="0 0 160 160" class="${res==='win'?'lose':''}"><use href="#boss_${bk}"/></svg></div>
    <ul><li><span>${esc(dgBossName(st.subj,st.tier))}</span><b>${B.hp}/${B.max} ${tr('HP','血')}</b></li><li><span>${tr('Rounds','回合')}</span><b>${st.round}/${DG.ROUNDS}</b></li>
    <li><span>${tr('Your right answers','你答对')}</span><b>${me.correct}/${me.answered}</b></li><li><span>${tr('Dungeons cleared','通关地下城')}</span><b>${new Set(cl1.map(c=>c.sid+':'+c.tier)).size}/${DG_SUBJ.length*DG.TIERS}</b></li></ul>
@@ -2743,18 +2746,22 @@ const dayAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayStr(d)};
 function uDay(kid,date){const o={s:0,h:{},sub:{},m:{}};for(const dv in usage){const e=usage[dv]&&usage[dv][kid]&&usage[dv][kid][date];if(!e)continue;o.s+=e.s||0;
   for(const f of['h','sub','m'])for(const k in e[f]||{})o[f][k]=(o[f][k]||0)+(e[f][k]||0)}return o}
 /* ---------- portal games (rules in arcade.js, spec docs/arcade.md) ----------
-   Hidden: no tile on home. After a normal round there is an EV.ARC_P chance (at most ARC_PER_DAY portals a day, one open at a time)
-   that a flickering portal appears for kids with 10 rounds at a star level. It asks right away whether to jump in (free),
+   Hidden: no tile on home. After a practice round there is an EV.ARC_P chance, after an adventure stop, battle or raid an
+   EV.ARC_P2 chance (at most ARC_PER_DAY portals a day, one open at a time) that a flickering portal appears, once a kid has
+   done ARC_UNLOCK rounds, battles or adventure stops. It asks right away whether to jump in (free),
    waits on home until the end of the day, and closes once entered (one run per portal). The game behind it is picked at random.
    A run is a normal 10-question round; finishing pays a bonus (arcReward). Holding the screen (or the right mouse button)
    speeds the lane games and Tower Defense up (ARC.BOOST). */
-const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=10,ARC_PER_DAY=4,ARC_LIVE=['hop','run','fly','tower'];
+const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=5,ARC_PER_DAY=4,ARC_LIVE=['hop','run','fly','tower'];
 const ARC_NAME={hop:['Stone Hop','跳石头'],run:['Lane Runner','三道跑酷'],fly:['Sky Gates','穿越天门'],tower:['Tower Defense','塔防']};
 const ARC_HOW={hop:['Hop onto the stone with the right answer before the monster catches you.','跳到写着正确答案的石头上，别被怪兽追上。'],
   run:['Run into the gate with the right answer: tap it or swipe. Hold the screen (or right mouse button) to run faster.','冲进写着正确答案的门：点它或左右滑动。按住屏幕（或鼠标右键）跑得更快。'],
   fly:['Fly through the ring with the right answer: tap it or swipe. Hold the screen (or right mouse button) to fly faster.','飞过写着正确答案的圆环：点它或上下滑动。按住屏幕（或鼠标右键）飞得更快。'],
   tower:['Right answers give ⚡ energy. Tap a spot to build or upgrade a tower. Hold the field to speed up.','答对得 ⚡ 能量，点空地造塔或升级塔。按住场地可以加速。']};
-const arcRounds=kid=>allRows().filter(r=>r.kid===kid&&!subjOf(r.subject).noReward&&r.level>=rewardFrom(kid,r.subject)).length;
+/* unlock: ARC_UNLOCK things done of any kind: practice rounds, battles, cleared adventure stops */
+function arcRounds(kid){let n=allRows().filter(r=>r.kid===kid).length;try{n+=store.get(BREC_KEY,[]).filter(r=>r.kid===kid).length}catch(e){}
+  const cnt=o=>{if(!o||typeof o!=='object')return 0;let c=Array.isArray(o.stars)?o.stars.filter(x=>x>0).length:0;for(const k in o)if(k!=='stars'&&o[k]&&typeof o[k]==='object')c+=cnt(o[k]);return c};
+  try{n+=cnt(((store.get(AKEY,{})||{})[kid]||{}).r)}catch(e){}return n}
 const arcOpen=kid=>isAdult(kid)||arcRounds(kid)>=ARC_UNLOCK;
 function arcDay(kid){const v=inv(kid),a=v.arc&&typeof v.arc==='object'?v.arc:{};return{runs:a.d===today()?(a.n||{}):{},best:a.best||{}}}
 const arcSubjs=()=>SHOWN().filter(s=>ARC_SUBJ.includes(s.id));
@@ -2762,7 +2769,7 @@ const arcSubjs=()=>SHOWN().filter(s=>ARC_SUBJ.includes(s.id));
 const arcLv=(kid,sid)=>Math.min(subjOf(sid).lv[1],Math.max(lvNow(kid,sid),rewardFrom(kid,sid)));
 let ARCX=null;
 const arcPortal=kid=>{const e=evPeek(kid);return e.ao===1&&(arcOpen(kid)||e.tst)?(ARC_NAME[e.arcG]?e.arcG:'hop'):null};
-/* parents can open a portal from the parent area (behind the PIN) to try a game: no 10-round minimum */
+/* parents can open a portal from the parent area (behind the PIN) to try a game: no minimum */
 function arcTry(kid,g){if(!ARC_NAME[g]||!KIDS.some(k=>k.id===kid))return;evSet(kid,e=>{e.ao=1;e.arcG=g;e.tst=1})}
 function arcAsk(kid,where){const g=arcPortal(kid)||'hop',nm=tr(...ARC_NAME[g]);
   return`<div class="evcard arcp" data-arcwhere="${where}"><span class="evgl">${PORTAL_SVG}</span><div class="txt"><b>${tr('A flickering portal appeared!','一扇闪烁的传送门出现了！')} 🕹️</b><p>${esc(tr(`Inside: ${nm}. ${ARC.LEN} questions; finish for bonus coins and a prize.`,`里面是「${nm}」：${ARC.LEN} 道题，通关有额外金币和奖品。`))}</p>
@@ -2770,6 +2777,7 @@ function arcAsk(kid,where){const g=arcPortal(kid)||'hop',nm=tr(...ARC_NAME[g]);
 function arcAskClick(e){const go=e.target.closest('[data-arcgo]');if(go&&!go.disabled){const g=arcPortal(S.kid);if(!g)return true;S.arcSid=arcSubjs().some(s=>s.id===S.sid)?S.sid:arcSubjs().some(s=>s.id===subjNow())?subjNow():'math';arcStart(g);return true}
   const no=e.target.closest('[data-arcno]');if(no){sfx('click');const c=no.closest('.arcp');if(c)c.innerHTML=`<p class="hint" style="margin:0">${tr('The portal will wait on the home screen until the end of today.','传送门会在首页等你，到今天结束。')}</p>`;return true}return false}
 $('#doneLoot').addEventListener('click',arcAskClick);
+$('#bRes').addEventListener('click',e=>{if(e.target.closest('.arcp'))arcAskClick(e)},true);
 $('#arcBack').addEventListener('click',()=>{arcQuit(true);sfx('click');renderHome();show('vHome')});
 $('#arcBody').addEventListener('click',e=>{const X=ARCX;
   const pk=e.target.closest('[data-pick]');if(pk&&X&&X.G){X.G.pick(+pk.dataset.pick);return}

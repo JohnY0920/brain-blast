@@ -1,8 +1,10 @@
 # Portal games (hidden arcade mini games)
 
-The games are a surprise: nothing on the home screen mentions them. After a normal round there is a **15% chance**
-(`EV.ARC_P`, rolled in `evRoll`) that a flickering portal appears, **at most 4 a day** (`ARC_PER_DAY`) and one open at a time,
-for a kid who has done **10 rounds at a ★ level** (adults: no minimum). The result screen asks right away:
+The games are a surprise: nothing on the home screen mentions them. After a normal practice round there is a **25% chance**
+(`EV.ARC_P`, rolled in `evRoll`), and after an adventure stop, a battle or a dungeon raid a **15% chance** (`EV.ARC_P2`,
+`arcAfterAct`, shown on the result screen), that a flickering portal appears, **at most 4 a day** (`ARC_PER_DAY`) and one open
+at a time, for a kid who has done **5 things** of any kind: practice rounds, battles or cleared adventure stops (`ARC_UNLOCK`,
+`arcRounds`; adults: no minimum). The result screen asks right away:
 "Jump in!" / "Not now". **Entering is free.** An unused portal waits on the home screen (event card) until the end of the day.
 **Each portal is one run**: entering closes it. The game behind it is picked at random from the live games (`ARC_LIVE`).
 State: `mq_inv.ev` (`ao` open, `an` shown today, `arcG` game).
@@ -11,7 +13,7 @@ Rules live in `src/arcade.js` (no DOM); the UI is the "portal games" block in `s
 Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
 
 **Trying a game (parents):** Parent area (behind the PIN) → "Try a portal game" → pick a game. A portal to that game appears on the
-home screen at once for the kid selected in the parent area, without the 10-round minimum (`arcTry`).
+home screen at once for the kid selected in the parent area, without the minimum (`arcTry`).
 There is deliberately no URL or other way a kid could open a portal on demand.
 
 ## Shared rules (all games)
