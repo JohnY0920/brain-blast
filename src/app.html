@@ -877,6 +877,11 @@ function openMax(kid,sid){const r=rangeOf(kid,sid);if(isAdult(kid))return r[1];l
 const lvNow0=(kid,subj)=>{const v=(P2(kid).lv||{})[subj],r=rangeOf(kid,subj);return v>=r[0]&&v<=r[1]?v:isAdult(kid)?r[1]:Math.min(r[1],DEF[kid][subj][0])};
 const lvNow=(kid,subj)=>Math.min(lvNow0(kid,subj),openMax(kid,subj));
 const typeNow=()=>{const t=P2(S.kid).type||(isAdult(S.kid)?'mix':'mul'),lv=lvNow(S.kid,'math'),ty=TYPES.find(x=>x.id===t);return ty&&ty.from<=lv?t:'mix'};
+/* go quiet when the page is hidden (browser minimised, other tab, phone locked) and pick the music up again on return */
+let musHidden=false;
+function audioHidden(h){try{if(h){musHidden=!!musT;if(musT){clearInterval(musT);musT=null}if(ac&&ac.state==='running')ac.suspend();try{player.pause()}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+  else{if(ac&&ac.state==='suspended')ac.resume();if(musHidden&&S.music){musHidden=false;musicStart()}}}catch(e){}}
+document.addEventListener('visibilitychange',()=>audioHidden(document.visibilityState==='hidden'));addEventListener('pagehide',()=>audioHidden(true));addEventListener('pageshow',()=>{if(document.visibilityState==='visible')audioHidden(false)});
 const savePrefs=()=>store.set('mq_prefs',S.prefs);
 /* ---------- audio ---------- */
 let ac=null,master,sfxG,musG,insG;const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
@@ -1635,7 +1640,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get EV(){return EV},get advNext(){return advNext},btResolve,evRoll,advFinish,arc:()=>ARCX};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get audio(){return{ctx:ac&&ac.state,music:!!musT}},get EV(){return EV},get advNext(){return advNext},btResolve,evRoll,advFinish,arc:()=>ARCX};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
