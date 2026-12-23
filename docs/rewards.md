@@ -34,6 +34,8 @@ Random item odds: candy, battery and potion 2/9 each; energy drink, shield and f
 
 Prices went up by half in Dec 2026 because events (portal, merchant, holiday gifts, weekly perks) pay out more coins.
 
+**Game Hall** (home tile, opens after 10 ★ rounds): mini games cost 100 coins to enter and pay up to 160 back for right answers; 2 full-reward runs per game per day, then half. See `docs/arcade.md`.
+
 **Mystery Egg** (shop, below the shelves): 300 coins (210 in Egg Week). Hatches a random buddy the player does not have yet (not the secret ones); disabled when none are left. This is the big thing to save coins for.
 
 The shop (home "Shop" tile, or "Bag & shop" on the quests card) is the Owl Shop: items stand on wooden shelves with price tags; tap one to see what it does and how many you have, then buy. Items sit as round buttons next to the skill buttons in battles. One item per round, during the question. Solo: works at once. Online: sent with the answer and applied first in the round.

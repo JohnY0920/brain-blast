@@ -125,6 +125,44 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .astars.big{display:inline-flex;font-size:22px;vertical-align:middle}
 .astars.huge{justify-content:center;font-size:64px;gap:8px}.astars.huge i.on{animation:astar .5s backwards cubic-bezier(.3,1.6,.5,1)}@keyframes astar{from{transform:scale(0) rotate(-90deg)}}
 .advmon{display:flex;flex-direction:column;align-items:center}.advmon svg{width:110px;height:110px}.advstory{font:600 15px/1.45 Fredoka,'Noto Sans SC',sans-serif}
+/* Game Hall */
+.mode.arc{grid-column:1/-1;background:linear-gradient(135deg,#f08c00,#e64980 55%,#7048e8);position:relative;overflow:hidden}.mode.arc.locked{filter:saturate(.35)}.mode.arc:after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 85% 30%,rgba(255,255,255,.35),transparent 40%);pointer-events:none}
+.arcpill{display:inline-flex;gap:6px;align-items:center;background:light-dark(#fff9db,#3a3320);border:2px solid #ffe066;border-radius:99px;padding:3px 12px;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:light-dark(#5c3d00,#ffe8a1)}
+.arcgames{display:grid;gap:10px;margin-top:10px}
+.arcg{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;border-radius:20px;padding:12px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.arcg.soon{opacity:.55}.arcg .art{width:84px;height:84px;border-radius:18px;display:grid;place-items:center;font-size:44px;background:linear-gradient(160deg,#74c0fc,#1971c2)}.arcg .art svg{width:70px;height:70px}
+.arcg h3{margin:0;font:800 19px Fredoka,'Noto Sans SC',sans-serif}.arcg p{margin:2px 0;font-size:14px;line-height:1.35;color:var(--soft)}.arcg .row{grid-column:1/-1}
+.arcg .meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.arcg .meta span{font:700 12px Fredoka,'Noto Sans SC',sans-serif;border-radius:99px;padding:2px 8px;background:light-dark(#f1f3f5,#253449)}
+.arcg .chips{margin:4px 0 8px;gap:6px}.arcg .chips .chip{font-size:14px;padding:5px 11px;margin:0}.arcg .big{width:100%;margin:0}
+.arclock{grid-column:1/-1;font:700 14px Fredoka,'Noto Sans SC',sans-serif;background:light-dark(#fff4e6,#3a2a1a);border-radius:12px;padding:8px 10px;color:light-dark(#9a3b00,#ffd8a8)}
+.hop{--sky:#e7f5ff;--water:#4dabf7;display:flex;flex-direction:column;gap:8px;user-select:none;-webkit-user-select:none}
+.hophud{display:flex;align-items:center;gap:8px;font:800 15px Fredoka,'Noto Sans SC',sans-serif}.hophud .hearts{color:#fa5252;letter-spacing:1px}.hophud .hearts i{font-style:normal;opacity:.25}.hophud .hearts i.on{opacity:1}.hophud .hearts.shake{animation:hshake .4s}
+.hophud .prog{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}.hophud .prog b{display:block;height:100%;background:linear-gradient(90deg,#ffd43b,#40c057);transition:width .3s}
+.hophud .x{border:0;background:var(--line);color:var(--ink);border-radius:99px;width:32px;height:32px;font:800 16px Fredoka,sans-serif;cursor:pointer}
+@keyframes hshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hopchase{display:flex;align-items:center;gap:6px;font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}.hopchase .trk{position:relative;flex:1;height:26px;border-radius:99px;background:linear-gradient(90deg,#ffc9c9,#d3f9d8 45%);overflow:visible}
+.hopchase .trk .m,.hopchase .trk .k{position:absolute;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);transition:left .15s linear}.hopchase .trk .m{left:4%}.hopchase .trk svg{width:100%;height:100%}
+.hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
+.hopq{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
+.hopq .qt{font:800 24px/1.3 Fredoka,'Noto Sans SC',sans-serif}.hopq .qt.long{font-size:17px}.hopq .bg{font:800 40px/1.1 'Noto Sans SC',Fredoka,sans-serif}.hopq .vis svg{max-height:70px;max-width:100%}.hopq .spk{position:absolute;right:6px;top:6px;border:0;background:none;font-size:20px;cursor:pointer}
+.hopscene{position:relative;height:330px;border-radius:22px;overflow:hidden;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.5),transparent 35%),repeating-linear-gradient(170deg,rgba(255,255,255,.18) 0 3px,transparent 3px 26px),linear-gradient(180deg,#74c0fc,#1c7ed6 70%,#1864ab);isolation:isolate}
+.hopscene.scroll .rows{animation:hscroll .38s ease-out}@keyframes hscroll{from{transform:translateY(-120px)}to{transform:none}}
+.hopscene .rows{position:absolute;inset:0}
+.hoprow{position:absolute;left:0;right:0;display:flex;justify-content:space-around;padding:0 8px}.hoprow.far{top:14px;opacity:.45;transform:scale(.8)}.hoprow.next{top:96px}.hoprow.cur{top:212px}
+.stone{position:relative;width:30%;min-height:62px;border:0;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:radial-gradient(ellipse at 40% 30%,#fff,#dee2e6 60%,#adb5bd);box-shadow:0 7px 0 #868e96,0 12px 14px rgba(0,0,0,.25);color:#17263a;font:800 16px/1.2 Fredoka,'Noto Sans SC',sans-serif;padding:8px 6px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word;transition:transform .12s}
+.stone:active{transform:translateY(3px)}.stone.deco{min-height:40px;pointer-events:none}.stone.home{width:34%;min-height:56px;pointer-events:none;background:radial-gradient(ellipse at 40% 30%,#d3f9d8,#8ce99a 60%,#51cf66);box-shadow:0 7px 0 #2f9e44,0 12px 14px rgba(0,0,0,.25)}
+.stone.ok{background:radial-gradient(ellipse at 40% 30%,#ebfbee,#8ce99a 60%,#40c057);box-shadow:0 7px 0 #2b8a3e,0 0 0 5px rgba(255,255,255,.7)}
+.stone.bad{animation:sink .7s forwards;background:radial-gradient(ellipse at 40% 30%,#fff5f5,#ffa8a8 60%,#fa5252);box-shadow:0 7px 0 #c92a2a}@keyframes sink{60%{transform:rotate(-6deg) translateY(10px)}to{transform:translateY(40px) scale(.85);opacity:.25}}
+.stone.reveal{box-shadow:0 7px 0 #2b8a3e,0 0 0 5px #b2f2bb}
+.hopme{position:absolute;width:74px;height:74px;left:50%;top:150px;transform:translateX(-50%);z-index:3;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}.hopme svg{width:100%;height:100%}
+.hopme.jump{animation:hjump .42s ease-in forwards}@keyframes hjump{50%{transform:translate(calc(-50% + var(--dx)/2),-140px) scale(1.12)}to{transform:translate(calc(-50% + var(--dx)),-116px)}}
+.hopme.fall{animation:hfall .9s ease-in-out}@keyframes hfall{0%{transform:translate(calc(-50% + var(--dx)),-116px)}40%{transform:translate(calc(-50% + var(--dx)),-90px) rotate(15deg)}to{transform:translateX(-50%)}}
+.hopmon{position:absolute;left:50%;bottom:-120px;width:150px;height:150px;transform:translateX(-50%);z-index:4;transition:bottom .2s linear;pointer-events:none}.hopmon svg{width:100%;height:100%}.hopmon.lunge{animation:lunge .6s}@keyframes lunge{40%{transform:translateX(-50%) translateY(-60px) scale(1.15)}}
+.hoppop{position:absolute;z-index:5;font:800 20px Fredoka,sans-serif;color:#ffd43b;text-shadow:0 2px 0 #a35400;pointer-events:none;animation:pop 1s forwards}@keyframes pop{to{transform:translateY(-50px);opacity:0}}
+.hopend{text-align:center}.hopend h2{font:800 26px Fredoka,'Noto Sans SC',sans-serif;margin:6px 0}.hopend .art svg{width:110px;height:110px}
+.hopend table{margin:8px auto;border-collapse:collapse;font:700 16px Fredoka,'Noto Sans SC',sans-serif}.hopend td{padding:3px 10px}.hopend td:last-child{text-align:right}.hopend .net td{border-top:2px solid var(--line);font-size:19px}.hopend .pos{color:#2f9e44}.hopend .neg{color:#e03131}
+.hopend .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}.hopend .btns .big{width:auto;margin:0}
+@media (prefers-reduced-motion:reduce){.hopme.jump,.hopme.fall,.stone.bad,.hopscene.scroll .rows,.hopmon.lunge{animation-duration:.01s}}
 .advtoast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card);border-radius:18px;padding:6px 14px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:60}
 .elchip{display:inline-block;font:800 11px Fredoka,'Noto Sans SC',sans-serif;border-radius:99px;padding:1px 7px;vertical-align:middle;background:#f1f3f5;color:#495057}
 .el-fire{background:#ffe3e3;color:#c92a2a}.el-wood{background:#d3f9d8;color:#2b8a3e}.el-water{background:#d0ebff;color:#1864ab}.el-thunder{background:#fff3bf;color:#a06a00}.el-dark{background:#e5dbff;color:#5f3dc4}
@@ -592,6 +630,7 @@ td.n{text-align:right;white-space:nowrap}
     <button class="mode adv" id="advBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_adventure"/></svg></i><b data-zh="冒险">Adventure</b><small data-zh="闯关拿星星">stars on a map</small></button>
     <button class="mode world" id="worldBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_world"/></svg></i><b data-zh="世界 Boss">World Boss</b><small data-zh="大家一起打">fight together</small></button>
     <button class="mode mshop" id="shopBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_shop"/></svg></i><b data-zh="商店">Shop</b><small data-zh="道具和背包">items and bag</small></button>
+    <button class="mode arc" id="arcBtn"><i><svg viewBox="0 0 64 64"><use href="#ic_arcade"/></svg></i><b data-zh="游戏厅">Game Hall</b><small id="arcSub" data-zh="用金币玩小游戏">mini games for coins</small></button>
    </div>
    <div class="bpill" id="bPill" hidden></div>
    <div class="reward-note"><svg viewBox="0 0 24 24" style="width:30px;height:30px;flex:none"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffcf3a" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="rewardRule"></span></div>
@@ -660,6 +699,10 @@ td.n{text-align:right;white-space:nowrap}
   <div class="advtalk" id="advTalk"></div>
   <div class="advmap" id="advMap"></div>
   <div class="advtoast" id="advToast" hidden></div>
+ </section>
+ <section class="view card" id="vArc">
+  <div class="advhead"><button class="ghost" id="arcBack" data-zh="← 首页">← Home</button><h2 data-zh="🕹️ 游戏厅">🕹️ Game Hall</h2></div>
+  <div id="arcBody"></div>
  </section>
  <section class="view card" id="vWorld">
   <div class="advhead"><button class="ghost" id="wbBack" data-zh="← 首页">← Home</button><h2 data-zh="🌍 世界 Boss">🌍 World Boss</h2></div>
@@ -735,6 +778,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="anime_more.js"></script>
 <script src="games.js"></script>
 <script src="science_more.js"></script>
+<script src="arcade.js"></script>
 <script src="online.js"></script>
 <script src="sync.js"></script>
 <script>
@@ -1008,7 +1052,7 @@ $('#bq').addEventListener('click',e=>{if(e.target.closest('#bonusBtn')){if(!port
 /* ---------- home ---------- */
 function renderBPill(){const el=$('#bPill');if(!el||!KIDS.length)return;const st=bStats(S.kid);el.hidden=false;
   el.innerHTML=st.n?`<span>\u2b50 ${st.pts} ${tr('points','积分')}</span><span>\u2694 ${tr(`${st.w} won \u00b7 ${st.l} lost`,`赢 ${st.w} \u00b7 输 ${st.l}`)}</span>${st.tier?`<span>\ud83c\udfc6 ${esc(st.tier)}</span>`:''}${st.next?`<span>${tr(`${st.next-st.w} more win${st.next-st.w>1?'s':''} to the next trophy`,`再赢 ${st.next-st.w} 场得下一个奖杯`)}</span>`:''}`:`<span>\u2694 ${tr('Battle the computer or a real player to earn points and trophies!','和电脑或真人对战，赢积分和奖杯！')}</span>`}
-function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderTut,0);setTimeout(renderBPill,0);setTimeout(renderQCard,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
+function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderArcTile,0);setTimeout(renderTut,0);setTimeout(renderBPill,0);setTimeout(renderQCard,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
   if(none){$('#kids').innerHTML=`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`;return}
   if(!KIDS.some(x=>x.id===S.kid))S.kid=KIDS[0].id;const k=kidOf(S.kid),sid=subjNow(),sb=subjOf(sid),lv=lvNow(k.id,sid),rf=rewardFrom(k.id,sid);
   $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div>${true?`<span class="gdel" role="button" data-del="${x.id}" aria-label="${tr('Remove player','删除玩家')}">\u00d7</span>`:''}</button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
@@ -1559,7 +1603,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve,evRoll,advFinish};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,btResolve,evRoll,advFinish,arc:()=>ARCX};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -2377,11 +2421,92 @@ const dayAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return dayStr(d)};
 /* one kid's play time on one day, summed over all their devices: {s, h:{hour:secs}, sub:{subject:secs}, m:{mode:secs}} */
 function uDay(kid,date){const o={s:0,h:{},sub:{},m:{}};for(const dv in usage){const e=usage[dv]&&usage[dv][kid]&&usage[dv][kid][date];if(!e)continue;o.s+=e.s||0;
   for(const f of['h','sub','m'])for(const k in e[f]||{})o[f][k]=(o[f][k]||0)+(e[f][k]||0)}return o}
+/* ---------- Game Hall (rules in arcade.js, spec docs/arcade.md) ---------- */
+const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=10;
+const ARC_GAMES=[{id:'hop',art:'🪨',on:true,t:['Stone Hop','跳石头'],d:['Hop onto the stone with the right answer. Don\'t let the monster catch you!','跳到写着正确答案的石头上，别被怪兽追上！']},
+  {id:'run',art:'🏃',t:['Lane Runner','三道跑酷'],d:['Run and switch lanes into the right answer.','一路奔跑，换到正确答案的那条道。']},
+  {id:'fly',art:'🚀',t:['Sky Gates','穿越天门'],d:['Fly through the gate with the right answer.','驾驶飞船穿过写着正确答案的门。']},
+  {id:'tower',art:'🏰',t:['Tower Defense','塔防'],d:['Answer to build towers and stop the monsters.','答对造塔，挡住一波波怪物。']}];
+const arcRounds=kid=>allRows().filter(r=>r.kid===kid&&!subjOf(r.subject).noReward&&r.level>=rewardFrom(kid,r.subject)).length;
+const arcOpen=kid=>isAdult(kid)||arcRounds(kid)>=ARC_UNLOCK;
+function arcDay(kid){const v=inv(kid),a=v.arc&&typeof v.arc==='object'?v.arc:{};return{runs:a.d===today()?(a.n||{}):{},best:a.best||{}}}
+const arcSubjs=()=>SHOWN().filter(s=>ARC_SUBJ.includes(s.id));
+/* never below the kid's star level, so an easy level cannot be used to farm coins */
+const arcLv=(kid,sid)=>Math.min(subjOf(sid).lv[1],Math.max(lvNow(kid,sid),rewardFrom(kid,sid)));
+let ARCX=null;
+function renderArcTile(){const b=$('#arcBtn');if(!b||!KIDS.length)return;const k=kidOf(S.kid),open=arcOpen(k.id);b.classList.toggle('locked',!open);
+  $('#arcSub').textContent=open?tr(`Stone Hop · 🪙 ${ARC.ENTRY} to play, win up to ${ARC.CAP}`,`跳石头 · 入场 🪙${ARC.ENTRY}，最多赢 ${ARC.CAP}`):tr(`🔒 Opens after ${ARC_UNLOCK} ★ rounds (${Math.min(ARC_UNLOCK,arcRounds(k.id))}/${ARC_UNLOCK})`,`🔒 完成 ${ARC_UNLOCK} 轮 ★ 练习后开放（${Math.min(ARC_UNLOCK,arcRounds(k.id))}/${ARC_UNLOCK}）`)}
+function openArc(){A();sfx('pop');ARCX=null;if(!S.arcSid||!arcSubjs().some(s=>s.id===S.arcSid))S.arcSid=arcSubjs().some(s=>s.id===subjNow())?subjNow():'math';renderArc();show('vArc')}
+function renderArc(){const k=kidOf(S.kid),v=inv(k.id),open=arcOpen(k.id),day=arcDay(k.id),n=day.runs.hop||0,left=Math.max(0,ARC.FULL_RUNS-n),best=day.best.hop;
+  const sid=S.arcSid,lv=arcLv(k.id,sid),can=open&&v.coins>=ARC.ENTRY;
+  $('#arcBody').innerHTML=`<div class="arcpill">🪙 ${v.coins}</div>
+   <div class="arcgames">${ARC_GAMES.map(g=>g.on?`<div class="arcg"><div class="art"><svg viewBox="0 0 120 120"><use href="#${petOf(k)}"/></svg></div>
+     <div><h3>${esc(tr(...g.t))}</h3><p>${esc(tr(...g.d))}</p><div class="meta"><span>🪙 ${tr(`${ARC.ENTRY} to play`,`入场 ${ARC.ENTRY}`)}</span><span>🏆 ${tr(`win up to ${ARC.CAP}`,`最多赢 ${ARC.CAP}`)}</span><span>${left?tr(`Full rewards: ${left} more today`,`今天还有 ${left} 次全额奖励`):tr('Half rewards for the rest of today','今天之后的奖励减半')}</span>${best?`<span>⭐ ${tr(`Best: ${best} stones`,`最远：${best} 块`)}</span>`:''}</div></div>
+     ${open?`<div class="row"><p class="hint" style="margin:0">${tr(`Questions: ${esc(lvName(sid,lv))}`,`题目级别：${esc(lvName(sid,lv))}`)}</p><div class="chips">${arcSubjs().map(s=>`<button class="chip" data-asid="${s.id}" aria-pressed="${s.id===sid}">${esc(sName(s))}</button>`).join('')}</div>
+       <button class="big battle" id="arcPlay" ${can?'':'disabled'}>${can?tr(`Play · 🪙 −${ARC.ENTRY}`,`开始 · 🪙 −${ARC.ENTRY}`):tr(`Need ${ARC.ENTRY} coins (you have ${v.coins})`,`需要 ${ARC.ENTRY} 金币（你有 ${v.coins}）`)}</button></div>`
+     :`<div class="arclock">🔒 ${tr(`Opens after ${ARC_UNLOCK} rounds at a ★ level. Done: ${arcRounds(k.id)}/${ARC_UNLOCK}.`,`在 ★ 级别完成 ${ARC_UNLOCK} 轮练习后开放。已完成：${arcRounds(k.id)}/${ARC_UNLOCK}。`)}</div>`}</div>`
+   :`<div class="arcg soon"><div class="art">${g.art}</div><div><h3>${esc(tr(...g.t))}</h3><p>${esc(tr(...g.d))}</p><div class="meta"><span>${tr('Coming soon','即将推出')}</span></div></div></div>`).join('')}</div>
+   <p class="hint">${tr(`Questions come at your ★ level. Every right answer earns coins, 5 in a row earns a bonus, and reaching the end earns ${ARC.ESCAPE} more. The first ${ARC.FULL_RUNS} runs of each game every day give full rewards; after that rewards are halved.`,`题目按你的 ★ 级别出。每答对一题得金币，连对 5 题有奖励，跑到终点再加 ${ARC.ESCAPE}。每个游戏每天前 ${ARC.FULL_RUNS} 局全额奖励，之后减半。`)}</p>`}
+$('#arcBtn').addEventListener('click',()=>{if(!KIDS.length)return;openArc()});
+$('#arcBack').addEventListener('click',()=>{arcQuit(true);sfx('click');renderHome();show('vHome')});
+$('#arcBody').addEventListener('click',e=>{const c=e.target.closest('[data-asid]');if(c){S.arcSid=c.dataset.asid;sfx('click');renderArc();return}
+  if(e.target.closest('#arcPlay')){hopStart();return}
+  const st=e.target.closest('[data-stone]');if(st){hopPick(+st.dataset.stone);return}
+  if(e.target.closest('#hopX')){arcQuit(false);return}
+  if(e.target.closest('#hopSpk')){const q=ARCX&&ARCX.q;if(q)say(q.say);return}
+  if(e.target.closest('#hopAgain')){hopStart();return}
+  if(e.target.closest('#hopHall')){sfx('click');ARCX=null;renderArc()}});
+document.addEventListener('keydown',e=>{if(!ARCX||ARCX.lock||ARCX.st.over||!$('#vArc').classList.contains('on'))return;const m={'1':0,'2':1,'3':2,ArrowLeft:0,ArrowUp:1,ArrowRight:2}[e.key];if(m!=null&&ARCX.ch&&m<ARCX.ch.choices.length){e.preventDefault();hopPick(m)}});
+function hopBanner(t){const sc=$('#hopScene');if(!sc)return;const c=document.createElement('div');c.className='combo';c.style.top='8px';c.style.fontSize='20px';c.textContent=t;sc.appendChild(c);setTimeout(()=>c.remove(),1700)}
+function hopStart(){const k=kidOf(S.kid);if(limitGate())return;if(!arcOpen(k.id))return;const v=inv(k.id);if(v.coins<ARC.ENTRY){renderArc();return}
+  v.coins-=ARC.ENTRY;ledger(v,'o','arcade',ARC.ENTRY);const a=v.arc&&v.arc.d===today()?v.arc:{d:today(),n:{},best:(v.arc&&v.arc.best)||{}};const runIdx=a.n.hop||0;a.n.hop=runIdx+1;v.arc=a;invSave(k.id,v);
+  unlockAudio();sfx('unlock');const sid=S.arcSid,lv=arcLv(k.id,sid);
+  ARCX={game:'hop',kid:k.id,sid,lv,runIdx,st:arcNew(arcSlow(k.adult?0:k.school)),pool:[],q:null,ch:null,lock:false,read:0,last:0,t:null,mon:['boss_drake','boss_slime','boss_golem'][Math.floor(Math.random()*3)]};
+  hopRender();hopNext();ARCX.t=setInterval(hopTick,100)}
+function hopQ(){const X=ARCX;for(let g=0;g<20;g++){if(!X.pool.length)X.pool=buildRound(X.sid,X.lv).slice();const q=X.pool.shift(),ch=q&&arcChoices(q);if(ch)return{q,ch}}return null}
+function hopNext(){const X=ARCX;if(!X||X.st.over)return hopEnd();const r=hopQ();if(!r){X.st.over=true;return hopEnd()}X.q=r.q;X.ch=r.ch;X.read=arcRead(String(r.q.q||'').length+String(r.q.big||'').length+r.ch.choices.join('').length/2);X.last=Date.now();X.lock=false;hopDraw(true);if(!S.mute)say(r.q.say)}
+function hopRender(){const k=kidOf(ARCX.kid);$('#arcBody').innerHTML=`<div class="hop"><div class="hophud"><span class="hearts" id="hopH"></span><span class="prog"><b id="hopP"></b></span><span id="hopC">🪙 0</span><button class="x" id="hopX" aria-label="${tr('Stop','停止')}">✕</button></div>
+  <div class="hopchase" id="hopChase"><div class="trk"><i class="m"><svg viewBox="0 0 160 160"><use href="#${ARCX.mon}"/></svg></i><i class="k" id="hopK">${kidSvg(k)}</i></div></div>
+  <div class="hopq" id="hopQ"></div>
+  <div class="hopscene" id="hopScene"><div class="rows"><div class="hoprow far"><span class="stone deco"></span><span class="stone deco"></span><span class="stone deco"></span></div><div class="hoprow next" id="hopNextRow"></div><div class="hoprow cur"><span class="stone home"></span></div></div>
+   <div class="hopme" id="hopMe">${kidSvg(k)}</div><div class="hopmon" id="hopMon"><svg viewBox="0 0 160 160"><use href="#${ARCX.mon}"/></svg></div></div></div>`;hopHud()}
+function hopHud(){const X=ARCX,st=X.st;if(!$('#hopH'))return;$('#hopH').innerHTML=Array.from({length:ARC.HEARTS},(_,i)=>`<i class="${i<st.hearts?'on':''}">♥</i>`).join('');
+  $('#hopP').style.width=(100*st.step/ARC.LEN)+'%';$('#hopC').textContent=`🪙 ${st.coins}`;const g=Math.max(0,Math.min(100,st.gap));$('#hopK').style.left=(10+g*.85)+'%';
+  $('#hopChase').classList.toggle('danger',g<30);$('#hopMon').style.bottom=(-120+Math.round((100-g)*1.05))+'px'}
+function hopDraw(scroll){const X=ARCX,q=X.q;const long=String(q.q||'').length>40;
+  $('#hopQ').innerHTML=`<button class="spk" id="hopSpk" aria-label="${tr('Say it again','再读一遍')}">🔊</button><div class="qt${long?' long':''}">${esc(q.q||'')}</div>${q.big?`<div class="bg" lang="${esc(q.bigLang||'')}">${esc(q.big)}</div>`:''}${q.vis?`<div class="vis">${q.vis}</div>`:''}`;
+  $('#hopNextRow').innerHTML=X.ch.choices.map((c,i)=>`<button class="stone" data-stone="${i}">${esc(c)}</button>`).join('');
+  const me=$('#hopMe');me.className='hopme';me.style.removeProperty('--dx');const sc=$('#hopScene');sc.classList.remove('scroll');if(scroll){void sc.offsetWidth;sc.classList.add('scroll')}hopHud()}
+function hopTick(){const X=ARCX;if(!X||X.st.over){clearInterval(X&&X.t);return}if(!$('#vArc').classList.contains('on')){arcQuit(true);return}if(X.lock||document.visibilityState!=='visible'){X.last=Date.now();return}
+  const now=Date.now(),dt=Math.min(.5,(now-X.last)/1000);X.last=now;const read=X.read;X.read=Math.max(0,X.read-dt);const r=arcTick(X.st,dt,read);hopHud();
+  if(r.caught){sfx('bad');const m=$('#hopMon');m.classList.remove('lunge');void m.offsetWidth;m.classList.add('lunge');$('#hopH').classList.add('shake');hopBanner(tr('Caught! −1 ♥','被追上了！−1 ♥'));setTimeout(()=>{const h=$('#hopH');h&&h.classList.remove('shake')},500);if(X.st.over)setTimeout(hopEnd,700)}}
+function hopPick(i){const X=ARCX;if(!X||X.lock||X.st.over)return;X.lock=true;const ok=i===X.ch.ans,stones=[...document.querySelectorAll('#hopNextRow .stone')],tgt=stones[i],me=$('#hopMe'),sc=$('#hopScene');
+  const dx=tgt.getBoundingClientRect().left+tgt.offsetWidth/2-(sc.getBoundingClientRect().left+sc.offsetWidth/2);me.style.setProperty('--dx',dx+'px');me.className='hopme jump';sfx('click');
+  const r=arcAnswer(X.st,ok);const k=X.kid;
+  if(ok){questEvent(k,'right')}else{try{wrongAdd(k,X.sid,X.lv,X.q)}catch(e){}}
+  setTimeout(()=>{if(!ARCX)return;if(ok){tgt.classList.add('ok');sfx('good');const p=document.createElement('div');p.className='hoppop';p.textContent=`+${r.coins+r.bonus}`;p.style.left=(sc.offsetWidth/2+dx-14)+'px';p.style.top='70px';sc.appendChild(p);setTimeout(()=>p.remove(),1000);
+      if(r.bonus){hopBanner(tr(`${r.streak} in a row! +${r.bonus}`,`连对 ${r.streak} 题！+${r.bonus}`));sfx('coin')}
+      hopHud();setTimeout(()=>{if(!ARCX)return;X.st.over?hopEnd():hopNext()},420)}
+    else{tgt.classList.add('bad');stones[X.ch.ans].classList.add('reveal');sfx('bad');me.className='hopme fall';$('#hopH').classList.add('shake');hopHud();
+      setTimeout(()=>{if(!ARCX)return;X.st.over?hopEnd():hopNext()},1300)}},430)}
+function arcQuit(silent){const X=ARCX;if(!X)return;clearInterval(X.t);if(X.done){ARCX=null;return}X.st.over=true;X.quit=true;if(silent){hopPay();ARCX=null}else hopEnd()}
+function hopPay(){const X=ARCX;if(!X||X.done)return 0;X.done=true;clearInterval(X.t);const pay=arcPayout(X.st,X.runIdx),v=inv(X.kid);v.coins+=pay;ledger(v,'i','arcade',pay);
+  const a=v.arc&&v.arc.d===today()?v.arc:{d:today(),n:{},best:{}};a.best=a.best||{};a.best.hop=Math.max(a.best.hop||0,X.st.step);v.arc=a;invSave(X.kid,v);X.pay=pay;return pay}
+function hopEnd(){const X=ARCX;if(!X)return;if(!X.done)hopPay();const st=X.st,pay=X.pay,net=pay-ARC.ENTRY,k=kidOf(X.kid);
+  if(st.escaped){sfx('crown');confetti(120)}else sfx(net>=0?'coin':'bad');
+  $('#arcBody').innerHTML=`<div class="hopend"><div class="art">${st.escaped?kidSvg(k):`<svg viewBox="0 0 160 160"><use href="#${X.mon}"/></svg>`}</div>
+   <h2>${st.escaped?tr('You escaped! 🎉','成功逃脱！🎉'):st.hearts<=0?tr('Out of hearts','心用完了'):X.quit?tr('You stopped','你提前结束了'):tr('Run over','本局结束')}</h2>
+   <p>${tr(`${st.correct} right · ${st.wrong} wrong · best streak ${st.best} · ${st.step}/${ARC.LEN} stones`,`答对 ${st.correct} · 答错 ${st.wrong} · 最多连对 ${st.best} · 跳了 ${st.step}/${ARC.LEN} 块`)}</p>
+   <table><tr><td>${tr('Entry','入场')}</td><td class="neg">−${ARC.ENTRY}</td></tr><tr><td>${tr('Won','赢得')}${st.escaped?` <small>(${tr(`incl. +${ARC.ESCAPE} for escaping`,`含逃脱奖励 +${ARC.ESCAPE}`)})</small>`:''}</td><td class="pos">+${pay}</td></tr>
+   <tr class="net"><td>${tr('Total','合计')}</td><td class="${net>=0?'pos':'neg'}">${net>=0?'+':''}${net} 🪙</td></tr></table>
+   ${X.runIdx>=ARC.FULL_RUNS?`<p class="hint">${tr('Rewards are halved after the first 2 runs of the day.','每天前 2 局之后，奖励减半。')}</p>`:''}
+   <div class="btns"><button class="big battle" id="hopAgain" ${inv(X.kid).coins>=ARC.ENTRY?'':'disabled'}>${tr(`Play again · 🪙 −${ARC.ENTRY}`,`再玩一局 · 🪙 −${ARC.ENTRY}`)}</button><button class="big" id="hopHall">${tr('Game Hall','游戏厅')}</button></div></div>`;
+  ARCX=Object.assign(X,{lock:true})}
 const uMin=s=>Math.round(s/60);
 /* counts active time only: the page is visible and someone touched it in the last 90 seconds */
 function uTick(){if(document.visibilityState!=='visible'||!KIDS.length||!S.kid||Date.now()-uLastInput>90000)return;
-  const v=document.querySelector('.view.on'),play=v&&v.id==='vPlay',d=today(),hr=new Date().getHours();
-  const D=(usage[UDEV]=usage[UDEV]||{}),K=(D[S.kid]=D[S.kid]||{}),e=(K[d]=K[d]||{s:0,h:{},sub:{},m:{}}),sub=play?S.sid:'menu',mode=play?S.mode:'menu';
+  const v=document.querySelector('.view.on'),play=v&&v.id==='vPlay',arc=v&&v.id==='vArc'&&ARCX&&!ARCX.done,d=today(),hr=new Date().getHours();
+  const D=(usage[UDEV]=usage[UDEV]||{}),K=(D[S.kid]=D[S.kid]||{}),e=(K[d]=K[d]||{s:0,h:{},sub:{},m:{}}),sub=play?S.sid:arc?ARCX.sid:'menu',mode=play?S.mode:arc?'arcade':'menu';
   e.s+=U_TICK;e.h[hr]=(e.h[hr]||0)+U_TICK;e.sub[sub]=(e.sub[sub]||0)+U_TICK;e.m[mode]=(e.m[mode]||0)+U_TICK;
   const cut=dayAdd(-120);for(const k in D)for(const dd in D[k])if(dd<cut)delete D[k][dd];
   try{localStorage.setItem(UKEY,JSON.stringify(usage))}catch(err){}
@@ -2424,7 +2549,7 @@ let PAR={kid:null,open:false,step:'gate',pin1:''};
 function openParent(){sfx('pop');PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:''};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
 /* coins earned and spent in the last 7 days, by source (from the ledger; sources are by game mode) */
 function coinReport(k){const v=inv(k.id),L=v.led||{},from=dayAdd(-6),I={},O={};for(const d in L)if(d>=from){for(const x in L[d].i)I[x]=(I[x]||0)+L[d].i[x];for(const x in L[d].o)O[x]=(O[x]||0)+L[d].o[x]}
-  const nm={practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋')};
+  const nm={practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋'),arcade:tr('Game Hall','游戏厅')};
   const row=([x,n])=>`<li><span>${esc(nm[x]||x)}</span><b>🪙 ${n}</b></li>`,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),sort=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
   return`<h3>${tr('Coins (last 7 days)','金币（近 7 天）')}</h3><div class="pstats"><div><b>${sum(I)}</b><span>${tr('earned','赚到')}</span></div><div><b>${sum(O)}</b><span>${tr('spent','花掉')}</span></div><div><b>${v.coins}</b><span>${tr('saved now','现在存着')}</span></div></div>
    <ul class="plist">${sort(I).map(row).join('')||`<li><span>${tr('No coins earned yet.','还没赚到金币。')}</span></li>`}${sort(O).length?`<li class="pmode"><span><b>${tr('Spent on','花在')}</b></span><b></b></li>`+sort(O).map(row).join(''):''}</ul>`}
@@ -2446,7 +2571,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
   const sub={},mode={};for(const x of dd){for(const s in x.sub)if(s!=='menu')sub[s]=(sub[s]||0)+x.sub[s];for(const m in x.m)mode[m]=(mode[m]||0)+x.m[m]}
   const subs=Object.entries(sub).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const recs=(arr,f)=>arr.filter(r=>r&&r.kid===k.id&&r.date>=days[0]).length,nR=recs(local),nB=recs(battles()),nD=recs(store.get('mq_dungeons',[]));
-  const modeName={normal:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),menu:tr('Menus','菜单')};
+  const modeName={normal:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),arcade:tr('Game Hall','游戏厅'),menu:tr('Menus','菜单')};
   el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
    <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
    <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
