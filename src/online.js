@@ -6,6 +6,11 @@
 const NET_CFG={url:'https://cozyijdtyqnwmeogipys.supabase.co',key:'sb_publishable_wL7K0c9qnGEEnntv88Ot5A_axGZXHqq',lobby:'bb-lobby-v1'};
 const netLocal=/[?&]bbnet=local\b/.test(location.search);
 let netClient=null;
+/* cloud calls give up after NET_TIMEOUT ms, so a slow or blocked connection (e.g. some networks in mainland China) never
+   leaves the app waiting; the game itself keeps working from this device */
+const NET_TIMEOUT=10000;
+function netFetch(u,o={}){const c=new AbortController(),t=setTimeout(()=>c.abort(),NET_TIMEOUT);if(o.signal){if(o.signal.aborted)c.abort();else o.signal.addEventListener('abort',()=>c.abort())}
+  return fetch(u,Object.assign({},o,{signal:c.signal})).finally(()=>clearTimeout(t))}
 function netLoadLib(){return new Promise((ok,bad)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='/vendor/supabase.js';s.onload=ok;s.onerror=()=>bad(new Error('load'));document.head.appendChild(s)})}
 async function netReady(){if(netLocal)return true;await netLoadLib();
   if(!netClient)netClient=await sbGet();return true}
