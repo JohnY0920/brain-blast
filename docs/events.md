@@ -17,6 +17,10 @@ The events show as cards under the quest bar on the home screen (`#bq`). The old
 
 Question banks: anime in `ANIME` (`src/music.js` + `src/anime_more.js`), games in `GAMES` (`src/games.js`: Mario, Zelda, Kirby, Sonic, Minecraft, Animal Crossing, Splatoon, Donkey Kong, Smash Bros., Pac-Man, Tetris and more; game questions that used to be in the anime bank are moved there on load). Every item has a Chinese twin in `ANIME_ZH`. Check: `node tests/check_anime.cjs` (both banks: no duplicates, Chinese for every item, 4 different options, answer not given away in the prompt).
 
+## Flickering portal (portal games)
+
+After a normal round, once a day, 35% chance (`EV.ARC_P`), for kids with 10 rounds at a ★ level: a portal to a coin-entry mini game (Stone Hop). The result screen asks whether to spend 100 coins; the portal stays on home until the end of the day. Details: `docs/arcade.md`.
+
 ## Wandering merchant
 
 After a normal round, once a day, 25% chance (`EV.MERCH_P`). The merchant sells 3 of potion, energy, shield, feather (fixed per player and day) at half price (rounded up), one of each, until the end of the day.

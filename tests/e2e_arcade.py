@@ -1,13 +1,16 @@
-"""Game Hall: the tile is locked until 10 star rounds, Stone Hop costs 100 coins, right answers earn coins,
-wrong ones cost a heart, the chaser takes a heart when it catches up, payouts match arcade.js, run 3 of the
-day pays half, quitting pays what was earned, and the Chinese UI works."""
+"""Portal games (hidden): no Game Hall tile; after a normal round a flickering portal may appear (once a day, only after
+10 star rounds) and asks right away whether to spend 100 coins; it stays on home for the rest of the day.
+Stone Hop inside: right answers earn coins, wrong ones cost a heart, the chaser takes a heart when it catches up,
+payouts match arcade.js, run 3 of the day pays half, quitting pays what was earned, and the Chinese UI works."""
 import asyncio,os,json
 from playwright.async_api import async_playwright
+from e2e_events import play10
 U=os.environ.get('BB_URL','http://localhost:5173/')
 async def add_player(pg,name):
     await pg.fill('#gName',name);await pg.click('[data-gg="4"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(400)
 async def coins(pg):return await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv||'{}');const k=Object.keys(a)[0];return a[k].coins}")
 async def arc(pg):return await pg.evaluate("()=>{const X=window.__bb.arc();return X&&{st:X.st,ans:X.ch&&X.ch.ans,n:X.ch&&X.ch.choices.length,lock:X.lock,done:!!X.done,pay:X.pay,run:X.runIdx}}")
+ROLL="()=>{const kid=JSON.parse(localStorage.mq_settings).guests[0].id,r=Math.random;Math.random=()=>0;try{window.__bb.evRoll(kid)}finally{Math.random=r}return JSON.parse(localStorage.mq_inv)[kid].ev}"
 async def answer(pg,right):
     a=await arc(pg)
     for _ in range(40):
@@ -20,17 +23,27 @@ async def main():
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':400,'height':860});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await add_player(pg,'Ava')
-        sub=await pg.inner_text('#arcSub');print('locked tile:',sub);assert 'Opens after 10' in sub
-        await pg.screenshot(path='/tmp/arc_home.png')
+        assert await pg.locator('#arcBtn').count()==0;print('no Game Hall tile')
+        ev=await pg.evaluate(ROLL);print('roll before 10 star rounds:',ev.get('arc'));assert not ev.get('arc')
         # 10 star rounds and 400 coins
         await pg.evaluate("""()=>{const st=JSON.parse(localStorage.mq_settings),kid=st.guests[0].id,a=[],t=Date.now()-1e6;for(let i=0;i<10;i++)a.push({id:'r'+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:9,score:7,total:10});
-          localStorage.mq_rounds=JSON.stringify(a);const v=JSON.parse(localStorage.mq_inv||'{}');v[kid]=Object.assign(v[kid]||{},{coins:400});localStorage.mq_inv=JSON.stringify(v)}""")
+          localStorage.mq_rounds=JSON.stringify(a);const v=JSON.parse(localStorage.mq_inv||'{}');v[kid]=Object.assign(v[kid]||{},{coins:400});delete v[kid].ev;localStorage.mq_inv=JSON.stringify(v)}""")
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        sub=await pg.inner_text('#arcSub');print('open tile:',sub);assert 'Stone Hop' in sub
-        await pg.click('#arcBtn');await pg.wait_for_timeout(400);await pg.screenshot(path='/tmp/arc_hall.png')
-        hall=await pg.inner_text('#arcBody');assert 'Full rewards: 2 more today' in hall and 'Coming soon' in hall
-        await pg.click('[data-asid="math"]');await pg.click('#arcPlay');await pg.wait_for_timeout(600)
-        assert await coins(pg)==300;a=await arc(pg);print('run 1 started, choices',a['n'],'hearts',a['st']['hearts'])
+        assert await pg.locator('#bq .arcp').count()==0;print('no portal before it is rolled')
+        # after a normal round the portal appears on the result screen and asks
+        await pg.evaluate("()=>{window.__bb.EV.ARC_P=1}")
+        await pg.click('#startBtn');await pg.wait_for_timeout(500)
+        r=await play10(pg);await pg.wait_for_timeout(800);print('round played',r)
+        ask=await pg.inner_text('#doneLoot .arcp');print('done ask:',ask.replace('\n',' | '));assert 'Spend 🪙100' in ask and 'Not now' in ask
+        await pg.screenshot(path='/tmp/arc_done.png')
+        await pg.click('#doneLoot [data-arcno]');await pg.wait_for_timeout(200);assert 'wait on the home screen' in await pg.inner_text('#doneLoot')
+        # it waits on home today
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
+        home=await pg.inner_text('#bq .arcp');print('home card:',home.replace('\n',' | '));assert 'Stone Hop' in home
+        await pg.screenshot(path='/tmp/arc_homecard.png')
+        await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=400;localStorage.mq_inv=JSON.stringify(a)}")
+        await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(600)
+        assert await coins(pg)==300;a=await arc(pg);print('run 1 started, choices',a['n'],'hearts',a['st']['hearts'],'| title',await pg.inner_text('#arcTitle'))
         await pg.screenshot(path='/tmp/arc_q.png')
         # 6 right (5-in-a-row bonus), 1 wrong
         for _ in range(6):await answer(pg,True)
@@ -61,19 +74,18 @@ async def main():
         end=await pg.inner_text('#arcBody');assert 'Out of hearts' in end and 'halved' in end
         # not enough coins
         await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=40;localStorage.mq_inv=JSON.stringify(a)}")
-        await pg.click('#hopHall');await pg.wait_for_timeout(300);txt=await pg.inner_text('#arcPlay');print('poor:',txt);assert 'Need 100' in txt and await pg.is_disabled('#arcPlay')
+        await pg.click('#hopHome');await pg.wait_for_timeout(400);txt=await pg.inner_text('#bq .arcp');print('poor:',txt.replace('\n',' | '));assert 'You need' in txt and await pg.is_disabled('#bq [data-arcgo]')
         # parent coin report and play time label
         led=await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];return a[k].led}");print('ledger',json.dumps(led))
-        # Chinese, other subjects
-        await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=500;localStorage.mq_inv=JSON.stringify(a);localStorage.mq_lang=JSON.stringify('zh')}")
+        # Chinese, other subjects (the game follows the current subject)
+        await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=900;localStorage.mq_inv=JSON.stringify(a);localStorage.mq_lang=JSON.stringify('zh')}")
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        t=(await pg.inner_text('#arcBtn')).replace('\n',' ');print('zh tile:',t);assert '游戏厅' in t and '跳石头' in t
-        await pg.click('#arcBtn');await pg.wait_for_timeout(300)
+        t=(await pg.inner_text('#bq .arcp')).replace('\n',' ');print('zh card:',t);assert '传送门' in t and '跳石头' in t
         for sid in ['spell','geo','sci','zh']:
-            if await pg.locator(f'[data-asid="{sid}"]').count()==0:continue
-            await pg.click(f'[data-asid="{sid}"]');await pg.click('#arcPlay');await pg.wait_for_timeout(500)
+            await pg.evaluate("s=>{window.__bb.S.sid=s}",sid)
+            await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(500)
             print(sid,'|',(await pg.inner_text('#hopQ')).replace('\n',' ')[:60],'|',(await pg.inner_text('#hopNextRow')).replace('\n',' / '))
-            await answer(pg,True);await pg.click('#hopX');await pg.wait_for_timeout(400);await pg.click('#hopHall');await pg.wait_for_timeout(300)
+            await answer(pg,True);await pg.click('#hopX');await pg.wait_for_timeout(400);await pg.click('#hopHome');await pg.wait_for_timeout(300)
         await pg.screenshot(path='/tmp/arc_zh.png')
         print('errors',errs);await b.close()
 asyncio.run(main())
