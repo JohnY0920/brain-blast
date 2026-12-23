@@ -1,4 +1,4 @@
-"""Background audio. The music starts on the first tap (also a plain click/touchend: Safari needs a full tap, not pointerdown);
+"""Background audio (with Chrome's real autoplay rule: sound only after a user gesture). The music starts on the first tap (also a plain click/touchend: Safari needs a full tap, not pointerdown);
 when the page is hidden (browser minimised, another tab, phone locked) it fades out and the audio context is suspended;
 when the page is visible again the music picks up again, and if the browser refuses to resume without a tap
 (Safari), the next tap or click wakes it."""
@@ -9,15 +9,15 @@ VIS="v=>{Object.defineProperty(document,'visibilityState',{configurable:true,get
 AU="()=>window.__bb.audio"
 async def main():
     async with async_playwright() as p:
-        exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+        exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--autoplay-policy=user-gesture-required'])
         pg=await b.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700)
         await pg.fill('#gName','Ava');await pg.click('[data-gg="4"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(400)
         await pg.evaluate("()=>{localStorage.mq_music=JSON.stringify(true);localStorage.mq_mute=JSON.stringify(false)}")
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700)
         a=await pg.evaluate(AU);print('fresh page, no tap yet:',a);assert not a['music']
-        # a plain click (what Safari counts as a tap) starts the music on the home screen
-        await pg.evaluate("()=>document.body.dispatchEvent(new MouseEvent('click',{bubbles:true}))");await pg.wait_for_timeout(500)
+        # Chrome's real rule: no sound before the user taps. One real click on the page starts the music
+        await pg.mouse.click(5,300);await pg.wait_for_timeout(600)
         a=await pg.evaluate(AU);print('after a click:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
         await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(400)
         a=await pg.evaluate(AU);print('hidden:',a);assert a['ctx']=='suspended' and not a['music'] and a['gain']<.05
