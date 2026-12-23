@@ -22,6 +22,6 @@
 - New players: Hoot's 3-step tour (`mq_inv.tut`), buddy book (`renderDex`), coin ledger for the parent report (`mq_inv.led`, `grant({src})`); see `docs/rewards.md`, test `tests/e2e_tour.py`.
 - Battle/raid skill bar: hover (mouse) or tap (touch) a skill or item shows a tip with name, cost and effect (`skTipShow`, test `tests/e2e_tips.py`).
 - World Boss hits are sent only from brainblast.online / *.vercel.app (`WB_LIVE`, or `?bbworld`), so local copies and CI never touch the shared boss.
-- CI: `.github/workflows/tests.yml` runs `bash tests/ci.sh` (build, music/anime checks, browser tests) on every PR and push to main.
+- CI: `.github/workflows/tests.yml` runs `bash tests/ci.sh` (build, music/anime checks, browser tests) on every PR and push to main. Browser tests are listed one per line in `tests/browser_tests.txt` (add new ones there) and run 3 at a time (`BB_JOBS`); keep tests independent of each other and not too timing-tight.
 - Run `python3 tests/e2e_smoke.py` against a local server (`BB_URL`, default http://localhost:5173/) before pushing; it must print `errors []`.
 - Git: branch → PR → merge to `main`; Vercel deploys `main`. Never commit `.env` or keys.
