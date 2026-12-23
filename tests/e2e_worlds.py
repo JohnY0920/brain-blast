@@ -42,7 +42,7 @@ async def main():
         # play stop 2 of world 2 (a puzzle) after unlocking stop 1 via storage
         await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_adv'));a[kid].r.math.c2={stars:[2,0,0,0,0,0,0,0,0,0,0,0]};a[kid].ts=Date.now();localStorage.setItem('mq_adv',JSON.stringify(a))}",kid)
         await pg.click('[data-ach="1"]');await pg.wait_for_timeout(200);await pg.click('[data-ach="2"]');await pg.wait_for_timeout(300)
-        await pg.click('[data-anode="1"]',force=True);await pg.wait_for_timeout(300)
+        await pg.eval_on_selector('[data-anode="1"]','e=>e.click()');await pg.wait_for_selector('#advSheet:not([hidden])',timeout=8000)
         sheet=await pg.inner_text('#advBody');print('stop 2 sheet:',sheet.replace('\n',' ')[:160])
         await pg.click('#advGo',force=True);await pg.wait_for_timeout(500)
         lv=await pg.evaluate('()=>window.__bb.S.level');print('world 2 question level',lv)

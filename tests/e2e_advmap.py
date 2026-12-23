@@ -18,7 +18,7 @@ async def main():
         await pg.fill('#gName','Ava');await pg.click('[data-gg="4"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(400)
         await pg.evaluate(f"()=>{{const v=JSON.parse(localStorage.mq_inv||'{{}}');v[{KID}]=Object.assign(v[{KID}]||{{}},{{tut:3}});localStorage.mq_inv=JSON.stringify(v)}}")
         await setstars(pg,[3,2,0,0,0,0,0,0,0,0,0,0]);o=await openset(pg);print('after stops 1-2: open',o);assert o==[0,1,2,4]
-        await pg.locator('.advworld').screenshot(path='/tmp/advmap.png')
+        await pg.locator('#advVp').screenshot(path='/tmp/advmap.png')
         await setstars(pg,[3,2,3,1,0,0,0,0,0,0,0,0]);o=await openset(pg);print('after the chest road: open',o);assert o==[0,1,2,3,4,6]
         # walk: avatar starts on the furthest stop with stars (3), walks 3 -> 1 -> 4 along open roads
         pos0=await pg.eval_on_selector('#advMe','e=>e.style.top');await pg.eval_on_selector('[data-anode="4"]','e=>e.click()')
