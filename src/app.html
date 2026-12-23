@@ -2711,9 +2711,11 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
   const modeName={normal:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),arcade:tr('Portal games','传送门小游戏'),menu:tr('Menus','菜单')};
   el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
    <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
+   <p class="hint">${tr('The PIN keeps these settings for grown-ups. Jump to:','密码让这里只有大人能改。跳到：')}</p>
+   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button></div>
    <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
    ${st&&st.k==='ok'?`<p class="hint">${tr(`${st.left} min left today.`,`今天还剩 ${st.left} 分钟。`)}</p>`:st?`<p class="hint">${st.k==='quiet'?tr('Quiet time now.','现在是休息时间。'):tr('Today’s time is used up.','今天的时间已用完。')}</p>`:''}
-   <h3>${tr('Last 7 days','近 7 天')}</h3>
+   <h3 id="parRep">${tr('Last 7 days','近 7 天')}</h3>
    <div class="pbars">${dd.map((x,i)=>`<div><i style="height:${Math.round(uMin(x.s)/max*100)}%"></i><b>${uMin(x.s)}</b><span>${days[i].slice(5).replace('-','/')}</span></div>`).join('')}</div>
    <h3>${tr('When they play (last 4 weeks)','什么时候玩（近 4 周）')}</h3>
    <div class="pheat">${heat.map((row,i)=>`<span>${wdn[i]}</span>${row.map((v,h)=>`<i title="${wdn[i]} ${h}:00 · ${uMin(v)} min" style="opacity:${v?.15+.85*v/hmax:.06}"></i>`).join('')}`).join('')}<span></span>${Array.from({length:24},(_,h)=>`<em>${h%6?'':h}</em>`).join('')}</div>
@@ -2722,10 +2724,10 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
     ${Object.entries(mode).filter(([m])=>m!=='menu').map(([m,v])=>`<li class="pmode"><span>${esc(modeName[m]||m)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`).join('')}
     <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
    ${coinReport(k)}
-   <h3>${tr('Try a portal game','试玩传送门小游戏')}</h3>
+   <h3 id="parTry">${tr('Try a portal game','试玩传送门小游戏')}</h3>
    <p class="hint">${tr(`The kids find these by chance after a round. Tap one to open its portal for ${esc(k.name)} on the home screen now (entry still costs 🪙${ARC.ENTRY}).`,`孩子是做完一轮后随机遇到的。点一个，就马上在首页给 ${esc(k.name)} 打开传送门（进去还是要 🪙${ARC.ENTRY}）。`)}</p>
    <div class="chips">${ARC_LIVE.map(g=>`<button class="chip" data-ptry="${g}">${esc(tr(...ARC_NAME[g]))}</button>`).join('')}</div>
-   <h3>${tr('Daily limit','每日时长')}</h3>
+   <h3 id="parLim">${tr('Daily limit','每日时长')}</h3>
    <div class="chips" id="parMin">${[0,15,30,45,60,90,120].map(m=>`<button class="chip" data-pmin="${m}" aria-pressed="${(L.min||0)===m}">${m?m+' '+tr('min','分钟'):tr('No limit','不限')}</button>`).join('')}</div>
    <h3>${tr('Quiet hours','休息时间')}</h3>
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
@@ -2743,6 +2745,7 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
       const p=parentCfg();p.pin=await pinHash(pin);saveParent(p);PAR.open=true;sfx('good');renderParent();return}
     if(await pinOk(pin)){PAR.open=true;sfx('good');renderParent()}else{msg.textContent=tr('That PIN is not right.','密码不对。');sfx('bad')}return}
   const kb=t.closest('[data-pkid]');if(kb){PAR.kid=kb.dataset.pkid;sfx('click');renderParent();return}
+  const jb=t.closest('[data-pjump]');if(jb){const h=document.getElementById(jb.dataset.pjump);if(h)h.scrollIntoView({block:'start',behavior:'smooth'});return}
   const tb=t.closest('[data-ptry]');if(tb){arcTry(PAR.kid,tb.dataset.ptry);sfx('unlock');$('#parSheet').hidden=true;PAR.open=false;if(KIDS.some(k=>k.id===PAR.kid)){S.kid=PAR.kid;store.set('mq_kid',S.kid)}renderHome();show('vHome');return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
