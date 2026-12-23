@@ -126,6 +126,8 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .apadw .astars{margin-top:2px;color:#adb5bd;background:rgba(255,255,255,.85);border-radius:99px;padding:0 4px;font-size:10px;line-height:1.3}
 .aland{position:absolute;transform:translate(0,-50%);white-space:nowrap;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:#fff;border:3px solid var(--rc,#339af0);border-radius:99px;padding:2px 10px;z-index:3;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}.aland.w{font-size:12px;border-width:2px;border-color:#868e96}
 .sndt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.sndt td{padding:3px 6px;border-bottom:1px solid rgba(127,127,127,.2)}.sndt td:last-child{text-align:right}.sndlog{max-height:180px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.12);border-radius:10px;padding:8px;white-space:pre-wrap;text-align:left}
+.fam{margin-bottom:10px}.famol{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}.famol li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:rgba(127,127,127,.1)}.famol li.me{box-shadow:inset 0 0 0 2px var(--sky)}.famol .m{font-size:22px;width:28px;text-align:center}.famol .fama{width:40px;height:40px}.famol b{flex:1}.famol .v{text-align:right;font-weight:800}.famol .v small{display:block;font-weight:600;font-size:12px;opacity:.75}
+svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out infinite alternate;transform-origin:60px 60px}@keyframes evsp{from{opacity:.45}to{opacity:1}}svg .evgl{animation:evgl 2.4s ease-in-out infinite alternate;transform-origin:60px 66px}@keyframes evgl{from{transform:scale(.92);opacity:.75}to{transform:scale(1.04);opacity:1}}
 .alockboss{position:absolute;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.alockboss svg{width:74px;height:74px;filter:grayscale(.35) drop-shadow(0 4px 2px rgba(0,0,0,.3));animation:bossidle 1.6s ease-in-out infinite alternate}@keyframes bossidle{to{transform:translateY(-5px)}}.alockboss small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#fff;background:rgba(23,38,58,.85);border-radius:99px;padding:1px 8px;white-space:nowrap;margin-top:-4px}
 .alockisle{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:40px;z-index:2;pointer-events:none}.alockisle small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:rgba(255,255,255,.9);border-radius:99px;padding:1px 8px}
 .aworld2 .aavatar{position:absolute;width:52px;height:52px;transform:translate(-50%,-118%);z-index:6;transition:left .3s linear,top .3s linear}
@@ -771,6 +773,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="advmap" id="advMap"></div>
   <div class="advtalk" id="advTalk"></div>
   <div class="advtoast" id="advToast" hidden></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="evoGlow"><stop offset="0" stop-color="#a5d8ff" stop-opacity=".9"/><stop offset="1" stop-color="#a5d8ff" stop-opacity="0"/></radialGradient><radialGradient id="evoGold"><stop offset="0" stop-color="#ffe066" stop-opacity=".95"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient></defs></svg>
  </section>
  <section class="view card" id="vArc">
   <div class="advhead"><button class="ghost" id="arcBack" data-zh="← 首页">← Home</button><h2 id="arcTitle">🕹️ Stone Hop</h2></div>
@@ -782,6 +785,7 @@ td.n{text-align:right;white-space:nowrap}
  </section>
  <section class="view card res bres" id="vBattle"><div id="bRes"></div></section>
  <section class="view card" id="vHist">
+  <div class="fam" id="famBoard"></div>
   <h2 class="lbl" data-zh="成绩记录">Score history</h2>
   <div class="bstats" id="bstats"></div>
   <div class="tabs" id="histTabs"></div>
@@ -910,7 +914,7 @@ const P2=id=>S.prefs[id]||(S.prefs[id]={});
 const owned=kid=>{const k=kidOf(kid),l=(settings().avatars||{})[kid];return(Array.isArray(l)?[k.pet,...l]:[k.pet]).filter((id,i,a)=>PETS.some(p=>p[0]===id)&&a.indexOf(id)===i)};
 const petOf=k=>{const p=P2(k.id).pet;return owned(k.id).includes(p)?p:k.pet};
 function grantAvatars(kid,ids){const all=JSON.parse(JSON.stringify(settings().avatars||{}));all[kid]=[...owned(kid),...ids].filter((x,i,a)=>a.indexOf(x)===i);saveSettings({avatars:all})}
-const kidSvg=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true"><use href="#${petOf(k)}"/></svg>`;
+const kidSvg=(k,cls='')=>{const p=petOf(k);let f=0;try{f=evoOf(k.id,p)}catch(e){}return`<svg class="${cls}${f?' evo'+f:''}" viewBox="0 0 120 120" aria-hidden="true">${f?EVO_BACK[f]:''}<use href="#${p}"/>${f?EVO_FRONT[f]:''}</svg>`};
 const SHOWN=()=>SUBJ.filter(x=>!x.hidden);
 const subjNow=()=>{const s=P2(S.kid).subj;return SHOWN().some(x=>x.id===s)?s:'math'};
 const baseLv=(kid,sid)=>{const k=kidOf(kid);return subjOf(sid).lab==='Grade'?k.school:DEF[kid][sid][0]};
@@ -1429,7 +1433,14 @@ function openHist(){if(!KIDS.length){renderHome();show('vHome');openGuest();retu
 const dlabel=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(tr('en-US','zh-CN'),{month:'short',day:'numeric'})};
 let days=[];
 const lvLabel=(sid,v)=>lvName(sid,v);
-function renderHist(){{const kk=kidOf(S.histKid),st=bStats(kk.id);$('#bstats').textContent=st.n?tr(`Battles: ${st.w} won, ${st.l} lost · ${st.pts} points${st.tier?' · '+st.tier+' trophy':''}`,`对战：赢 ${st.w} 场，输 ${st.l} 场 · ${st.pts} 积分${st.tier?' · '+st.tier+'奖杯':''}`):''}
+/* family board on the Scores page: this week (Mon-Sun) per player on this device/account: right answers in practice rounds,
+   rounds, days played; most right answers first; needs 2+ players */
+function famWeek(){const ws=weekStart();const rows=allRows().filter(r=>r.date>=ws);return KIDS.map(k=>{const mine=rows.filter(r=>r.kid===k.id);
+  return{k,right:mine.reduce((a,r)=>a+(+r.score||0),0),n:mine.length,days:new Set(mine.map(r=>r.date)).size}}).sort((a,b)=>b.right-a.right||b.n-a.n)}
+function renderFam(){const el=$('#famBoard');if(!el)return;if(KIDS.length<2){el.innerHTML='';return}const L=famWeek(),md=['🥇','🥈','🥉'];
+  el.innerHTML=`<h2 class="lbl">🏆 ${tr('Family board this week','本周家庭排行榜')}</h2><ol class="famol">${L.map((x,i)=>`<li class="${x.k.id===S.kid?'me':''}"><span class="m">${x.right?md[i]||'⭐':'·'}</span>${kidSvg(x.k,'fama')}<b>${esc(x.k.name)}</b><span class="v">${tr(`${x.right} right`,`答对 ${x.right}`)}<small>${tr(`${x.n} rounds · ${x.days} days`,`${x.n} 轮 · ${x.days} 天`)}</small></span></li>`).join('')}</ol>
+   <p class="hint">${L[0].right?tr(`Leading: ${esc(L[0].k.name)}. The board starts again on Monday.`,`领先：${esc(L[0].k.name)}。每周一重新开始。`):tr('Play a round to get on the board!','做一轮练习就能上榜！')}</p>`}
+function renderHist(){renderFam();{const kk=kidOf(S.histKid),st=bStats(kk.id);$('#bstats').textContent=st.n?tr(`Battles: ${st.w} won, ${st.l} lost · ${st.pts} points${st.tier?' · '+st.tier+' trophy':''}`,`对战：赢 ${st.w} 场，输 ${st.l} 场 · ${st.pts} 积分${st.tier?' · '+st.tier+'奖杯':''}`):''}
   const k=kidOf(S.histKid),all=allRows().filter(r=>r.kid===k.id),played=[...new Set(all.map(r=>r.subject))];
   if(S.histSubj!=='all'&&!played.includes(S.histSubj))S.histSubj='all';const rows=S.histSubj==='all'?all:all.filter(r=>r.subject===S.histSubj);
   $('#histTabs').innerHTML=KIDS.map(x=>`<button class="chip" data-hk="${x.id}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('');
@@ -1693,7 +1704,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},kidSvg:(...a)=>kidSvg(...a),petOf:(...a)=>petOf(...a),get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -1763,6 +1774,14 @@ function invSave(kid,v){if(!KIDS.some(x=>x.id===kid))return;const a=invAll();v.t
 const XP_NEED=l=>10*l*l;
 function lvFromXp(x){let l=1;x=x||0;while(l<BT.LV_MAX&&x>=XP_NEED(l)){x-=XP_NEED(l);l++}return{l,cur:x,need:l<BT.LV_MAX?XP_NEED(l):0}}
 const charLv=(kid,ch)=>lvFromXp(inv(kid).xp[ch]).l;
+/* buddy forms: the look grows with the buddy's level (EVO_LV): 0 Rookie, 1 Pro (sparkles), 2 Super (glow), 3 Legend
+   (gold glow and crown); drawn around the buddy by kidSvg */
+const EVO_LV=[1,4,7,10],EVO_NAME=[['Rookie','新手'],['Pro','高手'],['Super','超级'],['Legend','传奇']];
+const evoForm=l=>EVO_LV.filter(x=>l>=x).length-1;
+function evoOf(kid,ch){const v=inv(kid);return evoForm(lvFromXp(v.xp&&v.xp[ch]).l)}
+const EVO_SPARK=(c,o='')=>`<g class="evsp" fill="${c}"${o}><path d="M14 30l3-8 3 8 8 3-8 3-3 8-3-8-8-3z"/><path d="M98 18l2-6 2 6 6 2-6 2-2 6-2-6-6-2z"/><path d="M104 84l2-5 2 5 5 2-5 2-2 5-2-5-5-2z"/></g>`;
+const EVO_BACK=['','',`<circle cx="60" cy="66" r="52" fill="url(#evoGlow)" class="evgl"/>`,`<circle cx="60" cy="66" r="56" fill="url(#evoGold)" class="evgl"/>`];
+const EVO_FRONT=['',EVO_SPARK('#ffd43b'),EVO_SPARK('#fff'),EVO_SPARK('#fff3bf')+`<path d="M42 16l7 9 11-13 11 13 7-9-3 20H45z" fill="#fcc419" stroke="#e67700" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="27" r="3" fill="#fa5252"/>`];
 /* add coins, items and XP for the buddy that played; returns what was given (with a level-up, if any) */
 /* coin ledger for the parent report: mq_inv[kid].led = {date:{i:{source:n},o:{use:n}}}, last 21 days */
 function ledger(v,kind,key,n){if(!n)return;const d=today(),L=(v.led=v.led||{}),e=(L[d]=L[d]||{i:{},o:{}}),m=e[kind];m[key]=(m[key]||0)+n;const cut=dayAdd(-21);for(const x in L)if(x<cut)delete L[x]}
@@ -1777,7 +1796,7 @@ const randItem=()=>P(['candy','candy','battery','battery','potion','potion','ene
 function lootHtml(g){const p=[];if(g.coins)p.push(`<span>🪙 +${g.coins}</span>`);for(const it of g.items)p.push(`<span>${BT_ITEMS[it].gl} ${esc(tr(BT_ITEMS[it].en,BT_ITEMS[it].zh))}</span>`);if(g.xp)p.push(`<span>⭐ +${g.xp} XP</span>`);
   if(g.online)p.push(`<span class="onl">🌐 ${tr('Online ×1.5','联机 ×1.5')}${g.first?' · 🎁 '+tr('first online game today','今天第一场联机'):''}</span>`);
   return p.length?`<div class="loot"><b>${tr('Loot','战利品')}</b>${p.join('')}</div>`:''}
-function lvUpReveal(g){if(g&&g.lvUp)setTimeout(()=>queueReveal([{lv:true,char:g.lvUp.char,to:g.lvUp.to,name:tr(`${petName(g.lvUp.char)} reached Lv ${g.lvUp.to}!`,`${petName(g.lvUp.char)}升到 ${g.lvUp.to} 级！`)}]),1600)}
+function lvUpReveal(g){if(g&&g.lvUp){const a=evoForm(g.lvUp.from),b=evoForm(g.lvUp.to),nm=petName(g.lvUp.char);setTimeout(()=>queueReveal([{lv:true,char:g.lvUp.char,to:g.lvUp.to,name:b>a?tr(`${nm} evolved: ${EVO_NAME[b][0]} form!`,`${nm}进化成了${EVO_NAME[b][1]}形态！`):tr(`${nm} reached Lv ${g.lvUp.to}!`,`${nm}升到 ${g.lvUp.to} 级！`)}]),1600)}}
 /* ---- daily quests: 3 a day, picked from the date and the player; 25 coins each, a chest for all 3 ---- */
 const QUESTS={right:{goal:20,gl:'✅',en:'Answer 20 questions right',zh:'答对 20 题'},battleWin:{goal:1,gl:'⚔️',en:'Win a battle',zh:'赢 1 场对战'},
   dungeon:{goal:1,gl:'🏰',en:'Clear a dungeon',zh:'通关 1 个地下城'},perfect:{goal:1,gl:'💯',en:'Get a perfect round',zh:'拿 1 次满分'},
@@ -1819,7 +1838,7 @@ function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
 function renderDex(){const k=kidOf(S.kid);if(!k)return;const own=owned(k.id),v=inv(k.id),f=S.dexF||'all';
   const list=PETS.filter(p=>f==='all'||(f==='got'?own.includes(p[0]):!own.includes(p[0])));
   const card=([id,nm,sec])=>{const got=own.includes(id),el=BT_ELEM[btCharEl(id)];
-    return got?`<button class="dexc" data-dex="${id}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><b>${esc(petName(id))}</b><small>${el?el.gl:''} ${tr('Lv','等级')} ${lvFromXp(v.xp[id]).l}</small></button>`
+    return got?`<button class="dexc" data-dex="${id}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><b>${esc(petName(id))}</b><small>${el?el.gl:''} ${tr('Lv','等级')} ${lvFromXp(v.xp[id]).l} · ${esc(tr(...EVO_NAME[evoForm(lvFromXp(v.xp[id]).l)]))}</small></button>`
       :`<div class="dexc off"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><b>${sec?'???':esc(petName(id))}</b><small>${esc(sec?unlockHint(id):tr('Perfect round or Mystery Egg','满分或神秘蛋'))}</small></div>`};
   const pct=Math.round(own.length/PETS.length*100);
   $('#dexBody').innerHTML=`<h2 class="mh" style="text-align:center">📖 ${tr('Buddy book','伙伴图鉴')}</h2>

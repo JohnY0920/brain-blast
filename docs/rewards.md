@@ -80,3 +80,14 @@ New players get a 3-step tour from Professor Hoot on the home screen (`TUT`, `re
 ## Coin ledger
 
 Every coin change is logged per day in `mq_inv[kid].led` (`ledger(v,'i'|'o',key,n)`, kept 21 days): earned by practice, battle, dungeon, adventure, world, realm, quests, gift; spent on shop, merchant, egg. `grant()` takes an optional `src`, otherwise it guesses from the current mode (`coinSrc`). The parent report shows the last 7 days.
+
+## Buddy forms
+
+A buddy's look grows with its level (`EVO_LV`, `evoForm`, drawn by `kidSvg` wherever the buddy appears): Lv 1-3 Rookie,
+Lv 4-6 Pro (twinkling sparkles), Lv 7-9 Super (blue glow and sparkles), Lv 10 Legend (gold glow, sparkles and a crown).
+The buddy book shows the form; the level-up message says "evolved" when a new form starts.
+
+## Family board
+
+On the Scores page, with 2 or more players: this week's (Monday to Sunday) right answers in practice rounds per player,
+with rounds and days played, most right answers first (`famWeek`, `renderFam`). Test: `tests/e2e_family.py`.
