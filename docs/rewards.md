@@ -63,7 +63,7 @@ Each open quest has a small "Go ›" link (`QUEST_GO`) that opens the mode that 
 
 ## Revenge
 
-Every wrong answer (not in the secret realms) is saved. Practice rounds get up to 2 old mistakes of that subject; battles and dungeons get 1. A revenge question that you get right is removed, shows "REVENGE!", gives +1 extra energy in battles and dungeons, and counts for the quest.
+Every wrong answer (not in the secret realms) is saved (`wrongAdd`, up to 60 per player, with how often it was missed). It is reviewed with **spacing**: it is due 1 day later; each right answer moves it on 3 days, then 7 days; the 3rd right answer masters it (removed, counted per subject in `mq_wrong[kid].m`); a wrong answer starts it over (`REV_GAP`, `REV_N`, `wrongHit`). Practice rounds get up to 2 **due** mistakes of that subject (most overdue first); battles and dungeons get 1. A revenge question that you get right shows "REVENGE! 1/3 · back in 3 days" (or "MASTERED!"), gives +1 extra energy in battles and dungeons, and counts for the quest.
 
 ## Move recap
 
@@ -91,3 +91,4 @@ The buddy book shows the form; the level-up message says "evolved" when a new fo
 
 On the Scores page, with 2 or more players: this week's (Monday to Sunday) right answers in practice rounds per player,
 with rounds and days played, most right answers first (`famWeek`, `renderFam`). Test: `tests/e2e_family.py`.
+Parent report (behind the PIN): "Mistakes to review" lists per subject how many are waiting, due today and mastered, and the 5 questions missed most often. Test: `tests/e2e_review.py`.
