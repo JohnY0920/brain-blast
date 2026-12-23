@@ -125,6 +125,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .anode.apad.cur{animation:apadcur 1s ease-in-out infinite alternate}@keyframes apadcur{to{box-shadow:0 6px 0 #c92a2a,0 0 0 7px rgba(255,212,59,.7)}}
 .apadw .astars{margin-top:2px;color:#adb5bd;background:rgba(255,255,255,.85);border-radius:99px;padding:0 4px;font-size:10px;line-height:1.3}
 .aland{position:absolute;transform:translate(0,-50%);white-space:nowrap;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:#fff;border:3px solid var(--rc,#339af0);border-radius:99px;padding:2px 10px;z-index:3;pointer-events:none;box-shadow:0 3px 0 rgba(0,0,0,.15)}.aland.w{font-size:12px;border-width:2px;border-color:#868e96}
+.sndt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.sndt td{padding:3px 6px;border-bottom:1px solid rgba(127,127,127,.2)}.sndt td:last-child{text-align:right}.sndlog{max-height:180px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.12);border-radius:10px;padding:8px;white-space:pre-wrap;text-align:left}
 .alockboss{position:absolute;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.alockboss svg{width:74px;height:74px;filter:grayscale(.35) drop-shadow(0 4px 2px rgba(0,0,0,.3));animation:bossidle 1.6s ease-in-out infinite alternate}@keyframes bossidle{to{transform:translateY(-5px)}}.alockboss small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#fff;background:rgba(23,38,58,.85);border-radius:99px;padding:1px 8px;white-space:nowrap;margin-top:-4px}
 .alockisle{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:40px;z-index:2;pointer-events:none}.alockisle small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:rgba(255,255,255,.9);border-radius:99px;padding:1px 8px}
 .aworld2 .aavatar{position:absolute;width:52px;height:52px;transform:translate(-50%,-118%);z-index:6;transition:left .3s linear,top .3s linear}
@@ -917,11 +918,14 @@ function openMax(kid,sid){const r=rangeOf(kid,sid);if(isAdult(kid))return r[1];l
 const lvNow0=(kid,subj)=>{const v=(P2(kid).lv||{})[subj],r=rangeOf(kid,subj);return v>=r[0]&&v<=r[1]?v:isAdult(kid)?r[1]:Math.min(r[1],DEF[kid][subj][0])};
 const lvNow=(kid,subj)=>Math.min(lvNow0(kid,subj),openMax(kid,subj));
 const typeNow=()=>{const t=P2(S.kid).type||(isAdult(S.kid)?'mix':'mul'),lv=lvNow(S.kid,'math'),ty=TYPES.find(x=>x.id===t);return ty&&ty.from<=lv?t:'mix'};
+/* sound log for the parent area's sound check: the last 40 audio events on this device (not synced) */
+const ALOG='bb_audlog';let alogBuf=[];try{alogBuf=JSON.parse(localStorage.getItem(ALOG)||'[]')}catch(e){}
+function alog(m){try{const d=new Date();alogBuf.push(`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')} ${m}`);if(alogBuf.length>40)alogBuf=alogBuf.slice(-40);localStorage.setItem(ALOG,JSON.stringify(alogBuf))}catch(e){}}
 /* go quiet when the page is hidden (browser minimised, other tab, phone locked) and pick the music up again on return */
 let musHidden=false;
 /* Safari also parks the context as "interrupted"; resume() may need a tap, so audioKick (below) wakes it on the next touch.
    The master gain is only ever used for mute, so hiding/showing can never leave it stuck at 0. */
-function audioHidden(h){try{if(h){musHidden=musHidden||!!musT;if(musT){clearInterval(musT);musT=null}
+function audioHidden(h){try{alog(h?'page hidden':'page visible');if(h){musHidden=musHidden||!!musT;if(musT){clearInterval(musT);musT=null}
     if(ac&&ac.state==='running')ac.suspend().catch(()=>{});try{player.pause()}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
   else{A();if(musHidden&&S.music){musHidden=false;musicStart()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>audioHidden(document.visibilityState==='hidden'));addEventListener('pagehide',()=>audioHidden(true));addEventListener('pageshow',()=>{if(document.visibilityState==='visible')audioHidden(false)});
@@ -930,8 +934,8 @@ const savePrefs=()=>store.set('mq_prefs',S.prefs);
 let ac=null,master,sfxG,musG,insG;const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=';let unlocked=false;
 function unlockAudio(){A();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(unlocked)return;unlocked=true;try{player.src=SILENT;const p=player.play();if(p&&p.catch)p.catch(()=>{unlocked=false})}catch(e){unlocked=false}}
-function A(){try{if(ac&&ac.state==='closed')ac=null;if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination);sfxG=ac.createGain();sfxG.gain.value=S.vol.s*1.25;sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);insG=ac.createGain();insG.gain.value=1;insG.connect(master);setAudio(ac,insG,player)}
-  if(ac.state!=='running'&&ac.state!=='closed'&&!(document.visibilityState==='hidden')){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){ac=null}return ac}
+function A(){try{if(ac&&ac.state==='closed')ac=null;if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();alog('sound engine created ('+ac.state+')');ac.onstatechange=()=>alog('engine '+(ac?ac.state:'gone'));master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination);sfxG=ac.createGain();sfxG.gain.value=S.vol.s*1.25;sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);insG=ac.createGain();insG.gain.value=1;insG.connect(master);setAudio(ac,insG,player)}
+  if(ac.state!=='running'&&ac.state!=='closed'&&!(document.visibilityState==='hidden')){const p=ac.resume();if(p&&p.catch)p.catch(err=>alog('resume refused: '+(err&&err.name||err)))}}catch(e){alog('engine error: '+(e&&e.message||e));ac=null}return ac}
 const mtof=m=>440*2**((m-69)/12);
 function tone(f,t,d,type='sine',v=.18,dest){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest||sfxG);o.start(t);o.stop(t+d+.05)}
@@ -1005,9 +1009,9 @@ function musVol(){if(!ac)return;const v=S.music?S.vol.m*.2:0;musG.gain.setTarget
 /* notes are scheduled 0.6 s ahead so a busy moment (map redraw, game frame) does not leave a gap; if the timer fell behind,
    skip the missed notes instead of playing them all at once; a context Safari parked is woken while the page is visible */
 let musWake=0;
-function musicStart(){if(!A()||musT)return;nextT=ac.currentTime+.05;musT=setInterval(()=>{const T=THEMES[theme];
-  if(ac.state!=='running'){if(document.visibilityState!=='hidden'&&Date.now()-musWake>1000){musWake=Date.now();try{ac.resume().catch(()=>{})}catch(e){}}return}
-  if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
+function musicStart(){if(!A()||musT)return;alog('music start ('+theme+')');nextT=ac.currentTime+.05;musT=setInterval(()=>{const T=THEMES[theme];
+  if(ac.state!=='running'){if(document.visibilityState!=='hidden'&&Date.now()-musWake>1000){musWake=Date.now();alog('music loop: waking engine ('+ac.state+')');try{ac.resume().catch(()=>{})}catch(e){}}return}
+  if(nextT<ac.currentTime-.3)alog('music fell behind by '+(ac.currentTime-nextT).toFixed(1)+' s');if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
   while(nextT<ac.currentTime+.6){const m=T.mel[step%32];
   if(m){if(T.gl){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(mtof(m)*.94,nextT);o.frequency.exponentialRampToValueAtTime(mtof(m),nextT+.08);g.gain.setValueAtTime(0,nextT);g.gain.linearRampToValueAtTime(.45,nextT+.02);g.gain.exponentialRampToValueAtTime(.001,nextT+(T.len||.22));o.connect(g);g.connect(musG);o.start(nextT);o.stop(nextT+.4)}
     else tone(mtof(m),nextT,T.len||.22,T.lw||'triangle',T.lw==='sawtooth'||T.lw==='square'?.28:.5,musG)}
@@ -1033,11 +1037,11 @@ const BAD=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Fred|Good News|Jester
 function voiceRank(v){let r=0;if(/Premium|Enhanced|Natural|Neural|Siri/i.test(v.name))r+=10;if(/Google|Microsoft .*Online/i.test(v.name))r+=6;if(/Samantha|Ava|Allison|Susan|Karen|Daniel|Moira|Tessa|Serena|Nicky|Aaron/i.test(v.name))r+=3;if(BAD.test(v.name))r-=30;if(v.localService)r+=1;return r}
 function devVoices(lang){try{const all=speechSynthesis.getVoices()||[],pre=(LANGMAP[lang]||lang).slice(0,2);return all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(pre)).sort((a,b)=>voiceRank(b)-voiceRank(a))}catch(e){return[]}}
 function pickVoice(lang){if(lang==='en'&&roundVoice.dv)return roundVoice.dv;const vs=devVoices(lang).filter(v=>!BAD.test(v.name));return vs[0]||null}
-async function say(x){if(S.mute)return;const ls=linesOf(x).filter(l=>l.text.trim());if(!ls.length)return;duck(true);try{
+async function say(x){if(S.mute)return;const ls=linesOf(x).filter(l=>l.text.trim());if(!ls.length)return;duck(true);const t0=Date.now();try{
   if(tts){const cv=roundVoice.cv;await tts.speak(ls.map(l=>({text:l.text,voice:cv,language:l.lang,rate:Math.min(1.5,Math.max(.7,(l.lang==='en'?.97:.88)*S.rate))})))}
   else if('speechSynthesis' in window){speechSynthesis.cancel();await new Promise(res=>{let left=ls.length;const done=()=>{if(--left<=0)res()};
     ls.forEach(l=>{const u=new SpeechSynthesisUtterance(l.text),v=pickVoice(l.lang);if(v)u.voice=v;u.lang=v?v.lang:(LANGMAP[l.lang]||l.lang);u.rate=Math.min(2,Math.max(.5,(l.lang==='en'?.95:.85)*S.rate));u.pitch=1;u.onend=u.onerror=done;speechSynthesis.speak(u)});setTimeout(res,Math.min(20000,2500+ls.reduce((a,l)=>a+l.text.length,0)*110))})}
- }catch(e){}finally{duck(false);A()}}
+ }catch(e){alog('voice error: '+(e&&e.message||e))}finally{const dt=(Date.now()-t0)/1000;if(dt>8)alog('voice took '+dt.toFixed(0)+' s (music was quiet)');duck(false);A()}}
 let roundVoice={cv:'airy',dv:null};
 function shuffleVoice(){roundVoice.cv=P(CV)[0];const good=devVoices('en').filter(v=>!BAD.test(v.name));const top=good.length?voiceRank(good[0]):0;roundVoice.dv=P(good.filter(v=>voiceRank(v)>=top-3).slice(0,6))||null}
 try{speechSynthesis.onvoiceschanged=()=>{if(!roundVoice.dv)shuffleVoice()}}catch(e){}
@@ -2886,7 +2890,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
   el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
    <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
    <p class="hint">${tr('The PIN keeps these settings for grown-ups. Jump to:','密码让这里只有大人能改。跳到：')}</p>
-   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button></div>
+   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button></div>
    <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
    ${st&&st.k==='ok'?`<p class="hint">${tr(`${st.left} min left today.`,`今天还剩 ${st.left} 分钟。`)}</p>`:st?`<p class="hint">${st.k==='quiet'?tr('Quiet time now.','现在是休息时间。'):tr('Today’s time is used up.','今天的时间已用完。')}</p>`:''}
    <h3 id="parRep">${tr('Last 7 days','近 7 天')}</h3>
@@ -2906,6 +2910,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <h3>${tr('Quiet hours','休息时间')}</h3>
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
+   <h3 id="parSnd">${tr('Sound check','声音检查')}</h3><div id="parSndBox">${sndCheck()}</div>
    <label class="srow"><span>${tr('Share anonymous usage stats (no names or emails)','分享匿名使用统计（不含名字和邮箱）')}</span><input type="checkbox" id="parStats"${p.stats===false?'':' checked'}></label>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="ghost" id="parPinNew">${tr('Change PIN','修改密码')}</button><button class="big" id="parClose">${tr('Done','完成')}</button></div>`}
 $('#parSheet').addEventListener('click',async e=>{const t=e.target;
@@ -2923,10 +2928,27 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   const tb=t.closest('[data-ptry]');if(tb){arcTry(PAR.kid,tb.dataset.ptry);sfx('unlock');$('#parSheet').hidden=true;PAR.open=false;if(KIDS.some(k=>k.id===PAR.kid)){S.kid=PAR.kid;store.set('mq_kid',S.kid)}renderHome();show('vHome');return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
-  if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}});
+  if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}
+  if(t.closest('#sndTest')){A();sfx('crown');alog('test sound');setTimeout(()=>{const b=$('#parSndBox');if(b)b.innerHTML=sndCheck()},400);return}
+  if(t.closest('#sndRestart')){alog('restart sound (parent)');try{if(musT){clearInterval(musT);musT=null}if(ac)ac.close().catch(()=>{})}catch(e){}ac=null;A();if(S.music)musicStart();sfx('good');setTimeout(()=>{const b=$('#parSndBox');if(b)b.innerHTML=sndCheck()},500);return}
+  if(t.closest('#sndRefresh')){const b=$('#parSndBox');if(b)b.innerHTML=sndCheck();return}
+  if(t.closest('#sndCopy')){const txt=sndReport();try{navigator.clipboard.writeText(txt).then(()=>{$('#sndCopy').textContent=tr('Copied','已复制')}).catch(()=>{})}catch(e){}return}
+  if(t.closest('#sndClear')){alogBuf=[];try{localStorage.removeItem(ALOG)}catch(e){}const b=$('#parSndBox');if(b)b.innerHTML=sndCheck();return}});
 $('#parSheet').addEventListener('change',e=>{if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
 $('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
 $('#parentBtn').addEventListener('click',openParent);
+/* sound check (parent area): what the sound engine is doing right now and the recent sound events, to send when sound drops */
+function sndFacts(){const ua=navigator.userAgent,br=/CriOS/.test(ua)?'Chrome (iOS)':/FxiOS/.test(ua)?'Firefox (iOS)':/iPhone|iPad/.test(ua)?'Safari (iOS)':/Edg\//.test(ua)?'Edge':/Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'?';
+  let voices=0;try{voices=(speechSynthesis.getVoices()||[]).length}catch(e){}
+  return[[tr('Sound engine','声音引擎'),ac?ac.state:tr('not started','未启动')],[tr('Music loop','音乐循环'),musT?tr('playing','播放中')+' ('+theme+')':tr('stopped','停止')],
+    [tr('Music / effects / mute','音乐 / 音效 / 静音'),`${S.music?Math.round(S.vol.m*100)+'%':tr('off','关')} / ${S.sfx?Math.round(S.vol.s*100)+'%':tr('off','关')} / ${S.mute?tr('on','开'):tr('off','关')}`],
+    [tr('Main volume','总音量'),master?(+master.gain.value).toFixed(2):'–'],[tr('Music lowered for voice','读题时压低音乐'),ducked?tr('yes','是'):tr('no','否')],
+    [tr('Page','页面'),document.visibilityState],[tr('Voice','朗读'),tts?'TTS':'speechSynthesis · '+voices],[tr('Browser','浏览器'),br]]}
+function sndCheck(){return`<table class="sndt">${sndFacts().map(([a,b])=>`<tr><td>${esc(a)}</td><td><b>${esc(String(b))}</b></td></tr>`).join('')}</table>
+   <div class="chips"><button class="chip" id="sndTest">🔔 ${tr('Test sound','测试声音')}</button><button class="chip" id="sndRestart">🔄 ${tr('Restart sound','重启声音')}</button><button class="chip" id="sndRefresh">↻ ${tr('Refresh','刷新')}</button><button class="chip" id="sndCopy">📋 ${tr('Copy report','复制报告')}</button><button class="chip" id="sndClear">🧹 ${tr('Clear log','清空记录')}</button></div>
+   <p class="hint">${tr('When the sound drops, open this, take a screenshot (or copy the report) and send it. Recent sound events, newest first:','声音断了的时候打开这里，截图（或复制报告）发过来。最近的声音记录（最新的在上面）：')}</p>
+   <pre class="sndlog">${esc(alogBuf.slice().reverse().join('\n')||tr('(nothing yet)','（还没有记录）'))}</pre>`}
+function sndReport(){return sndFacts().map(([a,b])=>a+': '+b).join('\n')+'\n'+navigator.userAgent+'\n---\n'+alogBuf.join('\n')}
 /* ---- anonymous product stats: one row per visit (random device id, times, counts; no names or emails) ---- */
 const STAT={dev:devId('bb_sdev'),t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0};
 function statSend(){const p=parentCfg();if(p.stats===false||STAT.secs<U_TICK)return;if(!PROD&&!/[?&]bbstats\b/.test(location.search))return;
@@ -2993,7 +3015,7 @@ $('#volS').addEventListener('input',e=>{S.vol.s=+e.target.value/100;saveVol();re
 $('#volS').addEventListener('change',()=>sfx('good'));
 function renderSetVals(){$('#volMv').textContent=S.vol.m?Math.round(S.vol.m*100)+'%':tr('Off','关');$('#volSv').textContent=S.vol.s?Math.round(S.vol.s*100)+'%':tr('Off','关')}
 $('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;S.rate=+b.dataset.rate;store.set('mq_rate',S.rate);renderSet();shuffleVoice();say([LL('This is how fast I will read.','我会用这个速度朗读。')])});
-$('#muteBtn').addEventListener('click',()=>{S.mute=!S.mute;store.set('mq_mute',S.mute);A();applyMute();if(!S.mute){sfx('pop');if(S.music&&!musT)musicStart()}});
+$('#muteBtn').addEventListener('click',()=>{S.mute=!S.mute;alog(S.mute?'muted':'unmuted');store.set('mq_mute',S.mute);A();applyMute();if(!S.mute){sfx('pop');if(S.music&&!musT)musicStart()}});
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;store.set('mq_lang',S.lang);sfx('pop');applyLang();renderSet();
   if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist();if($('#vAdv').classList.contains('on'))renderAdv();if($('#vWorld').classList.contains('on'))renderWorld()});
 /* any touch, click or key wakes the sound: Safari only allows audio after a full tap (click/touchend), not on pointerdown */
