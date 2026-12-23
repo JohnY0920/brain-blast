@@ -1,91 +1,132 @@
-"""Portal games (hidden): no Game Hall tile; after a normal round a flickering portal may appear (once a day, only after
-10 star rounds) and asks right away whether to spend 100 coins; it stays on home for the rest of the day.
-Stone Hop inside: right answers earn coins, wrong ones cost a heart, the chaser takes a heart when it catches up,
-payouts match arcade.js, run 3 of the day pays half, quitting pays what was earned, and the Chinese UI works."""
+"""Portal games (hidden): no tile; after a normal round a flickering portal may appear (EV.ARC_P, at most 4 a day, one open
+at a time, only after 10 star rounds) and asks whether to spend 100 coins; it waits on home and closes once entered.
+Plays all four games: Stone Hop (chaser), Lane Runner and Sky Gates (gates arrive, lanes, swipe/keys, timeout),
+Tower Defense (build, energy, leaks, win). Checks payouts, half rewards from run 3, quitting, not enough coins, Chinese."""
 import asyncio,os,json
 from playwright.async_api import async_playwright
 from e2e_events import play10
 U=os.environ.get('BB_URL','http://localhost:5173/')
 async def add_player(pg,name):
     await pg.fill('#gName',name);await pg.click('[data-gg="4"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(400)
-async def coins(pg):return await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv||'{}');const k=Object.keys(a)[0];return a[k].coins}")
-async def arc(pg):return await pg.evaluate("()=>{const X=window.__bb.arc();return X&&{st:X.st,ans:X.ch&&X.ch.ans,n:X.ch&&X.ch.choices.length,lock:X.lock,done:!!X.done,pay:X.pay,run:X.runIdx}}")
-ROLL="()=>{const kid=JSON.parse(localStorage.mq_settings).guests[0].id,r=Math.random;Math.random=()=>0;try{window.__bb.evRoll(kid)}finally{Math.random=r}return JSON.parse(localStorage.mq_inv)[kid].ev}"
-async def answer(pg,right):
-    a=await arc(pg)
+KID="JSON.parse(localStorage.mq_settings).guests[0].id"
+async def coins(pg):return await pg.evaluate(f"()=>JSON.parse(localStorage.mq_inv)[{KID}].coins")
+async def setcoins(pg,n):await pg.evaluate(f"n=>{{const a=JSON.parse(localStorage.mq_inv);a[{KID}].coins=n;localStorage.mq_inv=JSON.stringify(a)}}",n)
+async def ev(pg):return await pg.evaluate(f"()=>JSON.parse(localStorage.mq_inv)[{KID}].ev")
+async def arc(pg):return await pg.evaluate("()=>{const X=window.__bb.arc();return X&&{game:X.game,st:X.st,ans:X.ch&&X.ch.ans,n:X.ch&&X.ch.choices.length,lock:X.lock,done:!!X.done,pay:X.pay,run:X.runIdx,lane:X.lane,f:X.f,td:X.td&&{energy:X.td.energy,towers:X.td.towers,wave:X.td.wave,mons:X.td.mons.length}}}")
+async def portal(pg,game):
+    """open a portal to this game today, then enter it from home"""
+    await pg.evaluate(f"g=>{{const a=JSON.parse(localStorage.mq_inv),k={KID},d=new Date(),p=n=>String(n).padStart(2,'0');const e=a[k].ev&&a[k].ev.d===`${{d.getFullYear()}}-${{p(d.getMonth()+1)}}-${{p(d.getDate())}}`?a[k].ev:{{d:`${{d.getFullYear()}}-${{p(d.getMonth()+1)}}-${{p(d.getDate())}}`,portal:0,merch:0,mb:[],gift:1,an:0}};e.ao=1;e.arcG=g;a[k].ev=e;localStorage.mq_inv=JSON.stringify(a)}}",game)
+    await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800)
+    await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(500)
+async def unlocked(pg):
     for _ in range(40):
-        if not a['lock']:break
-        await pg.wait_for_timeout(100);a=await arc(pg)
-    i=a['ans'] if right else (a['ans']+1)%a['n']
-    await pg.click(f'#hopNextRow [data-stone="{i}"]');await pg.wait_for_timeout(1500 if not right else 950)
+        a=await arc(pg)
+        if a and not a['lock']:return a
+        await pg.wait_for_timeout(100)
+    return await arc(pg)
+async def answer(pg,right):
+    a=await unlocked(pg);i=a['ans'] if right else (a['ans']+1)%a['n']
+    # moving gates never settle, so click the element itself (a finger can tap a moving gate)
+    await pg.eval_on_selector(f'#arcBody [data-pick="{i}"]','e=>e.click()');await pg.wait_for_timeout(1500 if not right else 1000)
+async def home(pg):
+    await pg.click('#arcHome');await pg.wait_for_timeout(300)
 async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
         pg=await b.new_page(viewport={'width':400,'height':860});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await add_player(pg,'Ava')
-        assert await pg.locator('#arcBtn').count()==0;print('no Game Hall tile')
-        ev=await pg.evaluate(ROLL);print('roll before 10 star rounds:',ev.get('arc'));assert not ev.get('arc')
-        # 10 star rounds and 400 coins
+        assert await pg.locator('#arcBtn').count()==0;print('no tile on home')
+        r=await pg.evaluate(f"()=>{{const k={KID},r=Math.random;Math.random=()=>0;try{{window.__bb.evRoll(k)}}finally{{Math.random=r}}return JSON.parse(localStorage.mq_inv)[k].ev.ao}}");print('roll before 10 star rounds:',r);assert not r
         await pg.evaluate("""()=>{const st=JSON.parse(localStorage.mq_settings),kid=st.guests[0].id,a=[],t=Date.now()-1e6;for(let i=0;i<10;i++)a.push({id:'r'+i,kid,date:new Date().toISOString().slice(0,10),ts:t+i,subject:'math',type:'mix',level:9,score:7,total:10});
           localStorage.mq_rounds=JSON.stringify(a);const v=JSON.parse(localStorage.mq_inv||'{}');v[kid]=Object.assign(v[kid]||{},{coins:400});delete v[kid].ev;localStorage.mq_inv=JSON.stringify(v)}""")
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        assert await pg.locator('#bq .arcp').count()==0;print('no portal before it is rolled')
-        # after a normal round the portal appears on the result screen and asks
-        await pg.evaluate("()=>{window.__bb.EV.ARC_P=1}")
-        await pg.click('#startBtn');await pg.wait_for_timeout(500)
-        r=await play10(pg);await pg.wait_for_timeout(800);print('round played',r)
+        assert await pg.locator('#bq .arcp').count()==0
+        # a real round with the chance forced to 1: the result screen asks
+        await pg.evaluate("()=>{window.__bb.EV.ARC_P=1}");await pg.click('#startBtn');await pg.wait_for_timeout(500)
+        await play10(pg);await pg.wait_for_timeout(800)
         ask=await pg.inner_text('#doneLoot .arcp');print('done ask:',ask.replace('\n',' | '));assert 'Spend 🪙100' in ask and 'Not now' in ask
-        await pg.screenshot(path='/tmp/arc_done.png')
         await pg.click('#doneLoot [data-arcno]');await pg.wait_for_timeout(200);assert 'wait on the home screen' in await pg.inner_text('#doneLoot')
-        # it waits on home today
-        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        home=await pg.inner_text('#bq .arcp');print('home card:',home.replace('\n',' | '));assert 'Stone Hop' in home
-        await pg.screenshot(path='/tmp/arc_homecard.png')
-        await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=400;localStorage.mq_inv=JSON.stringify(a)}")
-        await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(600)
-        assert await coins(pg)==300;a=await arc(pg);print('run 1 started, choices',a['n'],'hearts',a['st']['hearts'],'| title',await pg.inner_text('#arcTitle'))
-        await pg.screenshot(path='/tmp/arc_q.png')
-        # 6 right (5-in-a-row bonus), 1 wrong
+        e=await ev(pg);print('portal state',{k:e.get(k) for k in ('ao','an','arcG')});assert e['ao']==1 and e['an']==1
+        # only one open at a time; at most 4 a day
+        await pg.evaluate(f"()=>{{const k={KID};window.__bb.EV.ARC_P=1;window.__bb.evRoll(k)}}");e=await ev(pg);assert e['an']==1
+        # ---- Stone Hop
+        await setcoins(pg,400);await portal(pg,'hop');assert await coins(pg)==300
+        e=await ev(pg);assert e['ao']==0;print('entered: portal closed')
+        a=await arc(pg);print('hop: choices',a['n'],'hearts',a['st']['hearts'],'|',await pg.inner_text('#arcTitle'))
+        await pg.screenshot(path='/tmp/arc_hop.png')
         for _ in range(6):await answer(pg,True)
-        a=await arc(pg);print('after 6 right',a['st']['coins'],'coins, gap',round(a['st']['gap']));assert a['st']['coins']==6*5+5 and a['st']['correct']==6
-        await answer(pg,False);a=await arc(pg);print('after a wrong: hearts',a['st']['hearts']);assert a['st']['hearts']==4
-        await pg.screenshot(path='/tmp/arc_wrong.png')
-        # chaser: push the gap to 0
-        for _ in range(30):
-            if not (await arc(pg))['lock']:break
-            await pg.wait_for_timeout(100)
-        await pg.evaluate("()=>{const X=window.__bb.arc();X.st.gap=.5;X.read=0}");await pg.wait_for_timeout(700)
-        a=await arc(pg);print('after being caught: hearts',a['st']['hearts'],'caught',a['st']['caught']);assert a['st']['hearts']==3 and a['st']['caught']==1
-        # quit pays what was earned
-        await pg.wait_for_timeout(500);await pg.click('#hopX');await pg.wait_for_timeout(500)
-        end=await pg.inner_text('#arcBody');print('end:',end.replace('\n',' | ')[:200]);assert '+35' in end and 'You stopped' in end
-        assert await coins(pg)==335;await pg.screenshot(path='/tmp/arc_end.png')
-        # run 2: escape with all right answers (shorten the track)
-        await pg.click('#hopAgain');await pg.wait_for_timeout(500);assert await coins(pg)==235
-        await pg.evaluate("()=>{const X=window.__bb.arc();X.st.step=27}")
-        for _ in range(3):await answer(pg,True)
-        await pg.wait_for_timeout(600);end=await pg.inner_text('#arcBody');print('escape:',end.replace('\n',' | ')[:160]);assert 'escaped' in end
-        a=await arc(pg);assert a['pay']==3*5+30,a['pay'];assert await coins(pg)==235+45
-        # run 3 pays half; payout through 5 wrong answers
-        await pg.click('#hopAgain');await pg.wait_for_timeout(500);a=await arc(pg);assert a['run']==2
-        for _ in range(5):await answer(pg,True)
-        for _ in range(5):await answer(pg,False)
-        await pg.wait_for_timeout(600);a=await arc(pg);print('run 3 (half): earned',a['st']['coins'],'paid',a['pay']);assert a['st']['hearts']==0 and a['pay']==round((25+5)*.5)
-        end=await pg.inner_text('#arcBody');assert 'Out of hearts' in end and 'halved' in end
+        a=await arc(pg);assert a['st']['coins']==35 and a['st']['correct']==6,a['st']
+        await answer(pg,False);a=await arc(pg);assert a['st']['hearts']==4
+        await unlocked(pg);await pg.evaluate("()=>{const X=window.__bb.arc();X.st.gap=.5;X.read=0}");await pg.wait_for_timeout(700)
+        a=await arc(pg);print('hop caught: hearts',a['st']['hearts']);assert a['st']['hearts']==3 and a['st']['caught']==1
+        await pg.wait_for_timeout(400);await pg.click('#arcX');await pg.wait_for_timeout(500)
+        end=await pg.inner_text('#arcBody');print('hop end:',end.replace('\n',' | ')[:150]);assert '+35' in end and 'You stopped' in end and 'portal has closed' in end
+        assert await coins(pg)==335;await home(pg)
+        assert await pg.locator('#bq .arcp').count()==0;print('home: no portal after the run')
+        # ---- Lane Runner
+        await portal(pg,'run');await pg.screenshot(path='/tmp/arc_run.png')
+        await answer(pg,True);a=await arc(pg);print('run: 1 right, coins',a['st']['coins']);assert a['st']['correct']==1
+        # swipe/keys change lanes; the gate arrives and the current lane counts
+        a=await unlocked(pg);want=a['ans']
+        while (await arc(pg))['lane']!=want:
+            await pg.keyboard.press('ArrowLeft' if (await arc(pg))['lane']>want else 'ArrowRight');await pg.wait_for_timeout(100)
+        await pg.evaluate("()=>{window.__bb.arc().f=.97}");await pg.wait_for_timeout(1200)
+        a=await arc(pg);print('run: lane',want,'arrived ->',a['st']['correct'],'right');assert a['st']['correct']==2
+        await answer(pg,False);a=await arc(pg);assert a['st']['hearts']==4
+        await unlocked(pg);await pg.evaluate("()=>{window.__bb.arc().st.step=29}");await answer(pg,True);await pg.wait_for_timeout(800)
+        end=await pg.inner_text('#arcBody');print('run end:',end.replace('\n',' | ')[:110]);assert 'made it' in end and '30/30 gates' in end;await home(pg)
+        # ---- Sky Gates (run 1 of the day for this game)
+        await portal(pg,'fly');await pg.screenshot(path='/tmp/arc_fly.png')
+        a=await unlocked(pg);want=a['ans']
+        while (await arc(pg))['lane']!=want:
+            await pg.keyboard.press('ArrowUp' if (await arc(pg))['lane']>want else 'ArrowDown');await pg.wait_for_timeout(100)
+        await pg.keyboard.press('Enter');await pg.wait_for_timeout(1000);a=await arc(pg);print('fly: Enter on the right lane ->',a['st']['correct']);assert a['st']['correct']==1
+        await answer(pg,True);a=await arc(pg);assert a['st']['correct']==2
+        await pg.click('#arcX');await pg.wait_for_timeout(400);assert '+10' in await pg.inner_text('#arcBody');await home(pg)
+        # ---- Tower Defense
+        await portal(pg,'tower');await pg.screenshot(path='/tmp/arc_tower.png')
+        a=await arc(pg);print('tower start: energy',a['td']['energy']);assert a['td']['energy']==3
+        await pg.click('[data-slot="1"]');await pg.wait_for_timeout(200);a=await arc(pg);assert a['td']['towers'][1]==1 and a['td']['energy']==1
+        await answer(pg,True);a=await arc(pg);assert a['td']['energy']==2;await pg.click('[data-slot="1"]');await pg.wait_for_timeout(200);assert (await arc(pg))['td']['towers'][1]==1
+        await answer(pg,False);a=await arc(pg);assert a['st']['hearts']==4
+        await pg.wait_for_timeout(9000);a=await arc(pg);print('tower after 9 s:',a['td'],'hearts',a['st']['hearts'])
+        await pg.screenshot(path='/tmp/arc_tower2.png')
+        await pg.evaluate("()=>{const X=window.__bb.arc();X.td.mons.push({id:99,x:99.5,hp:50,max:50,w:0})}");await pg.wait_for_timeout(500)
+        a=await arc(pg);print('tower leak: hearts',a['st']['hearts']);assert a['st']['hearts']<=3
+        await pg.evaluate("()=>{const X=window.__bb.arc();X.td.wave=99;X.td.mons=[]}");await pg.wait_for_timeout(1200)
+        end=await pg.inner_text('#arcBody');print('tower end:',end.replace('\n',' | ')[:120]);assert 'saved the castle' in end;await home(pg)
+        # ---- half rewards from run 3 of the same game; daily cap
+        await setcoins(pg,500);await portal(pg,'hop')
+        await pg.click('#arcX');await pg.wait_for_timeout(300);await home(pg)
+        await portal(pg,'hop');a=await arc(pg);assert a['run']==2
+        for _ in range(4):await answer(pg,True)
+        await pg.click('#arcX');await pg.wait_for_timeout(400);a=await arc(pg);print('run 3: earned',a['st']['coins'],'paid',a['pay']);assert a['pay']==10
+        assert 'halved' in await pg.inner_text('#arcBody');await home(pg)
+        await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev.ao=0;a[k].ev.an=4;localStorage.mq_inv=JSON.stringify(a)}}")
+        await pg.evaluate(f"()=>{{window.__bb.EV.ARC_P=1;window.__bb.evRoll({KID})}}");e=await ev(pg);print('after 4 portals today: open',e['ao']);assert e['ao']==0
         # not enough coins
-        await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=40;localStorage.mq_inv=JSON.stringify(a)}")
-        await pg.click('#hopHome');await pg.wait_for_timeout(400);txt=await pg.inner_text('#bq .arcp');print('poor:',txt.replace('\n',' | '));assert 'You need' in txt and await pg.is_disabled('#bq [data-arcgo]')
-        # parent coin report and play time label
-        led=await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];return a[k].led}");print('ledger',json.dumps(led))
-        # Chinese, other subjects (the game follows the current subject)
-        await pg.evaluate("()=>{const a=JSON.parse(localStorage.mq_inv);const k=Object.keys(a)[0];a[k].coins=900;localStorage.mq_inv=JSON.stringify(a);localStorage.mq_lang=JSON.stringify('zh')}")
-        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
-        t=(await pg.inner_text('#bq .arcp')).replace('\n',' ');print('zh card:',t);assert '传送门' in t and '跳石头' in t
-        for sid in ['spell','geo','sci','zh']:
-            await pg.evaluate("s=>{window.__bb.S.sid=s}",sid)
-            await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(500)
-            print(sid,'|',(await pg.inner_text('#hopQ')).replace('\n',' ')[:60],'|',(await pg.inner_text('#hopNextRow')).replace('\n',' / '))
-            await answer(pg,True);await pg.click('#hopX');await pg.wait_for_timeout(400);await pg.click('#hopHome');await pg.wait_for_timeout(300)
-        await pg.screenshot(path='/tmp/arc_zh.png')
+        await setcoins(pg,40);await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev.ao=1;localStorage.mq_inv=JSON.stringify(a)}}")
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800);txt=await pg.inner_text('#bq .arcp');print('poor:',txt.replace('\n',' | '));assert 'You need' in txt and await pg.is_disabled('#bq [data-arcgo]')
+        led=await pg.evaluate(f"()=>JSON.parse(localStorage.mq_inv)[{KID}].led");print('ledger',json.dumps(led))
+        # Chinese and other subjects
+        await setcoins(pg,900);await pg.evaluate("()=>{localStorage.mq_lang=JSON.stringify('zh')}")
+        for g,sid in [('run','spell'),('fly','geo'),('tower','sci'),('hop','zh')]:
+            await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700);await pg.evaluate("s=>{window.__bb.S.sid=s}",sid)
+            await pg.evaluate(f"g=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev.ao=1;a[k].ev.arcG=g;localStorage.mq_inv=JSON.stringify(a)}}",g)
+            await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700);await pg.evaluate("s=>{window.__bb.S.sid=s}",sid)
+            card=(await pg.inner_text('#bq .arcp')).replace('\n',' ');await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(500)
+            print(g,sid,'|',card[:40],'|',(await pg.inner_text('#arcQ')).replace('\n',' ')[:50],'|',(await pg.inner_text('#arcGame [data-pick="0"]'))[:20])
+            await answer(pg,True);await pg.click('#arcX');await pg.wait_for_timeout(300)
+            if g=='tower':await pg.screenshot(path='/tmp/arc_zh.png')
+            await home(pg)
+        # parents can open one from the parent area (behind the PIN); no link a kid could find
+        await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev.ao=0;localStorage.mq_inv=JSON.stringify(a)}}")
+        await pg.goto(U+'?bbtest&portal=fly');await pg.wait_for_timeout(800);assert await pg.locator('#bq .arcp').count()==0;print('a ?portal= link does nothing')
+        await pg.evaluate("()=>{const b=document.querySelector('#parBtn,[data-parent],#parentBtn');b&&b.click()}");await pg.wait_for_timeout(300)
+        if await pg.locator('#parPin').count():
+            for _ in range(2):
+                await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
+        await pg.click('[data-ptry="fly"]');await pg.wait_for_timeout(500)
+        t=await pg.inner_text('#bq .arcp');print('parent try:',t.replace('\n',' ')[:60]);assert '穿越天门' in t
         print('errors',errs);await b.close()
 asyncio.run(main())
