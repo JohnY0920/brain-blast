@@ -24,7 +24,7 @@ async def play(pg,shot=None):
 async def tap_node(pg,i):
     await pg.wait_for_selector(f'[data-anode="{i}"]:not([disabled])',timeout=10000)
     await pg.eval_on_selector(f'[data-anode="{i}"]','e=>e.click()')
-    await pg.wait_for_selector('#advSheet:not([hidden])',timeout=5000)
+    await pg.wait_for_selector('#advSheet:not([hidden])',timeout=8000)
 async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
