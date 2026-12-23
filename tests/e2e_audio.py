@@ -1,6 +1,7 @@
 """Background audio (with Chrome's real autoplay rule: sound only after a user gesture). The music starts on the first tap (also a plain click/touchend: Safari needs a full tap, not pointerdown);
 when the page is hidden (browser minimised, another tab, phone locked) it fades out and the audio context is suspended;
-when the page is visible again the music picks up again, and if the browser refuses to resume without a tap
+when the page is visible again the music picks up again (the mute gain is never touched by hiding), a context parked while
+visible is woken by the music loop, and if the browser refuses to resume without a tap
 (Safari), the next tap or click wakes it."""
 import asyncio,os
 from playwright.async_api import async_playwright
@@ -20,7 +21,7 @@ async def main():
         await pg.mouse.click(5,300);await pg.wait_for_timeout(600)
         a=await pg.evaluate(AU);print('after a click:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
         await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(400)
-        a=await pg.evaluate(AU);print('hidden:',a);assert a['ctx']=='suspended' and not a['music'] and a['gain']<.05
+        a=await pg.evaluate(AU);print('hidden:',a);assert a['ctx']=='suspended' and not a['music'] and a['gain']>.9
         await pg.evaluate(VIS,'visible');await pg.wait_for_timeout(400)
         a=await pg.evaluate(AU);print('visible again:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
         # Safari: resume without a tap is refused; the next tap wakes it
@@ -31,6 +32,10 @@ async def main():
         await pg.evaluate("()=>{window.__tap=true;document.body.dispatchEvent(new Event('touchend',{bubbles:true}))}");await pg.wait_for_timeout(500)
         a=await pg.evaluate(AU);print('after a tap:',a);assert a['ctx']=='running' and a['music'] and a['gain']>.9
         # mute and unmute still work; music off stays off after coming back
+        # the browser parks the context while the page is visible (another app took the sound): the music loop wakes it
+        await pg.evaluate("()=>window.__bb.ac.suspend()");await pg.wait_for_timeout(1800);a=await pg.evaluate(AU);print('parked while visible -> woken:',a);assert a['ctx']=='running' and a['music']
+        # a busy main thread (0.8 s) must not stop the music
+        await pg.evaluate("()=>{const t=performance.now();while(performance.now()-t<800);}");await pg.wait_for_timeout(400);a=await pg.evaluate(AU);print('after a busy moment:',a);assert a['ctx']=='running' and a['music']
         await pg.click('#muteBtn');await pg.wait_for_timeout(300);a=await pg.evaluate(AU);assert a['gain']<.05
         await pg.click('#muteBtn');await pg.wait_for_timeout(300);a=await pg.evaluate(AU);print('mute and unmute:',a);assert a['gain']>.9 and a['music']
         await pg.evaluate("()=>{window.__bb.S.music=false}");await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(200);await pg.evaluate(VIS,'visible');await pg.wait_for_timeout(300)
