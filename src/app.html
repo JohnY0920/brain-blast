@@ -1689,7 +1689,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},rev:{wrongAdd:(...a)=>wrongAdd(...a),wrongHit:(...a)=>wrongHit(...a),wrongs:(...a)=>wrongs(...a),revInject:(...a)=>revInject(...a),all:()=>wrongAll()},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -1798,18 +1798,27 @@ function claimQuest(kid,idx){const v=inv(kid);todayQuests(kid);const q=inv(kid).
 const qKey=q=>String(q.q||'')+'|'+String(q.big||'')+'|'+String(q.ansText||q.ans);
 const wrongAll=()=>store.get(WKEY,{});
 const wrongs=kid=>(wrongAll()[kid]||{}).list||[];
-function wrongSave(kid,list){const a=wrongAll();a[kid]={ts:Date.now(),list:list.slice(-60)};store.set(WKEY,a)}
+/* spaced review: a mistake comes back 1 day later (REV_GAP[0]), then 3 and 7 days after each right answer; REV_N right
+   answers clear it ("mastered"); a wrong answer starts it over. Older saved mistakes (no due date) are due at once. Each entry: {sid, lv, q, ts, n (right so far),
+   due (ms), x (times missed)}; mastered counts per subject in .m */
+const REV_N=3,REV_GAP=[864e5,3*864e5,7*864e5];
+function wrongSave(kid,list,m){const a=wrongAll(),old=a[kid]||{};a[kid]={ts:Date.now(),list:list.slice(-60),m:m||old.m||{}};store.set(WKEY,a)}
 function wrongAdd(kid,sid,lv,q){if(!kid||!sid)return;const c=Object.assign({},q);delete c.ch;delete c.rev;let js;try{js=JSON.stringify(c)}catch(e){return}if(js.length>5000)return;
-  const k=qKey(c),list=wrongs(kid).filter(w=>qKey(w.q)!==k);list.push({sid,lv,q:c,ts:Date.now()});wrongSave(kid,list)}
+  const k=qKey(c),all=wrongs(kid),old=all.find(w=>qKey(w.q)===k),list=all.filter(w=>qKey(w.q)!==k),now=Date.now();list.push({sid,lv,q:c,ts:now,n:0,due:now+REV_GAP[0],x:((old&&old.x)||(old?1:0))+1});wrongSave(kid,list)}
+/* a review question answered right: next step, or mastered after REV_N; returns {n, done, days} */
+function wrongHit(kid,q){const k=qKey(q),list=wrongs(kid),w=list.find(x=>qKey(x.q)===k);if(!w)return{n:REV_N,done:true};w.n=(w.n||0)+1;
+  if(w.n>=REV_N){const a=wrongAll(),m=Object.assign({},(a[kid]||{}).m);m[w.sid]=(m[w.sid]||0)+1;wrongSave(kid,list.filter(x=>x!==w),m);return{n:w.n,done:true}}
+  w.due=Date.now()+REV_GAP[w.n];wrongSave(kid,list);return{n:w.n,done:false,days:Math.round(REV_GAP[w.n]/864e5)}}
 function wrongDel(kid,q){const k=qKey(q),list=wrongs(kid),n=list.filter(w=>qKey(w.q)!==k);if(n.length!==list.length)wrongSave(kid,n)}
-/* put up to n old mistakes of this subject into a question pool (not the first question) */
-function revInject(kid,sid,pool,n=2){const ws=wrongs(kid).filter(w=>w.sid===sid).slice(-12);if(!ws.length||!pool||pool.length<3)return pool;
-  const pick=[...ws].sort(()=>Math.random()-.5).slice(0,n),used=new Set();
+const revDue=w=>(w.due||0)<=Date.now();
+/* put up to n old mistakes of this subject that are due into a question pool (not the first question), most overdue first */
+function revInject(kid,sid,pool,n=2){const ws=wrongs(kid).filter(w=>w.sid===sid&&revDue(w));if(!ws.length||!pool||pool.length<3)return pool;
+  const pick=[...ws].sort((a,b)=>(a.due||0)-(b.due||0)).slice(0,n),used=new Set();
   for(const w of pick){let i=1+Math.floor(Math.random()*(pool.length-1)),g=0;while(used.has(i)&&g++<10)i=1+Math.floor(Math.random()*(pool.length-1));used.add(i);pool[i]=Object.assign({},w.q,{rev:true})}return pool}
 /* called by grade() for every answer */
 function rewardOnGrade(ok,q,timedOut){const kid=S.kid;if(!kid||!q)return;
-  if(!ok&&!S.bonus&&!q.rev)wrongAdd(kid,S.sid,S.level,q);
-  if(ok&&q.rev){wrongDel(kid,q);questEvent(kid,'revenge');setTimeout(()=>{banner(tr('REVENGE! You beat an old mistake','复仇成功！打败了一道错题'),'ch');sfx('crown')},250)}
+  if(!ok&&!S.bonus)wrongAdd(kid,q.rev?(wrongs(kid).find(w=>qKey(w.q)===qKey(q))||{}).sid||S.sid:S.sid,S.level,q);
+  if(ok&&q.rev){const h=wrongHit(kid,q);questEvent(kid,'revenge');setTimeout(()=>{banner(h.done?tr('MASTERED! An old mistake is beaten for good','彻底掌握！这道错题打败了'):tr(`REVENGE! ${h.n}/${REV_N} · back in ${h.days} day${h.days>1?'s':''}`,`复仇成功！${h.n}/${REV_N} · ${h.days} 天后再来`),'ch');sfx('crown')},250)}
   if(ok)questEvent(kid,'right')}
 /* ---- buddy book: every buddy, found ones in colour with level and element, the rest as silhouettes with how to get them ---- */
 function renderDex(){const k=kidOf(S.kid);if(!k)return;const own=owned(k.id),v=inv(k.id),f=S.dexF||'all';
@@ -2898,6 +2907,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
     ${Object.entries(mode).filter(([m])=>m!=='menu').map(([m,v])=>`<li class="pmode"><span>${esc(modeName[m]||m)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`).join('')}
     <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
    ${coinReport(k)}
+   ${reviewReport(k)}
    <h3 id="parTry">${tr('Try a portal game','试玩传送门小游戏')}</h3>
    <p class="hint">${tr(`The kids find these by chance after a round. Tap one to open its portal for ${esc(k.name)} on the home screen now.`,`孩子是做完一轮后随机遇到的。点一个，就马上在首页给 ${esc(k.name)} 打开传送门。`)}</p>
    <div class="chips">${ARC_LIVE.map(g=>`<button class="chip" data-ptry="${g}">${esc(tr(...ARC_NAME[g]))}</button>`).join('')}</div>
@@ -2927,6 +2937,13 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
 $('#parSheet').addEventListener('change',e=>{if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
 $('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
 $('#parentBtn').addEventListener('click',openParent);
+/* parent report: mistakes waiting for review per subject, due now, mastered, and the questions missed most often */
+function reviewReport(k){const a=wrongAll()[k.id]||{},list=a.list||[],m=a.m||{},subs=[...new Set([...list.map(w=>w.sid),...Object.keys(m)])];
+  if(!subs.length)return`<h3>${tr('Mistakes to review','错题复习')}</h3><p class="hint">${tr('No mistakes saved yet.','还没有错题。')}</p>`;
+  const top=[...list].sort((x,y)=>(y.x||1)-(x.x||1)||y.ts-x.ts).slice(0,5),qtext=w=>String(w.q.q||'')+(w.q.big?' '+w.q.big:'');
+  return`<h3>${tr('Mistakes to review','错题复习')}</h3><p class="hint">${tr(`A mistake comes back 1 day later, then 3 and 7 days after each right answer; ${REV_N} right answers master it.`,`错题隔 1 天再出现，答对后隔 3 天、7 天再出现；答对 ${REV_N} 次就算掌握。`)}</p>
+   <ul class="plist">${subs.map(s=>{const sb=subjOf(s),l=list.filter(w=>w.sid===s);return`<li><span>${esc(sb?sName(sb):s)}</span><b>${tr(`${l.length} to review · ${l.filter(revDue).length} due · ${m[s]||0} mastered`,`待复习 ${l.length} · 今天该复习 ${l.filter(revDue).length} · 已掌握 ${m[s]||0}`)}</b></li>`}).join('')}</ul>
+   ${top.length?`<p class="hint">${tr('Missed most often:','最常错的题：')}</p><ul class="plist rtop">${top.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc(qtext(w).slice(0,80))}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)} · ${w.n||0}/${REV_N}</b></li>`}).join('')}</ul>`:''}`}
 /* ---- anonymous product stats: one row per visit (random device id, times, counts; no names or emails) ---- */
 const STAT={dev:devId('bb_sdev'),t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0};
 function statSend(){const p=parentCfg();if(p.stats===false||STAT.secs<U_TICK)return;if(!PROD&&!/[?&]bbstats\b/.test(location.search))return;
