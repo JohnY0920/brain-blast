@@ -35,7 +35,7 @@ async def main():
         await pg.click('[data-areg="math"]');await pg.wait_for_timeout(400)
         wm=await pg.inner_text('#advWorlds');print('world map:',wm.replace('\n',' | '))
         assert await pg.locator('[data-ach="2"]:not([disabled])').count()==1 and await pg.locator('[data-ach="3"][disabled]').count()==1
-        title=await pg.inner_text('#advMap .advtitle');print('opens on:',title);assert 'World 2' in title and 'Twilight' in title
+        title=await pg.inner_text('#advWorlds .awn.on');print('opens on:',title.replace(chr(10),' '));assert 'World 2' in title and 'Twilight' in title
         await pg.screenshot(path='/tmp/worlds_map.png')
         # boss of world 2 is the Master (Shadow) boss
         await pg.evaluate("()=>{const r=window.__bb;}")
@@ -55,7 +55,7 @@ async def main():
         res=await pg.inner_text('#bRes');print('boss result:',res.replace('\n',' ')[:200]);assert 'World 3' in res
         await pg.screenshot(path='/tmp/worlds_new.png')
         await pg.click('[data-advch="3"]');await pg.wait_for_timeout(500)
-        title=await pg.inner_text('#advMap .advtitle');print('now on:',title);assert 'World 3' in title and 'Frozen' in title
+        title=await pg.inner_text('#advWorlds .awn.on');print('now on:',title.replace(chr(10),' '));assert 'World 3' in title and 'Frozen' in title
         boss=await pg.evaluate("()=>document.querySelector('[data-anode=\"11\"]')!==null");assert boss
         # quests: Go on an Adventure quest opens Adventure
         await pg.evaluate("kid=>{const a=JSON.parse(localStorage.getItem('mq_inv'));a[kid].q={d:a[kid].q.d,list:[{id:'adv',n:0},{id:'advBoss',n:0},{id:'right',n:0}],subs:[],chest:false};localStorage.setItem('mq_inv',JSON.stringify(a))}",kid)

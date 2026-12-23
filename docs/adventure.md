@@ -12,9 +12,9 @@ Each land has its own scenery behind the path (sky, hills, clouds and themed dec
 
 One big world map, like a platformer overworld (code: the "big world map" block in `src/app.html`):
 
-- **Hoot's Island** sits in the middle of an ocean. A bridge of white stepping tiles leads from it to the first stop of
-  every land, so every land can be reached from the start.
-- Each land's worlds are **islands going outward** from Hoot's Island (`advXY`: land angle `advAng`, world distance from `ADVW`).
+- Each land is **one row** of big islands in the ocean; its worlds run left to right (`advXY`, row `advRow`, sizes in `ADVW`).
+  The rows are stacked (Math on top). Small **rainbow bridges** join the first stop of each land to the land rows above and
+  below, so every land can be reached from the start; no central island.
   The 12 stops of an island sit on roads (`ADV_EDGES`) with two forks:
 
 ```
@@ -34,20 +34,21 @@ One big world map, like a platformer overworld (code: the "big world map" block 
                  \    /
                     2
                     |
-                    1  ←  bridge from Hoot's Island (or from the previous world's castle)
+                    1  ←  rainbow bridges to the lands above/below (or from the previous world's castle)
 ```
 (stop numbers as shown in the game, 1-based)
 
 - A stop opens when a stop on a road leading to it has a star. The bridge behind a castle (and the next island) opens when the
-  castle has a star; the next locked island is drawn faded with a lock.
+  castle has a star (a locked bridge is grey planks); the next locked island is drawn faded with a lock.
 - Pads: red = open, not cleared yet (pulsing); blue = cleared; grey = locked. Stars under each pad. Later worlds tint the island
   (`ADV_TINT`, Twilight, Frozen, Lava...).
 - **Moving**: tap any open point on the map (any land, any open world): the buddy walks there along open roads and bridges
   (`advRoute`, breadth-first), the camera follows, and the stop opens on arrival. The position is kept per player on this
-  device (`mq_advpos`, not synced); a new player starts on Hoot's Island.
-- **Looking around**: drag the map (a drag never counts as a tap), zoom with − / +, 📍 jumps back to the buddy. The land tabs
-  and the world strip move the camera to that land/world without moving the buddy. The land/world in focus gives the title,
-  the owl's story line and the world strip.
+  device (`mq_advpos`, not synced); a new player starts at stop 1 of the land in focus.
+- **Looking around**: drag the map (a drag never counts as a tap), zoom with − / +, 📍 jumps back to the buddy. A land tab moves
+  the camera to that land's progress point (newest world, first open stop without a star, else its castle; `advFocus`); the
+  world strip moves it to that world. Neither moves the buddy. The land/world in focus gives the owl's story line and the
+  world strip (no title above the map; land names are pills on the map in dark text, readable in dark mode).
 - **Wandering monsters**: 3 a day per world (seeded by date, land and world, `advWild`), beside roads next to open stops, on each
   land's newest world and the one in focus. They never block. Tapping one offers "Walk past" or "Fight!": 3 questions at the
   stop level, 2 right wins 6 coins × the world coin bonus and some XP (a loss gives 1 coin). A beaten monster is gone until
@@ -55,7 +56,7 @@ One big world map, like a platformer overworld (code: the "big world map" block 
 - "Next stop" on a result screen follows the roads (`advNext`).
 - Old progress stays valid (stars are stored per land and world as before).
 
-Tests: `tests/e2e_bigmap.py` (hub start, walking across lands, bridges, drag, zoom, saved position), `tests/e2e_advmap.py`
+Tests: `tests/e2e_bigmap.py` (start point, walking across lands, land tab focus, drag, zoom, saved position), `tests/e2e_advmap.py`
 (forks, walking, wandering monsters).
 
 ## Stops
