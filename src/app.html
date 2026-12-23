@@ -879,16 +879,20 @@ const lvNow=(kid,subj)=>Math.min(lvNow0(kid,subj),openMax(kid,subj));
 const typeNow=()=>{const t=P2(S.kid).type||(isAdult(S.kid)?'mix':'mul'),lv=lvNow(S.kid,'math'),ty=TYPES.find(x=>x.id===t);return ty&&ty.from<=lv?t:'mix'};
 /* go quiet when the page is hidden (browser minimised, other tab, phone locked) and pick the music up again on return */
 let musHidden=false;
-function audioHidden(h){try{if(h){musHidden=!!musT;if(musT){clearInterval(musT);musT=null}if(ac&&ac.state==='running')ac.suspend();try{player.pause()}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
-  else{if(ac&&ac.state==='suspended')ac.resume();if(musHidden&&S.music){musHidden=false;musicStart()}}}catch(e){}}
+/* Safari also parks the context as "interrupted"; resume() may need a tap, so audioKick (below) wakes it on the next touch */
+function audioHidden(h){try{if(h){musHidden=musHidden||!!musT;if(musT){clearInterval(musT);musT=null}
+    if(ac&&master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.015)}
+    setTimeout(()=>{try{if(document.visibilityState==='hidden'&&ac&&ac.state==='running')ac.suspend()}catch(e){}},150);
+    try{player.pause()}catch(e){}try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+  else{if(ac){A();if(master){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(S.mute?0:1,ac.currentTime,.05)}}if(musHidden&&S.music){musHidden=false;musicStart()}}}catch(e){}}
 document.addEventListener('visibilitychange',()=>audioHidden(document.visibilityState==='hidden'));addEventListener('pagehide',()=>audioHidden(true));addEventListener('pageshow',()=>{if(document.visibilityState==='visible')audioHidden(false)});
 const savePrefs=()=>store.set('mq_prefs',S.prefs);
 /* ---------- audio ---------- */
 let ac=null,master,sfxG,musG,insG;const player=new Audio();player.preload='auto';player.setAttribute('playsinline','');
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=';let unlocked=false;
 function unlockAudio(){A();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(unlocked)return;unlocked=true;try{player.src=SILENT;const p=player.play();if(p&&p.catch)p.catch(()=>{unlocked=false})}catch(e){unlocked=false}}
-function A(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination);sfxG=ac.createGain();sfxG.gain.value=S.vol.s*1.25;sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);insG=ac.createGain();insG.gain.value=1;insG.connect(master);setAudio(ac,insG,player)}
-  if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+function A(){try{if(ac&&ac.state==='closed')ac=null;if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=S.mute?0:1;master.connect(ac.destination);sfxG=ac.createGain();sfxG.gain.value=S.vol.s*1.25;sfxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);insG=ac.createGain();insG.gain.value=1;insG.connect(master);setAudio(ac,insG,player)}
+  if(ac.state!=='running'&&ac.state!=='closed'&&!(document.visibilityState==='hidden')){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}}catch(e){ac=null}return ac}
 const mtof=m=>440*2**((m-69)/12);
 function tone(f,t,d,type='sine',v=.18,dest){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest||sfxG);o.start(t);o.stop(t+d+.05)}
@@ -1640,7 +1644,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get audio(){return{ctx:ac&&ac.state,music:!!musT}},get EV(){return EV},get advNext(){return advNext},btResolve,evRoll,advFinish,arc:()=>ARCX};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},btResolve,evRoll,advFinish,arc:()=>ARCX};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -2815,7 +2819,9 @@ $('#rateChips').addEventListener('click',e=>{const b=e.target.closest('[data-rat
 $('#muteBtn').addEventListener('click',()=>{S.mute=!S.mute;store.set('mq_mute',S.mute);A();applyMute();if(!S.mute){sfx('pop');if(S.music&&!musT)musicStart()}});
 $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;S.lang=b.dataset.lang;store.set('mq_lang',S.lang);sfx('pop');applyLang();renderSet();
   if($('#vHome').classList.contains('on'))renderHome();if($('#vHist').classList.contains('on'))renderHist();if($('#vAdv').classList.contains('on'))renderAdv();if($('#vWorld').classList.contains('on'))renderWorld()});
-document.addEventListener('pointerdown',()=>{unlockAudio();if(A()&&S.music&&!musT)musicStart()});
+/* any touch, click or key wakes the sound: Safari only allows audio after a full tap (click/touchend), not on pointerdown */
+function audioKick(){unlockAudio();if(!A())return;if(master&&!S.mute&&master.gain.value<.5){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(1,ac.currentTime,.03)}if(S.music&&!musT)musicStart()}
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,audioKick,{capture:true,passive:true}));
 DEF._=defFor(3);syncGuests();applyLang();renderHome();setTheme(homeTheme());if(!KIDS.length)setTimeout(openGuest,400);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
