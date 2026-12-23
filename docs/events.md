@@ -19,7 +19,7 @@ Question banks: anime in `ANIME` (`src/music.js` + `src/anime_more.js`), games i
 
 ## Flickering portal (portal games)
 
-After a normal round, once a day, 35% chance (`EV.ARC_P`), for kids with 10 rounds at a ★ level: a portal to a coin-entry mini game (Stone Hop). The result screen asks whether to spend 100 coins; the portal stays on home until the end of the day. Details: `docs/arcade.md`.
+After a normal round, 15% chance (`EV.ARC_P`), at most 4 a day and one open at a time, for kids with 10 rounds at a ★ level: a portal to a coin-entry mini game (Stone Hop, Lane Runner, Sky Gates or Tower Defense). The result screen asks whether to spend 100 coins; an unused portal stays on home until the end of the day; entering closes it. Parents can open one from the parent area ("Try a portal game", behind the PIN). Details: `docs/arcade.md`.
 
 ## Wandering merchant
 

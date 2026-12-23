@@ -51,7 +51,7 @@ Data lives in `ZH_ML` and `ZH_RAD` in `src/banks.js`. The Adult level is chengyu
 
 ## Portal games
 
-Hidden mini games: after 10 rounds at a ★ level, a flickering portal can appear after a round (once a day, by chance) and asks whether to spend coins to jump in. They pay coins back for right answers. First game: Stone Hop (hop onto the stone with the right answer before the monster catches you). Rules and balance: `docs/arcade.md`.
+Hidden mini games: after 10 rounds at a ★ level, a flickering portal can appear after a round (by chance, up to 4 a day) and asks whether to spend coins to jump in. They pay coins back for right answers. Games: Stone Hop, Lane Runner, Sky Gates, Tower Defense. Parents can try one from the parent area ("Try a portal game"). Rules and balance: `docs/arcade.md`.
 
 ## Settings
 

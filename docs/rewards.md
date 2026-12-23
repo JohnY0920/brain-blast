@@ -34,7 +34,7 @@ Random item odds: candy, battery and potion 2/9 each; energy drink, shield and f
 
 Prices went up by half in Dec 2026 because events (portal, merchant, holiday gifts, weekly perks) pay out more coins.
 
-**Portal games** (hidden; a flickering portal may appear after a round once a day, after 10 ★ rounds): mini games cost 100 coins to enter and pay up to 160 back for right answers; 2 full-reward runs per game per day, then half. See `docs/arcade.md`.
+**Portal games** (hidden; a flickering portal may appear after a round, 15% chance, up to 4 a day, after 10 ★ rounds): mini games cost 100 coins to enter and pay up to 160 back for right answers; 2 full-reward runs per game per day, then half. See `docs/arcade.md`.
 
 **Mystery Egg** (shop, below the shelves): 300 coins (210 in Egg Week). Hatches a random buddy the player does not have yet (not the secret ones); disabled when none are left. This is the big thing to save coins for.
 
