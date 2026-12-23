@@ -1,12 +1,46 @@
 # Adventure (single player)
 
-Home → "🗺️ Adventure". There is one land per subject (11 lands), and every land is open from the start. Each land has endless **worlds** (see below), each with 12 stops on a path. A stop opens once the stop before it has at least 1 star. Stars are saved per player in `mq_adv` (`{[kid]: {r: {[sid]: {stars:[12]}}, ts}}`), which cloud save syncs, newest record per player wins.
+Home → "🗺️ Adventure". There is one land per subject (11 lands), and every land is open from the start. Each land has endless **worlds** (see below), each with 12 stops on a branching overworld map (see "Map"). A stop opens once a stop on a road leading to it has at least 1 star. Stars are saved per player in `mq_adv` (`{[kid]: {r: {[sid]: {stars:[12]}}, ts}}`), which cloud save syncs, newest record per player wins.
 
 | Lands | |
 |---|---|
 | math Number Mountains · zh Ink Valley · spell Word Woods · fr Bonjour Bay · jp Cherry Isle · sci Lab Volcano | geo Atlas Plains · biz Market Town · theory Melody Meadow · ear Echo Caves · sight Note Tower |
 
 Each land has its own scenery behind the path (sky, hills, clouds and themed decorations from `ADV_SCENE`, drawn as one SVG by `advScene`). Story: the land's tier-3 dungeon boss (for example the Grammar Dragon) stole the Golden Star. An owl guide tells the story for the next stop.
+
+## Map
+
+Like a platformer overworld: the 12 stops sit on roads (`ADV_EDGES`, positions `ADV_POS`), start at the bottom, boss castle at the top.
+Two forks let the player choose a route; the other road can be done later for its stars and loot:
+
+```
+                 12 boss
+                    |
+                   11
+                 /    \
+          9 chest      10 fight
+               |        |
+          8 fight       |
+                 \    /
+                    7
+                 /    \
+          4 fight      6 shop
+               |        |
+          3 chest      5 fight
+                 \    /
+                    2
+                    |
+                    1
+```
+(stop numbers as shown in the game, 1-based)
+
+- The player's buddy stands on the map. Tapping an open stop makes it walk there along open roads (`advPath`), then the stop opens.
+  It starts on the furthest stop with stars; the spot is remembered for the session (`ADV.at`).
+- **Wandering monsters**: 3 a day per world (seeded by date, land and world, `advWild`), on roads next to open stops, walking back and forth.
+  They never block the way. Tapping one offers "Walk past" or "Fight!": 3 questions at the stop level, 2 right wins
+  6 coins × the world coin bonus and some XP (a loss gives 1 coin). A beaten monster is gone until tomorrow (`mq_adv[kid].wild`).
+- "Next stop" on a result screen follows the roads (`advNext`): the first road out to a stop without stars.
+- Old progress (stars saved when the path was a straight line) stays valid; the boss opens as soon as stop 11 has a star.
 
 ## Stops
 

@@ -113,6 +113,11 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .advmap .advtitle{background:rgba(255,255,255,.75);border-radius:99px;padding:4px 14px}.advmap.dark .advtitle{background:rgba(0,0,0,.35);color:#fff}
 .advmap.dark .astars i{color:rgba(255,255,255,.3)}.advmap .astars{background:rgba(255,255,255,.6);border-radius:99px;padding:1px 5px}.advmap.dark .astars{background:rgba(0,0,0,.3)}
 .advtitle{font:800 18px Fredoka,'Noto Sans SC',sans-serif;margin:4px 0 8px}.advtitle small{opacity:.6;font-size:13px}
+.advworld{position:relative;width:100%;height:1080px;margin-top:4px}.aroads{position:absolute;inset:0;width:100%;height:100%}.aroads path{fill:none;stroke:color-mix(in srgb,var(--bc) 30%,#fff);stroke-width:10;stroke-linecap:round;stroke-dasharray:2 14;vector-effect:non-scaling-stroke;opacity:.5}.aroads path.on{stroke:color-mix(in srgb,var(--bc) 65%,#fff);opacity:1}
+.anode-wrap.abs{position:absolute;margin:0;transform:translate(-50%,-50%)}
+.awild{position:absolute;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;transform:translate(-50%,-50%);z-index:4;animation:wander 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}.awild svg{width:100%;height:100%}@keyframes wander{from{transform:translate(-70%,-50%)}to{transform:translate(-30%,-55%)}}
+.aavatar{position:absolute;width:50px;height:50px;transform:translate(-50%,-138%);transition:left .3s linear,top .3s linear;z-index:5;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}.aavatar svg{width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){.awild{animation:none}.aavatar{transition:none}}
 .anode-wrap{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x));margin-top:18px}
 .apath{position:absolute;top:-22px;width:6px;height:22px;border-radius:3px;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--bc) 60%,#fff) 0 6px,transparent 6px 10px)}
 .anode{position:relative;width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--bc) 35%,#fff));box-shadow:0 5px 0 color-mix(in srgb,var(--bc) 60%,#000);display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s}
@@ -1143,7 +1148,7 @@ function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidd
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus&&!adv,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
   const sb=bonus?{name:realmName(sid,'en'),zh:realmName(sid,'zh'),lab:''}:subjOf(sid);if(bonus)portalTry(k.id);
-  $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
+  $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${adv.kind==='wild'?'⚔️ '+esc(adv.name):tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
 function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen)(lv)}
 function pickQ(){if(S.mode==='battle')return battlePickQ();if(S.mode==='dungeon')return dungeonPickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
@@ -1630,7 +1635,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get EV(){return EV},btResolve,evRoll,advFinish,arc:()=>ARCX};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get EV(){return EV},get advNext(){return advNext},btResolve,evRoll,advFinish,arc:()=>ARCX};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -1930,7 +1935,24 @@ const advAll=()=>store.get(AKEY,{});
 /* each land has endless worlds (chapters): world 1 keeps its stars in r[sid].stars, world n in r[sid]['c'+n].stars (docs/adventure.md) */
 function advReg(kid,sid,ch=1){const r0=((advAll()[kid]||{}).r||{})[sid],r=ch>1?(r0||{})['c'+ch]:r0;return{stars:ADV_NODES.map((_,i)=>r&&r.stars?Number(r.stars[i])||0:0)}}
 function advSaveReg(kid,sid,reg,ch=1){if(!KIDS.some(x=>x.id===kid))return;const a=advAll(),me=Object.assign({r:{}},a[kid]),old=Object.assign({},(me.r||{})[sid]);if(ch>1)old['c'+ch]={stars:reg.stars};else old.stars=reg.stars;me.r=Object.assign({},me.r,{[sid]:old});me.ts=Date.now();a[kid]=me;store.set(AKEY,a)}
-const advOpen=(reg,i)=>i===0||reg.stars[i-1]>0;
+/* the world map is a branching overworld: roads between the 12 stops, with two forks (chest road or shop road, then a long road
+   with a chest or a short one). A stop opens when a stop leading to it has a star; the boss castle is at the top. */
+const ADV_EDGES=[[0,1],[1,2],[2,3],[3,6],[1,4],[4,5],[5,6],[6,7],[7,8],[8,10],[6,9],[9,10],[10,11]];
+const ADV_POS=[[200,1015],[200,895],[92,770],[92,635],[308,770],[308,635],[200,520],[92,405],[92,270],[308,338],[200,186],[200,64]];
+const ADV_PRE=ADV_NODES.map((_,i)=>ADV_EDGES.filter(e=>e[1]===i).map(e=>e[0]));
+const advOpen=(reg,i)=>i===0||ADV_PRE[i].some(p=>reg.stars[p]>0);
+/* the stop to suggest after clearing stop i: the first road out of it to a stop without stars, else the first road out */
+const advNext=(reg,i)=>{const out=ADV_EDGES.filter(e=>e[0]===i).map(e=>e[1]);return out.find(j=>!reg.stars[j])??out[0]};
+/* shortest walk between two open stops along open roads */
+function advPath(reg,a,b){const prev={[a]:-1},q=[a];while(q.length){const n=q.shift();if(n===b)break;for(const [x,y] of ADV_EDGES){const m=x===n?y:y===n?x:-1;if(m<0||m in prev||!advOpen(reg,m))continue;prev[m]=n;q.push(m)}}
+  if(!(b in prev))return[b];const path=[];for(let n=b;n!==-1;n=prev[n])path.unshift(n);return path}
+/* wandering monsters: 3 a day per world on roads next to open stops; optional quick fights (3 questions, 2 right wins) */
+const ADV_WILD=3;
+function advWildDone(kid){const me=advAll()[kid]||{},w=me.wild;return w&&w.d===today()?w.k||[]:[]}
+function advWildBeat(kid,key){if(!KIDS.some(x=>x.id===kid))return;const a=advAll(),me=Object.assign({r:{}},a[kid]),k=advWildDone(kid);me.wild={d:today(),k:[...k,key].slice(-60)};me.ts=Date.now();a[kid]=me;store.set(AKEY,a)}
+function advWild(kid,sid,ch,reg){let h=7;for(const c of today()+sid+ch)h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>((h=(h*1103515245+12345)>>>0)>>>8)/16777216;
+  const pool=ADV_EDGES.map((_,i)=>i).filter(i=>i<ADV_EDGES.length-1),pick=[];while(pick.length<ADV_WILD&&pool.length)pick.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]);
+  const done=advWildDone(kid);return pick.map(ei=>{const [a,b]=ADV_EDGES[ei],key=`${sid}:${ch}:${ei}`,M=advMonster(sid,b,ch);return{ei,a,b,key,M,x:(ADV_POS[a][0]+ADV_POS[b][0])/2,y:(ADV_POS[a][1]+ADV_POS[b][1])/2}}).filter(w=>!done.includes(w.key)&&advOpen(reg,w.a))}
 const advRegName=sid=>tr(ADV_REG[sid][0],ADV_REG[sid][1]);
 /* worlds: a new look and a new star to win back every world; tougher monsters, questions and boss as the number goes up */
 const ADV_CH=[{en:'',zh:'',star:['Golden','金'],f:'',deco:[]},{en:'Twilight',zh:'黄昏',star:['Sunset','夕阳'],f:'sepia(.35) hue-rotate(-25deg) saturate(1.4)',deco:['🌅','🦉']},
@@ -1989,14 +2011,30 @@ function renderAdv(){const k=kidOf(S.kid);if(!k)return;const sid=ADV.sid,maxC=ad
   const cur=reg.stars.findIndex((st,i)=>st===0&&advOpen(reg,i)),done=reg.stars[11]>0;
   $('#advTalk').innerHTML=`<svg viewBox="0 0 120 120" class="advowl"><use href="#owl"/></svg><p>${esc(done?(ch===maxC-1?tr(`You saved ${advChName(sid,ch)} and won the ${advStarName(ch)}! World ${ch+1} is open: tap it on the world map.`,`你拯救了${advChName(sid,ch)}，夺回了${advStarName(ch)}！世界 ${ch+1} 已经开放：在世界地图上点它。`):tr(`You saved ${advChName(sid,ch)}! Go back for 3 stars on every stop.`,`你拯救了${advChName(sid,ch)}！可以回去把每一关打到 3 颗星。`)):advStory(sid,Math.max(0,cur),ADV_NODES[Math.max(0,cur)],ch))}</p>`;
   $('#advMap').style.setProperty('--bc',sb.c);$('#advMap').classList.toggle('dark',!!((ADV_SCENE[sid]||{}).dark||C.dark));$('#advMap').style.setProperty('--wf',C.f||'none');
-  $('#advMap').innerHTML=`<div class="advbg">${advScene(sid,ch)}</div><div class="advtitle">${ADV_REG[sid][2]} ${esc(advChName(sid,ch))} <small>${tr('World','世界')} ${ch} · ${esc(sName(sb))}</small></div>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i],x=[0,40,70,40,0,-40,-70,-40,0,40,70,0][i];
-    return`<div class="anode-wrap" style="--x:${x}px">${i?'<i class="apath"></i>':''}<button class="anode k-${kind}${open?'':' locked'}${i===cur?' cur':''}${st?' done':''}" data-anode="${i}" ${open?'':'disabled'} aria-label="${i+1}">
+  const akey=`${k.id}:${sid}:${ch}`;ADV.at=ADV.at||{};let at=ADV.at[akey];if(at==null||!advOpen(reg,at)){at=0;reg.stars.forEach((st,i)=>{if(st&&i>at)at=i})}ADV.at[akey]=at;
+  const wild=advWild(k.id,sid,ch,reg),P=i=>`left:${ADV_POS[i][0]/4}%;top:${ADV_POS[i][1]}px`;
+  const road=([x,y])=>{const [x1,y1]=ADV_POS[x],[x2,y2]=ADV_POS[y],on=advOpen(reg,x)&&advOpen(reg,y);return`<path class="${on?'on':''}" d="M${x1} ${y1} L${x2} ${y2}"/>`};
+  $('#advMap').innerHTML=`<div class="advbg">${advScene(sid,ch)}</div><div class="advtitle">${ADV_REG[sid][2]} ${esc(advChName(sid,ch))} <small>${tr('World','世界')} ${ch} · ${esc(sName(sb))}</small></div>
+   <div class="advworld"><svg class="aroads" viewBox="0 0 400 1080" preserveAspectRatio="none" aria-hidden="true">${ADV_EDGES.map(road).join('')}</svg>`+ADV_NODES.map((kind,i)=>{const open=advOpen(reg,i),st=reg.stars[i];
+    return`<div class="anode-wrap abs" style="${P(i)}"><button class="anode k-${kind}${open?'':' locked'}${open&&!st?' cur':''}${st?' done':''}" data-anode="${i}" ${open?'':'disabled'} aria-label="${i+1}">
       <span class="agl">${open?(kind==='boss'?`<svg viewBox="0 0 160 160"><use href="#boss_${advBossOf(sid,ch).art}"/></svg>`:ADV_GL[kind]):'🔒'}</span><span class="anum">${i+1}</span></button>
-      <span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span></div>`}).join('');
-  const c=$('#advMap .anode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+      <span class="astars">${[0,1,2].map(n=>`<i class="${n<st?'on':''}">★</i>`).join('')}</span></div>`}).join('')
+   +wild.map(w=>`<button class="awild" data-awild="${w.ei}" style="left:${w.x/4}%;top:${w.y}px" aria-label="${esc(w.M.name)}"><svg viewBox="0 0 160 160"><use href="#boss_${w.M.art}"/></svg></button>`).join('')
+   +`<div class="aavatar" id="advMe" style="${P(at)}">${kidSvg(k)}</div></div>`;
+  const me=$('#advMe');if(me)setTimeout(()=>me.scrollIntoView({block:'center',behavior:'smooth'}),60)}
+/* tap a stop: the buddy walks there along the roads, then the stop opens */
+function advWalk(i){const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,reg=advReg(k.id,sid,ch),akey=`${k.id}:${sid}:${ch}`,from=ADV.at[akey]??0;if(ADV.walking)return;
+  const path=advPath(reg,from,i).slice(1),me=$('#advMe');if(!path.length||!me){advNodeSheet(i);return}ADV.walking=true;sfx('click');
+  const step=()=>{const n=path.shift();if(n==null){ADV.walking=false;ADV.at[akey]=i;advNodeSheet(i);return}me.style.left=ADV_POS[n][0]/4+'%';me.style.top=ADV_POS[n][1]+'px';ADV.at[akey]=n;setTimeout(step,matchMedia('(prefers-reduced-motion: reduce)').matches?30:300)};step()}
+function advWildSheet(ei){const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,w=advWild(k.id,sid,ch,advReg(k.id,sid,ch)).find(x=>x.ei===ei);if(!w)return;sfx('pop');
+  $('#advBody').innerHTML=`<h2>${tr('A wild monster!','野生怪兽出现了！')}</h2><div class="advmon" style="--bc:${subjOf(sid).c}"><svg viewBox="0 0 160 160"><use href="#boss_${w.M.art}"/></svg><b>${esc(w.M.name)}</b></div>
+   <p class="advstory">${esc(tr(`A wild ${w.M.name} is wandering on the road. You can walk past it, or fight it: answer 3 questions, get 2 right to win.`,`一只野生的${w.M.name}在路上游荡。可以绕过去，也可以打它：答 3 道题，答对 2 道就赢。`))}</p>
+   <p class="hint">🪙 ${tr(`Win: ${Math.round(6*advCoinX(ch))} coins. New monsters come every day.`,`赢了得 ${Math.round(6*advCoinX(ch))} 金币。每天都会有新的怪兽。`)}</p>
+   <div class="row" style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="advNo">${tr('Walk past','绕过去')}</button><button class="big battle" id="advWildGo" data-ei="${ei}">${tr('Fight!','开打！')}</button></div>`;$('#advSheet').hidden=false}
 $('#vAdv').addEventListener('click',e=>{const r=e.target.closest('[data-areg]');if(r){sfx('click');ADV.sid=r.dataset.areg;ADV.ch=advMaxCh(S.kid,ADV.sid);renderAdv();return}
   const w=e.target.closest('[data-ach]');if(w&&!w.disabled){sfx('click');ADV.ch=+w.dataset.ach;renderAdv();return}
-  const n=e.target.closest('[data-anode]');if(n&&!n.disabled){advNodeSheet(+n.dataset.anode);return}
+  const n=e.target.closest('[data-anode]');if(n&&!n.disabled){advWalk(+n.dataset.anode);return}
+  const wm=e.target.closest('[data-awild]');if(wm){advWildSheet(+wm.dataset.awild);return}
   if(e.target.closest('#advBack')){sfx('click');renderHome();show('vHome')}});
 function advNodeSheet(i){sfx('pop');const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,kind=ADV_NODES[i],st=advReg(k.id,sid,ch).stars[i],M=kind==='fight'?advMonster(sid,i,ch):kind==='boss'?advBossOf(sid,ch):null,cx=advCoinX(ch),coin=Math.round(ADV_COINS[kind]*cx);
   const how={fight:tr('Win: 1 star. Win with half your HP left: 2 stars. 80% HP left: 3 stars.','赢：1 颗星。赢的时候还剩一半血：2 颗星。还剩 80% 血：3 颗星。'),
@@ -2009,7 +2047,8 @@ function advNodeSheet(i){sfx('pop');const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||
    <div class="row" style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="advNo">${tr('Not now','等一下')}</button><button class="big battle" id="advGo" data-i="${i}">${kind==='chest'?(st?tr('Already open','已经打开了'):tr('Open it!','打开！')):kind==='shop'?tr('Shop','进店'):tr('Go!','出发！')}</button></div>`;
   $('#advGo').disabled=kind==='chest'&&st>0;$('#advSheet').hidden=false}
 $('#advSheet').addEventListener('click',e=>{if(e.target.id==='advSheet'||e.target.id==='advNo'){sfx('click');$('#advSheet').hidden=true;return}
-  if(e.target.id==='advGo'&&!e.target.disabled){$('#advSheet').hidden=true;advPlay(+e.target.dataset.i)}});
+  if(e.target.id==='advGo'&&!e.target.disabled){$('#advSheet').hidden=true;advPlay(+e.target.dataset.i)}
+  if(e.target.id==='advWildGo'){$('#advSheet').hidden=true;const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,w=advWild(k.id,sid,ch,advReg(k.id,sid,ch)).find(x=>x.ei===+e.target.dataset.ei);if(w&&!limitGate())start(false,{sid,i:-1,kind:'wild',ch,n:3,key:w.key,name:w.M.name,art:w.M.art})}});
 function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,kind=ADV_NODES[i],ctx={sid,i,kind,ch};if(limitGate())return;
   if(kind==='chest'){const reg=advReg(k.id,sid,ch);if(reg.stars[i])return;reg.stars[i]=3;advSaveReg(k.id,sid,reg,ch);const g=grant(k.id,{src:'adventure',coins:Math.round(ADV_COINS.chest*advCoinX(ch)),items:[randItem()]});questEvent(k.id,'adv');
     sfx('unlock');confetti(90);banner(tr('Treasure!','宝藏！'),'ch');advToast(lootHtml(g));renderAdv();return}
@@ -2021,7 +2060,13 @@ function advPlay(i){const k=kidOf(S.kid),sid=ADV.sid,ch=ADV.ch||1,kind=ADV_NODES
     DGS.sid=sid;DGS.tier=advBossTier(ch);DGS.mates=[...pool].sort(()=>Math.random()-.5).slice(0,2);S.adv=ctx;startDungeon()}}
 function advToast(html){const el=$('#advToast');el.innerHTML=html;el.hidden=false;clearTimeout(advToast.t);advToast.t=setTimeout(()=>{el.hidden=true},3200)}
 /* called by battleFinish / dungeonFinish / finish when the round was an adventure stop */
-function advFinish(ctx,d){const k=kidOf(S.kid),ch=ctx.ch||1,reg=advReg(k.id,ctx.sid,ch),i=ctx.i,kind=ctx.kind,prev=reg.stars[i],newWorld=kind==='boss'&&!prev&&advMaxCh(k.id,ctx.sid)===ch;S.adv=null;
+function advWildFinish(ctx,d){const k=kidOf(S.kid),ch=ctx.ch||1,win=d.right>=2;S.adv=null;if(win)advWildBeat(k.id,ctx.key);
+  const loot=grant(k.id,{coins:win?Math.round(6*advCoinX(ch)):1,xp:(d.correct||0)+(win?3:0),char:petOf(k)});lvUpReveal(loot);
+  $('#bRes').innerHTML=`<h2>${win?tr('You beat it!','打赢啦！'):tr('It got away!','它跑掉了！')}</h2><div class="advmon"><svg viewBox="0 0 160 160"><use href="#boss_${ctx.art}"/></svg><b>${esc(ctx.name)}</b></div>
+   <p class="hint">${tr(`${d.right} of 3 right`,`3 题答对 ${d.right} 题`)}</p>${lootHtml(loot)}<div class="row" style="display:flex;gap:10px;justify-content:center"><button class="big battle" data-advmap="1">🗺️ ${tr('Map','地图')}</button></div>`;
+  $('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
+  if(win){sfx('fanfare');confetti(60)}else sfx('bad');say(LL(win?'You beat it!':'It got away!',win?'打赢啦！':'它跑掉了！'))}
+function advFinish(ctx,d){if(ctx.kind==='wild')return advWildFinish(ctx,d);const k=kidOf(S.kid),ch=ctx.ch||1,reg=advReg(k.id,ctx.sid,ch),i=ctx.i,kind=ctx.kind,prev=reg.stars[i],newWorld=kind==='boss'&&!prev&&advMaxCh(k.id,ctx.sid)===ch;S.adv=null;
   let stars=0;if(kind==='fight')stars=d.win?(d.hp>=d.max*.8?3:d.hp>=d.max*.5?2:1):0;
   else if(kind==='puzzle')stars=d.right>=5?3:d.right>=4?2:d.right>=3?1:0;
   else if(kind==='boss')stars=d.win?(d.allUp?3:d.meUp?2:1):0;
@@ -2038,7 +2083,7 @@ function advFinish(ctx,d){const k=kidOf(S.kid),ch=ctx.ch||1,reg=advReg(k.id,ctx.
    ${kind==='puzzle'?`<p class="hint">${tr(`${d.right} of 5 right`,`5 题答对 ${d.right} 题`)}</p>`:''}
    ${lootHtml(loot)}
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-    ${nextOk?`<button class="big battle" data-advgo="${i+1}">${tr('Next stop','下一关')} ▶</button>`:''}${saved&&stars&&newWorld?`<button class="big battle" data-advch="${ch+1}">${tr(`World ${ch+1}`,`世界 ${ch+1}`)} ▶</button>`:''}
+    ${nextOk?`<button class="big battle" data-advgo="${advNext(reg,i)}">${tr('Next stop','下一关')} ▶</button>`:''}${saved&&stars&&newWorld?`<button class="big battle" data-advch="${ch+1}">${tr(`World ${ch+1}`,`世界 ${ch+1}`)} ▶</button>`:''}
     <button class="big ${nextOk?'ghost':'battle'}" data-advgo="${i}">${stars?tr('Play again','再玩一次'):tr('Try again','再试一次')}</button>
     <button class="ghost" data-advmap="1">🗺️ ${tr('Map','地图')}</button></div>`;
   $('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;battleRestoreBuddy();S.mode='normal';show('vBattle');
