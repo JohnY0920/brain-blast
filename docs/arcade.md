@@ -10,6 +10,9 @@ at a time, for a kid who has done **5 things** of any kind: practice rounds, bat
 State: `mq_inv.ev` (`ao` open, `an` shown today, `arcG` game).
 The game uses the subject just played (or the current subject) if it is one of the game subjects, else math.
 Rules live in `src/arcade.js` (no DOM); the UI is the "portal games" block in `src/app.html` (shared core plus one object per game in `ARC_G`).
+Canvas games use the engine in `src/canvas.js` (`cvMount`: fixed logical size drawn at device pixel ratio, 60 fps loop, particles, floating text,
+screen shake, fitted text, SVG symbols such as the buddy as images); a game object may set `noBoost`, `endDelay` (ms before the
+end screen) and `endNote()` (extra line on the end screen). Test for all canvas games: `tests/e2e_cvgames.py` (`BB_CV` to pick games).
 Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
 
 **Trying a game (parents):** Parent area (behind the PIN) → "Try a portal game" → pick a game. A portal to that game appears on the
@@ -36,6 +39,7 @@ There is deliberately no URL or other way a kid could open a portal on demand.
 | Stone Hop | buddy on a lily pad in a river; 3 stones ahead carry the answers; tap (or 1/2/3, ←/↑/→) to hop. A monster chases from behind; it moves only after a reading time that grows with the question length (`arcRead`), right answers push it back, catching costs a heart. Slower for grades 1-4 (`arcSlow`). | 10 questions |
 | Lane Runner | the buddy runs down a road with 3 lanes (trees, curbs, hills); a row of 3 answer arches comes down the road. Tap an arch to run into it at once, or swipe / ←→ to change lanes: when the arches arrive, the lane you are in is your answer. Time to arrive = 6 s + reading time, 1.5% faster each question (down to 80%), slower for younger kids (`laneTime`). | 10 questions |
 | Sky Gates | the same with a rocket: 3 sky lanes, rainbow rings fly in from the right over clouds and mountains; tap a ring, or swipe / ↑↓ and Enter. | 10 questions |
+| Kart Race | canvas game: a pseudo-3D road with curves and hills, 4 karts (the buddy drives the red one). The question shows above, 3 answer buttons below. A right answer fires nitro (faster for 1.8 s), a wrong one or running out of time (`laneTime` + 1.5 s, bar on top) spins the kart (slow for 1.3 s). The computer karts drive a little faster than the base speed (`KT.AI`), so quick right answers are what wins; the place (1st-4th) when the 10th question is done is shown at the end. | 10 questions |
 | Tower Defense | monsters come out of a cave and walk a winding dirt path to the castle in 4 waves. 4 tower spots; a right answer gives ⚡1 (+1 more every 5 in a row). Tap a spot to build (⚡2) or upgrade (⚡3, ⚡4, up to level 3); towers shoot the monster furthest along in range. A monster that reaches the castle costs a heart. Questions come under the field (3 answer buttons, or 1/2/3) and stop after 10; then hold the field to speed up the last waves. | survive all 4 waves |
 
 Tower Defense numbers (`TD`): tower damage per second 2.6 / 4.4 / 6.4, range 15 (path is 100 long), wave w (0-3) has 3+w monsters with 6+3.2w HP at speed 6.5+0.8w,
