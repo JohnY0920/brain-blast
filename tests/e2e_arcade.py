@@ -1,6 +1,6 @@
 """Portal games (hidden): no tile; after a normal round a flickering portal may appear (EV.ARC_P, at most 4 a day, one open
 at a time, only after 5 things done: practice rounds, battles or adventure stops) and asks whether to jump in (free); it waits on home and closes once entered.
-Plays all four games: Stone Hop (chaser), Lane Runner and Sky Gates (gates arrive, lanes, swipe/keys, hold to speed up),
+Plays all four games (all drawn on the canvas engine): Stone Hop (chaser), Lane Runner and Sky Gates (gates arrive, lanes, swipe/keys, hold to speed up),
 Tower Defense (build, energy, leaks, questions stop after 10, win). A portal can also open after an adventure stop. A run is 10 questions with 3 hearts; checks the
 reward (coins per right answer + finishing bonus + item), quitting, the daily cap, Chinese, the parent try button."""
 import asyncio,os,json
@@ -27,8 +27,10 @@ async def unlocked(pg):
     return await arc(pg)
 async def answer(pg,right):
     a=await unlocked(pg);i=a['ans'] if right else (a['ans']+1)%a['n']
-    # moving gates never settle, so click the element itself (a finger can tap a moving gate)
-    await pg.eval_on_selector(f'#arcBody [data-pick="{i}"]','e=>e.click()');await pg.wait_for_timeout(1500 if not right else 1000)
+    # canvas games (hop, run, fly) have no answer buttons: call the game's pick (what a tap on a stone/gate does)
+    await pg.evaluate("i=>{const b=document.querySelector(`#arcBody [data-pick='${i}']`);if(b)b.click();else window.__bb.arc().G.pick(i)}",i);await pg.wait_for_timeout(1500 if not right else 1000)
+async def build(pg,i):
+    await pg.evaluate('i=>window.__bb.arc().G.build(i)',i)
 async def home(pg):
     await pg.click('#arcHome');await pg.wait_for_timeout(300)
 async def main():
@@ -96,10 +98,10 @@ async def main():
         # ---- Tower Defense
         await portal(pg,'tower');await pg.screenshot(path='/tmp/arc_tower.png')
         a=await arc(pg);print('tower start: energy',a['td']['energy']);assert a['td']['energy']==3
-        await pg.click('[data-slot="1"]');await pg.wait_for_timeout(200);a=await arc(pg);assert a['td']['towers'][1]==1 and a['td']['energy']==1
-        await answer(pg,True);a=await arc(pg);assert a['td']['energy']==2;await pg.click('[data-slot="1"]');await pg.wait_for_timeout(200);assert (await arc(pg))['td']['towers'][1]==1
+        await build(pg,1);await pg.wait_for_timeout(200);a=await arc(pg);assert a['td']['towers'][1]==1 and a['td']['energy']==1
+        await answer(pg,True);a=await arc(pg);assert a['td']['energy']==2;await build(pg,1);await pg.wait_for_timeout(200);assert (await arc(pg))['td']['towers'][1]==1
         await answer(pg,False);a=await arc(pg);assert a['st']['hearts']==2
-        await pg.evaluate("()=>{window.__bb.arc().td.energy=9}");await pg.click('[data-slot="0"]');await pg.click('[data-slot="2"]');await pg.click('[data-slot="3"]')
+        await pg.evaluate("()=>{window.__bb.arc().td.energy=9}");await build(pg,0);await build(pg,2);await build(pg,3)
         await pg.wait_for_timeout(6000);a=await arc(pg);print('tower after 6 s:',a['td'],'hearts',a['st']['hearts'])
         await pg.screenshot(path='/tmp/arc_tower2.png')
         await pg.evaluate("()=>{const X=window.__bb.arc();X.td.mons.push({id:99,x:99.5,hp:50,max:50,w:0})}");await pg.wait_for_timeout(500)
@@ -119,7 +121,7 @@ async def main():
             await pg.evaluate(f"g=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev.ao=1;a[k].ev.arcG=g;localStorage.mq_inv=JSON.stringify(a)}}",g)
             await pg.goto(U+'?bbtest');await pg.wait_for_timeout(700);await pg.evaluate("s=>{window.__bb.S.sid=s}",sid)
             card=(await pg.inner_text('#bq .arcp')).replace('\n',' ');await pg.click('#bq [data-arcgo]');await pg.wait_for_timeout(500)
-            print(g,sid,'|',card[:40],'|',(await pg.inner_text('#arcQ')).replace('\n',' ')[:50],'|',(await pg.inner_text('#arcGame [data-pick="0"]'))[:20])
+            print(g,sid,'|',card[:40],'|',(await pg.inner_text('#arcQ')).replace('\n',' ')[:50],'|',(await pg.evaluate('()=>window.__bb.arc().ch.choices[0]'))[:20])
             await answer(pg,True);await pg.click('#arcX');await pg.wait_for_timeout(300)
             if g=='tower':await pg.screenshot(path='/tmp/arc_zh.png')
             await home(pg)
