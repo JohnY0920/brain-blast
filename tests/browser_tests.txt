@@ -21,3 +21,4 @@ e2e_bridges
 e2e_badges
 e2e_arcade
 e2e_audio
+e2e_cvgames

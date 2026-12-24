@@ -49,7 +49,7 @@ async def main():
         c1=await pg.evaluate(f"()=>JSON.parse(localStorage.mq_inv)[{KID}].coins||0");print('coins',c0,'->',c1);assert c1>=c0+6
         if await pg.is_visible('#reveal'):await pg.click('#rvOk')
         await pg.click('[data-advmap]');await pg.wait_for_timeout(700)
-        left=await pg.eval_on_selector_all('.awild','b=>b.map(x=>x.dataset.awild)');print('monsters left',left);assert ei not in left
+        left=await pg.eval_on_selector_all('.awild[data-wsid="math"][data-wch="1"]','b=>b.map(x=>x.dataset.awild)');print('monsters left',left);assert ei not in left
         # old straight-line progress still opens the boss; "Next stop" after stop 4 points down the road to stop 7
         await setstars(pg,[3,3,3,1,1,3,1,1,3,1,1,0]);o=await openset(pg);assert 11 in o;print('old progress: boss open')
         nxt=await pg.evaluate("()=>{const r={stars:[3,3,3,0,0,0,0,0,0,0,0,0]};const N=window.__bb.advNext;return [N(r,3),N(r,1),N({stars:[3,3,3,3,3,3,0,0,0,0,0,0]},1)]}")

@@ -139,6 +139,8 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .sndt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.sndt td{padding:3px 6px;border-bottom:1px solid rgba(127,127,127,.2)}.sndt td:last-child{text-align:right}.sndlog{max-height:180px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(127,127,127,.12);border-radius:10px;padding:8px;white-space:pre-wrap;text-align:left}
 .fam{margin-bottom:10px}.famol{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}.famol li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:rgba(127,127,127,.1)}.famol li.me{box-shadow:inset 0 0 0 2px var(--sky)}.famol .m{font-size:22px;width:28px;text-align:center}.famol .fama{width:40px;height:40px}.famol b{flex:1}.famol .v{text-align:right;font-weight:800}.famol .v small{display:block;font-weight:600;font-size:12px;opacity:.75}
 svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out infinite alternate;transform-origin:60px 60px}@keyframes evsp{from{opacity:.45}to{opacity:1}}svg .evgl{animation:evgl 2.4s ease-in-out infinite alternate;transform-origin:60px 66px}@keyframes evgl{from{transform:scale(.92);opacity:.75}to{transform:scale(1.04);opacity:1}}
+.cvscene{position:relative;border-radius:22px;overflow:hidden;background:#17263a;box-shadow:0 6px 18px rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cvscene canvas{border-radius:22px}
+.cvans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.cvans button{min-height:58px;font-size:18px;padding:8px 6px;line-height:1.15;background:#f8f9fa;color:#17263a;box-shadow:0 5px 0 #adb5bd}.cvans button:active{transform:translateY(3px);box-shadow:0 2px 0 #adb5bd}.cvans button.ok{background:#2f9e44;color:#fff;box-shadow:0 5px 0 #1b6e2f}.cvans button.bad{background:#e03131;color:#fff;box-shadow:0 5px 0 #a51d1d}
 .alockboss{position:absolute;transform:translate(-50%,-55%);display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.alockboss svg{width:74px;height:74px;filter:grayscale(.35) drop-shadow(0 4px 2px rgba(0,0,0,.3));animation:bossidle 1.6s ease-in-out infinite alternate}@keyframes bossidle{to{transform:translateY(-5px)}}.alockboss small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#fff;background:rgba(23,38,58,.85);border-radius:99px;padding:1px 8px;white-space:nowrap;margin-top:-4px}
 .alockisle{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font-size:40px;z-index:2;pointer-events:none}.alockisle small{font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:#17263a;background:rgba(255,255,255,.9);border-radius:99px;padding:1px 8px}
 .aworld2 .aavatar{position:absolute;width:52px;height:52px;transform:translate(-50%,-118%);z-index:6;transition:left .3s linear,top .3s linear}
@@ -866,6 +868,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="games.js"></script>
 <script src="science_more.js"></script>
 <script src="arcade.js"></script>
+<script src="canvas.js"></script>
 <script src="online.js"></script>
 <script src="sync.js"></script>
 <script>
@@ -2752,12 +2755,13 @@ function uDay(kid,date){const o={s:0,h:{},sub:{},m:{}};for(const dv in usage){co
    waits on home until the end of the day, and closes once entered (one run per portal). The game behind it is picked at random.
    A run is a normal 10-question round; finishing pays a bonus (arcReward). Holding the screen (or the right mouse button)
    speeds the lane games and Tower Defense up (ARC.BOOST). */
-const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=5,ARC_PER_DAY=4,ARC_LIVE=['hop','run','fly','tower'];
-const ARC_NAME={hop:['Stone Hop','跳石头'],run:['Lane Runner','三道跑酷'],fly:['Sky Gates','穿越天门'],tower:['Tower Defense','塔防']};
+const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=5,ARC_PER_DAY=4,ARC_LIVE=['hop','run','fly','tower','kart'];
+const ARC_NAME={hop:['Stone Hop','跳石头'],run:['Lane Runner','三道跑酷'],fly:['Sky Gates','穿越天门'],tower:['Tower Defense','塔防'],kart:['Kart Race','卡丁车大赛']};
 const ARC_HOW={hop:['Hop onto the stone with the right answer before the monster catches you.','跳到写着正确答案的石头上，别被怪兽追上。'],
   run:['Run into the gate with the right answer: tap it or swipe. Hold the screen (or right mouse button) to run faster.','冲进写着正确答案的门：点它或左右滑动。按住屏幕（或鼠标右键）跑得更快。'],
   fly:['Fly through the ring with the right answer: tap it or swipe. Hold the screen (or right mouse button) to fly faster.','飞过写着正确答案的圆环：点它或上下滑动。按住屏幕（或鼠标右键）飞得更快。'],
-  tower:['Right answers give ⚡ energy. Tap a spot to build or upgrade a tower. Hold the field to speed up.','答对得 ⚡ 能量，点空地造塔或升级塔。按住场地可以加速。']};
+  tower:['Right answers give ⚡ energy. Tap a spot to build or upgrade a tower. Hold the field to speed up.','答对得 ⚡ 能量，点空地造塔或升级塔。按住场地可以加速。'],
+  kart:['Answer to fire NITRO and overtake! A wrong answer or running out of time spins you out.','答对就开氮气加速超车！答错或超时会打滑。']};
 /* unlock: ARC_UNLOCK things done of any kind: practice rounds, battles, cleared adventure stops */
 function arcRounds(kid){let n=allRows().filter(r=>r.kid===kid).length;try{n+=store.get(BREC_KEY,[]).filter(r=>r.kid===kid).length}catch(e){}
   const cnt=o=>{if(!o||typeof o!=='object')return 0;let c=Array.isArray(o.stars)?o.stars.filter(x=>x>0).length:0;for(const k in o)if(k!=='stars'&&o[k]&&typeof o[k]==='object')c+=cnt(o[k]);return c};
@@ -2807,7 +2811,7 @@ function arcNext(){const X=ARCX;if(!X||X.st.over)return arcEnd();if(X.st.n>=ARC.
 function arcHud(){const X=ARCX;if(!X)return;const st=X.st;if(!$('#arcH'))return;$('#arcH').innerHTML=Array.from({length:ARC.HEARTS},(_,i)=>`<i class="${i<st.hearts?'on':''}">♥</i>`).join('');
   $('#arcP').style.width=(100*(X.game==='tower'?Math.min(1,X.td.wave/TD.WAVES):st.n/ARC.LEN))+'%';$('#arcC').textContent=`✔ ${st.correct}/${ARC.LEN}`;if(X.G.hud)X.G.hud()}
 function arcTick2(){const X=ARCX;if(!X||X.st.over){clearInterval(X&&X.t);return}if(!$('#vArc').classList.contains('on')){arcQuit(true);return}
-  if(document.visibilityState!=='visible'){X.last=Date.now();return}const now=Date.now(),dt=Math.min(.5,(now-X.last)/1000);X.last=now;X.G.tick(dt*(X.boost&&X.game!=='hop'?ARC.BOOST:1));const sc=$('#arcScene');if(sc)sc.classList.toggle('fast',!!X.boost&&!X.lock);if(X.st.over&&!X.endT)X.endT=setTimeout(arcEnd,700)}
+  if(document.visibilityState!=='visible'){X.last=Date.now();return}const now=Date.now(),dt=Math.min(.5,(now-X.last)/1000);X.last=now;X.G.tick(dt*(X.boost&&X.game!=='hop'&&!X.G.noBoost?ARC.BOOST:1));const sc=$('#arcScene');if(sc)sc.classList.toggle('fast',!!X.boost&&!X.lock);if(X.st.over&&!X.endT)X.endT=setTimeout(arcEnd,X.G.endDelay||700)}
 /* a pick: scoring is shared; the game animates and then calls arcAfter */
 function arcResolve(ok){const X=ARCX,r=arcAnswer(X.st,ok,X.game==='tower'),k=X.kid;if(ok)questEvent(k,'right');else{try{wrongAdd(k,X.sid,X.lv,X.q)}catch(e){}}
   if(ok){sfx('good');if(X.st.streak>=3&&X.st.streak%3===0){r.streak=X.st.streak;arcBanner(tr(`${r.streak} in a row!`,`连对 ${r.streak} 题！`))}}else{sfx('bad');const h=$('#arcH');if(h){h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake')}}
@@ -2826,14 +2830,14 @@ function arcEnd(){const X=ARCX;if(!X||X.ended)return;X.ended=true;if(!X.done)arc
    <h2>${won||(st.hearts<=0?tr('Out of hearts','心用完了'):X.quit?tr('You stopped','你提前结束了'):tr('Run over','本局结束'))}</h2>
    <p>${tr(`${st.correct} right · ${st.wrong} wrong · best streak ${st.best} · `,`答对 ${st.correct} · 答错 ${st.wrong} · 最多连对 ${st.best} · `)}${prog}</p>
    ${w.perfect?`<p class="advnew">🌟 <b>${tr('Perfect run! Double prize.','完美通关！奖品翻倍。')}</b></p>`:st.escaped?'':`<p class="hint">${tr('Finish the run for bonus coins and a prize.','通关可以得到额外金币和奖品。')}</p>`}
-   ${lootHtml(X.loot)}
+   ${X.G.endNote?X.G.endNote():''}${lootHtml(X.loot)}
    <p class="hint">${tr('The portal has closed. Keep playing: another one may appear after a round.','传送门关上了。继续练习，做完一轮后可能会再出现。')}</p>
    <div class="btns"><button class="big" id="arcHome">${tr('Home','首页')}</button></div></div>`;
   ARCX=Object.assign(X,{lock:true})}
 /* hold to speed up: a long press on the scene (not on an answer) or the right mouse button; arrow keys too (see ARC_G key) */
 function arcBoostInput(el){if(!el)return;let t=null,x0=0,y0=0;const off=()=>{clearTimeout(t);t=null;if(ARCX)ARCX.boost=false};
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  el.addEventListener('pointerdown',e=>{if(!ARCX||ARCX.game==='hop'||e.target.closest('[data-pick],[data-slot]'))return;x0=e.clientX;y0=e.clientY;if(e.button===2){ARCX.boost=true;return}clearTimeout(t);t=setTimeout(()=>{if(ARCX)ARCX.boost=true},220)});
+  el.addEventListener('pointerdown',e=>{if(!ARCX||ARCX.game==='hop'||(ARCX.G&&ARCX.G.noBoost)||e.target.closest('[data-pick],[data-slot]'))return;x0=e.clientX;y0=e.clientY;if(e.button===2){ARCX.boost=true;return}clearTimeout(t);t=setTimeout(()=>{if(ARCX)ARCX.boost=true},220)});
   el.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>24){clearTimeout(t);t=null}});
   for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,off)}
 document.addEventListener('keyup',e=>{if(ARCX&&ARCX.kboost&&e.key===ARCX.kboost){ARCX.boost=false;ARCX.kboost=null}});
@@ -2903,7 +2907,80 @@ const TOWER={render(){const X=ARCX;X.td=tdNew(X.st.slow);
  key(k){const m={'1':0,'2':1,'3':2}[k];if(m==null||ARCX.lock)return false;TOWER.pick(m);return true},
  pick(i){const X=ARCX;if(!X||X.lock||X.st.over)return;X.lock=true;const ok=i===X.ch.ans,bs=[...document.querySelectorAll('#tdAns .tdbtn')],r=arcResolve(ok);
    if(ok){const b=X.st.streak%5===0?1:0;X.td.energy+=1+b;bs[i].classList.add('ok');arcPop(`+${1+b} ⚡`,40,8);TOWER.drawField();arcAfter(450)}else{bs[i].classList.add('bad');bs[X.ch.ans].classList.add('reveal');arcAfter(1200)}}};
-const ARC_G={hop:HOP,run:laneGame(false),fly:laneGame(true),tower:TOWER};
+/* ---- Kart Race (canvas engine, src/canvas.js): a pseudo-3D road with curves and hills, 4 karts. A right answer fires
+   nitro, a wrong one (or running out of time) spins the kart. The finishing place is the order of distance driven when the
+   10th question is done, so quick right answers win the race. ---- */
+const KT={SEG:200,ROADW:1900,CAMH:1000,DEPTH:.84,DRAW:110,BASE:5200,NITRO:9800,SPIN:1800,NITRO_T:1.8,SPIN_T:1.3,AI:[5500,5800,6100],AIC:['#4dabf7','#69db7c','#cc5de8'],W:400,H:280};
+function ktTrack(){const segs=[],P=[[40,0],[60,3],[30,0],[50,-4],[40,0],[70,2.5],[30,-2],[50,0],[60,-3.5],[40,0],[50,4],[40,0]];
+  for(const [n,c] of P)for(let i=0;i<n;i++)segs.push({i:segs.length,curve:c*Math.sin(Math.PI*i/n)});
+  const N=segs.length,h=i=>Math.sin(2*Math.PI*i/N*3)*650+Math.sin(2*Math.PI*i/N*7)*160;
+  segs.forEach((s,i)=>{s.y0=h(i);s.y1=h(i+1);s.spr=i%7===0?{k:i%21===0?'sign':'tree',off:i%14===0?-1.55:1.55}:i%5===2?{k:'bush',off:i%10===2?1.35:-1.35}:null});return segs}
+function ktProj(wx,wy,z){const s=KT.DEPTH/z;return{s,x:KT.W/2+s*wx*KT.W/2,y:KT.H/2-s*wy*KT.H/2,w:s*KT.ROADW*KT.W/2}}
+function ktPoly(c,x1,y1,w1,x2,y2,w2,col){c.fillStyle=col;c.beginPath();c.moveTo(x1-w1,y1+1);c.lineTo(x2-w2,y2);c.lineTo(x2+w2,y2);c.lineTo(x1+w1,y1+1);c.closePath();c.fill()}
+function ktHills(c,off,col,y,amp,per){c.fillStyle=col;c.beginPath();c.moveTo(0,KT.H);for(let x=0;x<=KT.W;x+=8){const u=(x+off)/per;c.lineTo(x,y-amp*(.55+.45*Math.sin(u)*Math.sin(u*.37+1.3)))}c.lineTo(KT.W,KT.H);c.closePath();c.fill()}
+function ktKart(c,x,y,s,col,buddy,tilt,spin){c.save();c.translate(x,y);c.rotate(tilt+spin);c.scale(s,s);
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,4,40,9,0,0,7);c.fill();
+  c.fillStyle='#212529';cvRR(c,-38,-14,16,20,5);c.fill();cvRR(c,22,-14,16,20,5);c.fill();
+  c.fillStyle=col;c.strokeStyle='#17263a';c.lineWidth=3;cvRR(c,-30,-26,60,26,10);c.fill();c.stroke();
+  c.fillStyle='rgba(255,255,255,.35)';cvRR(c,-24,-23,48,7,4);c.fill();
+  c.fillStyle='#ffd43b';c.beginPath();c.arc(-20,-8,4,0,7);c.arc(20,-8,4,0,7);c.fill();
+  if(buddy)c.drawImage(buddy,-24,-70,48,48);else{c.fillStyle='#ffe8cc';c.beginPath();c.arc(0,-38,13,0,7);c.fill();c.stroke();c.fillStyle=col;c.beginPath();c.arc(0,-43,13,Math.PI,0);c.fill()}
+  c.restore()}
+function ktTree(c,x,y,s,k){c.save();c.translate(x,y);c.scale(s,s);
+  if(k==='tree'){c.fillStyle='#8d5524';c.fillRect(-6,-40,12,40);c.fillStyle='#2f9e44';c.beginPath();c.arc(0,-62,34,0,7);c.fill();c.fillStyle='#40c057';c.beginPath();c.arc(-10,-72,20,0,7);c.fill()}
+  else if(k==='bush'){c.fillStyle='#37b24d';c.beginPath();c.arc(-14,-12,16,0,7);c.arc(10,-14,18,0,7);c.arc(0,-24,16,0,7);c.fill()}
+  else{c.fillStyle='#495057';c.fillRect(-4,-60,8,60);c.fillStyle='#ffd43b';c.strokeStyle='#17263a';c.lineWidth=3;cvRR(c,-34,-92,68,36,6);c.fill();c.stroke();c.fillStyle='#17263a';c.font=`700 22px ${CV_FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText('?!',0,-74)}
+  c.restore()}
+const KART={noBoost:true,endDelay:3400,
+ render(){const X=ARCX,k=kidOf(X.kid);
+   $('#arcGame').innerHTML=`<div class="hopq" id="arcQ"></div><div class="cvscene" id="arcScene"></div><div class="cvans" id="cvAns"></div>`;
+   const V=X.V=cvMount($('#arcScene'),KT.W,KT.H);X.kt={segs:ktTrack(),z:0,v:0,bg:0,nitro:0,spin:0,spinA:0,qt:0,T:8,cars:KT.AI.map((v,i)=>({z:400*(i+1),v,col:KT.AIC[i],lane:[-.5,.5,0][i]})),fin:false,pet:petOf(k)};
+   cvSprite(X.kt.pet);V.run(dt=>KART.update(dt),c=>KART.paint(c),()=>ARCX===X&&!X.ended)},
+ place(){const K=ARCX.kt;return 1+K.cars.filter(c=>c.z>K.z).length},
+ update(dt){const X=ARCX,K=X.kt,go=X.q||X.st.over;
+   const tgt=K.spin>0?KT.SPIN:K.nitro>0?KT.NITRO:go?KT.BASE:0;K.v+=(tgt-K.v)*Math.min(1,dt*(K.nitro>0?4:2));K.z+=K.v*dt;
+   K.nitro=Math.max(0,K.nitro-dt);K.spin=Math.max(0,K.spin-dt);K.spinA=K.spin>0?K.spinA+dt*14:0;
+   for(const c of K.cars){if(go)c.z+=c.v*(1+.04*Math.sin(X.V.t*.7+c.v))*dt}
+   const N=K.segs.length,seg=K.segs[Math.floor(K.z/KT.SEG)%N];K.bg+=seg.curve*K.v/KT.BASE*dt*40;
+   if(K.nitro>0&&Math.random()<.7)cvBurst(X.V,KT.W/2+(Math.random()*30-15),KT.H-22,{n:2,color:['#ffd43b','#ff922b','#fa5252'],speed:90,angle:Math.PI/2,spread:.8,life:.35,size:6,grav:-120});
+   if(X.q&&!X.lock&&!X.st.over){K.qt+=dt;if(K.qt>=K.T)KART.pick(-1)}},
+ paint(c){const X=ARCX,K=X.kt,W=KT.W,H=KT.H,N=K.segs.length,L=N*KT.SEG,pos=K.z%L,bi=Math.floor(pos/KT.SEG),base=K.segs[bi],pct=(pos%KT.SEG)/KT.SEG;
+   let g=c.createLinearGradient(0,0,0,H*.55);g.addColorStop(0,'#339af0');g.addColorStop(1,'#d0ebff');c.fillStyle=g;c.fillRect(0,0,W,H);
+   c.fillStyle='rgba(255,249,219,.9)';c.beginPath();c.arc(320,40,22,0,7);c.fill();
+   ktHills(c,K.bg*.2,'#a5b4fc',H*.47,46,60);ktHills(c,K.bg*.45,'#74b816',H*.52,26,38);
+   const camY=KT.CAMH+cvLerp(base.y0,base.y1,pct);let x=0,dx=-base.curve*pct,maxy=H;
+   for(let n=0;n<KT.DRAW;n++){const s=K.segs[(bi+n)%N],z1=(bi+n)*KT.SEG-pos,z2=z1+KT.SEG;
+     const p1=ktProj(x,s.y0-camY,Math.max(1,z1)),p2=ktProj(x+dx,s.y1-camY,z2);x+=dx;dx+=s.curve;s.p1=p1;s.clip=maxy;s.n=n;
+     if(z1<=KT.DEPTH||p2.y>=p1.y||p2.y>=maxy)continue;
+     const alt=Math.floor((bi+n)/3)%2;
+     c.fillStyle=alt?'#69db7c':'#51cf66';c.fillRect(0,p2.y,W,p1.y-p2.y+1);
+     ktPoly(c,p1.x,p1.y,p1.w*1.14,p2.x,p2.y,p2.w*1.14,alt?'#fa5252':'#f8f9fa');
+     ktPoly(c,p1.x,p1.y,p1.w,p2.x,p2.y,p2.w,alt?'#868e96':'#7d848c');
+     if(alt){for(const l of[-1/3,1/3])ktPoly(c,p1.x+p1.w*l*2,p1.y,p1.w*.02,p2.x+p2.w*l*2,p2.y,p2.w*.02,'#f1f3f5')}
+     if((bi+n)%N===0)for(let k=0;k<8;k++)ktPoly(c,p1.x-p1.w+(k+.5)*p1.w/4,p1.y,p1.w/8,p2.x-p2.w+(k+.5)*p2.w/4,p2.y,p2.w/8,k%2?'#212529':'#fff');
+     maxy=p1.y}
+   const buddy=cvSprite(K.pet);
+   for(let n=KT.DRAW-1;n>0;n--){const s=K.segs[(bi+n)%N];if(!s.p1||s.n!==n)continue;const p=s.p1;c.save();c.beginPath();c.rect(0,0,W,s.clip);c.clip();
+     if(s.spr)ktTree(c,p.x+p.w*s.spr.off,p.y,p.s*KT.W*1.6,s.spr.k);
+     for(const car of K.cars){const dz=car.z-K.z;if(dz<=60||dz>KT.DRAW*KT.SEG)continue;const ci=Math.floor((pos+dz)/KT.SEG);if(ci-bi!==n)continue;ktKart(c,p.x+p.w*car.lane,p.y,p.s*KT.W*1.3,car.col,null,0,0)}
+     c.restore()}
+   ktKart(c,W/2,H-18,1.05,'#ff6b6b',buddy,-base.curve*.035,K.spin>0?Math.sin(K.spinA)*.6:0);
+   if(K.nitro>0){c.globalAlpha=Math.min(.5,K.nitro);c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<14;i++){const a=i/14*Math.PI*2+X.V.t*3,r1=120,r2=230;c.beginPath();c.moveTo(W/2+Math.cos(a)*r1,H*.45+Math.sin(a)*r1*.6);c.lineTo(W/2+Math.cos(a)*r2,H*.45+Math.sin(a)*r2*.6);c.stroke()}c.globalAlpha=1}
+   const pl=KART.place(),ord=['1st','2nd','3rd','4th'],ozh=['第 1','第 2','第 3','第 4'];c.fillStyle='rgba(23,38,58,.75)';cvRR(c,8,8,86,40,12);c.fill();
+   c.font=`700 24px ${CV_FONT}`;c.textAlign='left';c.textBaseline='middle';c.fillStyle=pl===1?'#ffd43b':'#fff';c.fillText(tr(ord[pl-1],ozh[pl-1]),18,29);c.font=`600 13px ${CV_FONT}`;c.fillStyle='#ced4da';c.fillText('/4',70,33);
+   if(X.q&&!X.lock&&!X.st.over){const f=1-K.qt/K.T;c.fillStyle='rgba(23,38,58,.5)';cvRR(c,104,16,W-120,10,5);c.fill();c.fillStyle=f>.3?'#51cf66':'#fa5252';cvRR(c,104,16,(W-120)*Math.max(0,f),10,5);c.fill()}
+   if(X.st.over&&X.st.escaped){c.font=`700 34px ${CV_FONT}`;c.textAlign='center';c.lineWidth=6;c.strokeStyle='#17263a';c.strokeText(tr('FINISH!','冲线！'),W/2,H*.32);c.fillStyle='#ffd43b';c.fillText(tr('FINISH!','冲线！'),W/2,H*.32)}},
+ draw(){const X=ARCX,K=X.kt;K.qt=0;K.T=laneTime(X.st,arcQLen(X.q,X.ch))+1.5;
+   $('#cvAns').innerHTML=X.ch.choices.map((c,i)=>`<button class="big" data-pick="${i}">${esc(c)}</button>`).join('')},
+ tick(){},
+ key(k){const m={'1':0,'2':1,'3':2}[k];if(m!=null){KART.pick(m);return true}return false},
+ pick(i){const X=ARCX;if(!X||X.lock||X.st.over||!X.q)return;X.lock=true;const K=X.kt,ok=i===X.ch.ans,bs=[...document.querySelectorAll('#cvAns button')];
+   const r=arcResolve(ok);bs.forEach((b,j)=>{b.disabled=true;if(j===X.ch.ans)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
+   if(ok){K.nitro=KT.NITRO_T;cvPop(X.V,tr('NITRO!','加速！'),KT.W/2,KT.H*.4,{color:'#ffd43b',size:30});cvBurst(X.V,KT.W/2,KT.H-30,{n:24,color:['#ffd43b','#fff','#74c0fc'],speed:220,shape:'star',size:5,grav:200});sfx('coin')}
+   else{K.spin=KT.SPIN_T;cvShake(X.V,8,.4);cvPop(X.V,i<0?tr('Too slow!','太慢了！'):tr('Spin out!','打滑了！'),KT.W/2,KT.H*.4,{color:'#ff8787'});cvBurst(X.V,KT.W/2,KT.H-20,{n:18,color:['#adb5bd','#868e96','#dee2e6'],speed:120,size:7,grav:-40,life:.9})}
+   arcAfter(X.st.over?KART.endDelay:ok?700:1300)},
+ endNote(){const p=KART.place(),cup=['🏆','🥈','🥉','🏁'][p-1];return`<p class="advnew">${cup} <b>${tr(`You finished ${['1st','2nd','3rd','4th'][p-1]} of 4!`,`你跑了第 ${p} 名（共 4 名）！`)}</b></p>`}};
+const ARC_G={hop:HOP,run:laneGame(false),fly:laneGame(true),tower:TOWER,kart:KART};
 const uMin=s=>Math.round(s/60);
 /* counts active time only: the page is visible and someone touched it in the last 90 seconds */
 function uTick(){if(document.visibilityState!=='visible'||!KIDS.length||!S.kid||Date.now()-uLastInput>90000)return;
