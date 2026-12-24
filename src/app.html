@@ -2755,8 +2755,8 @@ function uDay(kid,date){const o={s:0,h:{},sub:{},m:{}};for(const dv in usage){co
    waits on home until the end of the day, and closes once entered (one run per portal). The game behind it is picked at random.
    A run is a normal 10-question round; finishing pays a bonus (arcReward). Holding the screen (or the right mouse button)
    speeds the lane games and Tower Defense up (ARC.BOOST). */
-const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=5,ARC_PER_DAY=4,ARC_LIVE=['hop','run','fly','tower','kart','space','fruit','brick'];
-const ARC_NAME={hop:['Stone Hop','跳石头'],run:['Lane Runner','三道跑酷'],fly:['Sky Gates','穿越天门'],tower:['Tower Defense','塔防'],kart:['Kart Race','卡丁车大赛'],space:['Space Shooter','太空射击'],fruit:['Fruit Slice','切水果'],brick:['Brick Breaker','打砖块']};
+const ARC_SUBJ=['math','spell','zh','sci','geo','fr','jp','theory'],ARC_UNLOCK=5,ARC_PER_DAY=4,ARC_LIVE=['hop','run','fly','tower','kart','space','fruit','brick','rhythm','stack'];
+const ARC_NAME={hop:['Stone Hop','跳石头'],run:['Lane Runner','三道跑酷'],fly:['Sky Gates','穿越天门'],tower:['Tower Defense','塔防'],kart:['Kart Race','卡丁车大赛'],space:['Space Shooter','太空射击'],fruit:['Fruit Slice','切水果'],brick:['Brick Breaker','打砖块'],rhythm:['Rhythm Notes','节奏音符'],stack:['Stack Tower','叠高塔']};
 const ARC_HOW={hop:['Hop onto the stone with the right answer before the monster catches you.','跳到写着正确答案的石头上，别被怪兽追上。'],
   run:['Run into the gate with the right answer: tap it or swipe. Hold the screen (or right mouse button) to run faster.','冲进写着正确答案的门：点它或左右滑动。按住屏幕（或鼠标右键）跑得更快。'],
   fly:['Fly through the ring with the right answer: tap it or swipe. Hold the screen (or right mouse button) to fly faster.','飞过写着正确答案的圆环：点它或上下滑动。按住屏幕（或鼠标右键）飞得更快。'],
@@ -2764,7 +2764,9 @@ const ARC_HOW={hop:['Hop onto the stone with the right answer before the monster
   kart:['Answer to fire NITRO and overtake! A wrong answer or running out of time spins you out.','答对就开氮气加速超车！答错或超时会打滑。'],
   space:['Tap the saucer with the right answer to blast it before they reach you. Hold the screen to speed up.','点写着正确答案的飞碟把它打下来，别让它们靠近。按住屏幕可以加速。'],
   fruit:['Swipe through (or tap) the fruit with the right answer before they fall. Hold the screen to speed up.','划过（或点）写着正确答案的水果，别让它们掉下去。按住屏幕可以加速。'],
-  brick:['Move the paddle to keep the ball going. Catch (or tap) the capsule with the right answer for a power-up!','移动挡板接住球。接住（或点）写着正确答案的胶囊，获得强化！']};
+  brick:['Move the paddle to keep the ball going. Catch (or tap) the capsule with the right answer for a power-up!','移动挡板接住球。接住（或点）写着正确答案的胶囊，获得强化！'],
+  rhythm:['Tap the lane with the right answer note. Tap it as it crosses the line for a PERFECT! Hold to speed up.','点写着正确答案的那条轨道。音符正好过线时点就是完美！按住可以加速。'],
+  stack:['Answer to get a block, then tap to drop it on the tower. Line it up for a PERFECT!','答对拿到方块，再点一下把它放到塔上。对齐就是完美！']};
 /* unlock: ARC_UNLOCK things done of any kind: practice rounds, battles, cleared adventure stops */
 function arcRounds(kid){let n=allRows().filter(r=>r.kid===kid).length;try{n+=store.get(BREC_KEY,[]).filter(r=>r.kid===kid).length}catch(e){}
   const cnt=o=>{if(!o||typeof o!=='object')return 0;let c=Array.isArray(o.stars)?o.stars.filter(x=>x>0).length:0;for(const k in o)if(k!=='stars'&&o[k]&&typeof o[k]==='object')c+=cnt(o[k]);return c};
@@ -3123,7 +3125,84 @@ const BRICK={noBoost:true,
      cvPop(V,{multi:tr('+2 BALLS!','多两个球！'),wide:tr('WIDE PADDLE!','挡板加长！'),fire:tr('FIREBALL!','火球！')}[kind],200,200,{color:'#ffd43b',size:28});cvBurst(V,B.px,316,{n:28,color:['#ffd43b','#fff',cp.col],speed:220,shape:'star',size:5,grav:150});sfx('coin')}
    else{B.small=6;A.glow='#51cf66';A.fade=1;cvShake(V,8,.35);cvFlash(V,'#fa5252',.35);cvPop(V,i<0?tr('Missed!','没接到！'):tr('Paddle shrinks!','挡板变短！'),200,200,{color:'#ff8787'})}
    arcAfter(ok?900:1600)}};
-const ARC_G={hop:HOP,run:laneGame(false),fly:laneGame(true),tower:TOWER,kart:KART,space:SPACE,fruit:FRUIT,brick:BRICK};
+/* ---- Rhythm Notes: notes fall to the beat in 3 lanes; the 3 answer notes fall together, tap the lane with the right one
+   (any time; tapping as it crosses the line is a PERFECT). Little beat notes keep the rhythm going in between. ---- */
+const RH={W:400,H:360,X:[80,200,320],LINE:300,BEAT:.5,COL:['#ff6b6b','#ffd43b','#4dabf7']};
+const RHYTHM={
+ render(){const X=ARCX;$('#arcGame').innerHTML=`<div class="hopq" id="arcQ"></div><div class="cvscene" id="arcScene"></div>`;
+   const V=X.V=cvMount($('#arcScene'),RH.W,RH.H);X.rh={notes:[],deco:[],qt:0,T:8,beat:0,pulse:0,pad:[0,0,0],bars:Array(16).fill(0)};
+   V.on.down=p=>RHYTHM.tap(p);V.run(dt=>RHYTHM.update(dt),c=>RHYTHM.paint(c),()=>ARCX===X&&!X.ended)},
+ draw(){const X=ARCX,R=X.rh;R.qt=0;R.T=laneTime(X.st,arcQLen(X.q,X.ch));R.notes=X.ch.choices.map((t,i)=>({i,t,y:-40,glow:null,hit:0}))},
+ tick(){},
+ update(dt){const X=ARCX,R=X.rh,f=cvF(),live=X.q&&!X.lock&&!X.st.over;R.beat+=dt;R.pulse=Math.max(0,R.pulse-dt*3);R.pad=R.pad.map(v=>Math.max(0,v-dt*3));
+   if(R.beat>=RH.BEAT){R.beat-=RH.BEAT;R.pulse=1;R.deco.push({l:Math.floor(Math.random()*3),y:-10});R.bars=R.bars.map(()=>.3+Math.random()*.7)}
+   R.bars=R.bars.map(v=>Math.max(.15,v-dt*1.6));
+   for(const d of R.deco){d.y+=200*dt;if(!d.pop&&d.y>=RH.LINE){d.pop=1;R.pad[d.l]=.6;cvBurst(X.V,RH.X[d.l],RH.LINE,{n:6,color:RH.COL[d.l],speed:90,size:3,grav:0,life:.35})}}R.deco=R.deco.filter(d=>d.y<RH.LINE+10);
+   if(live){R.qt+=dt*f;const k=R.qt/R.T;for(const n of R.notes)n.y=-40+k*(RH.LINE+40);if(k>=1.12)RHYTHM.pick(-1)}
+   else for(const n of R.notes)if(n.hit)n.y+=0;},
+ paint(c){const X=ARCX,R=X.rh,t=X.V.t;const g=c.createLinearGradient(0,0,0,RH.H);g.addColorStop(0,'#1a0b3d');g.addColorStop(1,'#3d0b4a');c.fillStyle=g;c.fillRect(0,0,RH.W,RH.H);
+   for(let k=0;k<2;k++){const x=k?330:70,a=.08+.06*R.pulse;const sg=c.createLinearGradient(x,0,x,RH.H);sg.addColorStop(0,`rgba(255,255,255,${a+.06})`);sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.beginPath();c.moveTo(x-8,0);c.lineTo(x+8,0);c.lineTo(x+(k?-120:120)+60,RH.H);c.lineTo(x+(k?-120:120)-60,RH.H);c.fill()}
+   R.bars.forEach((v,i)=>{const h=v*40,x=i*25+2;c.fillStyle=`hsla(${280+i*6},90%,65%,.35)`;cvRR(c,x,RH.H-h,21,h,4);c.fill()});
+   RH.X.forEach((x,l)=>{c.fillStyle='rgba(255,255,255,.06)';cvRR(c,x-52,0,104,RH.H,0);c.fill();c.strokeStyle=`rgba(255,255,255,${.12+.1*R.pulse})`;c.lineWidth=2;c.beginPath();c.moveTo(x-52,0);c.lineTo(x-52,RH.H);c.moveTo(x+52,0);c.lineTo(x+52,RH.H);c.stroke()});
+   c.strokeStyle=`rgba(255,255,255,${.5+.4*R.pulse})`;c.lineWidth=3;c.beginPath();c.moveTo(20,RH.LINE);c.lineTo(RH.W-20,RH.LINE);c.stroke();
+   RH.X.forEach((x,l)=>{const p=R.pad[l];c.save();c.shadowColor=RH.COL[l];c.shadowBlur=10+30*p;c.fillStyle=RH.COL[l];c.globalAlpha=.55+.45*p;c.beginPath();c.arc(x,RH.LINE,24+6*p,0,7);c.fill();c.restore();c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,RH.LINE,24+6*p,0,7);c.stroke();
+     c.font=`700 16px ${CV_FONT}`;c.fillStyle='#17263a';c.textAlign='center';c.textBaseline='middle';c.fillText(String(l+1),x,RH.LINE)});
+   for(const d of R.deco){c.fillStyle=RH.COL[d.l];c.globalAlpha=.7;c.beginPath();c.ellipse(RH.X[d.l]-3,d.y,8,6,-.4,0,7);c.fill();c.fillRect(RH.X[d.l]+3,d.y-20,2.5,20);c.globalAlpha=1}
+   for(const n of R.notes){if(n.gone)continue;const x=RH.X[n.i];c.save();c.shadowColor=n.glow||RH.COL[n.i];c.shadowBlur=n.glow?30:16;cvLabel(c,n.t,x,n.y,100,40,{ring:n.glow||RH.COL[n.i],size:20});c.restore();
+     c.fillStyle=RH.COL[n.i];c.beginPath();c.ellipse(x-38,n.y-16,9,7,-.4,0,7);c.fill();c.fillRect(x-31,n.y-38,3,22)}},
+ lane(x){return x<140?0:x<260?1:2},
+ tap(p){const X=ARCX;if(!X||X.lock||!X.q)return;RHYTHM.pick(RHYTHM.lane(p.x))},
+ key(k){const m={'1':0,'2':1,'3':2}[k];if(m!=null){RHYTHM.pick(m);return true}return false},
+ pick(i){const X=ARCX;if(!X||X.lock||X.st.over||!X.q)return;X.lock=true;const R=X.rh,V=X.V,ok=i===X.ch.ans,r=arcResolve(ok),A=R.notes[X.ch.ans];
+   if(i>=0){const n=R.notes[i],near=Math.abs(n.y-RH.LINE)<34;R.pad[i]=1;
+     if(ok){n.gone=1;cvBurst(V,RH.X[i],n.y,{n:36,color:[RH.COL[i],'#fff','#ffd43b'],speed:240,shape:'star',size:5,grav:120});cvPop(V,near?tr('PERFECT!','完美！'):tr('GREAT!','很棒！'),RH.X[i],n.y-34,{color:near?'#ffd43b':'#fff',size:near?30:24});cvFlash(V,RH.COL[i],.25);sfx('coin')}
+     else{cvShake(V,8,.35);cvFlash(V,'#fa5252',.35);cvPop(V,tr('MISS','错了'),RH.X[i],n.y-30,{color:'#ff8787'});A.glow='#51cf66'}}
+   else{A.glow='#51cf66';cvPop(V,tr('Too late!','太晚了！'),200,180,{color:'#ff8787'})}
+   arcAfter(ok?800:1500)}};
+/* ---- Stack Tower: answer to get the next block, then tap to drop it on the tower; the overhang breaks off. A perfect drop
+   grows the block back a little. Wrong answer: the block crumbles and the tower does not grow this time. ---- */
+const ST={W:400,H:360,BH:26,BASE:150,SPD:150,COL:['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2']};
+const STACK={noBoost:true,endDelay:1600,
+ render(){const X=ARCX;$('#arcGame').innerHTML=`<div class="hopq" id="arcQ"></div><div class="cvscene" id="arcScene"></div><div class="cvans" id="cvAns"></div>`;
+   const V=X.V=cvMount($('#arcScene'),ST.W,ST.H);X.stk={blocks:[{x:200-ST.BASE/2,w:ST.BASE,c:'#868e96'}],cur:null,falls:[],cam:0,qt:0,T:8,clouds:[[60,70],[260,40],[330,120]],perfect:0};
+   V.on.down=()=>STACK.drop();V.run(dt=>STACK.update(dt),c=>STACK.paint(c),()=>ARCX===X&&!X.ended)},
+ top(){const S2=ARCX.stk;return S2.blocks[S2.blocks.length-1]},
+ draw(){const X=ARCX,S2=X.stk;S2.qt=0;S2.T=laneTime(X.st,arcQLen(X.q,X.ch))+1;S2.cur=null;$('#cvAns').innerHTML=X.ch.choices.map((c,i)=>`<button class="big" data-pick="${i}">${esc(c)}</button>`).join('')},
+ tick(){},
+ yOf(n){return ST.H-30-n*ST.BH},
+ update(dt){const X=ARCX,S2=X.stk,n=S2.blocks.length;S2.cam+=(Math.max(0,(n-6)*ST.BH)-S2.cam)*Math.min(1,dt*4);for(const cl of S2.clouds){cl[0]+=8*dt;if(cl[0]>ST.W+60)cl[0]=-60}
+   if(S2.cur){const b=S2.cur;b.x+=b.dir*ST.SPD*(1+n*.03)*dt;if(b.x<-b.w*.4){b.x=-b.w*.4;b.dir=1}if(b.x>ST.W-b.w*.6){b.x=ST.W-b.w*.6;b.dir=-1}b.t+=dt;if(b.t>3.5)STACK.drop()}
+   for(const f of S2.falls){f.vy+=600*dt;f.y+=f.vy*dt;f.x+=f.vx*dt;f.rot+=f.vr*dt}S2.falls=S2.falls.filter(f=>f.y<ST.H+S2.cam+80);
+   if(X.q&&!X.lock&&!X.st.over){S2.qt+=dt;if(S2.qt>=S2.T)STACK.pick(-1)}},
+ block(c,x,y,w,col,glow){c.save();if(glow){c.shadowColor=glow;c.shadowBlur=18}const g=c.createLinearGradient(0,y,0,y+ST.BH);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,.25)');c.fillStyle=col;cvRR(c,x,y,w,ST.BH-2,5);c.fill();c.restore();
+   c.fillStyle=g;cvRR(c,x,y,w,ST.BH-2,5);c.fill();c.fillStyle='rgba(255,255,255,.35)';cvRR(c,x+3,y+3,Math.max(0,w-6),5,3);c.fill();
+   c.fillStyle='rgba(23,38,58,.35)';for(let k=x+10;k<x+w-12;k+=18)c.fillRect(k,y+11,8,8)},
+ paint(c){const X=ARCX,S2=X.stk,n=S2.blocks.length,h=Math.min(1,n/18);
+   const g=c.createLinearGradient(0,0,0,ST.H);g.addColorStop(0,h<.5?'#74c0fc':`rgb(${Math.round(cvLerp(116,20,(h-.5)*2))},${Math.round(cvLerp(192,24,(h-.5)*2))},${Math.round(cvLerp(252,70,(h-.5)*2))})`);g.addColorStop(1,h<.5?'#e7f5ff':'#ffd8a8');c.fillStyle=g;c.fillRect(0,0,ST.W,ST.H);
+   if(h>.5){c.fillStyle=`rgba(255,255,255,${(h-.5)*1.6})`;for(let k=0;k<30;k++){c.fillRect((k*97)%ST.W,(k*53)%180,1.6,1.6)}}
+   c.fillStyle='rgba(255,255,255,.85)';for(const [x,y] of S2.clouds){c.beginPath();c.arc(x,y,16,0,7);c.arc(x+18,y-6,20,0,7);c.arc(x+38,y,15,0,7);c.fill()}
+   c.save();c.translate(0,S2.cam);c.fillStyle='#51cf66';c.fillRect(0,ST.H-30+ST.BH,ST.W,200);c.fillStyle='#40c057';c.fillRect(0,ST.H-30+ST.BH,ST.W,6);
+   S2.blocks.forEach((b,k)=>STACK.block(c,b.x,STACK.yOf(k),b.w,b.c));
+   if(S2.cur){const b=S2.cur,y=STACK.yOf(n)-24-Math.sin(X.V.t*4)*2;c.setLineDash([4,6]);c.strokeStyle='rgba(23,38,58,.35)';c.beginPath();c.moveTo(b.x+b.w/2,y+ST.BH);c.lineTo(b.x+b.w/2,STACK.yOf(n-1));c.stroke();c.setLineDash([]);STACK.block(c,b.x,y,b.w,b.c,'#fff')}
+   for(const f of S2.falls){c.save();c.translate(f.x+f.w/2,f.y+ST.BH/2);c.rotate(f.rot);STACK.block(c,-f.w/2,-ST.BH/2,f.w,f.c);c.restore()}
+   c.restore();
+   c.fillStyle='rgba(23,38,58,.75)';cvRR(c,8,8,116,40,12);c.fill();c.font=`700 20px ${CV_FONT}`;c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(`${n-1} ${tr(n-1===1?'floor':'floors','层')}`,18,29);
+   if(S2.cur){c.font=`700 18px ${CV_FONT}`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='#17263a';c.strokeText(tr('Tap to drop!','点一下放下！'),ST.W/2,70);c.fillStyle='#ffd43b';c.fillText(tr('Tap to drop!','点一下放下！'),ST.W/2,70)}
+   else if(X.q&&!X.lock&&!X.st.over){const f=1-S2.qt/S2.T;c.fillStyle='rgba(23,38,58,.5)';cvRR(c,134,22,ST.W-150,10,5);c.fill();c.fillStyle=f>.3?'#51cf66':'#fa5252';cvRR(c,134,22,(ST.W-150)*Math.max(0,f),10,5);c.fill()}},
+ key(k){if(k===' '||k==='Enter'){if(ARCX.stk.cur){STACK.drop();return true}}const m={'1':0,'2':1,'3':2}[k];if(m!=null){STACK.pick(m);return true}return false},
+ pick(i){const X=ARCX;if(!X||X.lock||X.st.over||!X.q)return;X.lock=true;const S2=X.stk,V=X.V,ok=i===X.ch.ans,r=arcResolve(ok),bs=[...document.querySelectorAll('#cvAns button')],T=STACK.top(),n=S2.blocks.length;
+   bs.forEach((b,j)=>{b.disabled=true;if(j===X.ch.ans)b.classList.add('ok');else if(j===i)b.classList.add('bad')});
+   if(ok){S2.cur={x:Math.random()<.5?-T.w*.3:ST.W-T.w*.7,w:T.w,dir:1,t:0,c:ST.COL[n%ST.COL.length]};S2.cur.dir=S2.cur.x<0?1:-1;sfx('coin');cvPop(V,tr('Block ready!','方块来了！'),ST.W/2,160,{color:'#ffd43b'})}
+   else{const y=STACK.yOf(n)-24;S2.falls.push({x:T.x,y,w:T.w,c:ST.COL[n%ST.COL.length],vx:(Math.random()-.5)*80,vy:-60,rot:0,vr:(Math.random()-.5)*4});cvShake(V,7,.3);cvPop(V,i<0?tr('Too slow!','太慢了！'):tr('Crumbled!','碎了！'),ST.W/2,110,{color:'#ff8787'});arcAfter(1500)}},
+ drop(){const X=ARCX;if(!X)return;const S2=X.stk,b=S2.cur;if(!b)return;S2.cur=null;const T=STACK.top(),n=S2.blocks.length,V=X.V,y=STACK.yOf(n)+S2.cam;
+   let x1=Math.max(b.x,T.x),x2=Math.min(b.x+b.w,T.x+T.w);const d=Math.abs(b.x-T.x);
+   if(d<5){x1=T.x;x2=T.x+T.w;const w=Math.min(ST.BASE,T.w+6);x1=T.x-(w-T.w)/2;x2=x1+w;S2.perfect++;cvPop(V,tr('PERFECT!','完美！'),ST.W/2,y-30,{color:'#ffd43b',size:30});cvBurst(V,ST.W/2,y,{n:30,color:['#fff','#ffd43b',b.c],speed:220,shape:'star',size:5,grav:200});sfx('crown')}
+   if(x2-x1<=2){S2.falls.push({x:b.x,y:STACK.yOf(n),w:b.w,c:b.c,vx:0,vy:0,rot:0,vr:(Math.random()-.5)*3});cvPop(V,tr('Missed!','没放上！'),ST.W/2,y-30,{color:'#ff8787'});sfx('bad')}
+   else{S2.blocks.push({x:x1,w:x2-x1,c:b.c});if(d>=5){const lx=b.x<T.x?b.x:x2,lw=b.w-(x2-x1);if(lw>0)S2.falls.push({x:lx,y:STACK.yOf(n),w:lw,c:b.c,vx:b.x<T.x?-40:40,vy:0,rot:0,vr:b.x<T.x?-2:2});sfx('pop')}
+     cvBurst(V,(x1+x2)/2,y+ST.BH,{n:10,color:['#ced4da','#fff'],speed:90,size:4,grav:200,angle:Math.PI,spread:Math.PI});cvShake(V,3,.15)}
+   arcAfter(700)},
+ endNote(){const n=ARCX.stk.blocks.length-1;return`<p class="advnew">🏗️ <b>${tr(`Your tower: ${n} floor${n===1?'':'s'}${ARCX.stk.perfect?` (${ARCX.stk.perfect} perfect)`:''}!`,`你的塔：${n} 层${ARCX.stk.perfect?`（${ARCX.stk.perfect} 次完美）`:''}！`)}</b></p>`}};
+const ARC_G={hop:HOP,run:laneGame(false),fly:laneGame(true),tower:TOWER,kart:KART,space:SPACE,fruit:FRUIT,brick:BRICK,rhythm:RHYTHM,stack:STACK};
 const uMin=s=>Math.round(s/60);
 /* counts active time only: the page is visible and someone touched it in the last 90 seconds */
 function uTick(){if(document.visibilityState!=='visible'||!KIDS.length||!S.kid||Date.now()-uLastInput>90000)return;
