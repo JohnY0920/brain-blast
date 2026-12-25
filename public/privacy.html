@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Blast · Privacy notice / 隐私说明</title>
+<meta name="robots" content="index">
+<style>
+  :root{color-scheme:light dark;--bg:#f4f8ff;--card:#fff;--ink:#17263a;--soft:#52627a;--line:#dbe4f0;--acc:#1c7ed6}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1724;--card:#17263a;--ink:#eef3fb;--soft:#a9b7cc;--line:#2c3d55;--acc:#74c0fc}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:24px 18px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0}
+  h1{font-size:1.6rem;margin:.2em 0}
+  h2{font-size:1.15rem;margin:1.4em 0 .4em}
+  p,li{color:var(--ink)}
+  .soft{color:var(--soft);font-size:.92rem}
+  table{border-collapse:collapse;width:100%;font-size:.93rem}
+  th,td{border-top:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+  th{color:var(--soft);font-weight:600}
+  a{color:var(--acc)}
+  nav a{margin-right:14px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#en">English</a><a href="#zh">中文</a><a href="/">← Brain Blast</a></nav>
+
+<section class="card" id="en" lang="en">
+<h1>Privacy notice</h1>
+<p class="soft">Last updated: December 25, 2026</p>
+<p>Brain Blast is a free learning game for children, run by one parent. It has no ads, sells nothing and does not sell or share data. This page explains what the app keeps and how a parent can delete it.</p>
+
+<h2>What is kept, and where</h2>
+<table>
+<tr><th>What</th><th>Where</th><th>Why</th></tr>
+<tr><td>Players (a first name or nickname, grade, buddy), scores, coins, items, play time, parent settings and PIN (stored hashed)</td><td>On your device (browser storage)</td><td>So the game works. Nothing leaves the device unless a parent turns on cloud save.</td></tr>
+<tr><td>Parent email address</td><td>Our sign-in provider (Supabase)</td><td>Only if a parent turns on cloud save: to send a sign-in code. We never send marketing email.</td></tr>
+<tr><td>A copy of the progress above</td><td>Supabase database</td><td>Cloud save, so progress shows up on every device. Each account can only read its own copy.</td></tr>
+<tr><td>Anonymous usage stats: a random device id, visit time, active seconds, number of players, language, number of rounds</td><td>Supabase database</td><td>To see whether the app is used and working. No names, emails or account ids. A parent can turn this off in the parent area.</td></tr>
+<tr><td>World boss hits: a random device id, the week and the damage</td><td>Supabase database</td><td>For the shared weekly boss. No names.</td></tr>
+<tr><td>Page views without cookies</td><td>Vercel Web Analytics</td><td>Counting visits. No cookies, no cross-site tracking.</td></tr>
+</table>
+
+<h2>Online battles</h2>
+<p>In an online battle or raid, the other players see your child's player name (up to 16 letters), buddy and level. Nothing else is shared and nothing is stored. We suggest using a nickname.</p>
+
+<h2>Who processes the data</h2>
+<p>Supabase (database and sign-in), Resend (sends the sign-in code email) and Vercel (hosting and cookieless analytics). They process data only to run these services.</p>
+
+<h2>Children</h2>
+<p>Cloud save is meant to be turned on by a parent with the parent's own email. Children do not need an email or account to play. The parent area is protected by a PIN.</p>
+
+<h2>Deleting data</h2>
+<ul>
+<li><b>In the app:</b> open the parent area (enter the PIN) → <i>Privacy &amp; data</i> → <i>Delete all data</i>. If you are signed in, this deletes the cloud account and its saved progress, then clears the app's data from the device.</li>
+<li><b>Without the app:</b> email us from the parent address and we will delete the account within 30 days.</li>
+<li>Anonymous stats and world boss hits are not linked to a person, so they cannot be found or deleted per family.</li>
+</ul>
+
+<h2>Contact</h2>
+<p><a href="mailto:privacy@brainblast.online">privacy@brainblast.online</a></p>
+</section>
+
+<section class="card" id="zh" lang="zh">
+<h1>隐私说明</h1>
+<p class="soft">更新日期：2026 年 12 月 25 日</p>
+<p>Brain Blast 是一款给孩子的免费学习游戏，由一位家长制作和维护。没有广告，不收费，也不会出售或分享任何数据。本页说明应用保存了什么，以及家长怎样删除。</p>
+
+<h2>保存什么、保存在哪里</h2>
+<table>
+<tr><th>内容</th><th>保存位置</th><th>用途</th></tr>
+<tr><td>玩家（名字或昵称、年级、伙伴）、成绩、金币、道具、游戏时长、家长设置和密码（只保存加密后的结果）</td><td>你的设备（浏览器存储）</td><td>让游戏正常运行。家长不开启云端保存，这些就不会离开设备。</td></tr>
+<tr><td>家长邮箱</td><td>登录服务商（Supabase）</td><td>只有家长开启云端保存时才需要，用来发送登录验证码。我们不会发推广邮件。</td></tr>
+<tr><td>上面进度的一份副本</td><td>Supabase 数据库</td><td>云端保存，让进度在所有设备上同步。每个账号只能读取自己的数据。</td></tr>
+<tr><td>匿名使用统计：随机设备编号、访问时间、活跃秒数、玩家人数、语言、答题轮数</td><td>Supabase 数据库</td><td>了解应用有没有人用、运行是否正常。不含名字、邮箱或账号编号。家长可以在家长区关闭。</td></tr>
+<tr><td>世界 Boss 伤害记录：随机设备编号、周次和伤害</td><td>Supabase 数据库</td><td>用于每周共享的 Boss。不含名字。</td></tr>
+<tr><td>不用 Cookie 的访问统计</td><td>Vercel Web Analytics</td><td>统计访问量。不用 Cookie，不做跨网站追踪。</td></tr>
+</table>
+
+<h2>在线对战</h2>
+<p>在线对战或组队副本中，对方能看到孩子的玩家名（最多 16 个字符）、伙伴和等级。不会分享其他信息，也不会保存。建议使用昵称。</p>
+
+<h2>谁会处理数据</h2>
+<p>Supabase（数据库和登录）、Resend（发送登录验证码邮件）和 Vercel（网站托管和无 Cookie 统计）。它们只为提供这些服务而处理数据。</p>
+
+<h2>儿童</h2>
+<p>云端保存应由家长用自己的邮箱开启。孩子玩游戏不需要邮箱或账号。家长区有密码保护。</p>
+
+<h2>删除数据</h2>
+<ul>
+<li><b>在应用里：</b>打开家长区（输入密码）→「隐私与数据」→「删除全部数据」。如果已登录，会删除云端账号和保存的进度，然后清除这台设备上的应用数据。</li>
+<li><b>不用应用：</b>用家长邮箱发邮件给我们，我们会在 30 天内删除账号。</li>
+<li>匿名统计和世界 Boss 记录不和任何人关联，所以无法按家庭查找或删除。</li>
+</ul>
+
+<h2>联系方式</h2>
+<p><a href="mailto:privacy@brainblast.online">privacy@brainblast.online</a></p>
+</section>
+</main>
+</body>
+</html>

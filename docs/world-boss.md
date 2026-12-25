@@ -21,3 +21,9 @@ Home → "🌍 World Boss". Every player of Brain Blast fights the same boss eac
 No names, emails or account ids are sent. Offline, or before the SQL has been run, the screen says it cannot reach the world, keeps the damage locally and sends it later.
 
 Test: `tests/e2e_world.py` (offline attack, then a faked server total via `window.__wbFake` to claim the chest).
+
+## Abuse limits (in `docs/world-boss.sql`, trigger `bb_world_hits_limit`)
+Anyone can insert a hit, so the database checks each one: the week must be this ISO week (UTC) or the one before,
+damage 1 to 800, at most 20 runs per device per day and 80 per device per week, and at most 300 runs a minute from
+everyone together (so a script that keeps changing its device id still cannot add damage quickly). Re-run the SQL
+after changes; it is safe to run again.

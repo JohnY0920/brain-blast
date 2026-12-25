@@ -228,6 +228,8 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 @keyframes hshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .hopchase{display:flex;align-items:center;gap:6px;font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}.hopchase .trk{position:relative;flex:1;height:26px;border-radius:99px;background:linear-gradient(90deg,#ffc9c9,#d3f9d8 45%);overflow:visible}
 .hopchase .trk .m,.hopchase .trk .k{position:absolute;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);transition:left .15s linear}.hopchase .trk .m{left:4%}.hopchase .trk svg{width:100%;height:100%}
+.delnote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;background:#2b8a3e;color:#fff;padding:12px 16px;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.chip.danger{color:#c92a2a;border-color:#ffa8a8}.pardel{border:2px solid #ffa8a8;border-radius:14px;padding:10px 12px;margin:6px 0}
 .hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
 .hopq{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
 .hopq .qt{font:800 24px/1.3 Fredoka,'Noto Sans SC',sans-serif}.hopq .qt.long{font-size:17px}.hopq .bg{font:800 40px/1.1 'Noto Sans SC',Fredoka,sans-serif}.hopq .vis svg{max-height:70px;max-width:100%}.hopq .spk{position:absolute;right:6px;top:6px;border:0;background:none;font-size:20px;cursor:pointer}
@@ -1126,7 +1128,10 @@ function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
       <p class="hint acctmsg">${esc(acctMsg)}</p><div class="acctbtns"><button class="chip" id="acctResend" ${w>0?'disabled':''}>${w>0?tr(`Send a new code (wait ${w}s)`,`重新发送（${w} 秒后）`):tr('Send a new code','重新发送验证码')}</button><button class="chip" id="acctBack">${tr('Use a different email','换一个邮箱')}</button></div>`}
   else{el.innerHTML=`<b>☁ ${tr('Save progress to the cloud','云端保存进度')}</b><p class="hint">${tr('Right now progress is kept only in this browser. A parent can sign in with an email code (no password) so progress, players and unlocked buddies are kept safe and show up on every device.','现在进度只保存在这个浏览器里。家长用邮箱验证码登录（不用密码）后，进度、玩家和解锁的伙伴都会保存在云端，在任何设备上都能接着玩。')}</p>
       <div class="acctrow"><input id="acctEmail" type="email" inputmode="email" autocomplete="email" placeholder="${tr('Parent email','家长邮箱')}" aria-label="${tr('Parent email','家长邮箱')}" value="${esc(acctEmail)}"><button class="big" id="acctSend">${tr('Send code','发送验证码')}</button></div>
-      <p class="hint acctmsg">${esc(acctMsg)}</p>`}}
+      <p class="hint acctmsg">${esc(acctMsg)}</p><p class="hint"><a href="/privacy.html" target="_blank" rel="noopener">${tr('Privacy notice: what is saved and how to delete it','隐私说明：保存什么、怎样删除')}</a></p>`}}
+(()=>{let how=null;try{how=sessionStorage.getItem('bb_deleted');sessionStorage.removeItem('bb_deleted')}catch(e){}if(!how)return;
+  const m={account:tr('All data was deleted: the cloud account, its saved progress and everything on this device.','全部数据已删除：云端账号、保存的进度和这台设备上的数据。'),data:tr('Saved progress in the cloud and everything on this device were deleted. To also remove the sign-in email, ask for the account to be deleted (see the privacy notice).','云端保存的进度和这台设备上的数据已删除。如果也要删除登录邮箱，请按隐私说明里的方式申请删除账号。'),device:tr('Everything on this device was deleted.','这台设备上的数据已全部删除。')}[how];
+  if(m)setTimeout(()=>{const d=document.createElement('div');d.className='delnote';d.id='delNote';d.textContent='✓ '+m;document.body.appendChild(d);setTimeout(()=>d.remove(),9000)},300)})();
 window.bbSyncUI=st=>{ACCT=st;renderAcct();renderCloudHint()};
 function renderCloudHint(){const h=$('#cloudHint');if(!h)return;h.hidden=!!ACCT.user||!KIDS.length;const o=!ACCT.user&&otpGet();h.classList.toggle('otp',!!o);h.textContent=o?tr(`📩 A sign-in code was emailed to ${maskEmail(o.email)}. Tap here to type it.`,`📩 登录验证码已发到 ${maskEmail(o.email)}。点这里输入。`):tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
 $('#cloudHint').addEventListener('click',()=>{A();renderSet();$('#setSheet').hidden=false;sfx('pop');setTimeout(()=>{const i=$('#acctCode')||$('#acctEmail');if(i){i.scrollIntoView({block:'center'});i.focus()}},200)});
@@ -3327,6 +3332,12 @@ function coinReport(k){const v=inv(k.id),L=v.led||{},from=dayAdd(-6),I={},O={};f
   const row=([x,n])=>`<li><span>${esc(nm[x]||x)}</span><b>🪙 ${n}</b></li>`,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),sort=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
   return`<h3>${tr('Coins (last 7 days)','金币（近 7 天）')}</h3><div class="pstats"><div><b>${sum(I)}</b><span>${tr('earned','赚到')}</span></div><div><b>${sum(O)}</b><span>${tr('spent','花掉')}</span></div><div><b>${v.coins}</b><span>${tr('saved now','现在存着')}</span></div></div>
    <ul class="plist">${sort(I).map(row).join('')||`<li><span>${tr('No coins earned yet.','还没赚到金币。')}</span></li>`}${sort(O).length?`<li class="pmode"><span><b>${tr('Spent on','花在')}</b></span><b></b></li>`+sort(O).map(row).join(''):''}</ul>`}
+/* delete all data (parent area): two steps; signed in = cloud account + this device, else this device only (syncDeleteAccount in sync.js) */
+function parDelHTML(){const u=ACCT&&ACCT.user,st=PAR.del||0;
+  if(st===0)return`<button class="chip danger" id="parDel">🗑 ${tr('Delete all data','删除全部数据')}</button>`;
+  if(st===2)return`<p class="hint acctmsg">${tr('Deleting...','正在删除…')}</p>`;
+  return`<div class="pardel"><b>${tr('Delete everything?','确定全部删除？')}</b><p class="hint">${u?tr(`This deletes the cloud account ${esc(maskEmail(u.email))} with all saved progress, and every player, coin and setting on this device. It cannot be undone. Other devices signed in to this account keep their own copy until you delete it there too.`,`这会删除云端账号 ${esc(maskEmail(u.email))} 和所有保存的进度，以及这台设备上的全部玩家、金币和设置，无法恢复。其他登录过这个账号的设备会保留自己的副本，需要在那台设备上也删除。`):tr('This deletes every player, coin and setting on this device. It cannot be undone.','这会删除这台设备上的全部玩家、金币和设置，无法恢复。')}</p>${PAR.delMsg?`<p class="hint acctmsg">${esc(PAR.delMsg)}</p>`:''}
+   <div class="acctbtns"><button class="chip" id="parDelNo">${tr('Cancel','取消')}</button><button class="chip danger" id="parDelYes">${tr('Yes, delete everything','确定，全部删除')}</button></div></div>`}
 function renderParent(){const el=$('#parBody'),p=parentCfg();
   if(!PAR.open){const forgot=PAR.step==='forgot';PAR.q=PAR.q||[23+Math.floor(Math.random()*60),13+Math.floor(Math.random()*40)];
     el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
@@ -3349,7 +3360,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
   el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
    <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
    <p class="hint">${tr('The PIN keeps these settings for grown-ups. Jump to:','密码让这里只有大人能改。跳到：')}</p>
-   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button></div>
+   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button><button class="chip" data-pjump="parPriv">🔒 ${tr('Privacy & data','隐私与数据')}</button></div>
    <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
    ${st&&st.k==='ok'?`<p class="hint">${tr(`${st.left} min left today.`,`今天还剩 ${st.left} 分钟。`)}</p>`:st?`<p class="hint">${st.k==='quiet'?tr('Quiet time now.','现在是休息时间。'):tr('Today’s time is used up.','今天的时间已用完。')}</p>`:''}
    <h3 id="parRep">${tr('Last 7 days','近 7 天')}</h3>
@@ -3371,6 +3382,9 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
    <h3 id="parSnd">${tr('Sound check','声音检查')}</h3><div id="parSndBox">${sndCheck()}</div>
+   <h3 id="parPriv">${tr('Privacy & data','隐私与数据')}</h3>
+   <p class="hint">${tr('Progress stays on this device unless you sign in to cloud save. Stats are anonymous. In online battles other players see the player name, so a nickname is a good idea.','不登录云端保存，进度只留在这台设备上。统计是匿名的。在线对战时对方能看到玩家名，建议用昵称。')} <a href="/privacy.html" target="_blank" rel="noopener">${tr('Read the privacy notice','查看隐私说明')}</a></p>
+   <div id="parDelBox">${parDelHTML()}</div>
    <label class="srow"><span>${tr('Share anonymous usage stats (no names or emails)','分享匿名使用统计（不含名字和邮箱）')}</span><input type="checkbox" id="parStats"${p.stats===false?'':' checked'}></label>
    <div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="ghost" id="parPinNew">${tr('Change PIN','修改密码')}</button><button class="big" id="parClose">${tr('Done','完成')}</button></div>`}
 $('#parSheet').addEventListener('click',async e=>{const t=e.target;
@@ -3388,6 +3402,11 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   const tb=t.closest('[data-ptry]');if(tb){arcTry(PAR.kid,tb.dataset.ptry);sfx('unlock');$('#parSheet').hidden=true;PAR.open=false;if(KIDS.some(k=>k.id===PAR.kid)){S.kid=PAR.kid;store.set('mq_kid',S.kid)}renderHome();show('vHome');return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
+  if(t.closest('#parDel')){PAR.del=1;PAR.delMsg='';sfx('click');$('#parDelBox').innerHTML=parDelHTML();return}
+  if(t.closest('#parDelNo')){PAR.del=0;$('#parDelBox').innerHTML=parDelHTML();return}
+  if(t.closest('#parDelYes')){PAR.del=2;$('#parDelBox').innerHTML=parDelHTML();
+    try{const how=await syncDeleteAccount();try{sessionStorage.setItem('bb_deleted',how)}catch(e2){}location.reload()}
+    catch(er){PAR.del=1;PAR.delMsg=tr("Couldn't reach the cloud, so nothing was deleted. Try again when you are online.",'连不上云端，所以什么都没删除。联网后再试一次。');$('#parDelBox').innerHTML=parDelHTML()}return}
   if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}
   if(t.closest('#sndTest')){A();sfx('crown');alog('test sound');setTimeout(()=>{const b=$('#parSndBox');if(b)b.innerHTML=sndCheck()},400);return}
   if(t.closest('#sndRestart')){alog('restart sound (parent)');try{if(musT){clearInterval(musT);musT=null}if(ac)ac.close().catch(()=>{})}catch(e){}ac=null;A();if(S.music)musicStart();sfx('good');setTimeout(()=>{const b=$('#parSndBox');if(b)b.innerHTML=sndCheck()},500);return}

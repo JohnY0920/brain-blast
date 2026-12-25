@@ -4,7 +4,7 @@ A parent signs in with an email code (no password). All players, rounds, battles
 
 ## One-time Supabase setup
 
-1. **SQL Editor**: run `docs/supabase.sql`.
+1. **SQL Editor**: run `docs/supabase.sql` (re-run it after updates: it also adds `bb_delete_me()`, used by "Delete all data" in the parent area; safe to run again).
 2. **Authentication → Sign In / Providers → Email**: Email enabled. "Confirm email" can stay on.
 3. **Authentication → Emails → Templates**: in both **Magic Link** and **Confirm signup**, put the code in the body, for example:
    `<h2>Your Brain Blast code</h2><p>Enter this code in Brain Blast: <b>{{ .Token }}</b></p><p>It works for 1 hour.</p>`

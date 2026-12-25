@@ -14,14 +14,27 @@ alter table public.bb_world_hits enable row level security;
 create index if not exists bb_world_hits_week on public.bb_world_hits (week);
 create index if not exists bb_world_hits_dev on public.bb_world_hits (dev, created_at);
 
--- at most 20 runs per device per day (a family can have several children on one device)
+-- Limits, because anyone can insert: at most 20 runs per device per day (a family can have several children on
+-- one device), 80 per device per week, and 300 runs per minute from everyone together, so a script that keeps
+-- changing its device id still cannot pile up damage quickly. Safe to re-run (create or replace).
 create or replace function public.bb_world_hits_limit() returns trigger language plpgsql security definer set search_path = public as $$
 begin
+  -- only this ISO week (UTC) or the one just before it (a run that started before Monday 00:00 UTC)
+  if new.week not in (to_char(now() at time zone 'utc', 'IYYY-"W"IW'), to_char((now() at time zone 'utc') - interval '7 days', 'IYYY-"W"IW')) then
+    raise exception 'wrong week';
+  end if;
   if (select count(*) from public.bb_world_hits where dev = new.dev and created_at > now() - interval '1 day') >= 20 then
     raise exception 'too many runs today';
   end if;
+  if (select count(*) from public.bb_world_hits where dev = new.dev and week = new.week) >= 80 then
+    raise exception 'too many runs this week';
+  end if;
+  if (select count(*) from public.bb_world_hits where created_at > now() - interval '1 minute') >= 300 then
+    raise exception 'busy, try later';
+  end if;
   return new;
 end $$;
+create index if not exists bb_world_hits_created on public.bb_world_hits (created_at);
 drop trigger if exists bb_world_hits_limit on public.bb_world_hits;
 create trigger bb_world_hits_limit before insert on public.bb_world_hits for each row execute function public.bb_world_hits_limit();
 
