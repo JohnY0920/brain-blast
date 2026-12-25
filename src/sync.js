@@ -68,6 +68,16 @@ async function syncVerify(email,token){const c=await sbGet();const {data,error}=
 async function syncSignOut(){const c=await sbGet();await syncNow();if(syncErr)throw new Error(syncErr);await c.auth.signOut();syncUser=null;
   try{for(const k of SYNC_KEYS)localStorage.removeItem(k);localStorage.removeItem(SYNC_OWNER);localStorage.removeItem('bb_wb_live')}catch(e){}
   syncUI();location.reload()}
+/* delete the family's data (parent area, behind the PIN). Signed in: delete the cloud account with bb_delete_me()
+   (docs/supabase.sql; its row in bb_progress goes with it). If that function is not installed yet, delete the saved
+   progress row instead and say so. Then sign out and wipe Brain Blast's data from this device (keys mq_*, bb_*).
+   Returns 'account', 'data' (row only) or 'device' (was not signed in). */
+function syncWipeDevice(){try{for(const k of Object.keys(localStorage))if(/^(mq_|bb_|bb-)/.test(k))localStorage.removeItem(k);localStorage.removeItem(SYNC_AUTH_KEY)}catch(e){}}
+async function syncDeleteAccount(){clearTimeout(syncT);let how='device';
+  if(syncUser){const c=await sbGet(),uid=syncUser.id;const r=await c.rpc('bb_delete_me');
+    if(r&&!r.error)how='account';else{const d=await c.from('bb_progress').delete().eq('user_id',uid);if(d&&d.error)throw d.error;how='data'}
+    syncUser=null;try{await c.auth.signOut()}catch(e){}}
+  syncWipeDevice();return how}
 /* on start: only load the library when this device has signed in before */
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
   if(netLocal&&!window.supabase)return;let has=false;try{has=!!localStorage.getItem(SYNC_AUTH_KEY)}catch(e){}if(!has)return;

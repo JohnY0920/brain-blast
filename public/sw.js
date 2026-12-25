@@ -26,8 +26,8 @@ self.addEventListener('fetch', (e) => {
   if (isPage) {
     e.respondWith(
       fetch(req)
-        .then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('/index.html', copy)); return res; })
-        .catch(() => caches.match('/index.html'))
+        .then((res) => { if (res.ok && (url.pathname === '/' || url.pathname === '/index.html')) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('/index.html', copy)); } return res; })
+        .catch(() => url.pathname === '/' || url.pathname === '/index.html' ? caches.match('/index.html') : caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/index.html')))
     );
     return;
   }

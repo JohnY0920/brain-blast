@@ -68,3 +68,16 @@ state changes, page hidden/visible, resume refused, music loop waking the engine
 mute. Buttons: test sound, restart sound (closes and rebuilds the audio context, restarts music), refresh, copy report
 (state + user agent + log to the clipboard), clear log. Used to diagnose sound that drops on a real phone.
 Test: `tests/e2e_audio.py`.
+
+## Privacy & data
+The parent area has a **Privacy & data** section (jump chip 🔒) with a short summary, a link to the privacy notice
+(`public/privacy.html`, English and Chinese, also linked from the cloud sign-in step) and **Delete all data**
+(two steps: confirm, then delete). `syncDeleteAccount()` in `src/sync.js`:
+- signed in: calls `bb_delete_me()` (in `docs/supabase.sql`), which deletes the auth user; its `bb_progress` row goes
+  with it (on delete cascade). If the function is not installed, it deletes the `bb_progress` row instead and the
+  message says the sign-in email is still there;
+- then signs out and removes every `mq_*`, `bb_*` and `bb-*` key from the device; the page reloads to the setup screen
+  with a one-time note (`sessionStorage.bb_deleted`);
+- if the cloud cannot be reached, nothing is deleted (not even on the device) and the parent is told to retry.
+Anonymous stats and world boss hits are not linked to a family, so they are not deleted. Test: `tests/e2e_privacy.py`.
+The service worker caches only `/` and `/index.html` as the app page, so opening the privacy page never replaces it.
