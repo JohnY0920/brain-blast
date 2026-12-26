@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://brainblast.online/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://brainblast.online/">
-<meta property="og:title" content="Brain Blast: learning games for kids, in English and Chinese">
+<meta property="og:title" content="Brain Blast: math, Chinese, French and music practice, built into one game">
 <meta property="og:description" content="Math, Chinese, French, science, geography and RCM music. Adventures, battles and mini games. Free, no sign-up. 中英双语儿童学习游戏。">
 <meta property="og:image" content="https://brainblast.online/landing/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -47,38 +47,86 @@ h1,h2,h3{font-family:Fredoka,'Noto Sans SC',Nunito,sans-serif;line-height:1.05;m
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;transition:transform .12s}
 button:active{transform:scale(.95)}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-/* landing page for new visitors (no players yet) on the live site or ?bblanding; see docs/landing.md */
-#landing{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(180deg,#2f9bff 0,#6cc0ff 360px,var(--bg) 640px);color:var(--ink);-webkit-overflow-scrolling:touch}
+/* landing page for new visitors (no players yet) on the live site or ?bblanding; see docs/landing.md.
+   Look: a calm parent-facing page (Figtree, ink navy on white, the app's sky blue as the one accent),
+   with one lively thing, the question card in the hero that a visitor can answer. */
+@font-face{font-family:'Figtree';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/figtree-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/figtree-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/figtree-latin-800-normal.woff2) format('woff2')}
+#landing{--lx-ink:#14213d;--lx-soft:#4a5672;--lx-line:#e3e8f1;--lx-bg:#ffffff;--lx-tint:#f2f6fc;--lx-acc:#1f7ae0;--lx-sun:#ffcf3a;--lx-good:#14894b;--lx-bad:#c4352b;
+  position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--lx-bg);color:var(--lx-ink);-webkit-overflow-scrolling:touch;
+  font:500 17px/1.6 Figtree,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;color-scheme:light}
 #landing[hidden]{display:none}
-.ld-top{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:0 auto;padding:14px 18px;color:#fff}
-.ld-logo{font:700 22px Fredoka,'Noto Sans SC',sans-serif}
-.ld-langs button{background:rgba(255,255,255,.18);border:0;color:#fff;font:700 14px Nunito,sans-serif;padding:6px 12px;border-radius:99px;margin-left:6px;cursor:pointer}
-.ld-langs button[aria-pressed=true]{background:#fff;color:#1c5fa8}
-.ld-hero{max-width:980px;margin:0 auto;padding:18px 18px 10px;text-align:center;color:#fff}
-.ld-hero h1{font:700 clamp(30px,7vw,52px)/1.1 Fredoka,'Noto Sans SC',sans-serif;margin:10px auto 12px;max-width:760px;text-shadow:0 3px 0 rgba(0,0,0,.12)}
-.ld-sub{font:600 clamp(16px,3.6vw,20px)/1.45 Nunito,'Noto Sans SC',sans-serif;max-width:680px;margin:0 auto}
-.ld-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0 8px}
-.ld-go{background:var(--sun);color:#17263a;border:0;border-radius:99px;padding:15px 30px;font:700 20px Fredoka,'Noto Sans SC',sans-serif;box-shadow:0 5px 0 #d9a400;cursor:pointer}
-.ld-go:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a400}
-.ld-more{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:13px 22px;font:700 17px Nunito,'Noto Sans SC',sans-serif;text-decoration:none;cursor:pointer}
-.ld-end .ld-more{color:var(--ink);border-color:var(--sky);background:transparent}
-.ld-link{background:none;border:0;color:#fff;font:800 15px Nunito,'Noto Sans SC',sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
-.ld-note{font:600 14px Nunito,'Noto Sans SC',sans-serif;opacity:.9;margin:6px 0}
-.ld-shots{display:flex;gap:14px;justify-content:center;margin:26px 0 0;padding-bottom:10px}
-.ld-shots img{width:min(30vw,250px);aspect-ratio:390/760;object-fit:cover;object-position:top;border-radius:22px;border:5px solid #17263a;background:#17263a;box-shadow:0 14px 30px rgba(0,0,0,.25)}
-.ld-shots img:nth-child(2){transform:translateY(18px)}
-.ld-sec{max-width:980px;margin:0 auto;padding:30px 18px 6px}
-.ld-sec h2{font:700 clamp(24px,5vw,34px) Fredoka,'Noto Sans SC',sans-serif;text-align:center;margin:0 0 16px}
-.ld-subj{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.ld-subj span{background:var(--card);border-radius:99px;padding:9px 16px;font:700 16px Nunito,'Noto Sans SC',sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.06)}
-.ld-subj i,.ld-cards i{font-style:normal}
-.ld-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.ld-cards>div{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 3px 0 rgba(0,0,0,.06)}
-.ld-cards b{font:700 18px Fredoka,'Noto Sans SC',sans-serif}
-.ld-cards p{font:500 15px/1.45 Nunito,'Noto Sans SC',sans-serif;margin:6px 0 0;opacity:.85}
-.ld-end{text-align:center;padding-bottom:20px}.ld-end p{font:600 16px Nunito,'Noto Sans SC',sans-serif}
-.ld-foot{text-align:center;font:600 13px Nunito,sans-serif;opacity:.75;padding:20px 18px 34px}.ld-foot a{color:inherit}
-@media (max-width:560px){.ld-shots img:nth-child(3){display:none}.ld-shots img{width:42vw}}
+#landing h1,#landing h2,#landing h3{font-family:Figtree,'PingFang SC','Microsoft YaHei',sans-serif;letter-spacing:-.02em;color:var(--lx-ink)}
+#landing a{color:var(--lx-acc)}
+#landing :focus-visible{outline:3px solid var(--lx-acc);outline-offset:3px}
+.lx-wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.lx-nav{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--lx-line);z-index:2}
+.lx-navin{display:flex;align-items:center;gap:28px;height:64px}
+.lx-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--lx-ink)!important;text-decoration:none;letter-spacing:-.01em}
+.lx-mark{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--lx-acc) 0 50%,var(--lx-sun) 0 75%,#ff6b5d 0);box-shadow:inset 0 0 0 5px var(--lx-bg)}
+.lx-links{display:flex;gap:22px;margin-right:auto}.lx-links a{color:var(--lx-soft)!important;text-decoration:none;font-weight:700;font-size:15px}.lx-links a:hover{color:var(--lx-ink)!important}
+.lx-navr{display:flex;align-items:center;gap:12px}
+.lx-lang{display:inline-flex;border:1px solid var(--lx-line);border-radius:10px;padding:2px}
+.lx-lang button{border:0;background:none;font:700 13px Figtree,'PingFang SC',sans-serif;color:var(--lx-soft);padding:5px 10px;border-radius:8px;cursor:pointer}
+.lx-lang button[aria-pressed=true]{background:var(--lx-ink);color:#fff}
+.lx-btn{border:0;border-radius:12px;background:var(--lx-acc);color:#fff;font:800 17px Figtree,'PingFang SC',sans-serif;padding:15px 26px;cursor:pointer;transition:background .15s}
+.lx-btn:hover{background:#1767c2}
+.lx-btn-s{padding:9px 16px;font-size:15px;border-radius:10px}
+.lx-btn-q{background:transparent;color:var(--lx-ink);box-shadow:inset 0 0 0 1.5px var(--lx-line)}.lx-btn-q:hover{background:var(--lx-tint)}
+.lx-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding-top:72px;padding-bottom:64px}
+.lx-hero h1{font-size:clamp(36px,5.2vw,60px);line-height:1.06;font-weight:800;margin:0 0 22px;max-width:15ch}
+:lang(zh-CN) .lx-hero h1{max-width:12em;line-height:1.2}
+.lx-lede{font-size:19px;color:var(--lx-soft);max-width:34em;margin:0 0 30px}
+.lx-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.lx-fine{font-size:14px;color:var(--lx-soft);margin:16px 0 0}
+.lx-demo{background:var(--lx-ink);color:#fff;border-radius:24px;padding:26px 26px 20px;box-shadow:0 30px 60px -30px rgba(20,33,61,.55)}
+.lx-demohead{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#aebbd6}
+#lxDemoSubj{color:var(--lx-sun)}
+.lx-demoq{font:800 clamp(24px,3vw,30px)/1.25 Figtree,'PingFang SC',sans-serif;margin:18px 0 20px;min-height:2.5em}
+.lx-demoopts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lx-demoopts button{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:16px 8px;font:800 22px Figtree,'PingFang SC','Noto Music',sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.lx-demoopts button:hover{background:rgba(255,255,255,.14)}
+.lx-demoopts button.ok{background:var(--lx-good);border-color:var(--lx-good)}.lx-demoopts button.no{background:var(--lx-bad);border-color:var(--lx-bad)}
+.lx-demofb{min-height:1.6em;margin:14px 0 4px;font-weight:700;color:#d6def0}
+.lx-demonote{font-size:13px;color:#8e9bb8;margin:8px 0 0;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.lx-shots{background:var(--lx-tint);padding:56px 0 48px;border-top:1px solid var(--lx-line);border-bottom:1px solid var(--lx-line)}
+.lx-shotrow{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.lx-shotrow figure{margin:0}
+.lx-shotrow img{width:100%;max-width:280px;display:block;margin:0 auto;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:28px;border:7px solid var(--lx-ink);background:var(--lx-ink)}
+.lx-shotrow figcaption{text-align:center;font-size:15px;font-weight:700;color:var(--lx-soft);margin-top:14px}
+.lx-sec{padding-top:80px;padding-bottom:16px}
+.lx-sec h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:800;margin:0 0 10px}
+.lx-secl{color:var(--lx-soft);margin:0 0 34px;max-width:36em}
+.lx-subj{display:grid;grid-template-columns:repeat(2,1fr);column-gap:56px;margin:0}
+.lx-subj div{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--lx-line)}
+.lx-subj dt{font-weight:800}.lx-subj dd{margin:0;color:var(--lx-soft)}
+.lx-steps ol{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:s}
+.lx-steps li{counter-increment:s;display:flex;flex-direction:column;gap:6px}
+.lx-steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--lx-sun);color:var(--lx-ink);font-weight:800;display:grid;place-items:center;margin-bottom:8px}
+.lx-steps b{font-size:19px}.lx-steps span,.lx-feat span{color:var(--lx-soft)}
+.lx-band{background:var(--lx-ink);margin-top:80px;padding-bottom:72px}
+.lx-band h2{color:#fff!important}
+.lx-feat{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(2,1fr);gap:34px 56px}
+.lx-feat li{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--lx-sun);padding-left:18px}
+.lx-feat b{color:#fff;font-size:19px}.lx-band .lx-feat span{color:#b9c4dc}
+#lxFaq details{border-top:1px solid var(--lx-line);padding:4px 0}
+#lxFaq details:last-of-type{border-bottom:1px solid var(--lx-line)}
+#lxFaq summary{cursor:pointer;font-weight:800;font-size:18px;padding:16px 0;list-style:none;display:flex;justify-content:space-between}
+#lxFaq summary::-webkit-details-marker{display:none}
+#lxFaq summary::after{content:'+';color:var(--lx-acc);font-size:24px;line-height:1}
+#lxFaq details[open] summary::after{content:'−'}
+#lxFaq details p{margin:0 0 18px;color:var(--lx-soft);max-width:44em}
+#lxFaq h2{margin-bottom:24px}
+.lx-end{text-align:center;padding-bottom:88px}.lx-end .lx-ctas{justify-content:center;margin-top:24px}
+.lx-foot{border-top:1px solid var(--lx-line);padding:26px 0 40px;font-size:14px;color:var(--lx-soft)}
+.lx-footin{display:flex;gap:24px;flex-wrap:wrap}.lx-foot a{color:var(--lx-soft)!important}
+@media (max-width:880px){.lx-hero{grid-template-columns:1fr;gap:36px;padding-top:40px}.lx-links{display:none}.lx-navr{margin-left:auto}
+  .lx-subj{grid-template-columns:1fr}.lx-steps ol,.lx-feat{grid-template-columns:1fr;gap:26px}}
+@media (max-width:560px){.lx-wrap{padding:0 18px}.lx-navin{gap:10px}.lx-btn-s{display:none}.lx-subj div{grid-template-columns:1fr;gap:2px}
+  .lx-shotrow{grid-template-columns:repeat(3,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.lx-shotrow figure{scroll-snap-align:center}
+  .lx-sec{padding-top:56px}.lx-band{margin-top:56px}.lx-lede{font-size:17px}.lx-hero{padding-top:56px}:lang(zh-CN) .lx-hero h1{font-size:32px}}
+@media (prefers-reduced-motion:reduce){#landing *{transition:none!important;scroll-behavior:auto!important}}
 
 .top{background:var(--sky);color:#fff;padding:14px max(4vw,14px) 64px;position:relative;overflow:hidden}
 .top::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-40px;height:80px;background:var(--bg);border-radius:50% 50% 0 0}
@@ -727,46 +775,89 @@ td.n{text-align:right;white-space:nowrap}
 <body>
 <!--SYMBOLS-->
 <section id="landing" hidden aria-label="Brain Blast">
- <div class="ld-top"><b class="ld-logo">🦉 Brain Blast</b><span class="ld-langs"><button data-ldlang="en">EN</button><button data-ldlang="zh">中文</button></span></div>
- <div class="ld-hero">
-  <h1 data-zh="像玩游戏一样学习">Learning that feels like a game</h1>
-  <p class="ld-sub" data-zh="数学、中文、法语、科学、地理和 RCM 音乐，中英双语。闯关冒险、对战和小游戏，每一步都是在答题。免费开始，不用注册。">Math, Chinese, French, science, geography and RCM music, in English and Chinese. Adventures, battles and mini games where every move is a question. Free to start, no sign-up.</p>
-  <div class="ld-cta"><button class="ld-go" data-ldgo data-zh="免费开始 →">Start free →</button><a class="ld-more" href="#ldInside" data-zh="看看里面有什么">See what's inside</a></div>
-  <p class="ld-note"><button class="ld-link" data-ldsignin data-zh="已经在用？登录云端存档">Already use it? Sign in to your cloud save</button></p>
-  <p class="ld-note" data-zh="适合幼儿园到 6 年级 · 手机、平板、电脑都能玩 · 可添加到主屏幕">Kindergarten to grade 6 · phone, tablet or computer · add it to your home screen</p>
-  <div class="ld-shots"><img src="/landing/battle.webp" alt="A quiz battle" loading="eager"><img src="/landing/kart.webp" alt="Kart Race mini game" loading="lazy"><img src="/landing/map.webp" alt="Adventure map" loading="lazy"></div>
- </div>
- <div class="ld-sec" id="ldInside">
-  <h2 data-zh="14 个科目，随孩子的年级调整">14 subjects that grow with your child</h2>
-  <div class="ld-subj">
-   <span>➗ <i data-zh="数学">Math</i></span><span>🕒 <i data-zh="时钟和钱">Clock & money</i></span><span>字 <i data-zh="中文认字">Chinese characters</i></span><span>ā <i data-zh="拼音声调">Pinyin & tones</i></span><span>🧩 <i data-zh="量词和反义词">Measure words</i></span><span>🔤 <i data-zh="英文拼写">Spelling</i></span><span>🥐 <i data-zh="法语">French</i></span><span>🗾 <i data-zh="日语">Japanese</i></span><span>🔬 <i data-zh="科学">Science</i></span><span>🌍 <i data-zh="地理和国旗">Geography & flags</i></span><span>💡 <i data-zh="科技和商业">Tech & business</i></span><span>🎼 <i data-zh="乐理（RCM）">Music theory (RCM)</i></span><span>👂 <i data-zh="练耳">Ear training</i></span><span>🎹 <i data-zh="视奏">Sight reading</i></span>
+ <header class="lx-nav"><div class="lx-wrap lx-navin">
+  <a class="lx-brand" href="#landing" data-lxtop><span class="lx-mark" aria-hidden="true"></span>Brain Blast</a>
+  <nav class="lx-links"><a href="#lxSubjects" data-zh="科目">Subjects</a><a href="#lxParents" data-zh="家长">For parents</a><a href="#lxFaq" data-zh="常见问题">FAQ</a></nav>
+  <div class="lx-navr"><span class="lx-lang" role="group" aria-label="Language"><button data-ldlang="en">EN</button><button data-ldlang="zh">中文</button></span><button class="lx-btn lx-btn-s" data-ldgo data-zh="免费开始">Start free</button></div>
+ </div></header>
+
+ <div class="lx-wrap lx-hero">
+  <div class="lx-copy">
+   <h1 data-zh="把数学、中文、法语和音乐练习，做进一款游戏里。">Math, Chinese, French and music practice, built into one game.</h1>
+   <p class="lx-lede" data-zh="Brain Blast 按孩子的年级出题，支持英文和中文。冒险关卡、对战和小游戏里的每一步都是一道题。适合幼儿园到 6 年级。">Brain Blast sets questions at your child's grade, in English or Chinese. Every move in its adventures, battles and mini games is a question. For kindergarten to grade 6.</p>
+   <div class="lx-ctas"><button class="lx-btn" data-ldgo data-zh="免费开始">Start free</button><button class="lx-btn lx-btn-q" data-ldsignin data-zh="登录云端存档">Sign in to cloud save</button></div>
+   <p class="lx-fine" data-zh="免费，无需注册。手机、平板和电脑都能用。">Free, no account needed. Works on phones, tablets and computers.</p>
+  </div>
+  <div class="lx-demo" id="lxDemo" aria-live="polite">
+   <div class="lx-demohead"><span id="lxDemoSubj"></span><span id="lxDemoStep"></span></div>
+   <p class="lx-demoq" id="lxDemoQ"></p>
+   <div class="lx-demoopts" id="lxDemoOpts"></div>
+   <p class="lx-demofb" id="lxDemoFb"></p>
+   <p class="lx-demonote" data-zh="试一试：这是游戏里真实的题型。">Try it: these are real question types from the game.</p>
   </div>
  </div>
- <div class="ld-sec">
-  <h2 data-zh="为什么孩子会一直回来玩">Why kids keep coming back</h2>
-  <div class="ld-cards">
-   <div><b>🗺️ <i data-zh="冒险地图">Adventure map</i></b><p data-zh="一个岛一个岛地闯关，有小 Boss、宝箱和星星宝库。">Island after island of stops, mini bosses, chests and star vaults.</p></div>
-   <div><b>⚔️ <i data-zh="对战和副本">Battles and raids</i></b><p data-zh="答对就出招。可以打电脑，也可以和朋友在线对战。">Right answers power the moves. Play the computer or a friend online.</p></div>
-   <div><b>🐣 <i data-zh="会进化的伙伴">Buddies that evolve</i></b><p data-zh="升级让伙伴进化，收集进图鉴，用金币换装备。">Level up to evolve your buddy, fill the buddy book, spend coins on gear.</p></div>
-   <div><b>🎮 <i data-zh="隐藏小游戏">Hidden mini games</i></b><p data-zh="赛车、太空射击、塔防……每一关都要靠答题。">Kart racing, space shooter, tower defense and more, all powered by questions.</p></div>
-  </div>
- </div>
- <div class="ld-sec">
-  <h2 data-zh="给家长的">For parents</h2>
-  <div class="ld-cards">
-   <div><b>📊 <i data-zh="学习报告">Progress report</i></b><p data-zh="每个科目的正确率、游戏时长和金币明细。">Accuracy by subject, play time and where the coins came from.</p></div>
-   <div><b>⏱️ <i data-zh="时长限制">Play-time limits</i></b><p data-zh="设置每天时长和可玩时段，家长区有密码保护。">Daily minutes and allowed hours, behind a parent PIN.</p></div>
-   <div><b>🔁 <i data-zh="错题会回来">Mistakes come back</i></b><p data-zh="答错的题会在 1 天、3 天、7 天后再出现，直到真正掌握。">Missed questions return after 1, 3 and 7 days until they stick.</p></div>
-   <div><b>🔒 <i data-zh="默认保护隐私">Private by default</i></b><p data-zh="没有广告。进度存在设备上，开启云端保存才需要家长邮箱。">No ads. Progress stays on the device; cloud save needs only a parent email.</p></div>
-  </div>
- </div>
- <div class="ld-sec ld-end">
-  <h2 data-zh="测试期间免费">Free during the beta</h2>
-  <p data-zh="一台设备可以加好几个孩子，每人有自己的年级和进度。">Add several kids on one device, each with their own grade and progress.</p>
-  <div class="ld-cta"><button class="ld-go" data-ldgo data-zh="免费开始 →">Start free →</button><button class="ld-more" data-ldshare data-zh="分享给朋友">Share with a friend</button></div>
-  <p class="ld-note" data-zh="钢琴老师、中文学校的老师：欢迎推荐给学生。">Piano teachers and Chinese school teachers: you are welcome to share it with your students.</p>
- </div>
- <footer class="ld-foot"><a href="/privacy.html" data-zh="隐私说明">Privacy notice</a> · <a href="mailto:privacy@brainblast.online">privacy@brainblast.online</a> · © 2026 Brain Blast</footer>
+
+ <div class="lx-shots" aria-hidden="true"><div class="lx-wrap lx-shotrow">
+  <figure><img src="/landing/battle.webp" alt="" loading="lazy"><figcaption data-zh="对战：答对就出招">Battles: right answers power the moves</figcaption></figure>
+  <figure><img src="/landing/map.webp" alt="" loading="lazy"><figcaption data-zh="冒险地图：一岛一岛闯关">Adventure map: island by island</figcaption></figure>
+  <figure><img src="/landing/kart.webp" alt="" loading="lazy"><figcaption data-zh="小游戏：赛车、射击、塔防">Mini games: racing, space, tower defense</figcaption></figure>
+ </div></div>
+
+ <section class="lx-wrap lx-sec" id="lxSubjects">
+  <h2 data-zh="14 个科目">Fourteen subjects</h2>
+  <p class="lx-secl" data-zh="每个孩子有自己的年级和进度，题目难度跟着调整。">Each child has their own grade and progress, and the questions adjust.</p>
+  <dl class="lx-subj">
+   <div><dt data-zh="数学">Math</dt><dd data-zh="从数数到分数、小数和乘除">Counting through fractions, decimals and long division</dd></div>
+   <div><dt data-zh="时钟和钱">Clock and money</dt><dd data-zh="看时间、算零钱">Telling time and making change</dd></div>
+   <div><dt data-zh="中文认字">Chinese characters</dt><dd data-zh="按年级的常用字">Common characters by grade</dd></div>
+   <div><dt data-zh="拼音和声调">Pinyin and tones</dt><dd data-zh="听音选拼音、辨声调">Hear a syllable, pick the pinyin and tone</dd></div>
+   <div><dt data-zh="量词和反义词">Measure words</dt><dd data-zh="量词、反义词、近义词">Measure words, opposites and synonyms</dd></div>
+   <div><dt data-zh="英文拼写">Spelling</dt><dd data-zh="听写和常见易错词">Dictation and tricky words</dd></div>
+   <div><dt data-zh="法语">French</dt><dd data-zh="日常词汇和短句">Everyday words and phrases</dd></div>
+   <div><dt data-zh="日语">Japanese</dt><dd data-zh="假名和常用词">Kana and common words</dd></div>
+   <div><dt data-zh="科学">Science</dt><dd data-zh="生物、地球、物质和能量">Living things, Earth, matter and energy</dd></div>
+   <div><dt data-zh="地理和国旗">Geography and flags</dt><dd data-zh="首都、大洲和国旗">Capitals, continents and flags</dd></div>
+   <div><dt data-zh="科技和商业">Tech and business</dt><dd data-zh="名人、公司和基础商业">Inventors, companies and money basics</dd></div>
+   <div><dt data-zh="乐理">Music theory</dt><dd data-zh="对应 RCM 预备级到 8 级">Matches RCM Prep to Level 8</dd></div>
+   <div><dt data-zh="练耳">Ear training</dt><dd data-zh="音程、和弦和节奏">Intervals, chords and rhythm</dd></div>
+   <div><dt data-zh="视奏">Sight reading</dt><dd data-zh="五线谱上认音">Naming notes on the staff</dd></div>
+  </dl>
+ </section>
+
+ <section class="lx-wrap lx-sec lx-steps">
+  <h2 data-zh="三步开始">Getting started takes a minute</h2>
+  <ol>
+   <li><b data-zh="添加孩子">Add your child</b><span data-zh="名字或昵称加年级。一台设备可以加好几个孩子。">A name or nickname and a grade. Add as many children as you like.</span></li>
+   <li><b data-zh="选择科目">Pick a subject</b><span data-zh="练习一轮 10 道题，或者去冒险地图闯关。">Play a 10-question round, or head into the adventure map.</span></li>
+   <li><b data-zh="看看进度">Check progress</b><span data-zh="家长区有每个科目的正确率和游戏时长。">The parent area shows accuracy by subject and play time.</span></li>
+  </ol>
+ </section>
+
+ <section class="lx-band" id="lxParents"><div class="lx-wrap lx-sec">
+  <h2 data-zh="家长可以掌控的">What parents control</h2>
+  <ul class="lx-feat">
+   <li><b data-zh="学习报告">Progress report</b><span data-zh="每个科目的正确率、游戏时长，以及金币从哪里来、花在哪里。">Accuracy by subject, time played, and where coins were earned and spent.</span></li>
+   <li><b data-zh="时长限制">Play-time limits</b><span data-zh="设置每天的分钟数和可以玩的时段，家长区有密码保护。">Set daily minutes and allowed hours. The parent area is behind a PIN.</span></li>
+   <li><b data-zh="错题复习">Mistake review</b><span data-zh="答错的题会在 1 天、3 天和 7 天后再出现，直到掌握。">Missed questions come back after 1, 3 and 7 days until they stick.</span></li>
+   <li><b data-zh="隐私">Privacy</b><span data-zh="没有广告。进度保存在设备上；开启云端保存只需要家长邮箱，随时可以删除。">No ads. Progress stays on the device; cloud save needs only a parent's email and can be deleted any time.</span></li>
+  </ul>
+ </div></section>
+
+ <section class="lx-wrap lx-sec" id="lxFaq">
+  <h2 data-zh="常见问题">Questions parents ask</h2>
+  <details><summary data-zh="真的免费吗？">Is it free?</summary><p data-zh="测试期间全部免费。以后会推出家庭会员，但学习内容会一直有免费的部分。">Everything is free during the beta. A family membership will come later; core practice will stay free.</p></details>
+  <details><summary data-zh="需要注册账号吗？">Do we need an account?</summary><p data-zh="不需要。进度保存在这台设备上。如果想在多台设备之间同步，家长可以用邮箱开启云端保存。">No. Progress is saved on the device. To use more than one device, a parent can turn on cloud save with an email address.</p></details>
+  <details><summary data-zh="适合多大的孩子？">What ages is it for?</summary><p data-zh="幼儿园到 6 年级。音乐科目按 RCM 等级，从预备级到 8 级。">Kindergarten to grade 6. Music subjects follow RCM levels from Prep to Level 8.</p></details>
+  <details><summary data-zh="可以在 iPhone 或 iPad 上用吗？">Does it work on iPhone and iPad?</summary><p data-zh="可以。在 Safari 或 Chrome 里打开，选择“添加到主屏幕”，就会像 App 一样全屏打开。">Yes. Open it in Safari or Chrome and choose Add to Home Screen; it then opens full screen like an app.</p></details>
+  <details><summary data-zh="老师可以推荐给学生吗？">Can teachers share it with students?</summary><p data-zh="欢迎。钢琴老师和中文学校的老师可以直接分享链接，每个家庭在自己的设备上使用。">Yes. Piano teachers and Chinese school teachers are welcome to share the link; each family uses it on their own devices.</p></details>
+ </section>
+
+ <section class="lx-wrap lx-sec lx-end">
+  <h2 data-zh="今天就试一轮">Try a round today</h2>
+  <div class="lx-ctas"><button class="lx-btn" data-ldgo data-zh="免费开始">Start free</button><button class="lx-btn lx-btn-q" data-ldshare data-zh="分享链接">Share the link</button></div>
+ </section>
+
+ <footer class="lx-foot"><div class="lx-wrap lx-footin"><span>© 2026 Brain Blast</span><a href="/privacy.html" data-zh="隐私说明">Privacy notice</a><a href="mailto:privacy@brainblast.online">privacy@brainblast.online</a></div></footer>
 </section>
 
 <header class="top">
@@ -3594,15 +3685,30 @@ function audioKick(){unlockAudio();if(!A())return;if(S.music&&!musT)musicStart()
 /* landing page: shown to new visitors (no players) on brainblast.online / *.vercel.app, or with ?bblanding;
    local copies and CI skip it (like WB_LIVE). "Start free" closes it and opens Add a player. */
 const LAND_ON=()=>(/(^|\.)brainblast\.online$|\.vercel\.app$/.test(location.hostname)&&!/[?&]bbtest\b/.test(location.search))||/[?&]bblanding\b/.test(location.search);
-function landLang(){document.querySelectorAll('[data-ldlang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ldlang===S.lang)))}
-function showLanding(){if(store.get('mq_lang',null)==null&&/^zh/i.test(navigator.language||'')){S.lang='zh';applyLang()}
-  $('#landing').hidden=false;landLang();document.title=tr('Brain Blast: learning games for kids, in English and Chinese','Brain Blast：中英双语儿童学习游戏')}
+function landLang(){document.querySelectorAll('[data-ldlang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ldlang===S.lang)));lxDemoShow()}
+/* hero question card: four real question types; answering shows right/wrong and moves on */
+const LX_Q=[
+  {s:['Math','数学'],q:['7 × 8 = ?','7 × 8 = ?'],o:['54','56','63'],a:1,f:['Right: 7 × 8 = 56.','答对了：7 × 8 = 56。']},
+  {s:['Chinese characters','中文认字'],q:['Which character means "mountain"?','哪个字是“山”？'],o:['水','山','火'],a:1,f:['Right: 山 (shān) means mountain.','答对了：山（shān）。']},
+  {s:['French','法语'],q:['What does "merci" mean?','“merci”是什么意思？'],o:[['hello','你好'],['please','请'],['thank you','谢谢']],a:2,f:['Right: merci means thank you.','答对了：merci 是谢谢。']},
+  {s:['Music theory','乐理'],q:['How many beats does a half note get in 4/4?','4/4 拍里，二分音符是几拍？'],o:['1','2','4'],a:1,f:['Right: a half note gets 2 beats.','答对了：二分音符是 2 拍。']}];
+const LXD={i:0,done:false};
+function lxDemoShow(){const d=LX_Q[LXD.i],z=S.lang==='zh'?1:0;if(!$('#lxDemoQ'))return;LXD.done=false;
+  $('#lxDemoSubj').textContent=d.s[z];$('#lxDemoStep').textContent=`${LXD.i+1} / ${LX_Q.length}`;$('#lxDemoQ').textContent=d.q[z];$('#lxDemoFb').textContent='';
+  $('#lxDemoOpts').innerHTML=d.o.map((o,i)=>`<button data-lxo="${i}">${esc(Array.isArray(o)?o[z]:o)}</button>`).join('')}
+function lxDemoPick(i){if(LXD.done)return;LXD.done=true;const d=LX_Q[LXD.i],z=S.lang==='zh'?1:0,bs=[...document.querySelectorAll('#lxDemoOpts button')];
+  bs[d.a].classList.add('ok');if(i!==d.a)bs[i].classList.add('no');
+  $('#lxDemoFb').textContent=i===d.a?d.f[z]:tr(`Not quite. ${d.f[0].replace('Right: ','')}`,`差一点。${d.f[1].replace('答对了：','')}`);
+  setTimeout(()=>{LXD.i=(LXD.i+1)%LX_Q.length;lxDemoShow()},1700)}
+function showLanding(){$('#landing').hidden=false;landLang();document.title=tr('Brain Blast: learning games for kids, in English and Chinese','Brain Blast：中英双语儿童学习游戏')}
 function landStart(){$('#landing').hidden=true;document.title='Brain Blast';unlockAudio();openGuest()}
 $('#landing').addEventListener('click',async e=>{const t=e.target;
   const lb=t.closest('[data-ldlang]');if(lb){S.lang=lb.dataset.ldlang;store.set('mq_lang',S.lang);applyLang();landLang();return}
+  const lo=t.closest('[data-lxo]');if(lo){lxDemoPick(+lo.dataset.lxo);return}
+  if(t.closest('[data-lxtop]')){e.preventDefault();$('#landing').scrollTo({top:0,behavior:'smooth'});return}
   if(t.closest('[data-ldgo]')){landStart();return}
   if(t.closest('[data-ldsignin]')){$('#landing').hidden=true;document.title='Brain Blast';$('#setBtn').click();setTimeout(()=>{const a=$('#acct');if(a)a.scrollIntoView({block:'center'})},200);return}
-  if(t.closest('[data-ldshare]')){const d={title:'Brain Blast',text:tr('A free learning game my kids love, in English and Chinese.','孩子很喜欢的免费学习游戏，中英双语。'),url:'https://brainblast.online/'};
+  if(t.closest('[data-ldshare]')){const d={title:'Brain Blast',text:tr('A free learning game for kids, in English and Chinese.','免费的儿童学习游戏，中英双语。'),url:'https://brainblast.online/'};
     try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);t.closest('[data-ldshare]').textContent=tr('Link copied ✓','链接已复制 ✓')}}catch(er){}return}
   const a=t.closest('a[href^="#"]');if(a){e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView({behavior:'smooth'})}});
 DEF._=defFor(3);syncGuests();applyLang();renderHome();setTheme(homeTheme());if(!KIDS.length){if(LAND_ON())showLanding();else setTimeout(openGuest,400)}
