@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Blast: Chinese, RCM music and school subjects, practised at home</title>
+<meta name="description" content="A bilingual (English and Chinese) practice app for kindergarten to grade 8: Chinese characters by grade, RCM music theory, ear training and sight reading, math, science, spelling, French and Japanese. Parent reports, mistake review and play-time limits. Free during the beta.">
+<link rel="canonical" href="https://brainblast.online/home/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brainblast.online/home/">
+<meta property="og:title" content="Brain Blast: Chinese, RCM music and school subjects, practised at home">
+<meta property="og:description" content="Bilingual practice for K to grade 8, at each child's level, with parent reports. Free during the beta. 中英双语，按孩子的水平练习。">
+<meta property="og:image" content="https://brainblast.online/landing/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preload" href="/fonts/figtree-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Brain Blast home page (docs/landing.md). Parent-facing: Figtree, ink navy on white, one blue for actions,
+   a full-bleed navy band for music and Chinese, the question card as the one lively element. */
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(/fonts/figtree-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/fonts/figtree-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(/fonts/figtree-latin-800-normal.woff2) format('woff2')}
+:root{--ink:#14213d;--soft:#4a5672;--line:#e3e8f1;--bg:#fff;--tint:#f2f6fc;--acc:#1f7ae0;--acc2:#1767c2;--sun:#ffcf3a;--good:#14894b;--bad:#c4352b;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Figtree,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.02em;margin:0;font-weight:800}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+button{font:inherit}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:17px;padding:15px 26px;cursor:pointer;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--acc2)}
+.btn.q{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.q:hover{background:var(--tint)}
+.btn.s{padding:9px 16px;font-size:15px;border-radius:10px}
+.soft{color:var(--soft)}
+/* top bar */
+.nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
+.mark{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--acc) 0 50%,var(--sun) 0 75%,#ff6b5d 0);box-shadow:inset 0 0 0 5px #fff}
+.links{display:flex;gap:22px;margin-right:auto}.links a{color:var(--soft);text-decoration:none;font-weight:700;font-size:15px}.links a:hover{color:var(--ink)}
+.navr{display:flex;align-items:center;gap:12px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px}
+.lang button{border:0;background:none;font-weight:700;font-size:13px;color:var(--soft);padding:5px 10px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding-top:76px;padding-bottom:72px}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.06;margin-bottom:22px;max-width:16ch}
+:lang(zh) .hero h1{max-width:13em;line-height:1.2}
+.lede{font-size:19px;color:var(--soft);max-width:33em;margin:0 0 30px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.fine{font-size:14px;color:var(--soft);margin:16px 0 0}
+.demo{background:var(--ink);color:#fff;border-radius:24px;padding:24px 24px 18px;box-shadow:0 30px 60px -30px rgba(20,33,61,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:#aebbd6}
+.tag{background:rgba(255,207,58,.14);color:var(--sun);border-radius:8px;padding:3px 10px}
+.dq{font-weight:800;font-size:clamp(21px,2.4vw,25px);line-height:1.3;margin:18px 0 20px;min-height:3.9em}
+.dopts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dopts button{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:14px 8px;font-weight:800;font-size:18px;line-height:1.25;cursor:pointer;transition:background .15s,border-color .15s}
+.dopts button:hover{background:rgba(255,255,255,.14)}
+.dopts button.ok{background:var(--good);border-color:var(--good)}.dopts button.no{background:var(--bad);border-color:var(--bad)}
+.dfb{min-height:3.2em;margin:14px 0 2px;font-size:15px;font-weight:600;color:#d6def0}
+.dnav{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;font-size:13px;color:#8e9bb8}
+.dnav button{background:none;border:0;color:#d6def0;font-weight:700;font-size:14px;cursor:pointer;padding:4px 0}
+/* sections */
+.sec{padding-top:88px;padding-bottom:8px}
+.sec h2{font-size:clamp(28px,3.6vw,42px);line-height:1.12;margin-bottom:12px;max-width:22ch}
+.secl{color:var(--soft);margin:0 0 36px;max-width:38em;font-size:18px}
+/* navy band: the two things families come for */
+.band{background:var(--ink);color:#fff;padding:88px 0 80px}
+.band h2{color:#fff;font-size:clamp(28px,3.6vw,42px);line-height:1.12;max-width:22ch;margin-bottom:12px}
+.band .secl{color:#b9c4dc}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.pair article{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px}
+.pair h3{font-size:24px;color:#fff;margin-bottom:10px}
+.pair p{color:#c6d0e4;margin:0 0 16px}
+.pair ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pair li{padding-left:22px;position:relative;color:#e4e9f4}
+.pair li::before{content:'';position:absolute;left:0;top:.62em;width:10px;height:10px;border-radius:3px;background:var(--sun)}
+/* subjects */
+.subj{display:grid;grid-template-columns:repeat(2,1fr);column-gap:56px;margin:0}
+.subj div{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.subj dt{font-weight:800}.subj dd{margin:0;color:var(--soft)}
+/* custom subjects */
+.custom{display:grid;grid-template-columns:.95fr 1.05fr;gap:48px;align-items:start}
+.custom h3{font-size:22px;margin-bottom:8px}
+.soon{display:inline-block;font-size:13px;font-weight:800;color:var(--acc);background:#e8f1fd;border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.cblock{border-left:3px solid var(--sun);padding-left:18px;margin-bottom:28px}
+.cblock p{margin:0;color:var(--soft)}
+form.req{background:var(--tint);border:1px solid var(--line);border-radius:20px;padding:26px}
+form.req h3{margin-bottom:4px}
+form.req label{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}
+form.req input,form.req textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font:500 16px Figtree,'PingFang SC',sans-serif;color:var(--ink);background:#fff}
+form.req input:focus,form.req textarea:focus{outline:none;border-color:var(--acc)}
+form.req textarea{min-height:92px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reqmsg{min-height:1.5em;margin:12px 0 0;font-weight:700;font-size:15px}
+.reqmsg.ok{color:var(--good)}.reqmsg.bad{color:var(--bad)}
+/* parents */
+.feat{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:30px 56px}
+.feat li{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--acc);padding-left:18px}
+.feat b{font-size:19px}.feat span{color:var(--soft)}
+/* play */
+.play{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;background:var(--tint);border:1px solid var(--line);border-radius:24px;padding:36px 40px;margin-top:88px}
+.play h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:10px}
+.play p{color:var(--soft);margin:0}
+.shots{display:flex;gap:14px;justify-content:flex-end}
+.shots img{width:46%;max-width:170px;aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:20px;border:5px solid var(--ink);background:var(--ink)}
+/* faq */
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:800;font-size:18px;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--acc);font-size:24px;line-height:1}
+details[open] summary::after{content:'\2212'}
+details p{margin:0 0 18px;color:var(--soft);max-width:46em}
+.end{text-align:center;padding:96px 24px 88px}.end h2{margin:0 auto 22px;max-width:none}.end .ctas{justify-content:center}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color:var(--soft)}
+.footin{display:flex;gap:24px;flex-wrap:wrap}footer a{color:var(--soft)}
+@media (max-width:900px){.hero,.custom,.play{grid-template-columns:1fr;gap:36px}.hero{padding-top:44px}.links{display:none}.navr{margin-left:auto}
+  .pair,.subj,.feat{grid-template-columns:1fr}.play{padding:28px}.shots{justify-content:flex-start}}
+@media (max-width:560px){.wrap{padding:0 18px}.navin{gap:10px}.nav .btn.s{display:none}.subj div{grid-template-columns:1fr;gap:2px}.row2{grid-template-columns:1fr}
+  .sec{padding-top:64px}.band{padding:64px 0 56px}.lede{font-size:17px}:lang(zh) .hero h1{font-size:32px}.pair article{padding:22px}.dopts button{font-size:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap navin">
+ <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span>Brain Blast</a>
+ <nav class="links" aria-label="Sections"><a href="#subjects" data-zh="科目">Subjects</a><a href="#custom" data-zh="定制科目">Your own subjects</a><a href="#parents" data-zh="家长">For parents</a><a href="#faq" data-zh="常见问题">FAQ</a></nav>
+ <div class="navr"><span class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="zh">中文</button></span><a class="btn s" href="/?start=1" data-zh="免费开始">Start free</a></div>
+</div></header>
+
+<main id="top">
+<section class="wrap hero">
+ <div>
+  <h1 data-zh="中文、RCM 音乐和学校主科，在家按孩子的水平练。">Chinese, RCM music and school subjects, practised at home at your child's level.</h1>
+  <p class="lede" data-zh="Brain Blast 是一款中英双语的练习 App，适合幼儿园到 8 年级。每个孩子按自己的年级和等级出题，家长能看到每科的正确率，答错的题会定期回来复习。">Brain Blast is a bilingual practice app for kindergarten to grade 8. Each child gets questions at their own grade and level, you see their accuracy in every subject, and missed questions come back for review.</p>
+  <div class="ctas"><a class="btn" href="/?start=1" data-zh="免费开始">Start free</a><a class="btn q" href="/?signin=1" data-zh="登录云端存档">Sign in to cloud save</a></div>
+  <p class="fine" data-zh="测试期间免费，不用注册。手机、平板和电脑都能用。">Free during the beta, no account needed. Works on phones, tablets and computers.</p>
+ </div>
+ <div class="demo" id="demo" aria-live="polite">
+  <div class="dh"><span id="dSubj"></span><span class="tag" id="dLevel"></span></div>
+  <p class="dq" id="dQ"></p>
+  <div class="dopts" id="dOpts"></div>
+  <p class="dfb" id="dFb"></p>
+  <div class="dnav"><span data-zh="题目来自游戏里的真实题库">From the app's question banks</span><button id="dNext" data-zh="下一题">Next question</button></div>
+ </div>
+</section>
+
+<section class="band" id="music"><div class="wrap">
+ <h2 data-zh="学校不教、但家长最在意的两门">Two subjects school won't cover for you</h2>
+ <p class="secl" data-zh="很多家庭在课外花最多时间的，是中文和音乐。Brain Blast 把这两门做成每天几分钟的练习。">For many families, Chinese and music are where most of the after-school effort goes. Brain Blast turns both into a few minutes of practice a day.</p>
+ <div class="pair">
+  <article>
+   <h3 data-zh="中文">Chinese</h3>
+   <p data-zh="按年级认字，参考部编版教材的生字，从一年级到六年级。">Characters by grade, based on the 部编版 textbook lists for grades 1 to 6.</p>
+   <ul>
+    <li data-zh="认字：看字选读音和意思，听读音选字">Characters: read, hear and recognise</li>
+    <li data-zh="拼音和声调：听音节，选拼音和声调">Pinyin and tones: hear a syllable, pick the spelling and tone</li>
+    <li data-zh="量词、反义词和近义词">Measure words, opposites and synonyms</li>
+    <li data-zh="界面和提示可以全部切换成中文">The whole app can switch to Chinese</li>
+   </ul>
+  </article>
+  <article>
+   <h3 data-zh="RCM 音乐">RCM music</h3>
+   <p data-zh="乐理、练耳和视奏，对应 RCM 预备级到 8 级，和钢琴课的进度同步。">Theory, ear training and sight reading matched to RCM Prep through Level 8, so practice follows piano lessons.</p>
+   <ul>
+    <li data-zh="乐理：音符、拍号、调号、音程和和弦">Theory: notes, time and key signatures, intervals, chords</li>
+    <li data-zh="练耳：听音程、和弦和节奏">Ear training: intervals, chords and rhythm by ear</li>
+    <li data-zh="视奏：在五线谱上认音">Sight reading: naming notes on the staff</li>
+    <li data-zh="钢琴老师可以直接推荐给学生">Easy for piano teachers to recommend</li>
+   </ul>
+  </article>
+ </div>
+</div></section>
+
+<section class="wrap sec" id="subjects">
+ <h2 data-zh="加上学校的主科，一共 14 个科目">Plus the school subjects: fourteen in all</h2>
+ <p class="secl" data-zh="一台设备可以加好几个孩子，每人有自己的年级、等级和进度。">Add several children on one device, each with their own grade, levels and progress.</p>
+ <dl class="subj">
+  <div><dt data-zh="数学">Math</dt><dd data-zh="加减乘除、分数、小数、四则运算顺序、百分数">Operations, fractions, decimals, order of operations, percent</dd></div>
+  <div><dt data-zh="时钟和钱">Clock and money</dt><dd data-zh="看时间、算零钱">Telling time and making change</dd></div>
+  <div><dt data-zh="科学">Science</dt><dd data-zh="围绕安省科学课程的主题，2 到 8 年级">Built around Ontario science topics, grades 2 to 8</dd></div>
+  <div><dt data-zh="英文拼写">Spelling</dt><dd data-zh="按年级的听写和常见易错词">Dictation and tricky words by grade</dd></div>
+  <div><dt data-zh="中文认字">Chinese characters</dt><dd data-zh="1 到 6 年级，参考部编版">Grades 1 to 6, based on 部编版</dd></div>
+  <div><dt data-zh="拼音和声调">Pinyin and tones</dt><dd data-zh="三个等级">Three levels</dd></div>
+  <div><dt data-zh="量词和反义词">Measure words</dt><dd data-zh="量词、反义词和近义词">Measure words, opposites and synonyms</dd></div>
+  <div><dt data-zh="乐理">Music theory</dt><dd data-zh="RCM 预备级到 8 级">RCM Prep to Level 8</dd></div>
+  <div><dt data-zh="练耳">Ear training</dt><dd data-zh="RCM 预备级到 8 级">RCM Prep to Level 8</dd></div>
+  <div><dt data-zh="视奏">Sight reading</dt><dd data-zh="RCM 预备级到 8 级">RCM Prep to Level 8</dd></div>
+  <div><dt data-zh="法语">French</dt><dd data-zh="入门词汇，三个等级">Starter vocabulary in three levels</dd></div>
+  <div><dt data-zh="日语">Japanese</dt><dd data-zh="假名和常用词，五个等级">Kana and common words in five levels</dd></div>
+  <div><dt data-zh="地理和国旗">Geography and flags</dt><dd data-zh="加拿大和世界的首都、大洲、国旗">Canadian and world capitals, continents, flags</dd></div>
+  <div><dt data-zh="科技和商业">Tech and business</dt><dd data-zh="发明家、公司和基础商业知识">Inventors, companies and money basics</dd></div>
+ </dl>
+</section>
+
+<section class="wrap sec" id="custom">
+ <div class="custom">
+  <div>
+   <h2 data-zh="缺的科目，告诉我们">Missing a subject? Tell us</h2>
+   <p class="secl" data-zh="Brain Blast 由一位家长开发，新科目按家庭的需求来排。">Brain Blast is made by a parent, and new subjects are added based on what families ask for.</p>
+   <div class="cblock"><h3 data-zh="申请新科目">Request a subject</h3><p data-zh="写下科目、年级和你希望练什么，比如“三年级拼音”“RCM 9 级乐理”“DELF Prim A1 法语”。">Name the subject, the grade and what you'd like practised, for example "Grade 3 cursive spelling", "RCM Level 9 theory" or "DELF Prim A1 French".</p></div>
+   <div class="cblock"><h3><span data-zh="用你自己的主题生成题目">Practice from your own topic</span><span class="soon" data-zh="会员功能 · 即将推出">Membership · coming soon</span></h3><p data-zh="输入一个主题，或者贴上本周的单词表、课文，用 AI 生成一套练习题，家长确认后孩子就能在游戏里练。">Type a topic or paste this week's word list or reading, and AI drafts a set of practice questions. You check them, then your child plays them in the game.</p></div>
+  </div>
+  <form class="req" id="req" novalidate>
+   <h3 data-zh="申请新科目">Request a subject</h3>
+   <p class="soft" style="margin:0;font-size:15px" data-zh="每条申请会生成一个编号，我们会逐条处理。">Each request gets a ticket number and is reviewed one by one.</p>
+   <label for="rSubj" data-zh="科目">Subject</label>
+   <input id="rSubj" maxlength="80" required autocomplete="off">
+   <div class="row2"><div><label for="rGrade" data-zh="年级或等级（可选）">Grade or level (optional)</label><input id="rGrade" maxlength="30" autocomplete="off"></div>
+   <div><label for="rEmail" data-zh="邮箱（可选，用于回复）">Email (optional, for a reply)</label><input id="rEmail" type="email" maxlength="120" autocomplete="email"></div></div>
+   <label for="rDetails" data-zh="想练什么（可选）">What should it practise? (optional)</label>
+   <textarea id="rDetails" maxlength="1000"></textarea>
+   <div style="margin-top:18px"><button class="btn" type="submit" id="rSend" data-zh="发送申请">Send request</button></div>
+   <p class="reqmsg" id="rMsg" role="status"></p>
+  </form>
+ </div>
+</section>
+
+<section class="wrap sec" id="parents">
+ <h2 data-zh="家长看得到，也管得了">You can see progress and set the limits</h2>
+ <p class="secl" data-zh="家长区有密码保护，孩子打不开。">The parent area is behind a PIN, so children can't change it.</p>
+ <ul class="feat">
+  <li><b data-zh="学习报告">Progress report</b><span data-zh="每个科目的正确率和练习量、每天的时长，以及金币从哪里来、花在哪里。">Accuracy and volume by subject, daily time, and where coins were earned and spent.</span></li>
+  <li><b data-zh="错题复习">Mistake review</b><span data-zh="答错的题会在 1 天、3 天和 7 天后再出现，连续答对才算掌握。">Missed questions come back after 1, 3 and 7 days and count as learned only after repeated right answers.</span></li>
+  <li><b data-zh="时长限制">Play-time limits</b><span data-zh="设置每天的分钟数和可以玩的时段。">Set daily minutes and the hours when the app can be used.</span></li>
+  <li><b data-zh="隐私">Privacy</b><span data-zh="没有广告。进度保存在设备上；云端保存只需要家长邮箱，可以随时删除全部数据。">No ads. Progress stays on the device; cloud save needs only a parent's email, and all data can be deleted at any time.</span></li>
+ </ul>
+ <div class="play">
+  <div><h2 data-zh="孩子愿意每天回来练">Practice that children come back to</h2><p data-zh="每道题都放在冒险地图、对战和伙伴升级里：答对才能前进、出招、升级。所以每天几分钟的练习不需要家长催。">Every question sits inside an adventure map, battles and buddies that level up: right answers move the story forward. A few minutes a day doesn't need nagging.</p></div>
+  <div class="shots"><img src="/landing/map.webp" alt="Adventure map in Brain Blast"><img src="/landing/battle.webp" alt="A quiz battle in Brain Blast"></div>
+ </div>
+</section>
+
+<section class="wrap sec" id="faq">
+ <h2 style="margin-bottom:24px" data-zh="常见问题">Questions parents ask</h2>
+ <details><summary data-zh="真的免费吗？">Is it free?</summary><p data-zh="测试期间全部免费。以后会推出家庭会员，按家庭收费、孩子不限；基础练习会一直免费。">Everything is free during the beta. A family membership will come later, priced per family with any number of children; core practice will stay free.</p></details>
+ <details><summary data-zh="需要注册账号吗？">Do we need an account?</summary><p data-zh="不需要，进度保存在这台设备上。想在几台设备之间同步，家长可以用邮箱开启云端保存。">No. Progress is saved on the device. To use several devices, a parent can turn on cloud save with an email address.</p></details>
+ <details><summary data-zh="内容和学校课程是什么关系？">How does it relate to the school curriculum?</summary><p data-zh="音乐科目对应 RCM 等级；中文认字参考部编版各年级的生字；科学围绕安省课程的主题；数学和拼写按年级出题。我们正在把更多科目逐条对齐到具体的课程标准。">Music follows RCM levels; Chinese characters are based on the 部编版 grade lists; science is built around Ontario curriculum topics; math and spelling are set by grade. We are mapping more subjects to specific curriculum expectations.</p></details>
+ <details><summary data-zh="适合多大的孩子？">What ages is it for?</summary><p data-zh="主要是幼儿园到 8 年级；音乐按 RCM 等级，不分年龄。">Mainly kindergarten to grade 8. Music goes by RCM level rather than age.</p></details>
+ <details><summary data-zh="可以在 iPhone 或 iPad 上用吗？">Does it work on iPhone and iPad?</summary><p data-zh="可以。在 Safari 或 Chrome 里打开，选择“添加到主屏幕”，就会像 App 一样全屏打开。">Yes. Open it in Safari or Chrome and choose Add to Home Screen; it then opens full screen like an app.</p></details>
+ <details><summary data-zh="老师可以推荐给学生吗？">Can teachers share it with students?</summary><p data-zh="欢迎。钢琴老师和中文学校的老师可以直接分享链接，每个家庭在自己的设备上使用。">Yes. Piano teachers and Chinese school teachers are welcome to share the link; each family uses it on their own devices.</p></details>
+</section>
+
+<section class="end">
+ <h2 data-zh="今天就试一轮">Try a round today</h2>
+ <div class="ctas"><a class="btn" href="/?start=1" data-zh="免费开始">Start free</a><button class="btn q" id="share" data-zh="分享链接">Share the link</button></div>
+</section>
+</main>
+
+<footer><div class="wrap footin"><span>© 2026 Brain Blast</span><a href="/privacy.html" data-zh="隐私说明">Privacy notice</a><a href="mailto:privacy@brainblast.online">privacy@brainblast.online</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';try{const v=JSON.parse(localStorage.getItem('mq_lang')||'null');if(v==='zh')lang='zh'}catch(e){}
+const tr=(en,zh)=>lang==='zh'?zh:en;
+/* question card: real items from the app's banks, one per subject area, with the grade or level they come from */
+const Q=[
+ {s:['Math','数学'],l:['Grade 5','5 年级'],q:['18 − 6 ÷ 3 × 2 = ?','18 − 6 ÷ 3 × 2 = ?'],o:['8','14','4'],a:1,w:['Divide and multiply first, left to right: 6 ÷ 3 × 2 = 4, then 18 − 4 = 14.','先从左到右算乘除：6 ÷ 3 × 2 = 4，再算 18 − 4 = 14。']},
+ {s:['Chinese','中文'],l:['Measure words','量词'],q:['Choose the measure word: 一（ ）书','选择合适的量词：一（ ）书'],o:['只','本','条'],a:1,w:['Books are counted with 本: 一本书.','书用“本”：一本书。']},
+ {s:['Music theory','乐理'],l:['RCM Level 4','RCM 4 级'],q:['C up to G is which interval?','从 C 往上到 G 是什么音程？'],o:[['Major 3rd','大三度'],['Perfect 4th','纯四度'],['Perfect 5th','纯五度']],a:2,w:['C D E F G spans five letter names, and C to G is a perfect 5th.','C D E F G 一共五个音名，C 到 G 是纯五度。']},
+ {s:['Science','科学'],l:['Grade 4','4 年级'],q:['In a food chain, plants are called…','在食物链里，植物被称为……'],o:[['producers','生产者'],['consumers','消费者'],['decomposers','分解者']],a:0,w:['Plants make their own food from sunlight, so they are producers.','植物利用阳光自己制造养分，所以是生产者。']},
+ {s:['Math','数学'],l:['Grade 6','6 年级'],q:['What is 15% of 80?','80 的 15% 是多少？'],o:['12','15','8'],a:0,w:['10% of 80 is 8 and 5% is 4, so 15% is 12.','80 的 10% 是 8，5% 是 4，所以 15% 是 12。']}];
+let qi=0,done=false;
+function show(){const d=Q[qi],z=lang==='zh'?1:0;done=false;$('#dSubj').textContent=d.s[z];$('#dLevel').textContent=d.l[z];$('#dQ').textContent=d.q[z];$('#dFb').textContent='';
+ $('#dOpts').innerHTML=d.o.map((o,i)=>`<button data-o="${i}">${esc(Array.isArray(o)?o[z]:o)}</button>`).join('')}
+function pick(i){if(done)return;done=true;const d=Q[qi],z=lang==='zh'?1:0,bs=[...document.querySelectorAll('#dOpts button')];bs[d.a].classList.add('ok');if(i!==d.a)bs[i].classList.add('no');
+ $('#dFb').textContent=(i===d.a?tr('Right. ','答对了。'):tr('Not quite. ','差一点。'))+d.w[z]}
+$('#dOpts').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)pick(+b.dataset.o)});
+$('#dNext').addEventListener('click',()=>{qi=(qi+1)%Q.length;show()});
+/* language */
+function applyLang(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-zh]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.textContent;e.textContent=lang==='zh'?e.dataset.zh:e.dataset.en});
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+ document.title=tr('Brain Blast: Chinese, RCM music and school subjects, practised at home','Brain Blast：中文、RCM 音乐和学校主科，在家按水平练');show()}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('mq_lang',JSON.stringify(lang))}catch(e){}applyLang()}));
+/* share */
+$('#share').addEventListener('click',async()=>{const d={title:'Brain Blast',text:tr('Bilingual practice for kids: Chinese, RCM music and school subjects.','中英双语的儿童练习 App：中文、RCM 音乐和学校主科。'),url:'https://brainblast.online/home/'};
+ try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);$('#share').textContent=tr('Link copied','链接已复制')}}catch(e){}});
+/* request a subject: one row in Supabase table bb_requests (docs/requests.sql); the publishable key is public by design */
+const SB={url:'https://cozyijdtyqnwmeogipys.supabase.co',key:'sb_publishable_wL7K0c9qnGEEnntv88Ot5A_axGZXHqq'};
+function dev(){try{let v=localStorage.getItem('bb_rdev');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('bb_rdev',v)}return v}catch(e){return 'nostore'+Date.now().toString(36)}}
+const src=/[?&]from=parent\b/.test(location.search)?'parent':'home';
+$('#req').addEventListener('submit',async e=>{e.preventDefault();const m=$('#rMsg'),subject=$('#rSubj').value.trim(),grade=$('#rGrade').value.trim(),email=$('#rEmail').value.trim(),details=$('#rDetails').value.trim();
+ m.className='reqmsg';
+ if(subject.length<2){m.classList.add('bad');m.textContent=tr('Write the subject you would like, in a few words.','请用几个字写下想要的科目。');$('#rSubj').focus();return}
+ if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.classList.add('bad');m.textContent=tr('That email address looks incomplete. Fix it or leave it empty.','邮箱地址好像不完整，请改正或留空。');$('#rEmail').focus();return}
+ $('#rSend').disabled=true;m.textContent=tr('Sending…','正在发送…');
+ const body={dev:dev(),subject,grade:grade||null,details:details||null,email:email||null,lang,src};
+ let ok=false,tid=null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+  const r=await fetch(SB.url+'/rest/v1/rpc/bb_submit_request',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_dev:body.dev,p_subject:subject,p_grade:body.grade,p_details:body.details,p_email:body.email,p_lang:lang,p_src:src}),signal:ctl.signal});clearTimeout(t);
+  if(r.ok){ok=true;tid=await r.json().catch(()=>null)}}catch(er){}
+ $('#rSend').disabled=false;
+ if(ok){m.classList.add('ok');const n=Number.isFinite(+tid)&&tid?` #${+tid}`:'';m.textContent=tr(`Request${n} received. We read every ticket${email?' and will reply by email':''}.`,`已收到申请${n}。每张申请单我们都会看${email?'，并通过邮件回复':''}。`);$('#req').reset()}
+ else{m.classList.add('bad');m.textContent=tr("Couldn't send it. Check your connection and try again, or email privacy@brainblast.online.",'发送失败。请检查网络后重试，或发邮件到 privacy@brainblast.online。')}});
+applyLang();
+if(location.hash==='#custom'||src==='parent')setTimeout(()=>{const el=document.getElementById('custom');if(el)el.scrollIntoView()},50);
+}
+</script>
+</body>
+</html>

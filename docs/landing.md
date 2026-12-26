@@ -1,23 +1,37 @@
-# Landing page
+# Home page
 
-New visitors (no players on this device) on brainblast.online or a *.vercel.app preview see a landing page before
-the game (`#landing` in `src/app.html`, `LAND_ON`, `showLanding`). Local copies and CI skip it unless the URL has
-`?bblanding`, the same way `WB_LIVE` keeps tests off the shared world boss. `?bbtest` never shows it.
+`public/home/index.html` is the public home page at https://brainblast.online/home/ (a standalone page, no app code).
+New visitors (no players on this device) who open brainblast.online on the live site or a *.vercel.app preview are
+sent there (`LAND_ON`, `location.replace('/home/')` at start-up in `src/app.html`). Local copies and CI only do this
+with `?bblanding`; `?bbtest` never does. A family with players always lands in the game.
 
-- Look: parent-facing and calm. Figtree (self-hosted, `public/fonts/figtree-*`, OFL), ink navy `#14213d` on white,
-  sky blue `#1f7ae0` for actions, sunshine `#ffcf3a` only for small markers. The one lively element is the hero
-  question card (`LX_Q`, `lxDemoShow`/`lxDemoPick`): four real question types (math, Chinese, French, music theory)
-  a visitor can answer; it moves to the next one after an answer.
-- Sections: sticky top bar (Subjects, For parents, FAQ, EN/中文, Start free), hero (headline, lede, Start free,
-  Sign in to cloud save, question card), three phone screenshots with captions, the 14 subjects as a two-column
-  list, getting started in three steps, what parents control (navy band), FAQ (details/summary), closing call to
-  action with Share the link, footer.
-- English first for everyone; the EN / 中文 switch saves `mq_lang` (a saved choice is kept on the next visit).
-- Start free closes the page and opens Add a player. Sign in opens Settings at the cloud save box, for families
-  setting up a new device. A family with players never sees the page.
-- Share uses the Web Share sheet, or copies https://brainblast.online/ where that is missing.
-- Images: `public/landing/battle.webp`, `kart.webp`, `map.webp` (780x1520) and the link preview
-  `public/landing/og.jpg` (1200x630), with Open Graph and Twitter tags in the page head.
-- Test: `tests/e2e_landing.py`.
+Links back into the app:
+- `/?start=1` (Start free) opens Add a player; `/?signin=1` opens Settings at the cloud save box (`landArrive`).
+  Both remove their query parameter from the address afterwards.
+- The parent area (behind the PIN) links to `/home/?from=parent#custom`, so tickets record `src = parent`.
 
-When the subjects, modes or parent tools change, keep the page true (and the privacy notice).
+## Content (parent-facing)
+Hero: what it is (bilingual practice, K to grade 8, at each child's level, accuracy per subject, mistake review) and a
+question card with real items from the app's banks, each tagged with its grade or RCM level (`Q` in the page script;
+keep them true to the banks and docs/music-rcm.md). Then: the navy band on Chinese and RCM music (what school does
+not cover), the 14 subjects with what each covers and its basis, "Missing a subject? Tell us" (request ticket form
+plus "Practice from your own topic", marked Membership · coming soon), parent controls, one small block on the game
+side with two screenshots, FAQ (including how subjects relate to the curriculum), closing call to action, footer.
+
+Only claim what is true: music follows RCM levels; Chinese characters are based on 部编版 grade lists; science is
+built around Ontario science topics; math and spelling are set by grade; pinyin, measure words, French and Japanese
+are levelled, not mapped to an exam.
+
+## Request tickets
+The form calls the Supabase function `bb_submit_request` (SQL in `docs/requests.sql`, run once in the SQL editor),
+which stores a row in `bb_requests` (subject, grade, details, optional email, language, source, random device id,
+status `new`/`planned`/`in_progress`/`done`/`declined`, note) and returns the ticket number shown to the parent.
+The table has no public read access; tickets are read and updated in the Supabase dashboard. Limits: 5 per device
+and 200 in total per day.
+
+## Look
+Figtree (self-hosted `public/fonts/figtree-*`, OFL), ink navy `#14213d` on white, blue `#1f7ae0` for actions,
+sunshine `#ffcf3a` only for small markers. English first; the EN / 中文 switch saves `mq_lang` (shared with the app).
+Images: `public/landing/battle.webp`, `map.webp`, `kart.webp`, link preview `public/landing/og.jpg`.
+
+Test: `tests/e2e_landing.py`.

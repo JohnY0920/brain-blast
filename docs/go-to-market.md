@@ -18,7 +18,7 @@ Web checkout with Stripe (no app store cut).
 ## Phases
 | Phase | When | Work | Gate |
 |---|---|---|---|
-| 0 Beta | Jan to Feb | Landing page (done), try without setup, invite links, feedback in the parent area, activation and retention stats | 40% of beta families still weekly after 4 weeks |
+| 0 Beta | Jan to Feb | Home page at /home/ and request tickets (done), AI practice from a family's own topic (membership feature), try without setup, invite links, feedback in the parent area, activation and retention stats | 40% of beta families still weekly after 4 weeks |
 | 1 Social | from Jan | 2 to 3 posts a week on Xiaohongshu, WeChat parent and piano teacher groups; short screen recordings | first 30 families |
 | 2 Paid | Feb to Mar | After the BMO outside-activity check: Stripe Checkout and customer portal, entitlements table, trial, free/paid gates, admin view; content review of anime and game questions | test card end to end, refund and cancel work |
 | 3 Launch | Apr | Founding price for beta families, Reddit r/homeschool, Product Hunt | 10 to 20% of beta families pay |

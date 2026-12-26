@@ -24,5 +24,5 @@
 - World Boss hits are sent only from brainblast.online / *.vercel.app (`WB_LIVE`, or `?bbworld`), so local copies and CI never touch the shared boss.
 - CI: `.github/workflows/tests.yml` runs `bash tests/ci.sh` (build, music/anime checks, browser tests) on every PR and push to main. Browser tests are listed one per line in `tests/browser_tests.txt` (add new ones there) and run 3 at a time (`BB_JOBS`); keep tests independent of each other and not too timing-tight.
 - Run `python3 tests/e2e_smoke.py` against a local server (`BB_URL`, default http://localhost:5173/) before pushing; it must print `errors []`.
-- Landing page for new visitors on the live site (`#landing`, `LAND_ON`; local/CI only with `?bblanding`), spec `docs/landing.md`, test `tests/e2e_landing.py`. Go-to-market plan: `docs/go-to-market.md`.
+- Home page `public/home/index.html` (/home/; new visitors on the live site are sent there, `LAND_ON`; local/CI only with `?bblanding`; `/?start=1`, `/?signin=1` come back into the app), subject request tickets (`bb_submit_request`, SQL `docs/requests.sql`), spec `docs/landing.md`, test `tests/e2e_landing.py`. Keep the page's claims true to the banks. Go-to-market plan: `docs/go-to-market.md`.
 - Git: branch → PR → merge to `main`; Vercel deploys `main`. Never commit `.env` or keys.
