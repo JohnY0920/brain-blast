@@ -11,12 +11,15 @@ Links back into the app:
 - The parent area (behind the PIN) links to `/home/?from=parent#custom`, so tickets record `src = parent`.
 
 ## Content (parent-facing)
-Hero: what it is (bilingual practice, K to grade 8, at each child's level, accuracy per subject, mistake review) and a
-question card with real items from the app's banks, each tagged with its grade or RCM level (`Q` in the page script;
-keep them true to the banks and docs/music-rcm.md). Then: the navy band on Chinese and RCM music (what school does
-not cover), the 14 subjects with what each covers and its basis, "Missing a subject? Tell us" (request ticket form
-plus "Practice from your own topic", marked Membership · coming soon), parent controls, one small block on the game
-side with two screenshots, FAQ (including how subjects relate to the curriculum), closing call to action, footer.
+Positioning: one bilingual app for every subject a child practises (K to grade 8), not only Chinese and music.
+Hero: "Every subject your child practises, in one bilingual app", the subject list, per-child levels, accuracy per
+subject, mistake review, and a question card with real items from the banks tagged with grade or RCM level (`Q` in
+the page script; keep them true to the banks and docs/music-rcm.md). Then: "A look inside" (navy band, six real
+practice screenshots `public/landing/q_*.webp`: math, Chinese characters, music theory, science, geography, French;
+swipeable on phones), the 14 subjects with what each covers and its basis, "Missing a subject? Tell us" (request
+ticket form plus "Practice from your own topic", marked Membership · coming soon), parent controls with a parent area
+screenshot (`q_report.webp`), one small block on the game side, FAQ, closing call to action, footer.
+Screenshots are taken from a local build with a grade 4 test player (Playwright, 390x760 at 2x, saved as 780x1520 webp).
 
 Only claim what is true: music follows RCM levels; Chinese characters are based on 部编版 grade lists; science is
 built around Ontario science topics; math and spelling are set by grade; pinyin, measure words, French and Japanese

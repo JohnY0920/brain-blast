@@ -19,15 +19,15 @@ async def main():
         # redirect
         await pg.goto(U);await pg.wait_for_timeout(900);assert '/home/' not in pg.url and await pg.is_visible('#guestSheet');print('local copy: no redirect, Add a player opens')
         await pg.goto(U+'?bblanding');await pg.wait_for_url('**/home/**');await pg.wait_for_timeout(500);print('new visitor goes to',pg.url)
-        h=await pg.inner_text('h1');print('hero:',h);assert 'practised at home' in h  # English first even in a Chinese browser
+        h=await pg.inner_text('h1');print('hero:',h);assert 'Every subject' in h  # English first even in a Chinese browser
         assert await pg.locator('.subj > div').count()==14
-        for img in ['battle','map']:assert await pg.evaluate(f"fetch('/landing/{img}.webp').then(r=>r.ok)")
+        for img in ['battle','map','q_math','q_zh','q_theory','q_sci','q_geo','q_fr','q_report']:assert await pg.evaluate(f"fetch('/landing/{img}.webp').then(r=>r.ok)")
         # question card
         q0=await pg.inner_text('#dQ');await pg.click('#dOpts [data-o="1"]');fb=await pg.inner_text('#dFb');print('card:',q0,'->',fb[:50]);assert fb.startswith('Right')
         await pg.click('#dNext');assert await pg.inner_text('#dQ')!=q0
         await pg.click('#dOpts [data-o="0"]');fb=await pg.inner_text('#dFb');print('wrong:',fb[:50]);assert fb.startswith('Not quite')
         # language
-        await pg.click('[data-lang="zh"]');hz=await pg.inner_text('h1');print('zh:',hz);assert '在家按孩子的水平练' in hz
+        await pg.click('[data-lang="zh"]');hz=await pg.inner_text('h1');print('zh:',hz);assert '全包' in hz
         assert await pg.evaluate("JSON.parse(localStorage.mq_lang)")=='zh'
         await pg.click('[data-lang="en"]')
         # request ticket
