@@ -14,13 +14,13 @@ const MIN={0:'A',1:'E',2:'B',3:'F♯',4:'C♯',5:'G♯',6:'D♯',7:'A♯','-1':'
 /* ---- staff SVG ---- */
 function staffSVG(o){
   const sp=8,clef=o.clef||'treble',C=CLEF[clef],k=o.key||0,top=40,bot=top+4*sp,yD=d=>bot-(d-C.ref)*sp/2;
-  const notes=o.notes||[],chord=!!o.chord,ks=Math.abs(k),x0=40+ks*8,gap=o.gap||26;
+  const notes=o.notes||[],chord=!!o.chord,ks=Math.abs(k),x0=48+ks*8,gap=o.gap||26;
   const W=o.width||Math.max(120,x0+(chord?1:notes.length)*gap+16),H=o.height||112;
   let g='';for(let i=0;i<5;i++)g+=`<line x1="4" x2="${W-4}" y1="${top+i*sp}" y2="${top+i*sp}" stroke="currentColor" stroke-width="1.1"/>`;
   g+=clef==='treble'?`<text x="7" y="${bot-sp+1}" font-size="${sp*5.6}" font-family="'Noto Music',serif" fill="currentColor">${C.glyph}</text>`
                      :`<text x="7" y="${top+sp*1.05}" font-size="${sp*4.2}" font-family="'Noto Music',serif" fill="currentColor">${C.glyph}</text>`;
   const kd=k>0?SHARP_D:FLAT_D,off=clef==='bass'?-14:0;
-  for(let i=0;i<ks;i++){const d=kd[i]+off;g+=`<text x="${36+i*8}" y="${yD(d)+(k>0?4:2)}" font-size="${sp*2.2}" font-family="'Noto Music',serif" fill="currentColor" text-anchor="middle">${k>0?'♯':'♭'}</text>`}
+  for(let i=0;i<ks;i++){const d=kd[i]+off;g+=`<text x="${46+i*8}" y="${yD(d)+(k>0?4:2)}" font-size="${sp*2.2}" font-family="'Noto Music',serif" fill="currentColor" text-anchor="middle">${k>0?'♯':'♭'}</text>`}
   const ledger=(x,d)=>{let s='';for(let L=C.ref-2;L>=d;L-=2)s+=`<line x1="${x-9}" x2="${x+9}" y1="${yD(L)}" y2="${yD(L)}" stroke="currentColor" stroke-width="1.1"/>`;
     for(let L=C.ref+10;L<=d;L+=2)s+=`<line x1="${x-9}" x2="${x+9}" y1="${yD(L)}" y2="${yD(L)}" stroke="currentColor" stroke-width="1.1"/>`;return s};
   notes.forEach((n,i)=>{const x=chord?x0+18:x0+14+i*gap,d=pdia(n),y=yD(d),dur=n.dur||(o.whole?4:1),hollow=dur>=2;
@@ -84,7 +84,7 @@ function tKey(lv){const ks=keyRange(lv),k=P(ks),minor=lv>=2&&Math.random()<.4,cl
   const wrong=pickN(ks,3,x=>x===k).map(x=>({t:T[x]+(minor?' minor':' major')}));
   const n=Math.abs(k),list=(k>0?SHARP_ORDER:FLAT_ORDER).slice(0,n).map(s=>LET[s]+(k>0?'♯':'♭')).join(' ');
   const how=k===0?'No sharps or flats means C major (or A minor).':k>0?`${n} sharp${n>1?'s':''}: ${list}. The major key is one half step above the last sharp: ${MAJ[k]} major.`:k===-1?'1 flat (B♭) is F major.':`${n} flats: ${list}. The second-last flat names the major key: ${MAJ[k]} major.`;
-  return choiceQ({prompt:`Which ${minor?'minor':'major'} key has this key signature?`,vis:staffSVG({clef,key:k,notes:[],width:60+n*8+40}),correct:{t:ans},wrong,
+  return choiceQ({prompt:`Which ${minor?'minor':'major'} key has this key signature?`,vis:staffSVG({clef,key:k,notes:[],width:70+n*8+40}),correct:{t:ans},wrong,
     steps:[how,...(minor?[`The relative minor is a minor 3rd below ${MAJ[k]}: ${MIN[k]} minor.`]:[])],say:[L(`Which ${minor?'minor':'major'} key has this key signature?`)],sayAns:[L(ans.replace('♯',' sharp').replace('♭',' flat'))]})}
 function tInterval(lv){let a,b,iv,guard=0;
   do{guard++;
@@ -336,7 +336,7 @@ function rKey(r){const K=rcmKeys(r),minor=r>=1&&Math.random()<.4,ks=minor?K.min:
     return rq([`How many ${k>=0?'sharps':'flats'} are in the key of ${kz(T[k],minor)[0]}?`,`${kz(T[k],minor)[1]}有几个${k>=0?'升号':'降号'}？`],[ans,z],pickN(opts,3).map(x=>[x,x==='none'?'没有':`${x.split(' ')[0]} 个${x.includes('sharp')?'升号':'降号'}`]),[[`${kz(T[k],minor)[0]}: ${ans}.`,`${kz(T[k],minor)[1]}：${z}。`]])}
   const n=Math.abs(k),list=(k>0?SHARP_ORDER:FLAT_ORDER).slice(0,n).map(s=>LET[s]+(k>0?'♯':'♭')).join(' ');
   return rq([`Which ${minor?'minor':'major'} key has this key signature?`,`这个调号是哪个${minor?'小调':'大调'}？`],kz(T[k],minor),pickN(wk,3,x=>x===k).map(x=>kz(T[x],minor)),
-    [[k===0?'No sharps or flats: C major / A minor.':`${n} ${k>0?'sharp':'flat'}${n>1?'s':''}: ${list}. That is ${MAJ[k]} major${minor?`, and its relative minor ${MIN[k]} minor`:''}.`,k===0?'没有升降号：C 大调 / A 小调。':`${n} 个${k>0?'升号':'降号'}：${list}。是 ${MAJ[k]} 大调${minor?`，关系小调是 ${MIN[k]} 小调`:''}。`]],{vis:staffSVG({clef,key:k,notes:[],width:60+n*8+40})})}
+    [[k===0?'No sharps or flats: C major / A minor.':`${n} ${k>0?'sharp':'flat'}${n>1?'s':''}: ${list}. That is ${MAJ[k]} major${minor?`, and its relative minor ${MIN[k]} minor`:''}.`,k===0?'没有升降号：C 大调 / A 小调。':`${n} 个${k>0?'升号':'降号'}：${list}。是 ${MAJ[k]} 大调${minor?`，关系小调是 ${MIN[k]} 小调`:''}。`]],{vis:staffSVG({clef,key:k,notes:[],width:70+n*8+40})})}
 /* ---- scales ---- */
 const DEGZ={tonic:'主音',supertonic:'上主音',mediant:'中音',subdominant:'下属音',dominant:'属音',submediant:'下中音','leading tone':'导音',subtonic:'下主音（小调降七级）'};
 function rScale(r){const K=rcmKeys(r),ch=[];
