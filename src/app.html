@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brain Blast</title>
-<meta name="description" content="Brain Blast: a fun quiz game for kids. Math, spelling, Chinese, French, Japanese, science, geography and music. Free, no sign-up.">
+<meta name="description" content="Brain Blast: the learning game kids sneak off to play. Math, Chinese, pinyin, spelling, French, Japanese, science, geography and RCM music, in English and Chinese. Adventures, battles and mini games for kindergarten to grade 6. Free, no sign-up.">
+<link rel="canonical" href="https://brainblast.online/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brainblast.online/">
+<meta property="og:title" content="Brain Blast: learning games for kids, in English and Chinese">
+<meta property="og:description" content="Math, Chinese, French, science, geography and RCM music. Adventures, battles and mini games. Free, no sign-up. 中英双语儿童学习游戏。">
+<meta property="og:image" content="https://brainblast.online/landing/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2f9bff">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon-192.png" sizes="192x192">
@@ -39,6 +47,39 @@ h1,h2,h3{font-family:Fredoka,'Noto Sans SC',Nunito,sans-serif;line-height:1.05;m
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;transition:transform .12s}
 button:active{transform:scale(.95)}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+/* landing page for new visitors (no players yet) on the live site or ?bblanding; see docs/landing.md */
+#landing{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(180deg,#2f9bff 0,#6cc0ff 360px,var(--bg) 640px);color:var(--ink);-webkit-overflow-scrolling:touch}
+#landing[hidden]{display:none}
+.ld-top{display:flex;justify-content:space-between;align-items:center;max-width:980px;margin:0 auto;padding:14px 18px;color:#fff}
+.ld-logo{font:700 22px Fredoka,'Noto Sans SC',sans-serif}
+.ld-langs button{background:rgba(255,255,255,.18);border:0;color:#fff;font:700 14px Nunito,sans-serif;padding:6px 12px;border-radius:99px;margin-left:6px;cursor:pointer}
+.ld-langs button[aria-pressed=true]{background:#fff;color:#1c5fa8}
+.ld-hero{max-width:980px;margin:0 auto;padding:18px 18px 10px;text-align:center;color:#fff}
+.ld-hero h1{font:700 clamp(30px,7vw,52px)/1.1 Fredoka,'Noto Sans SC',sans-serif;margin:10px auto 12px;max-width:760px;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+.ld-sub{font:600 clamp(16px,3.6vw,20px)/1.45 Nunito,'Noto Sans SC',sans-serif;max-width:680px;margin:0 auto}
+.ld-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0 8px}
+.ld-go{background:var(--sun);color:#17263a;border:0;border-radius:99px;padding:15px 30px;font:700 20px Fredoka,'Noto Sans SC',sans-serif;box-shadow:0 5px 0 #d9a400;cursor:pointer}
+.ld-go:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a400}
+.ld-more{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.7);border-radius:99px;padding:13px 22px;font:700 17px Nunito,'Noto Sans SC',sans-serif;text-decoration:none;cursor:pointer}
+.ld-end .ld-more{color:var(--ink);border-color:var(--sky);background:transparent}
+.ld-link{background:none;border:0;color:#fff;font:800 15px Nunito,'Noto Sans SC',sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+.ld-note{font:600 14px Nunito,'Noto Sans SC',sans-serif;opacity:.9;margin:6px 0}
+.ld-shots{display:flex;gap:14px;justify-content:center;margin:26px 0 0;padding-bottom:10px}
+.ld-shots img{width:min(30vw,250px);aspect-ratio:390/760;object-fit:cover;object-position:top;border-radius:22px;border:5px solid #17263a;background:#17263a;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.ld-shots img:nth-child(2){transform:translateY(18px)}
+.ld-sec{max-width:980px;margin:0 auto;padding:30px 18px 6px}
+.ld-sec h2{font:700 clamp(24px,5vw,34px) Fredoka,'Noto Sans SC',sans-serif;text-align:center;margin:0 0 16px}
+.ld-subj{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ld-subj span{background:var(--card);border-radius:99px;padding:9px 16px;font:700 16px Nunito,'Noto Sans SC',sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.ld-subj i,.ld-cards i{font-style:normal}
+.ld-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.ld-cards>div{background:var(--card);border-radius:18px;padding:16px 18px;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.ld-cards b{font:700 18px Fredoka,'Noto Sans SC',sans-serif}
+.ld-cards p{font:500 15px/1.45 Nunito,'Noto Sans SC',sans-serif;margin:6px 0 0;opacity:.85}
+.ld-end{text-align:center;padding-bottom:20px}.ld-end p{font:600 16px Nunito,'Noto Sans SC',sans-serif}
+.ld-foot{text-align:center;font:600 13px Nunito,sans-serif;opacity:.75;padding:20px 18px 34px}.ld-foot a{color:inherit}
+@media (max-width:560px){.ld-shots img:nth-child(3){display:none}.ld-shots img{width:42vw}}
+
 .top{background:var(--sky);color:#fff;padding:14px max(4vw,14px) 64px;position:relative;overflow:hidden}
 .top::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-40px;height:80px;background:var(--bg);border-radius:50% 50% 0 0}
 .cloud{position:absolute;background:rgba(255,255,255,.25);border-radius:99px;animation:drift 38s linear infinite}
@@ -685,6 +726,49 @@ td.n{text-align:right;white-space:nowrap}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <!--SYMBOLS-->
+<section id="landing" hidden aria-label="Brain Blast">
+ <div class="ld-top"><b class="ld-logo">🦉 Brain Blast</b><span class="ld-langs"><button data-ldlang="en">EN</button><button data-ldlang="zh">中文</button></span></div>
+ <div class="ld-hero">
+  <h1 data-zh="孩子会偷偷找时间玩的学习游戏">The learning game kids sneak off to play</h1>
+  <p class="ld-sub" data-zh="数学、中文、法语、科学、地理和 RCM 音乐，中英双语。闯关冒险、对战和小游戏，每一步都是在答题。免费开始，不用注册。">Math, Chinese, French, science, geography and RCM music, in English and Chinese. Adventures, battles and mini games where every move is a question. Free to start, no sign-up.</p>
+  <div class="ld-cta"><button class="ld-go" data-ldgo data-zh="免费开始 →">Start free →</button><a class="ld-more" href="#ldInside" data-zh="看看里面有什么">See what's inside</a></div>
+  <p class="ld-note"><button class="ld-link" data-ldsignin data-zh="已经在用？登录云端存档">Already use it? Sign in to your cloud save</button></p>
+  <p class="ld-note" data-zh="适合幼儿园到 6 年级 · 手机、平板、电脑都能玩 · 可添加到主屏幕">Kindergarten to grade 6 · phone, tablet or computer · add it to your home screen</p>
+  <div class="ld-shots"><img src="/landing/battle.webp" alt="A quiz battle" loading="eager"><img src="/landing/kart.webp" alt="Kart Race mini game" loading="lazy"><img src="/landing/map.webp" alt="Adventure map" loading="lazy"></div>
+ </div>
+ <div class="ld-sec" id="ldInside">
+  <h2 data-zh="14 个科目，随孩子的年级调整">14 subjects that grow with your child</h2>
+  <div class="ld-subj">
+   <span>➗ <i data-zh="数学">Math</i></span><span>🕒 <i data-zh="时钟和钱">Clock & money</i></span><span>字 <i data-zh="中文认字">Chinese characters</i></span><span>ā <i data-zh="拼音声调">Pinyin & tones</i></span><span>🧩 <i data-zh="量词和反义词">Measure words</i></span><span>🔤 <i data-zh="英文拼写">Spelling</i></span><span>🥐 <i data-zh="法语">French</i></span><span>🗾 <i data-zh="日语">Japanese</i></span><span>🔬 <i data-zh="科学">Science</i></span><span>🌍 <i data-zh="地理和国旗">Geography & flags</i></span><span>💡 <i data-zh="科技和商业">Tech & business</i></span><span>🎼 <i data-zh="乐理（RCM）">Music theory (RCM)</i></span><span>👂 <i data-zh="练耳">Ear training</i></span><span>🎹 <i data-zh="视奏">Sight reading</i></span>
+  </div>
+ </div>
+ <div class="ld-sec">
+  <h2 data-zh="为什么孩子会一直回来玩">Why kids keep coming back</h2>
+  <div class="ld-cards">
+   <div><b>🗺️ <i data-zh="冒险地图">Adventure map</i></b><p data-zh="一个岛一个岛地闯关，有小 Boss、宝箱和星星宝库。">Island after island of stops, mini bosses, chests and star vaults.</p></div>
+   <div><b>⚔️ <i data-zh="对战和副本">Battles and raids</i></b><p data-zh="答对就出招。可以打电脑，也可以和朋友在线对战。">Right answers power the moves. Play the computer or a friend online.</p></div>
+   <div><b>🐣 <i data-zh="会进化的伙伴">Buddies that evolve</i></b><p data-zh="升级让伙伴进化，收集进图鉴，用金币换装备。">Level up to evolve your buddy, fill the buddy book, spend coins on gear.</p></div>
+   <div><b>🎮 <i data-zh="隐藏小游戏">Hidden mini games</i></b><p data-zh="赛车、太空射击、塔防……每一关都要靠答题。">Kart racing, space shooter, tower defense and more, all powered by questions.</p></div>
+  </div>
+ </div>
+ <div class="ld-sec">
+  <h2 data-zh="给家长的">For parents</h2>
+  <div class="ld-cards">
+   <div><b>📊 <i data-zh="学习报告">Progress report</i></b><p data-zh="每个科目的正确率、游戏时长和金币明细。">Accuracy by subject, play time and where the coins came from.</p></div>
+   <div><b>⏱️ <i data-zh="时长限制">Play-time limits</i></b><p data-zh="设置每天时长和可玩时段，家长区有密码保护。">Daily minutes and allowed hours, behind a parent PIN.</p></div>
+   <div><b>🔁 <i data-zh="错题会回来">Mistakes come back</i></b><p data-zh="答错的题会在 1 天、3 天、7 天后再出现，直到真正掌握。">Missed questions return after 1, 3 and 7 days until they stick.</p></div>
+   <div><b>🔒 <i data-zh="默认保护隐私">Private by default</i></b><p data-zh="没有广告。进度存在设备上，开启云端保存才需要家长邮箱。">No ads. Progress stays on the device; cloud save needs only a parent email.</p></div>
+  </div>
+ </div>
+ <div class="ld-sec ld-end">
+  <h2 data-zh="测试期间免费">Free during the beta</h2>
+  <p data-zh="一台设备可以加好几个孩子，每人有自己的年级和进度。">Add several kids on one device, each with their own grade and progress.</p>
+  <div class="ld-cta"><button class="ld-go" data-ldgo data-zh="免费开始 →">Start free →</button><button class="ld-more" data-ldshare data-zh="分享给朋友">Share with a friend</button></div>
+  <p class="ld-note" data-zh="钢琴老师、中文学校的老师：欢迎推荐给学生。">Piano teachers and Chinese school teachers: you are welcome to share it with your students.</p>
+ </div>
+ <footer class="ld-foot"><a href="/privacy.html" data-zh="隐私说明">Privacy notice</a> · <a href="mailto:privacy@brainblast.online">privacy@brainblast.online</a> · © 2026 Brain Blast</footer>
+</section>
+
 <header class="top">
  <div class="cloud" style="width:120px;height:34px;top:18px"></div><div class="cloud" style="width:80px;height:24px;top:58px;animation-delay:-19s"></div>
  <div class="bar">
@@ -3507,7 +3591,21 @@ $('#langChips').addEventListener('click',e=>{const b=e.target.closest('[data-lan
 /* any touch, click or key wakes the sound: Safari only allows audio after a full tap (click/touchend), not on pointerdown */
 function audioKick(){unlockAudio();if(!A())return;if(S.music&&!musT)musicStart()}
 ['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,audioKick,{capture:true,passive:true}));
-DEF._=defFor(3);syncGuests();applyLang();renderHome();setTheme(homeTheme());if(!KIDS.length)setTimeout(openGuest,400);
+/* landing page: shown to new visitors (no players) on brainblast.online / *.vercel.app, or with ?bblanding;
+   local copies and CI skip it (like WB_LIVE). "Start free" closes it and opens Add a player. */
+const LAND_ON=()=>(/(^|\.)brainblast\.online$|\.vercel\.app$/.test(location.hostname)&&!/[?&]bbtest\b/.test(location.search))||/[?&]bblanding\b/.test(location.search);
+function landLang(){document.querySelectorAll('[data-ldlang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ldlang===S.lang)))}
+function showLanding(){if(store.get('mq_lang',null)==null&&/^zh/i.test(navigator.language||'')){S.lang='zh';applyLang()}
+  $('#landing').hidden=false;landLang();document.title=tr('Brain Blast: learning games for kids, in English and Chinese','Brain Blast：中英双语儿童学习游戏')}
+function landStart(){$('#landing').hidden=true;document.title='Brain Blast';unlockAudio();openGuest()}
+$('#landing').addEventListener('click',async e=>{const t=e.target;
+  const lb=t.closest('[data-ldlang]');if(lb){S.lang=lb.dataset.ldlang;store.set('mq_lang',S.lang);applyLang();landLang();return}
+  if(t.closest('[data-ldgo]')){landStart();return}
+  if(t.closest('[data-ldsignin]')){$('#landing').hidden=true;document.title='Brain Blast';$('#setBtn').click();setTimeout(()=>{const a=$('#acct');if(a)a.scrollIntoView({block:'center'})},200);return}
+  if(t.closest('[data-ldshare]')){const d={title:'Brain Blast',text:tr('A free learning game my kids love, in English and Chinese.','孩子很喜欢的免费学习游戏，中英双语。'),url:'https://brainblast.online/'};
+    try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);t.closest('[data-ldshare]').textContent=tr('Link copied ✓','链接已复制 ✓')}}catch(er){}return}
+  const a=t.closest('a[href^="#"]');if(a){e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));if(el)el.scrollIntoView({behavior:'smooth'})}});
+DEF._=defFor(3);syncGuests();applyLang();renderHome();setTheme(homeTheme());if(!KIDS.length){if(LAND_ON())showLanding();else setTimeout(openGuest,400)}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 }
