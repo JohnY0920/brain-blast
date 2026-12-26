@@ -38,6 +38,7 @@
 <tr><td>Players (a first name or nickname, grade, buddy), scores, coins, items, play time, parent settings and PIN (stored hashed)</td><td>On your device (browser storage)</td><td>So the game works. Nothing leaves the device unless a parent turns on cloud save.</td></tr>
 <tr><td>Parent email address</td><td>Our sign-in provider (Supabase)</td><td>Only if a parent turns on cloud save: to send a sign-in code. We never send marketing email.</td></tr>
 <tr><td>A copy of the progress above</td><td>Supabase database</td><td>Cloud save, so progress shows up on every device. Each account can only read its own copy.</td></tr>
+<tr><td>AI practice topics (members): the topic and any word list or reading you paste</td><td>Sent to Anthropic (Claude) to draft questions; the questions are kept on your device and in your cloud save, plus a usage record (time and cost) in Supabase</td><td>To make the practice set you asked for. Only sent when you press Make questions.</td></tr>
 <tr><td>Subject request tickets: the subject, grade and details you write, an optional email for a reply, and a random device id</td><td>Supabase database</td><td>To plan new subjects and answer you. Only sent when you submit the form.</td></tr>
 <tr><td>Anonymous usage stats: a random device id, visit time, active seconds, number of players, language, number of rounds</td><td>Supabase database</td><td>To see whether the app is used and working. No names, emails or account ids. A parent can turn this off in the parent area.</td></tr>
 <tr><td>World boss hits: a random device id, the week and the damage</td><td>Supabase database</td><td>For the shared weekly boss. No names.</td></tr>
@@ -48,7 +49,7 @@
 <p>In an online battle or raid, the other players see your child's player name (up to 16 letters), buddy and level. Nothing else is shared and nothing is stored. We suggest using a nickname.</p>
 
 <h2>Who processes the data</h2>
-<p>Supabase (database and sign-in), Resend (sends the sign-in code email) and Vercel (hosting and cookieless analytics). They process data only to run these services.</p>
+<p>Supabase (database and sign-in), Resend (sends the sign-in code email), Vercel (hosting and cookieless analytics) and Anthropic (drafts AI practice topics for members). They process data only to run these services.</p>
 
 <h2>Children</h2>
 <p>Cloud save is meant to be turned on by a parent with the parent's own email. Children do not need an email or account to play. The parent area is protected by a PIN.</p>
@@ -75,6 +76,7 @@
 <tr><td>玩家（名字或昵称、年级、伙伴）、成绩、金币、道具、游戏时长、家长设置和密码（只保存加密后的结果）</td><td>你的设备（浏览器存储）</td><td>让游戏正常运行。家长不开启云端保存，这些就不会离开设备。</td></tr>
 <tr><td>家长邮箱</td><td>登录服务商（Supabase）</td><td>只有家长开启云端保存时才需要，用来发送登录验证码。我们不会发推广邮件。</td></tr>
 <tr><td>上面进度的一份副本</td><td>Supabase 数据库</td><td>云端保存，让进度在所有设备上同步。每个账号只能读取自己的数据。</td></tr>
+<tr><td>AI 出题（会员）：你填写的主题，以及贴上的单词表或短文</td><td>发送给 Anthropic（Claude）用来生成题目；题目保存在你的设备和云端存档里，Supabase 另记一条使用记录（时间和费用）</td><td>生成你要求的练习题。只有点“生成题目”时才会发送。</td></tr>
 <tr><td>新科目申请单：你填写的科目、年级和说明，可选的回复邮箱，以及随机设备编号</td><td>Supabase 数据库</td><td>用来安排新科目和回复你。只有提交表单时才会发送。</td></tr>
 <tr><td>匿名使用统计：随机设备编号、访问时间、活跃秒数、玩家人数、语言、答题轮数</td><td>Supabase 数据库</td><td>了解应用有没有人用、运行是否正常。不含名字、邮箱或账号编号。家长可以在家长区关闭。</td></tr>
 <tr><td>世界 Boss 伤害记录：随机设备编号、周次和伤害</td><td>Supabase 数据库</td><td>用于每周共享的 Boss。不含名字。</td></tr>
@@ -85,7 +87,7 @@
 <p>在线对战或组队副本中，对方能看到孩子的玩家名（最多 16 个字符）、伙伴和等级。不会分享其他信息，也不会保存。建议使用昵称。</p>
 
 <h2>谁会处理数据</h2>
-<p>Supabase（数据库和登录）、Resend（发送登录验证码邮件）和 Vercel（网站托管和无 Cookie 统计）。它们只为提供这些服务而处理数据。</p>
+<p>Supabase（数据库和登录）、Resend（发送登录验证码邮件）、Vercel（网站托管和无 Cookie 统计）和 Anthropic（为会员生成 AI 练习题）。它们只为提供这些服务而处理数据。</p>
 
 <h2>儿童</h2>
 <p>云端保存应由家长用自己的邮箱开启。孩子玩游戏不需要邮箱或账号。家长区有密码保护。</p>

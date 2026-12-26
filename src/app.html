@@ -238,6 +238,9 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .hopchase{display:flex;align-items:center;gap:6px;font:700 12px Fredoka,'Noto Sans SC',sans-serif;color:var(--soft)}.hopchase .trk{position:relative;flex:1;height:26px;border-radius:99px;background:linear-gradient(90deg,#ffc9c9,#d3f9d8 45%);overflow:visible}
 .hopchase .trk .m,.hopchase .trk .k{position:absolute;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);transition:left .15s linear}.hopchase .trk .m{left:4%}.hopchase .trk svg{width:100%;height:100%}
 .delnote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;background:#2b8a3e;color:#fff;padding:12px 16px;border-radius:14px;z-index:99;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.aidraft ol{padding-left:20px;margin:8px 0;max-height:46vh;overflow:auto}.aidraft li{margin:0 0 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}.aidraft li .chip{align-self:flex-start;padding:3px 10px;font-size:12px}.aians{color:var(--good);font-weight:700}
+.aitext textarea{width:100%;min-height:70px;border-radius:10px;border:2px solid var(--chip);padding:8px;font:inherit;background:var(--card);color:inherit}.ailist{padding-left:18px;margin:4px 0}.ailist li{margin:4px 0}
+#myTopics .chip small{opacity:.7;font-weight:700}
 .chip.danger{color:#c92a2a;border-color:#ffa8a8}.pardel{border:2px solid #ffa8a8;border-radius:14px;padding:10px 12px;margin:6px 0}
 .hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
 .hopq{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
@@ -718,6 +721,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="evs" id="bq" hidden></div>
   <h2 class="lbl" data-zh="选科目">Pick a subject</h2>
   <div class="subjects" id="subjects"></div>
+  <div id="myTopics" hidden></div>
   <h2 class="lbl" id="lvLbl">Pick a level</h2>
   <div class="chips" id="levels"></div>
   <p class="hint" id="lvHint"></p>
@@ -1188,6 +1192,7 @@ function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderTut,0);setT
   $('#pets').insertAdjacentHTML('beforeend',`<button class="chip secmore" id="dexBtn">📖 ${tr('Buddy book','伙伴图鉴')} ${own.length}/${PETS.length}</button>`);
   $('#petLbl').textContent=tr(`${k.name}'s buddies (${own.length} unlocked). Tap your buddy again to see its skill:`,`${k.name}的伙伴（已解锁 ${own.length} 个）。再点一下自己的伙伴可以看技能：`);
   renderBQ(k);
+  renderMyTopics();
   $('#subjects').innerHTML=SHOWN().map(s=>`<button class="subj" data-s="${s.id}" aria-pressed="${s.id===sid}" style="--sc:${s.c}"><i>${s.ic}</i><span><b>${tr(s.name,s.zh)}</b><small>${tr(s.zh,s.name)}</small></span></button>`).join('');
   $('#lvLbl').textContent=tr(`Pick a level (${sb.name})`,`选级别（${sb.zh}）`);
   const rg=rangeOf(k.id,sid),lvs=[];for(let g=rg[0];g<=rg[1];g++)lvs.push(g);
@@ -1222,6 +1227,7 @@ $('#types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if
 /* ---------- rounds ---------- */
 function buildRound(sid,lv){
   if(sid==='math'){const t=typeNow();return fresh('math-'+t,lv,()=>{const q=makeRound(t,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}})}
+  if(sid==='custom')return cusRound();
   const gen=sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen;return fresh(sid,lv,()=>gen(lv))}
 /* avoid repeats: remember the questions each kid saw in this subject and level, and pick unseen ones first */
 function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.q+'|'+(q.big||'')+'|'+(q.vis?q.vis.length+q.vis.slice(-120):'')+'|'+q.ansText;
@@ -1234,14 +1240,30 @@ function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.
 function show(v){setTimeout(holiDeco,0);if(v==='vHome')setTimeout(renderTut,0);if(v!=='vPlay'&&v!=='vBattle'&&S.dg&&S.dg.wb&&!S.dg.done)wbFlushLive();for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);
   $('#navPlay').setAttribute('aria-pressed',v!=='vHist');$('#navHist').setAttribute('aria-pressed',v==='vHist');window.scrollTo({top:0})}
 function battleRestoreBuddy(){const b=$('#buddy'),st=$('#vPlay .stage');if(b.parentElement!==st)st.insertBefore(b,st.firstChild)}
+/* ---------- my topics: practice sets a parent made with AI (parent area → AI practice topics; docs/ai-topics.md).
+   Stored in mq_custom (synced) as {id:{id,title:{en,zh},grade,lang,qs:[{q,a,w,why}],best:{kid:score},ts,del?}}. ---------- */
+const CUS={id:null,set:null,left:[]};
+const cusAll=()=>{const m=store.get('mq_custom',{});return m&&typeof m==='object'?m:{}};
+const cusList=()=>Object.values(cusAll()).filter(x=>x&&!x.del&&Array.isArray(x.qs)&&x.qs.length).sort((a,b)=>(b.created||0)-(a.created||0));
+function cusPut(set){const m=cusAll();m[set.id]=set;store.set('mq_custom',m)}
+function cusDel(id){const m=cusAll();if(m[id])m[id]={id,del:true,ts:Date.now()};store.set('mq_custom',m)}
+const cusPick=o=>{const sl=CUS.set&&CUS.set.lang,z=sl==='zh'||(sl!=='en'&&QLANG==='zh');return(z?o.zh||o.en:o.en||o.zh)||''};
+const isCJK=t=>/[一-鿿]/.test(t);
+function cusQ(){if(!CUS.left.length)CUS.left=SH(CUS.set.qs.slice());const it=CUS.left.shift(),q=cusPick(it.q),a=cusPick(it.a),why=cusPick(it.why);
+  return choiceQ({prompt:q,correct:{t:a},wrong:it.w.map(w=>({t:cusPick(w)})),steps:why?[why]:[],say:[L(q,isCJK(q)?'zh-CN':'en')],sayAns:[L(a,isCJK(a)?'zh-CN':'en')],long:q.length>60})}
+function cusRound(){return Array.from({length:12},()=>cusQ())}
+function startCustom(id){const set=cusAll()[id];if(!set||set.del||limitGate())return;CUS.id=id;CUS.set=set;CUS.left=[];start('custom')}
+$('#myTopics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(b){sfx('pop');startCustom(b.dataset.topic)}});
+function renderMyTopics(){const el=$('#myTopics');if(!el)return;const L2=cusList();el.hidden=!L2.length;if(!L2.length){el.innerHTML='';return}
+  el.innerHTML=`<h2 class="lbl">${tr('My topics','我的主题')}</h2><div class="chips">${L2.map(t=>{const b=(t.best||{})[S.kid];return`<button class="chip topic" data-topic="${esc(t.id)}">✨ ${esc(tr(t.title.en||t.title.zh,t.title.zh||t.title.en))}${b!=null?` <small>${b}/10</small>`:''}</button>`}).join('')}</div>`}
 function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
-  const k=kidOf(S.kid),sid=bonus?(bonus==='games'?'games':'anime'):adv?adv.sid:subjNow(),lv=bonus?1:adv?advLv(k,sid,adv.ch):lvNow(k.id,sid);
+  const k=kidOf(S.kid),sid=bonus==='custom'?'custom':bonus?(bonus==='games'?'games':'anime'):adv?adv.sid:subjNow(),lv=bonus?1:adv?advLv(k,sid,adv.ch):lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus&&!adv,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
-  const sb=bonus?{name:realmName(sid,'en'),zh:realmName(sid,'zh'),lab:''}:subjOf(sid);if(bonus)portalTry(k.id);
+  const sb=sid==='custom'?{name:CUS.set.title.en||CUS.set.title.zh,zh:CUS.set.title.zh||CUS.set.title.en,lab:''}:bonus?{name:realmName(sid,'en'),zh:realmName(sid,'zh'),lab:''}:subjOf(sid);if(bonus&&sid!=='custom')portalTry(k.id);
   $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${adv.kind==='wild'?'⚔️ '+esc(adv.name):tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
-function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen)(lv)}
+function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='custom'?cusQ:sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen)(lv)}
 function pickQ(){if(S.mode==='battle')return battlePickQ();if(S.mode==='dungeon')return dungeonPickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
   if(S.challenge&&(ch||S.inCh)){if(!S.inCh){S.inCh=true;setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150)}S.cCount++;S.tsec=Math.max(MINSEC,TSEC-2*S.cCount)}else S.tsec=TSEC;return q}
 function banner(t,cls=''){const c=document.createElement('div');c.className='combo '+cls;c.textContent=t;$('.stage').appendChild(c);setTimeout(()=>c.remove(),1700)}
@@ -1419,6 +1441,10 @@ function unlockStuff(k,perfect,omBefore){const out=[];if(!perfect)return;
   setTimeout(()=>{$('#doneUnlocks').innerHTML=out.map(o=>`<div class="${o.sec?'sec':''}">${o.id?`<svg viewBox="0 0 120 120"><use href="#${o.id}"/></svg>`:''}<span>${esc(o.t)}</span></div>`).join('');queueReveal(out)},1600)}
 function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish(ctx,{right:S.res.filter(x=>x==='ok').length,correct:S.res.filter(x=>x==='ok').length});return}S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
   $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneLoot').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
+  if(S.sid==='custom'){show('vDone');countUp(sc);const st=cusAll()[CUS.id];if(st){st.best=Object.assign({},st.best,{[k.id]:Math.max(sc,(st.best||{})[k.id]||0)});st.ts=Date.now();cusPut(st)}
+    {const loot=grant(k.id,{src:'custom',coins:sc,xp:sc,char:petOf(k)});$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
+    const msg=perfect?tr(`10 out of 10 on ${CUS.set.title.en||CUS.set.title.zh}, ${k.name}!`,`${CUS.set.title.zh||CUS.set.title.en}：10 题全对，${k.name}！`):tr(`${CUS.set.title.en||CUS.set.title.zh} done, ${k.name}! You got ${sc} right.`,`${CUS.set.title.zh||CUS.set.title.en}完成，${k.name}！答对 ${sc} 题。`);
+    $('#doneMsg').textContent=msg;sfx(perfect?'fanfare':'good');confetti(perfect?120:40);setTimeout(()=>say(msg),500);unlockStuff(k,perfect,0);return}
   if(S.bonus){portalUsed(k.id);show('vDone');countUp(sc);
     {const loot=grant(k.id,{src:'realm',coins:REALM.coins(sc),items:sc>=REALM.itemAt?[P(REALM.items)]:[],xp:sc,char:petOf(k)});$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
     const RN=tr(realmName(S.sid,'en'),realmName(S.sid,'zh')),msg=perfect?tr(`${S.sid==='games'?'Game':'Anime'} master, ${k.name}! 10 out of 10!`,`${S.sid==='games'?'游戏':'动漫'}大师，${k.name}！10 题全对！`):tr(`${RN} cleared, ${k.name}! You got ${sc} right.`,`${RN}通关，${k.name}！答对 ${sc} 题。`);$('#doneMsg').textContent=msg+tr(` The portal closes now. Get ${portalNeed()} more perfect rounds to open the next one.`,` 传送门关上了。再拿 ${portalNeed()} 次满分，就能打开下一扇。`);
@@ -1452,7 +1478,7 @@ function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish
   if(unlockedNow)setTimeout(()=>{sfx('unlock');confetti(80)},1800);
   const spoken=zh?(sc===10?'满分！10 题全对！':`你答对了 ${sc} 题，共 10 题。`)+msg.replace(/^[^！]*！/,'').replace(/\$(\d+)/g,'$1 元')+(unlockedNow?'而且你打开了神秘传送门！':''):(sc===10?`Perfect score! Ten out of ten! `:`You got ${sc} out of 10. `)+msg.replace(/^[^!]*!\s*/,'').replace(/\$(\d+)/g,'$1 dollars')+(unlockedNow?' And you opened a secret portal!':'');
   setTimeout(()=>say(spoken),reward?1200:500)}
-$('#againBtn').addEventListener('click',()=>{sfx('click');start(S.bonus&&false)});
+$('#againBtn').addEventListener('click',()=>{sfx('click');if(S.sid==='custom'&&CUS.id&&cusAll()[CUS.id])return startCustom(CUS.id);start(S.bonus&&false)});
 $('#homeBtn').addEventListener('click',()=>{sfx('click');renderHome();show('vHome')});
 $('#seeHist').addEventListener('click',()=>{S.histKid=S.kid;openHist()});
 $('#startBtn').addEventListener('click',()=>start(false));
@@ -1814,7 +1840,7 @@ const EVO_FRONT=['',EVO_SPARK('#ffd43b'),EVO_SPARK('#fff'),EVO_SPARK('#fff3bf')+
 /* add coins, items and XP for the buddy that played; returns what was given (with a level-up, if any) */
 /* coin ledger for the parent report: mq_inv[kid].led = {date:{i:{source:n},o:{use:n}}}, last 21 days */
 function ledger(v,kind,key,n){if(!n)return;const d=today(),L=(v.led=v.led||{}),e=(L[d]=L[d]||{i:{},o:{}}),m=e[kind];m[key]=(m[key]||0)+n;const cut=dayAdd(-21);for(const x in L)if(x<cut)delete L[x]}
-const coinSrc=()=>S.dg&&S.dg.wb&&!S.dg.done?'world':S.bonus?'realm':S.adv?'adventure':S.mode==='battle'?'battle':S.mode==='dungeon'?(S.dg&&S.dg.wb?'world':'dungeon'):'practice';
+const coinSrc=()=>S.dg&&S.dg.wb&&!S.dg.done?'world':S.sid==='custom'&&S.bonus?'custom':S.bonus?'realm':S.adv?'adventure':S.mode==='battle'?'battle':S.mode==='dungeon'?(S.dg&&S.dg.wb?'world':'dungeon'):'practice';
 function grant(kid,{coins=0,items=[],xp=0,char=null,src=null}){if(perk('gold'))coins=Math.round(coins*1.5);if(perk('xp'))xp*=2;if(perk('treasure')&&coins>0&&Math.random()<.25)items=[...items,randItem()];const v=inv(kid);v.coins+=coins;ledger(v,'i',src||coinSrc(),coins);for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
   if(xp>0&&char){const b=lvFromXp(v.xp[char]).l;v.xp[char]=(v.xp[char]||0)+xp;const a=lvFromXp(v.xp[char]).l;if(a>b)lvUp={from:b,to:a,char}}
   invSave(kid,v);return{coins,items,xp,lvUp}}
@@ -3338,7 +3364,7 @@ let PAR={kid:null,open:false,step:'gate',pin1:''};
 function openParent(){sfx('pop');PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:''};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
 /* coins earned and spent in the last 7 days, by source (from the ledger; sources are by game mode) */
 function coinReport(k){const v=inv(k.id),L=v.led||{},from=dayAdd(-6),I={},O={};for(const d in L)if(d>=from){for(const x in L[d].i)I[x]=(I[x]||0)+L[d].i[x];for(const x in L[d].o)O[x]=(O[x]||0)+L[d].o[x]}
-  const nm={practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋'),arcade:tr('Portal games','传送门小游戏')};
+  const nm={custom:tr('My topics','我的主题'),practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋'),arcade:tr('Portal games','传送门小游戏')};
   const row=([x,n])=>`<li><span>${esc(nm[x]||x)}</span><b>🪙 ${n}</b></li>`,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),sort=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
   return`<h3>${tr('Coins (last 7 days)','金币（近 7 天）')}</h3><div class="pstats"><div><b>${sum(I)}</b><span>${tr('earned','赚到')}</span></div><div><b>${sum(O)}</b><span>${tr('spent','花掉')}</span></div><div><b>${v.coins}</b><span>${tr('saved now','现在存着')}</span></div></div>
    <ul class="plist">${sort(I).map(row).join('')||`<li><span>${tr('No coins earned yet.','还没赚到金币。')}</span></li>`}${sort(O).length?`<li class="pmode"><span><b>${tr('Spent on','花在')}</b></span><b></b></li>`+sort(O).map(row).join(''):''}</ul>`}
@@ -3348,6 +3374,40 @@ function parDelHTML(){const u=ACCT&&ACCT.user,st=PAR.del||0;
   if(st===2)return`<p class="hint acctmsg">${tr('Deleting...','正在删除…')}</p>`;
   return`<div class="pardel"><b>${tr('Delete everything?','确定全部删除？')}</b><p class="hint">${u?tr(`This deletes the cloud account ${esc(maskEmail(u.email))} with all saved progress, and every player, coin and setting on this device. It cannot be undone. Other devices signed in to this account keep their own copy until you delete it there too.`,`这会删除云端账号 ${esc(maskEmail(u.email))} 和所有保存的进度，以及这台设备上的全部玩家、金币和设置，无法恢复。其他登录过这个账号的设备会保留自己的副本，需要在那台设备上也删除。`):tr('This deletes every player, coin and setting on this device. It cannot be undone.','这会删除这台设备上的全部玩家、金币和设置，无法恢复。')}</p>${PAR.delMsg?`<p class="hint acctmsg">${esc(PAR.delMsg)}</p>`:''}
    <div class="acctbtns"><button class="chip" id="parDelNo">${tr('Cancel','取消')}</button><button class="chip danger" id="parDelYes">${tr('Yes, delete everything','确定，全部删除')}</button></div></div>`}
+/* AI practice topics in the parent area: generate with /api/gen (lib/gen.js), preview, save to mq_custom */
+const AI={busy:false,msg:'',draft:null,f:{topic:'',text:'',grade:'',lang:'both',count:10}};
+const AI_ERR={sign_in:['Sign in to cloud save first (Settings → Cloud save); AI topics belong to your family account.','请先登录云端存档（设置 → 云端存档）；AI 出题绑定在家庭账号上。'],
+  not_member:['AI topics are a membership feature. During the beta they are open to invited families.','AI 出题是会员功能。测试期间只对受邀家庭开放。'],
+  month_budget:['The AI budget for this month has been used up. Try again next month.','本月的 AI 额度已经用完，下个月再试。'],
+  day_limit:['You have made the most topics allowed today. Try again tomorrow.','今天能生成的主题数已经用完，明天再试。'],
+  need_topic:['Write a topic, or paste a word list or a short reading.','请写一个主题，或者贴上单词表、短文。'],
+  refused:['That topic is not suitable for the app. Try a school topic.','这个主题不适合放进 App，换一个学习主题试试。'],
+  not_configured:['AI topics are not switched on for this site yet.','这个网站还没有开启 AI 出题。'],
+  not_set_up:['AI topics are not fully set up yet (the database part is missing).','AI 出题还没设置完（缺少数据库部分）。'],
+  ai_failed:["The AI couldn't make a usable set this time. Try again, or make the topic more specific.",'这次 AI 没能生成可用的题目。再试一次，或者把主题写得具体一点。'],
+  net:["Couldn't reach the server. Check your connection and try again.",'连不上服务器。请检查网络后重试。']};
+function aiBoxHTML(){const f=AI.f,mine=cusList();const gopt=['K',1,2,3,4,5,6,7,8].map(g=>{const v=g==='K'?'kindergarten':`grade ${g}`;return`<option value="${v}"${f.grade===v?' selected':''}>${g==='K'?tr('Kindergarten','幼儿园'):tr(`Grade ${g}`,`${g} 年级`)}</option>`}).join('')+`<option value="adult"${f.grade==='adult'?' selected':''}>${tr('Adult','成人')}</option>`;
+  let h=`<p class="hint">${tr('Type a topic, or paste this week\u2019s word list or a short reading. AI drafts multiple-choice questions; check them, then save. Saved topics appear for every child under "My topics".','输入一个主题，或者贴上本周的单词表、短文。AI 会生成选择题，你检查后保存。保存的主题会出现在每个孩子的“我的主题”里。')}</p>`;
+  if(AI.draft){const d=AI.draft;h+=`<div class="aidraft"><b>${esc(tr(d.title.en,d.title.zh))}</b> <span class="hint">${d.questions.length} ${tr('questions','道题')}</span><ol>${d.questions.map((q,i)=>`<li><span>${esc(q.q.en||q.q.zh)}${q.q.zh&&q.q.en?`<br><small>${esc(q.q.zh)}</small>`:''}</span><span class="aians">✓ ${esc(q.a.en||q.a.zh)}${q.a.zh&&q.a.en?` · ${esc(q.a.zh)}`:''}</span><span class="hint">✗ ${q.w.map(w=>esc(w.en||w.zh)).join(' · ')}</span><button class="chip" data-aidrop="${i}">${tr('Remove','删除')}</button></li>`).join('')}</ol>
+    <div class="acctbtns"><button class="chip" id="aiDiscard">${tr('Discard','放弃')}</button><button class="chip on" id="aiSave"${d.questions.length<5?' disabled':''}>${tr('Save topic','保存主题')}</button></div>${d.questions.length<5?`<p class="hint">${tr('Keep at least 5 questions to save.','至少保留 5 道题才能保存。')}</p>`:''}</div>`}
+  else h+=`<label class="srow"><span>${tr('Topic','主题')}</span><input id="aiTopic" maxlength="200" autocomplete="off" value="${esc(f.topic)}" placeholder="${tr('e.g. Grade 4 habitats, multiplying fractions','例如：四年级栖息地、分数乘法')}"></label>
+    <label class="srow aitext"><span>${tr('Word list or reading (optional)','单词表或短文（可选）')}</span><textarea id="aiText" maxlength="4000">${esc(f.text)}</textarea></label>
+    <div class="srow"><span>${tr('Level','难度')}</span><select id="aiGrade">${gopt}</select></div>
+    <div class="srow"><span>${tr('Language','语言')}</span><select id="aiLang"><option value="both"${f.lang==='both'?' selected':''}>${tr('English and Chinese','中英双语')}</option><option value="en"${f.lang==='en'?' selected':''}>${tr('English practice','英文练习')}</option><option value="zh"${f.lang==='zh'?' selected':''}>${tr('Chinese practice','中文练习')}</option></select></div>
+    <div class="srow"><span>${tr('Questions','题数')}</span><select id="aiCount">${[10,15,20].map(n=>`<option${+f.count===n?' selected':''}>${n}</option>`).join('')}</select></div>
+    <button class="chip on" id="aiGo"${AI.busy?' disabled':''}>${AI.busy?tr('Writing questions… (up to a minute)','正在出题…（最多一分钟）'):tr('Make questions','生成题目')}</button>`;
+  if(AI.msg)h+=`<p class="hint acctmsg" id="aiMsg">${esc(AI.msg)}</p>`;
+  if(mine.length)h+=`<p class="hint" style="margin-top:12px"><b>${tr('Saved topics','已保存的主题')}</b></p><ul class="ailist">${mine.map(t=>`<li>${esc(tr(t.title.en||t.title.zh,t.title.zh||t.title.en))} <span class="hint">${t.qs.length} ${tr('questions','道题')}</span> <button class="chip" data-aidel="${esc(t.id)}">${tr('Delete','删除')}</button></li>`).join('')}</ul>`;
+  return h}
+function aiRedraw(){const b=$('#parAIBox');if(b)b.innerHTML=aiBoxHTML()}
+function aiReadForm(){const v=id=>{const e=$(id);return e?e.value:''};Object.assign(AI.f,{topic:v('#aiTopic'),text:v('#aiText'),grade:v('#aiGrade')||AI.f.grade,lang:v('#aiLang')||'both',count:+v('#aiCount')||10})}
+async function aiGenerate(){aiReadForm();const f=AI.f;if(f.topic.trim().length<2&&f.text.trim().length<10){AI.msg=tr(...AI_ERR.need_topic);aiRedraw();return}
+  const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok){AI.msg=tr(...AI_ERR.sign_in);aiRedraw();return}
+  AI.busy=true;AI.msg='';aiRedraw();let out=null,err='net',detail='';
+  try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),130000);
+    const r=await fetch('/api/gen',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({topic:f.topic,text:f.text,grade:f.grade||'grade 3',lang:f.lang,count:f.count}),signal:ctl.signal});clearTimeout(t);
+    const j=await r.json().catch(()=>({}));if(r.ok&&j&&Array.isArray(j.questions))out=j;else{err=AI_ERR[j.error]?j.error:'ai_failed';detail=j.detail||''}}catch(e){}
+  AI.busy=false;if(out){AI.draft=out;AI.msg=''}else AI.msg=tr(...AI_ERR[err])+(detail?` (${detail})`:'');aiRedraw()}
 function renderParent(){const el=$('#parBody'),p=parentCfg();
   if(!PAR.open){const forgot=PAR.step==='forgot';PAR.q=PAR.q||[23+Math.floor(Math.random()*60),13+Math.floor(Math.random()*40)];
     el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
@@ -3370,7 +3430,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
   el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
    <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
    <p class="hint">${tr('The PIN keeps these settings for grown-ups. Jump to:','密码让这里只有大人能改。跳到：')}</p>
-   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button><button class="chip" data-pjump="parPriv">🔒 ${tr('Privacy & data','隐私与数据')}</button></div>
+   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button><button class="chip" data-pjump="parPriv">🔒 ${tr('Privacy & data','隐私与数据')}</button><button class="chip" data-pjump="parAI">✨ ${tr('AI topics','AI 出题')}</button></div>
    <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
    ${st&&st.k==='ok'?`<p class="hint">${tr(`${st.left} min left today.`,`今天还剩 ${st.left} 分钟。`)}</p>`:st?`<p class="hint">${st.k==='quiet'?tr('Quiet time now.','现在是休息时间。'):tr('Today’s time is used up.','今天的时间已用完。')}</p>`:''}
    <h3 id="parRep">${tr('Last 7 days','近 7 天')}</h3>
@@ -3392,6 +3452,8 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
    <h3 id="parSnd">${tr('Sound check','声音检查')}</h3><div id="parSndBox">${sndCheck()}</div>
+   <h3 id="parAI">${tr('AI practice topics','AI 出题')} <span class="hint">${tr('membership','会员功能')}</span></h3>
+   <div id="parAIBox">${aiBoxHTML()}</div>
    <h3 id="parReq">${tr('Request a subject','申请新科目')}</h3>
    <p class="hint">${tr('Missing a subject or a level? Send a request ticket and we will look at it.','缺少某个科目或等级？提交一张申请单，我们会逐条处理。')} <a href="/home/?from=parent#custom" target="_blank" rel="noopener">${tr('Open the request form','打开申请表')}</a></p>
    <h3 id="parPriv">${tr('Privacy & data','隐私与数据')}</h3>
@@ -3414,6 +3476,11 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   const tb=t.closest('[data-ptry]');if(tb){arcTry(PAR.kid,tb.dataset.ptry);sfx('unlock');$('#parSheet').hidden=true;PAR.open=false;if(KIDS.some(k=>k.id===PAR.kid)){S.kid=PAR.kid;store.set('mq_kid',S.kid)}renderHome();show('vHome');return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
+  if(t.closest('#aiGo')){aiGenerate();return}
+  const ad=t.closest('[data-aidrop]');if(ad&&AI.draft){AI.draft.questions.splice(+ad.dataset.aidrop,1);aiRedraw();return}
+  if(t.closest('#aiDiscard')){AI.draft=null;aiRedraw();return}
+  if(t.closest('#aiSave')&&AI.draft){const d=AI.draft,id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);cusPut({id,title:d.title,grade:d.grade,lang:d.lang,qs:d.questions,best:{},created:Date.now(),ts:Date.now()});AI.draft=null;AI.f.topic='';AI.f.text='';AI.msg=tr('Saved. It is now under "My topics" on the home screen.','已保存，现在在主页的“我的主题”里。');sfx('unlock');aiRedraw();renderHome();return}
+  const dl=t.closest('[data-aidel]');if(dl){cusDel(dl.dataset.aidel);aiRedraw();renderHome();return}
   if(t.closest('#parDel')){PAR.del=1;PAR.delMsg='';sfx('click');$('#parDelBox').innerHTML=parDelHTML();return}
   if(t.closest('#parDelNo')){PAR.del=0;$('#parDelBox').innerHTML=parDelHTML();return}
   if(t.closest('#parDelYes')){PAR.del=2;$('#parDelBox').innerHTML=parDelHTML();

@@ -7,6 +7,7 @@ node build.mjs >/dev/null || exit 1
 node tests/check_music.cjs >/tmp/bb_music.txt || { cat /tmp/bb_music.txt; exit 1; }
 node tests/check_anime.cjs || exit 1
 node tests/check_science.cjs || exit 1
+node tests/check_gen.mjs >/tmp/bb_gen.txt || { cat /tmp/bb_gen.txt; exit 1; }
 node tests/sim_arcade.cjs >/tmp/bb_arc.txt || { cat /tmp/bb_arc.txt; exit 1; }
 python3 -m http.server 5173 --directory dist >/dev/null 2>&1 &
 SRV=$!; trap 'kill $SRV' EXIT; sleep 1

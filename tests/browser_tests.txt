@@ -24,3 +24,4 @@ e2e_audio
 e2e_cvgames
 e2e_privacy
 e2e_landing
+e2e_aitopics
