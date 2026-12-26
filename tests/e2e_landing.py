@@ -13,13 +13,13 @@ async def main():
         assert not await pg.is_visible('#landing');print('local copy without the flag: no landing')
         await pg.goto(U+'?bblanding');await pg.wait_for_timeout(900)
         assert await pg.is_visible('#landing') and not await pg.is_visible('#guestSheet')
-        h=await pg.inner_text('#landing h1');print('hero:',h);assert 'sneak off' in h
+        h=await pg.inner_text('#landing h1');print('hero:',h);assert 'feels like a game' in h
         assert await pg.locator('.ld-subj span').count()==14
         for img in ['battle','kart','map']:
             ok=await pg.evaluate(f"fetch('/landing/{img}.webp').then(r=>r.ok)");assert ok,img
         assert await pg.evaluate("fetch('/landing/og.jpg').then(r=>r.ok)")
         await pg.click('[data-ldlang="zh"]');await pg.wait_for_timeout(150)
-        hz=await pg.inner_text('#landing h1');print('zh hero:',hz);assert '偷偷' in hz
+        hz=await pg.inner_text('#landing h1');print('zh hero:',hz);assert '像玩游戏一样学习' in hz
         assert await pg.evaluate("JSON.parse(localStorage.mq_lang)")=="zh"
         await pg.click('[data-ldlang="en"]')
         await ctx.grant_permissions(['clipboard-read','clipboard-write'])
@@ -36,7 +36,7 @@ async def main():
         assert not await pg.is_visible('#landing');print('returning family goes straight to the game')
         # Chinese browser, first visit: landing in Chinese
         ctx2=await b.new_context(viewport={'width':390,'height':844},locale='zh-CN');pg2=await ctx2.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)))
-        await pg2.goto(U+'?bblanding');await pg2.wait_for_timeout(900);hz=await pg2.inner_text('#landing h1');print('zh browser:',hz);assert '偷偷' in hz
+        await pg2.goto(U+'?bblanding');await pg2.wait_for_timeout(900);hz=await pg2.inner_text('#landing h1');print('zh browser:',hz);assert '像玩游戏一样学习' in hz
         await pg2.screenshot(path='/tmp/landing_zh.png')
         print('errors',errs);assert not errs
         await b.close()
