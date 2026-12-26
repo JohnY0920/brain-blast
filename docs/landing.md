@@ -4,11 +4,15 @@ New visitors (no players on this device) on brainblast.online or a *.vercel.app 
 the game (`#landing` in `src/app.html`, `LAND_ON`, `showLanding`). Local copies and CI skip it unless the URL has
 `?bblanding`, the same way `WB_LIVE` keeps tests off the shared world boss. `?bbtest` never shows it.
 
-- Sections: hero (headline, subjects line, Start free, See what's inside, Sign in link, three phone screenshots),
-  14 subjects, why kids keep coming back, for parents, free during the beta (Start free, Share with a friend,
-  note for piano and Chinese school teachers), footer (privacy notice, contact).
-- Both languages via `data-zh`; the EN / 中文 switch saves `mq_lang`. A first visit from a Chinese browser
-  (`navigator.language` starts with zh) with no saved language shows Chinese.
+- Look: parent-facing and calm. Figtree (self-hosted, `public/fonts/figtree-*`, OFL), ink navy `#14213d` on white,
+  sky blue `#1f7ae0` for actions, sunshine `#ffcf3a` only for small markers. The one lively element is the hero
+  question card (`LX_Q`, `lxDemoShow`/`lxDemoPick`): four real question types (math, Chinese, French, music theory)
+  a visitor can answer; it moves to the next one after an answer.
+- Sections: sticky top bar (Subjects, For parents, FAQ, EN/中文, Start free), hero (headline, lede, Start free,
+  Sign in to cloud save, question card), three phone screenshots with captions, the 14 subjects as a two-column
+  list, getting started in three steps, what parents control (navy band), FAQ (details/summary), closing call to
+  action with Share the link, footer.
+- English first for everyone; the EN / 中文 switch saves `mq_lang` (a saved choice is kept on the next visit).
 - Start free closes the page and opens Add a player. Sign in opens Settings at the cloud save box, for families
   setting up a new device. A family with players never sees the page.
 - Share uses the Web Share sheet, or copies https://brainblast.online/ where that is missing.
