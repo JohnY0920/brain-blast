@@ -14,6 +14,7 @@ async def parent(pg,first=False):
     await pg.fill('#parPin','1234');await pg.click('#parGo')
     if first:await pg.fill('#parPin','1234');await pg.click('#parGo')
     await pg.wait_for_timeout(300)
+    if await pg.locator('[data-ptab="member"]').count():await pg.click('[data-ptab="member"]')
     await pg.wait_for_function("()=>{const b=document.getElementById('parMemBox');return b&&!/Checking membership/.test(b.textContent)}",timeout=15000)
 async def main():
     async with async_playwright() as p:
@@ -33,7 +34,7 @@ async def main():
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await add_player(pg,'Ava')
         await parent(pg,first=True)
         t=await pg.inner_text('#parMemBox');print('signed out:',t[:70]);assert 'Sign in to cloud save' in t
-        assert await pg.locator('[data-pjump="parMem"]').count()==1
+        assert await pg.locator('[data-ptab="member"]').count()==1
         await pg.evaluate("async()=>{await syncVerify('mom@x.com','1')}");await pg.wait_for_timeout(800)
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await parent(pg)
         try:await pg.wait_for_selector('.memplan',timeout=15000)
@@ -56,16 +57,19 @@ async def main():
         await parent(pg);await pg.wait_for_selector('#memPortal',timeout=15000);t=await pg.inner_text('#parMemBox');print('trialing:',t.replace('\n',' ')[:110]);assert 'Free trial until' in t and 'yearly' in t.lower()
         async with pg.expect_navigation():await pg.click('#memPortal')
         assert 'billing.stripe.com' in pg.url and [x for x in calls if 'portal' in x['url']];print('went to the customer portal')
+        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800);await parent(pg);await pg.wait_for_selector('#memCancel',timeout=15000)
+        async with pg.expect_navigation():await pg.click('#memCancel')
+        assert 'billing.stripe.com' in pg.url and any('cancel' in str(x.get('body','')) for x in calls if 'portal' in x['url']);print('cancel button asks for the cancel step')
         # other states
-        for st,want in [({'status':'active','interval':'month','current_period_end':'2027-02-01T00:00:00Z'},'renews on'),({'status':'active','interval':'month','cancel_at_period_end':True,'current_period_end':'2027-02-01T00:00:00Z'},'ends on'),({'status':'past_due','interval':'month'},'did not go through'),({'status':'canceled','subscription':'sub_1'},'save 32%')]:
+        for st,want in [({'status':'active','interval':'month','current_period_end':'2027-02-01T00:00:00Z'},'Renews on'),({'status':'active','interval':'month','cancel_at_period_end':True,'current_period_end':'2027-02-01T00:00:00Z'},'then it ends'),({'status':'past_due','interval':'month'},'did not go through'),({'status':'canceled','subscription':'sub_1'},'save 32%')]:
             await pg.goto(U+'?bbtest');await pg.wait_for_timeout(300);await pg.evaluate(f"localStorage.setItem('__mem',JSON.stringify({json.dumps(st)}))");await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800);await parent(pg)
             try:await pg.wait_for_function("w=>document.getElementById('parMemBox').textContent.includes(w)",arg=want,timeout=15000)
             except Exception:print('BOX2:',st,await pg.inner_text('#parMemBox'),await pg.evaluate("async()=>JSON.stringify({m:localStorage.__mem,u:!!localStorage.__fakeuser,r:await window.bbMembership().catch(e=>'E'+e)})"));raise
             t=await pg.inner_text('#parMemBox');print(st['status'],'->',t.replace('\n',' ')[:90]);assert want in t
         t=await pg.inner_text('#parMemBox');assert '14-day' not in t;print('returning family: no second trial offered')
         # AI topics: not a member points to membership
-        await pg.fill('#aiTopic','fractions');await pg.click('#aiGo');await pg.wait_for_timeout(500)
-        assert await pg.locator('#aiJoin').count()==1;await pg.click('#aiJoin');print('AI not-a-member links to membership')
+        await pg.click('[data-ptab="ai"]');await pg.fill('#aiTopic','fractions');await pg.click('#aiGo');await pg.wait_for_timeout(500)
+        assert await pg.locator('#aiJoin').count()==1;await pg.click('#aiJoin');await pg.wait_for_selector('#parMemBox');print('AI not-a-member links to membership')
         await pg.goto(U+'?bbtest&member=cancel');await pg.wait_for_timeout(900);assert 'nothing was charged' in await pg.inner_text('#memNote')
         await pg.evaluate("localStorage.setItem('__mem',JSON.stringify({status:'trialing',interval:'year',trial_end:'2027-01-10T00:00:00Z'}))");await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800);await parent(pg)
         await pg.evaluate("document.getElementById('parMem').scrollIntoView()");await pg.screenshot(path='/tmp/membership.png')

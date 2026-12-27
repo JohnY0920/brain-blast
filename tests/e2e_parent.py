@@ -28,7 +28,7 @@ async def main():
         body=await pg.inner_text('#parBody');i=body.find('Coins');print('coins:',body[i:i+160].replace('\n',' '))
         assert '80' in body[i:i+120] and 'Daily quests' in body and 'Shop items' in body
         await pg.screenshot(path='tests/out_parent_report.png',full_page=False)
-        await pg.click('[data-pmin="15"]');await pg.wait_for_timeout(200)
+        await pg.click('[data-ptab="settings"]');await pg.wait_for_timeout(150);assert await pg.locator('#parSndD[open]').count()==0;await pg.click('[data-pmin="15"]');await pg.wait_for_timeout(200)
         await pg.click('#parClose');await pg.wait_for_timeout(200)
         lim=await pg.evaluate("()=>JSON.parse(localStorage.getItem('mq_parent')).lim");print('limit saved',lim)
         await pg.click('#startBtn');await pg.wait_for_timeout(500)

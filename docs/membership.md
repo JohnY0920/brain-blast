@@ -13,8 +13,13 @@ Retries, tax threshold monitoring):
   (idempotency key `bb-cust-<uid>`, metadata `uid`), stored with `bb_member_set` before Checkout; price looked up by
   lookup key; Checkout Session in subscription mode with `subscription_data.metadata.uid`, `client_reference_id`,
   trial for first-timers, promotion codes allowed, idempotency key `bb-co-<uid>-<rid>`; the page goes to the
-  returned checkout.stripe.com URL. Back on `/?member=success|cancel|back` a short note shows.
-- "Manage membership" → `POST /api/portal` → customer portal (configuration `bpc_…` is the account default:
+  returned checkout.stripe.com URL. Back on `/?member=success|cancel|cancelled|back` a short note shows.
+- Parent area → **Membership** tab. Members see a status card (plan, price, Free trial / Active / Ending / Payment problem) and
+  three actions: "Change plan or card" and "Invoices and receipts" → `POST /api/portal`; "Cancel membership" →
+  `POST /api/portal {action:'cancel'}`, which opens the portal straight at the cancel step for the family's subscription
+  (`flow_data.subscription_cancel`, back to `/?member=cancelled`). When already cancelled the button is "Keep my membership"
+  (plain portal, where it can be renewed). Non-members with an old customer get "Past invoices and receipts".
+- The portal (configuration `bpc_…` is the account default:
   cancel at period end with a reason, update card, invoices, switch monthly/yearly with proration, update email).
 - `POST /api/stripe-webhook`: verifies `Stripe-Signature` (HMAC-SHA256, 5-minute tolerance) on the raw body, then for
   checkout.session.completed, customer.subscription.created/updated/deleted/paused/resumed, invoice.paid and

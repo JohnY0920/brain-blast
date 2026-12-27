@@ -16,6 +16,7 @@ async def parent(pg,first=False):
     await pg.fill('#parPin','1234');await pg.click('#parGo')
     if first:await pg.fill('#parPin','1234');await pg.click('#parGo')
     await pg.wait_for_timeout(300)
+    await pg.click('[data-ptab="ai"]');await pg.wait_for_timeout(150)
 async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
@@ -31,7 +32,7 @@ async def main():
         assert not await pg.is_visible('#myTopics');print('no topics yet: row hidden')
         # signed out
         await parent(pg,first=True)
-        assert await pg.locator('[data-pjump="parAI"]').count()==1
+        assert await pg.locator('#parAIBox').count()==1
         await pg.fill('#aiTopic','Grade 4 habitats');await pg.click('#aiGo');await pg.wait_for_timeout(300)
         m=await pg.inner_text('#aiMsg');print('signed out:',m);assert 'Sign in' in m and not seen
         await pg.click('#parX') if await pg.locator('#parX').count() else await pg.keyboard.press('Escape')

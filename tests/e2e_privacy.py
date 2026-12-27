@@ -19,6 +19,7 @@ async def parent(pg,first=False):
     await pg.fill('#parPin','1234');await pg.click('#parGo')
     if first:await pg.fill('#parPin','1234');await pg.click('#parGo')
     await pg.wait_for_timeout(300)
+    await pg.click('[data-ptab="settings"]');await pg.wait_for_timeout(150)
 async def delete_all(pg):
     await pg.click('#parDel');await pg.wait_for_timeout(150)
     text=await pg.inner_text('#parDelBox')
@@ -40,7 +41,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(800)
         # 1. not signed in: device only
         await parent(pg,first=True)
-        assert await pg.locator('#parBody a[href="/privacy.html"]').count()==1 and await pg.locator('[data-pjump="parPriv"]').count()==1
+        assert await pg.locator('#parBody a[href="/privacy.html"]').count()==1 and await pg.locator('#parDelBox').count()==1
         await pg.click('#parDel');await pg.click('#parDelNo');assert await pg.locator('#parDelYes').count()==0;print('cancel works')
         text=await delete_all(pg);print('device-only confirm:',text.replace('\n',' ')[:90]);assert 'this device' in text and 'cloud account' not in text
         note=await pg.inner_text('#delNote');print('after:',note);assert 'Everything on this device' in note
