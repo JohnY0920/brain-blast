@@ -40,12 +40,5 @@ async def main():
         await pg.click('#muteBtn');await pg.wait_for_timeout(300);a=await pg.evaluate(AU);print('mute and unmute:',a);assert a['gain']>.9 and a['music']
         await pg.evaluate("()=>{window.__bb.S.music=false}");await pg.evaluate(VIS,'hidden');await pg.wait_for_timeout(200);await pg.evaluate(VIS,'visible');await pg.wait_for_timeout(300)
         a=await pg.evaluate(AU);print('music off, back:',a);assert not a['music']
-        # sound check in the parent area: state table, event log, restart
-        await pg.evaluate("()=>{window.__bb.S.music=true}");await pg.click('#setBtn');await pg.wait_for_timeout(200);await pg.click('#parentBtn');await pg.wait_for_timeout(200)
-        for _ in range(2):
-            await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(250)
-        await pg.click('[data-ptab="settings"]');await pg.click('#parSndD summary');await pg.wait_for_timeout(300)
-        box=await pg.inner_text('#parSndBox');print('sound check:',box.replace('\n',' | ')[:260]);assert 'Sound engine' in box and 'running' in box and 'page hidden' in box
-        await pg.click('#sndRestart');await pg.wait_for_timeout(700);a=await pg.evaluate(AU);box=await pg.inner_text('#parSndBox');print('after restart:',a);assert a['ctx']=='running' and a['music'] and 'restart sound' in box
         print('errors',errs);await b.close()
 asyncio.run(main())

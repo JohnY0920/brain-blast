@@ -27,6 +27,7 @@ function world(o = {}) {
       if (url.includes('/v1/prices')) return json({ data: url.includes('bb_family_yearly') ? [{ id: 'price_y' }] : [{ id: 'price_m' }] });
       if (url.endsWith('/v1/checkout/sessions')) return json({ id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' });
       if (url.endsWith('/v1/billing_portal/sessions')) return json({ url: 'https://billing.stripe.com/p/session/x' });
+      if (url.includes('/v1/subscriptions?')) return json({ data: o.list || [] });
       if (url.includes('/v1/subscriptions/')) return json(db.sub);
       if (url.includes('/v1/customers/')) return json({ id: 'cus_1', metadata: { uid: UID } });
     }
@@ -72,6 +73,19 @@ ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer'
   ok(!new URLSearchParams(w.db.stripe.at(-1).body).has('flow_data[type]'), 'already cancelled: plain portal'); }
 { const w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_1' } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
   ok(!new URLSearchParams(w.db.stripe.at(-1).body).has('flow_data[type]'), 'not a member: plain portal (invoices)'); }
+
+// missed webhook: Stripe has subscriptions the site never heard about
+{ const trial = { id: 'sub_new', status: 'trialing', created: 20, customer: 'cus_1', cancel_at_period_end: false, trial_end: 1799552558, items: { data: [{ current_period_end: 1799552558, price: { id: 'price_y', recurring: { interval: 'year' } } }] } };
+  const old = { id: 'sub_old', status: 'canceled', created: 10, customer: 'cus_1', items: { data: [] } };
+  const w = world({ row: { status: 'none', customer: 'cus_1' }, list: [old, trial] });
+  ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh2' }, token: 't', env, fetchFn: w.f })) === 'already_member', 'checkout asks Stripe first: no second subscription');
+  ok(w.db.saves.at(-1)?.p_subscription === 'sub_new' && w.db.saves.at(-1)?.p_status === 'trialing', 'and stores the live subscription');
+  const w2 = world({ row: { status: 'none', customer: 'cus_1' }, list: [old, trial] });
+  const out = await portal({ token: 't', env, action: 'sync', fetchFn: w2.f });
+  ok(out.status === 'trialing' && w2.db.saves.at(-1)?.p_interval === 'year' && w2.db.saves.at(-1)?.p_trial_end === 1799552558, 'sync repairs the row from Stripe');
+  const w3 = world({ row: { status: 'none', customer: 'cus_1' }, list: [old] });
+  await checkout({ body: { plan: 'monthly', rid: 'abcdefgh3' }, token: 't', env, fetchFn: w3.f });
+  ok(!new URLSearchParams(w3.db.stripe.at(-1).body).has('subscription_data[trial_period_days]'), 'a family with a past subscription in Stripe gets no new trial'); }
 // webhook
 const now = Date.UTC(2027, 0, 5, 12) ;
 const sign = (raw, t = Math.floor(now / 1000), secret = 'whsec_test') => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`;

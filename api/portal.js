@@ -1,4 +1,4 @@
-// POST /api/portal {action?: 'cancel'}: Stripe customer portal for the signed-in family. Logic: lib/members.js.
+// POST /api/portal {action?: 'cancel'|'sync'}: Stripe customer portal for the signed-in family. Logic: lib/members.js.
 import { portal, PayError } from '../lib/members.js';
 import { reply } from '../lib/http.js';
 export default async function handler(req, res) {
@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   try {
     let body = req.body || {};
     if (typeof body === 'string') { try { body = JSON.parse(body || '{}'); } catch { body = {}; } }
-    const action = body && body.action === 'cancel' ? 'cancel' : '';
+    const action = body && ['cancel', 'sync'].includes(body.action) ? body.action : '';
     reply(res, 200, await portal({ token: String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''), env: process.env, action }));
   }
   catch (e) {

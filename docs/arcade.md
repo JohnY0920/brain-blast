@@ -15,8 +15,8 @@ screen shake, fitted text, SVG symbols such as the buddy as images); a game obje
 end screen) and `endNote()` (extra line on the end screen). Test for all canvas games: `tests/e2e_cvgames.py` (`BB_CV` to pick games).
 Balance check: `node tests/sim_arcade.cjs`. Browser test: `tests/e2e_arcade.py`.
 
-**Trying a game (parents):** Parent area (behind the PIN) → "Try a portal game" → pick a game. A portal to that game appears on the
-home screen at once for the kid selected in the parent area, without the minimum (`arcTry`).
+**Trying a game (development only):** with `?bbtest`, `window.__bb.arcTry(kidId, game)` opens a portal to that game on the
+home screen without the minimum. There is no button for it in the app.
 There is deliberately no URL or other way a kid could open a portal on demand.
 
 ## Shared rules (all games)
