@@ -25,3 +25,4 @@ e2e_cvgames
 e2e_privacy
 e2e_landing
 e2e_aitopics
+e2e_membership
