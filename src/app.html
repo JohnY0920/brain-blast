@@ -534,7 +534,6 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .bq .bqnote.ok{background:#22b357;color:#fff}.bq .bqnote.no{background:#fff;color:#c0392b}#bq .bqnote{font-size:12px}
 .bq .big{background:#7a4dff;box-shadow:0 6px 0 #5631c7;font-size:22px}
 .bq.ready{animation:glow 1.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 5px 0 #f2c94c,0 0 0 8px rgba(122,77,255,.25)}}
-.ctag{font:800 13px Nunito;padding:3px 10px;border-radius:99px;margin-left:6px;white-space:nowrap}.ctag.ok{background:#22b357;color:#fff}.ctag.no{background:var(--chip);color:var(--soft)}
 .streak{display:flex;gap:6px;align-items:center;color:var(--soft);font-weight:800;margin-top:12px}
 .streak span{width:18px;height:18px;border-radius:50%;background:var(--line)}.streak span.on{background:var(--sun);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 40%,transparent)}
 /* play */
@@ -1269,7 +1268,7 @@ function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidd
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus&&!adv,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
   const sb=sid==='custom'?{name:CUS.set.title.en||CUS.set.title.zh,zh:CUS.set.title.zh||CUS.set.title.en,lab:''}:bonus?{name:realmName(sid,'en'),zh:realmName(sid,'zh'),lab:''}:subjOf(sid);if(bonus&&sid!=='custom')portalTry(k.id);
-  $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${adv.kind==='wild'?'⚔️ '+esc(adv.name):tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>${bonus?'':counts(k.id,sid,lv)?`<span class="ctag ok">\u2605 ${tr('Counts for bonus','算加分星')}</span>`:`<span class="ctag no">${tr('Practice: no bonus star','练习：不算星')}</span>`}`;
+  $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${adv.kind==='wild'?'⚔️ '+esc(adv.name):tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
 function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='custom'?cusQ:sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen)(lv)}
 function pickQ(){if(S.mode==='battle')return battlePickQ();if(S.mode==='dungeon')return dungeonPickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
