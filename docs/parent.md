@@ -14,6 +14,11 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 
 - Protected by a 4-digit parent PIN, stored as a SHA-256 hash in `mq_parent.pin`. It keeps children out of the settings; it is not account security.
 - Forgot the PIN: answer a two-digit × two-digit multiplication, then set a new PIN.
+- Four tabs (`PAR_TABS`, last tab kept in `PAR_TAB` for the page session; back from Stripe opens Membership):
+  - **Report**: player chips and the report below;
+  - **Settings**: player chips, limits, try a portal game, request a subject, privacy & data, change PIN, and a closed **Troubleshooting** section with the sound check;
+  - **AI topics** (`docs/ai-topics.md`);
+  - **Membership** (status, change plan or card, cancel, invoices; `docs/membership.md`).
 - Report for each player:
   - minutes today, in the last 7 days and per day;
   - a 7-day bar chart;
@@ -61,7 +66,7 @@ The report has a "Coins (last 7 days)" section: earned, spent, saved now, then e
 
 ## Sound check
 
-Parent area → "Sound check" (jump chip 🔊). Shows what the sound engine is doing right now (engine state, music loop and
+Parent area → Settings → Troubleshooting → "Sound check" (closed by default). Shows what the sound engine is doing right now (engine state, music loop and
 theme, music/effects volume and mute, main volume, whether music is lowered for a voice line, page visibility, voice
 engine, browser) and the last 40 sound events on this device (`bb_audlog` in localStorage, not synced): engine created /
 state changes, page hidden/visible, resume refused, music loop waking the engine, music falling behind, slow voice lines,
@@ -70,7 +75,7 @@ mute. Buttons: test sound, restart sound (closes and rebuilds the audio context,
 Test: `tests/e2e_audio.py`.
 
 ## Privacy & data
-The parent area has a **Privacy & data** section (jump chip 🔒) with a short summary, a link to the privacy notice
+The parent area has a **Privacy & data** section (Settings tab) with a short summary, a link to the privacy notice
 (`public/privacy.html`, English and Chinese, also linked from the cloud sign-in step) and **Delete all data**
 (two steps: confirm, then delete). `syncDeleteAccount()` in `src/sync.js`:
 - signed in: calls `bb_delete_me()` (in `docs/supabase.sql`), which deletes the auth user; its `bb_progress` row goes

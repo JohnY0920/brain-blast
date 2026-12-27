@@ -44,7 +44,7 @@ async def main():
         await pg.evaluate("()=>{window.__bb.S.music=true}");await pg.click('#setBtn');await pg.wait_for_timeout(200);await pg.click('#parentBtn');await pg.wait_for_timeout(200)
         for _ in range(2):
             await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(250)
-        await pg.click('[data-pjump="parSnd"]');await pg.wait_for_timeout(300)
+        await pg.click('[data-ptab="settings"]');await pg.click('#parSndD summary');await pg.wait_for_timeout(300)
         box=await pg.inner_text('#parSndBox');print('sound check:',box.replace('\n',' | ')[:260]);assert 'Sound engine' in box and 'running' in box and 'page hidden' in box
         await pg.click('#sndRestart');await pg.wait_for_timeout(700);a=await pg.evaluate(AU);box=await pg.inner_text('#parSndBox');print('after restart:',a);assert a['ctx']=='running' and a['music'] and 'restart sound' in box
         print('errors',errs);await b.close()

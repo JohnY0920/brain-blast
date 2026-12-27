@@ -132,7 +132,7 @@ async def main():
         if await pg.locator('#parPin').count():
             for _ in range(2):
                 await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
-        await pg.click('[data-ptry="fly"]');await pg.wait_for_timeout(500)
+        await pg.click('[data-ptab="settings"]');await pg.click('[data-ptry="fly"]');await pg.wait_for_timeout(500)
         t=await pg.inner_text('#bq .arcp');print('parent try:',t.replace('\n',' ')[:60]);assert '穿越天门' in t
         # after an adventure stop (EV.ARC_P2): the card shows on the result screen and opens the game
         await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev={{}};localStorage.mq_inv=JSON.stringify(a)}}")

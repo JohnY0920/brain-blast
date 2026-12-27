@@ -65,6 +65,13 @@ ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't'
 // portal
 ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer', 'portal without a customer');
 { const out = await portal({ token: 't', env, fetchFn: world({ row: { status: 'active', customer: 'cus_1' } }).f }); ok(out.url.includes('billing.stripe.com'), 'portal session URL'); }
+{ const w = world({ row: { status: 'trialing', customer: 'cus_1', subscription: 'sub_1' } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  const q = new URLSearchParams(w.db.stripe.at(-1).body);
+  ok(q.get('flow_data[type]') === 'subscription_cancel' && q.get('flow_data[subscription_cancel][subscription]') === 'sub_1' && q.get('flow_data[after_completion][redirect][return_url]').endsWith('?member=cancelled'), 'cancel goes straight to the cancel step'); }
+{ const w = world({ row: { status: 'active', customer: 'cus_1', subscription: 'sub_1', cancel_at_period_end: true } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  ok(!new URLSearchParams(w.db.stripe.at(-1).body).has('flow_data[type]'), 'already cancelled: plain portal'); }
+{ const w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_1' } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  ok(!new URLSearchParams(w.db.stripe.at(-1).body).has('flow_data[type]'), 'not a member: plain portal (invoices)'); }
 // webhook
 const now = Date.UTC(2027, 0, 5, 12) ;
 const sign = (raw, t = Math.floor(now / 1000), secret = 'whsec_test') => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`;
