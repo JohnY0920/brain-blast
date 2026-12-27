@@ -86,6 +86,11 @@ ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer'
   const w3 = world({ row: { status: 'none', customer: 'cus_1' }, list: [old] });
   await checkout({ body: { plan: 'monthly', rid: 'abcdefgh3' }, token: 't', env, fetchFn: w3.f });
   ok(!new URLSearchParams(w3.db.stripe.at(-1).body).has('subscription_data[trial_period_days]'), 'a family with a past subscription in Stripe gets no new trial'); }
+{ const a = { id: 'sub_a', status: 'trialing', created: 10, items: { data: [] } };
+  const b = { id: 'sub_b', status: 'trialing', created: 20, cancel_at: 1799552558, items: { data: [] } };
+  const { bestSub } = await import('../lib/members.js');
+  ok(bestSub([b, a]).id === 'sub_a', 'a duplicate that will still charge is shown before a cancelled one');
+  ok(bestSub([b]).id === 'sub_b', 'only a cancelled live one: show it (ending)'); }
 // webhook
 const now = Date.UTC(2027, 0, 5, 12) ;
 const sign = (raw, t = Math.floor(now / 1000), secret = 'whsec_test') => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`;
