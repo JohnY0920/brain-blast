@@ -38,6 +38,7 @@ button{font:inherit}
 .btn.s{padding:9px 16px;font-size:15px;border-radius:10px}
 .soft{color:var(--soft)}
 /* top bar */
+.invbar{background:#fff7d6;border-bottom:1px solid #f1dc8a;font-size:15px;font-weight:600}.invbar .wrap{padding-top:10px;padding-bottom:10px}.invbar[hidden]{display:none}
 .nav{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .navin{display:flex;align-items:center;gap:28px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none}
@@ -145,6 +146,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color
  <div class="navr"><span class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="zh">中文</button></span><a class="btn s" href="/?start=1" data-zh="免费开始">Start free</a></div>
 </div></header>
 
+<div class="invbar" id="invBar" hidden><div class="wrap"><span data-zh="🎁 你是通过朋友家的邀请来的。现在就能免费玩；以后加入会员时，第一次付款后你们两家各送一个月。">🎁 A friend’s family invited you. Play free now; if you join the membership later, you both get one month free after your first payment.</span></div></div>
 <main id="top">
 <section class="wrap hero">
  <div>
@@ -303,6 +305,7 @@ $('#share').addEventListener('click',async()=>{const d={title:'Brain Blast',text
 const SB={url:'https://cozyijdtyqnwmeogipys.supabase.co',key:'sb_publishable_wL7K0c9qnGEEnntv88Ot5A_axGZXHqq'};
 // invite code (?ref=) and first-touch source (?src=) for the app on this device (docs/membership.md "Invites")
 (()=>{try{const sp=new URLSearchParams(location.search),ref=String(sp.get('ref')||'').trim().toUpperCase(),src=String(sp.get('src')||'').trim().toLowerCase();if(/^[A-Z2-9]{6,10}$/.test(ref))localStorage.setItem('bb_ref',ref);if(!localStorage.getItem('bb_src')){const v=/^[a-z0-9_-]{1,24}$/.test(src)?src:/^[A-Z2-9]{6,10}$/.test(ref)?'ref':'';if(v)localStorage.setItem('bb_src',v)}}catch(e){}})();
+(()=>{try{if(localStorage.getItem('bb_ref')){const b=document.getElementById('invBar');if(b)b.hidden=false}}catch(e){}})();
 function dev(){try{let v=localStorage.getItem('bb_rdev');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('bb_rdev',v)}return v}catch(e){return 'nostore'+Date.now().toString(36)}}
 const src=/[?&]from=parent\b/.test(location.search)?'parent':'home';
 $('#req').addEventListener('submit',async e=>{e.preventDefault();const m=$('#rMsg'),subject=$('#rSubj').value.trim(),grade=$('#rGrade').value.trim(),email=$('#rEmail').value.trim(),details=$('#rDetails').value.trim();

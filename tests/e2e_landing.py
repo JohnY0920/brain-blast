@@ -68,6 +68,8 @@ async def main():
             await pg.goto(U+'learn/'+slug);h=await pg.inner_text('h1');assert h and await pg.locator('link[rel=canonical]').count()==1
             if slug:assert await pg.locator(f'a.btn[href="/?start=1&src=seo-{slug[:-1]}"]').count()==2
         await pg.goto(U+'learn/rcm-music-theory/?src=teacher&ref=ab3cdef');h=await pg.get_attribute('a.btn','href');assert 'src=teacher' in h and 'ref=AB3CDEF' in h,h
+        pi=await (await b.new_context()).new_page();await pi.goto(U+'home/');await pi.wait_for_timeout(300);assert not await pi.is_visible('#invBar')
+        await pi.goto(U+'home/?ref=AB3CDEFG');await pi.wait_for_timeout(300);assert await pi.is_visible('#invBar');print('invite bar shows for invited visitors')
         print('subject pages ok');r=await pg.goto(U+'sitemap.xml');assert r.ok and 'learn/rcm-music-theory/' in await r.text()
         print('errors',errs);assert not errs
         await b.close()
