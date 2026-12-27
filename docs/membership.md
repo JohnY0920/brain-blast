@@ -2,17 +2,17 @@
 
 One membership per family account (Supabase Auth user, the cloud save sign-in), any number of children.
 Plans: monthly CAD 5.99 (`bb_family_monthly`) and yearly CAD 49 (`bb_family_yearly`), product
-"Brain Blast Family Membership". New families get a 14-day free trial with a card on file; a family that had a
-subscription before gets no second trial. Members get AI practice topics (and later other member features);
+"Brain Blast Family Membership". There is no free trial: everyday practice is already free, so the first payment is at checkout.
+(Subscriptions that started with a trial during testing still show as "Free trial" until it ends.) Members get AI practice topics (and later other member features);
 everyday practice stays free.
 
-Integration (Stripe implementation planner: hosted Checkout, flat-rate prices, free trial, customer portal, Smart
+Integration (Stripe implementation planner: hosted Checkout, flat-rate prices, customer portal, Smart
 Retries, tax threshold monitoring):
 - Parent area → "Family membership" (`memBoxHTML`, needs cloud save sign-in): plan buttons → `POST /api/checkout`
   `{plan, rid}` with the Supabase session token → `lib/members.js checkout()`: one Stripe customer per family
   (idempotency key `bb-cust-<uid>`, metadata `uid`), stored with `bb_member_set` before Checkout; price looked up by
   lookup key; Checkout Session in subscription mode with `subscription_data.metadata.uid`, `client_reference_id`,
-  trial for first-timers, promotion codes allowed, idempotency key `bb-co-<uid>-<rid>`; the page goes to the
+  no trial, promotion codes allowed, idempotency key `bb-co-<uid>-<rid>`; the page goes to the
   returned checkout.stripe.com URL. Back on `/?member=success|cancel|cancelled|back` a short note shows.
 - Parent area → **Membership** tab. Members see a status card (plan, price, Free trial / Active / Ending / Payment problem) and
   three actions: "Change plan or card" and "Invoices and receipts" → `POST /api/portal`; "Cancel membership" →

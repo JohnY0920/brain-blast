@@ -39,7 +39,7 @@ async def main():
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await parent(pg)
         try:await pg.wait_for_selector('.memplan',timeout=15000)
         except Exception:print('BOX:',await pg.inner_text('#parMemBox'),await pg.evaluate("async()=>JSON.stringify({u:localStorage.__fakeuser,a:localStorage['bb-auth'],t:await window.bbAuthToken(),acct:document.getElementById('acct')&&document.getElementById('acct').textContent.slice(0,80)})"));raise
-        assert await pg.locator('.memplan').count()==2;t=await pg.inner_text('#parMemBox');print('no membership:',t.replace('\n',' ')[:140]);assert '14-day free trial' in t and 'CA$49' in t
+        assert await pg.locator('.memplan').count()==2;t=await pg.inner_text('#parMemBox');print('no membership:',t.replace('\n',' ')[:140]);assert 'Cancel any time' in t and 'trial' not in t.lower() and 'CA$49' in t
         # server not configured
         mode['co']='down';await pg.click('[data-plan="monthly"]');await pg.wait_for_timeout(500)
         m=await pg.inner_text('#memMsg');print('error:',m);assert 'not switched on' in m
@@ -66,7 +66,7 @@ async def main():
             try:await pg.wait_for_function("w=>document.getElementById('parMemBox').textContent.includes(w)",arg=want,timeout=15000)
             except Exception:print('BOX2:',st,await pg.inner_text('#parMemBox'),await pg.evaluate("async()=>JSON.stringify({m:localStorage.__mem,u:!!localStorage.__fakeuser,r:await window.bbMembership().catch(e=>'E'+e)})"));raise
             t=await pg.inner_text('#parMemBox');print(st['status'],'->',t.replace('\n',' ')[:90]);assert want in t
-        t=await pg.inner_text('#parMemBox');assert '14-day' not in t;print('returning family: no second trial offered')
+        t=await pg.inner_text('#parMemBox');assert 'trial' not in t.lower();print('returning family: plans, no trial')
         # AI topics: not a member points to membership
         await pg.click('[data-ptab="ai"]');await pg.fill('#aiTopic','fractions');await pg.click('#aiGo');await pg.wait_for_timeout(500)
         assert await pg.locator('#aiJoin').count()==1;await pg.click('#aiJoin');await pg.wait_for_selector('#parMemBox');print('AI not-a-member links to membership')

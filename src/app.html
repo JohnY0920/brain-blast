@@ -3392,7 +3392,7 @@ function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
   if(r===undefined)return h+`<p class="hint">${tr('Checking membership…','正在查询会员状态…')}</p>`;
   const busy=MEM.busy?' disabled':'',open=k=>MEM.busy===k?tr('Opening…','正在打开…'):'';
   if(r&&MEM_ON.has(r.status)){const plan=r.interval==='year'?tr('Yearly','年付'):tr('Monthly','月付'),price=r.interval==='year'?tr('CA$49 / year','CA$49 / 年'):tr('CA$5.99 / month','CA$5.99 / 月');
-    const [badge,cls]=r.status==='trialing'?[tr('Free trial','免费试用中'),'ok']:r.status==='past_due'?[tr('Payment problem','扣款失败'),'bad']:r.cancel_at_period_end?[tr('Ending','即将结束'),'warn']:[tr('Active','有效'),'ok'];
+    const [badge,cls]=r.status==='past_due'?[tr('Payment problem','扣款失败'),'bad']:r.cancel_at_period_end?[tr('Ending','即将结束'),'warn']:r.status==='trialing'?[tr('Free trial','免费试用中'),'ok']:[tr('Active','有效'),'ok'];
     const line=r.status==='trialing'?(r.cancel_at_period_end?tr(`Free trial until ${memDate(r.trial_end)}. It will not renew, so nothing will be charged.`,`免费试用到 ${memDate(r.trial_end)}。已取消续费，不会扣款。`):tr(`Free trial until ${memDate(r.trial_end)}. The first payment is on that day unless you cancel before.`,`免费试用到 ${memDate(r.trial_end)}。那天开始第一次扣款，之前取消就不收费。`))
       :r.status==='past_due'?tr('The last payment did not go through. Update the card to keep the membership.','上一次扣款没有成功。请更新银行卡以保留会员。')
       :r.cancel_at_period_end?tr(`Cancelled. Member features stay on until ${memDate(r.current_period_end)}, then it ends.`,`已取消。会员功能保留到 ${memDate(r.current_period_end)}，之后结束。`)
@@ -3405,7 +3405,7 @@ function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
   else{const again=r&&r.subscription;
     h+=`<ul class="memben"><li>✨ ${tr('AI practice topics: turn a topic or your own notes into a practice set','AI 出题：把一个主题或你的笔记变成一套练习题')}</li><li>👨‍👩‍👧 ${tr('One membership covers every child in the family','一个会员覆盖家里所有孩子')}</li><li>🆓 ${tr('Everyday practice, battles and adventure stay free','日常练习、对战和冒险一直免费')}</li></ul>
     <div class="memplans"><button class="memplan" data-plan="monthly"${busy}><b>${tr('Monthly','月付')}</b><span>CA$5.99 ${tr('/ month','/ 月')}</span></button><button class="memplan best" data-plan="yearly"${busy}><b>${tr('Yearly','年付')}</b><span>CA$49 ${tr('/ year','/ 年')}</span><small>${tr('save 32%','省 32%')}</small></button></div>
-    <p class="hint">${again?tr('Pick a plan to join again.','选一个套餐重新加入。'):tr('Starts with a 14-day free trial; cancel any time before it ends and you pay nothing.','先免费试用 14 天，试用结束前取消不收费。')}</p>
+    <p class="hint">${tr('Cancel any time. Member features stay on until the end of the period you paid for.','随时可以取消，会员功能保留到已付费周期结束。')}</p>
     ${MEM.busy==='checkout'?`<p class="hint">${tr('Opening Stripe checkout…','正在打开 Stripe 付款页…')}</p>`:''}
     ${r&&r.customer?`<button class="linkish" id="memBills"${busy}>${tr('Past invoices and receipts','以前的发票和收据')}</button>`:''}`}
   if(MEM.msg)h+=`<p class="hint acctmsg" id="memMsg">${esc(MEM.msg)}</p>`;
@@ -3433,7 +3433,7 @@ async function memGo(kind,plan){const tok=window.bbAuthToken?await window.bbAuth
 /* AI practice topics in the parent area: generate with /api/gen (lib/gen.js), preview, save to mq_custom */
 const AI={busy:false,msg:'',draft:null,f:{topic:'',text:'',grade:'',lang:'both',count:10}};
 const AI_ERR={sign_in:['Sign in to cloud save first (Settings → Cloud save); AI topics belong to your family account.','请先登录云端存档（设置 → 云端存档）；AI 出题绑定在家庭账号上。'],
-  not_member:['AI topics are a membership feature. Start a free trial in the Membership tab.','AI 出题是会员功能。可以在“会员与付款”标签里开始免费试用。'],
+  not_member:['AI topics are a membership feature. Join in the Membership tab.','AI 出题是会员功能，可以在“会员与付款”标签里加入。'],
   month_budget:['The AI budget for this month has been used up. Try again next month.','本月的 AI 额度已经用完，下个月再试。'],
   day_limit:['You have made the most topics allowed today. Try again tomorrow.','今天能生成的主题数已经用完，明天再试。'],
   need_topic:['Write a topic, or paste a word list or a short reading.','请写一个主题，或者贴上单词表、短文。'],

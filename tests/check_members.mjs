@@ -54,14 +54,14 @@ ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't'
   const cs = w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions'));
   const p = new URLSearchParams(cs.body);
   ok(p.get('mode') === 'subscription' && p.get('customer') === 'cus_1' && p.get('line_items[0][price]') === 'price_y', 'subscription session for the yearly price');
-  ok(p.get('subscription_data[trial_period_days]') === '14' && p.get('subscription_data[metadata][uid]') === UID && p.get('client_reference_id') === UID, '14-day trial and family id on the subscription');
+  ok(!p.has('subscription_data[trial_period_days]') && p.get('subscription_data[metadata][uid]') === UID && p.get('client_reference_id') === UID, 'no free trial; family id on the subscription');
   ok(cs.idem === `bb-co-${UID}-abcdefgh1`, 'idempotency key from the family and request id');
 }
 {
   const w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_old' } });
   await checkout({ body: { plan: 'monthly', rid: 'abcdefgh2' }, token: 't', env, fetchFn: w.f });
   const p = new URLSearchParams(w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions')).body);
-  ok(!w.db.stripe.some((c) => c.url.endsWith('/v1/customers')) && !p.has('subscription_data[trial_period_days]'), 'returning family: same customer, no second trial');
+  ok(!w.db.stripe.some((c) => c.url.endsWith('/v1/customers')) && !p.has('subscription_data[trial_period_days]'), 'returning family: same customer, no trial');
 }
 // portal
 ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer', 'portal without a customer');
@@ -90,9 +90,7 @@ ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer'
   const w2 = world({ row: { status: 'none', customer: 'cus_1' }, list: [old, trial] });
   const out = await portal({ token: 't', env, action: 'sync', fetchFn: w2.f });
   ok(out.status === 'trialing' && w2.db.saves.at(-1)?.p_interval === 'year' && w2.db.saves.at(-1)?.p_trial_end === 1799552558, 'sync repairs the row from Stripe');
-  const w3 = world({ row: { status: 'none', customer: 'cus_1' }, list: [old] });
-  await checkout({ body: { plan: 'monthly', rid: 'abcdefgh3' }, token: 't', env, fetchFn: w3.f });
-  ok(!new URLSearchParams(w3.db.stripe.at(-1).body).has('subscription_data[trial_period_days]'), 'a family with a past subscription in Stripe gets no new trial'); }
+}
 { const a = { id: 'sub_a', status: 'trialing', created: 10, items: { data: [] } };
   const b = { id: 'sub_b', status: 'trialing', created: 20, cancel_at: 1799552558, items: { data: [] } };
   const { bestSub } = await import('../lib/members.js');
