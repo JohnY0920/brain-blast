@@ -12,8 +12,9 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         sent=[]
         async def rpc(route):
-            body=json.loads(route.request.post_data or '{}');sent.append(body)
-            if body.get('p_subject')=='FAIL':await route.fulfill(status=500,body='{}')
+            body=json.loads(route.request.post_data or '{}');body['_auth']=route.request.headers.get('authorization');sent.append(body)
+            if body.get('p_subject')=='EXPIRED' and body['_auth']:await route.fulfill(status=401,body='{}')
+            elif body.get('p_subject')=='FAIL':await route.fulfill(status=500,body='{}')
             else:await route.fulfill(status=200,content_type='application/json',body='42')
         await ctx.route('**/rest/v1/rpc/bb_submit_request',rpc)
         # redirect
@@ -36,6 +37,12 @@ async def main():
         await pg.fill('#rEmail','mom@example.com');await pg.fill('#rGrade','Level 9');await pg.fill('#rDetails','Harmony and analysis');await pg.click('#rSend');await pg.wait_for_timeout(400)
         msg=await pg.inner_text('#rMsg');print('sent:',msg,'| body',sent[-1]);assert '#42' in msg and sent[-1]['p_subject']=='RCM Level 9 theory' and sent[-1]['p_src']=='home' and sent[-1]['p_email']=='mom@example.com'
         assert await pg.input_value('#rSubj')==''
+        assert not sent[-1]['_auth'];print('signed out: no session token sent')
+        # signed in on this device: the session token goes along so the server can mark a member's request
+        await pg.evaluate("localStorage.setItem('bb-auth',JSON.stringify({access_token:'tok_abc',expires_at:Math.floor(Date.now()/1000)+3600}))")
+        await pg.fill('#rSubj','Grade 5 cursive');await pg.click('#rSend');await pg.wait_for_timeout(400);assert sent[-1]['_auth']=='Bearer tok_abc';print('signed in: token sent')
+        await pg.fill('#rSubj','EXPIRED');await pg.click('#rSend');await pg.wait_for_timeout(500);assert '#42' in await pg.inner_text('#rMsg') and not sent[-1]['_auth'];print('rejected token: sent again without it')
+        await pg.evaluate("localStorage.removeItem('bb-auth')")
         await pg.fill('#rSubj','FAIL');await pg.click('#rSend');await pg.wait_for_timeout(400);print('fail:',await pg.inner_text('#rMsg'));assert "Couldn't send" in await pg.inner_text('#rMsg')
         await pg.screenshot(path='/tmp/home_mobile.png',full_page=True)
         # share falls back to copying the link

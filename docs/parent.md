@@ -60,6 +60,20 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 - On the live site the page loads `/_vercel/insights/script.js` (page views and visitors).
 - Turn it on in Vercel → project → Analytics → Enable. Until then that script returns 404, which is harmless.
 
+## Learning progress (members)
+
+Report tab → "Learning progress" (`progressReport`, data from `mq_rounds` and `mq_wrong` on this device, synced with cloud save):
+- a 30 / 90 day switch (`PAR.win`);
+- totals: rounds, right answers, perfect rounds;
+- per subject: rounds, highest level played, highest level with a 10/10, accuracy, a week-by-week accuracy line
+  (`sparkSVG`) and a trend arrow (later half of the period minus the earlier half, in points; shown with 4+ rounds);
+- strongest and needs-practice subjects (subjects with 3+ rounds);
+- math by question type (types with 2+ rounds, weakest first);
+- all saved mistakes (up to 60) with the right answer.
+Non-members see a blurred preview with "See membership", which opens the Membership tab. The gate is in the page
+(the data is the family's own and already on the device); it is a feature line, not a security boundary.
+Test: `tests/e2e_progress.py`.
+
 ## Coins in the report
 
 The report has a "Coins (last 7 days)" section: earned, spent, saved now, then earned by source and spent by use, from the coin ledger (`coinReport`, see `docs/rewards.md`). Time per mode was already there (practice, battles, dungeons; adventure and World Boss fights count under battles/dungeons).

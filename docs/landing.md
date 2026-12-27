@@ -9,6 +9,9 @@ Links back into the app:
 - `/?start=1` (Start free) opens Add a player; `/?signin=1` opens Settings at the cloud save box (`landArrive`).
   Both remove their query parameter from the address afterwards.
 - The parent area (behind the PIN) links to `/home/?from=parent#custom`, so tickets record `src = parent`.
+- If the family is signed in on the device (`bb-auth` in localStorage, not expired), the form sends the session token;
+  `bb_submit_request` stores `uid` and marks `member = true` for active/trialing/past_due members, so those are read
+  first (`order by member desc`). A rejected token is retried without it.
 
 ## Content (parent-facing)
 Positioning: one bilingual app for every subject a child practises (K to grade 8), not only Chinese and music.

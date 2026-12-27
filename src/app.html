@@ -246,6 +246,9 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 
 .pmem h3{margin-top:4px}.memcard{border:2px solid var(--sky);border-radius:16px;padding:14px;margin:8px 0 12px;background:var(--card)}.memtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.memtop b{font:800 20px Fredoka,sans-serif}.memprice{margin:2px 0 6px;color:var(--soft)}
 .membadge{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px}.membadge.ok{background:rgba(70,200,120,.18);color:var(--good)}.membadge.warn{background:rgba(255,180,60,.2);color:#f0a23a}.membadge.bad{background:rgba(255,90,90,.2);color:#ff6b6b}
+.plock{position:relative;border-radius:16px;overflow:hidden;border:1px dashed var(--line);margin:6px 0}.plock-fake{filter:blur(4px);opacity:.55;padding:12px}.plock-fake div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}.plock-fake i{grid-column:1/3;height:6px;border-radius:4px;background:var(--sky)}.plock-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;background:color-mix(in srgb,var(--card) 70%,transparent)}.plock-msg p{margin:0;font-size:13.5px}
+.pprog li{align-items:center}.pprog li>span{display:flex;flex-direction:column;flex:1;min-width:0}.pprog small,.rtop small{display:block;color:var(--soft);font-size:12px}.pspark{width:96px;height:26px;color:var(--sky);flex:none}.pprog em{font-style:normal;font-size:12px;color:var(--soft)}.pprog em.up{color:var(--good)}.pprog em.down{color:#ff6b6b}
+.psw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.psw div{background:var(--chip);border-radius:14px;padding:8px 10px}.psw span{display:block;font-size:12px;color:var(--soft)}.pall{margin-top:10px}.pall summary{cursor:pointer;font-weight:700}
 .memacts{display:flex;flex-direction:column;align-items:stretch;gap:8px}.memacts .big,.memacts .ghost{margin:0;width:100%}.memben{list-style:none;padding:0;margin:6px 0 10px}.memben li{padding:6px 0;border-bottom:1px dashed var(--line)}.memfoot{margin-top:14px}.pmem .big#memSignIn{display:block;margin:12px auto 0}
 .chip.danger{color:#c92a2a;border-color:#ffa8a8}.pardel{border:2px solid #ffa8a8;border-radius:14px;padding:10px 12px;margin:6px 0}
 .hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
@@ -3409,7 +3412,7 @@ function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
     ${r&&r.customer?`<button class="linkish" id="memBills"${busy}>${tr('Past invoices and receipts','以前的发票和收据')}</button>`:''}`}
   if(MEM.msg)h+=`<p class="hint acctmsg" id="memMsg">${esc(MEM.msg)}</p>`;
   return h+`<p class="hint memfoot">🔒 ${tr('Payments are handled by Stripe. Brain Blast never sees your card number.','付款由 Stripe 处理，Brain Blast 看不到你的卡号。')}</p>`}
-function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML()}
+function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML();const g=$('#parProg');if(g&&typeof progressReport==='function')g.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0])}
 async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg='';if(r&&r.customer&&!MEM.synced){MEM.synced=1;if(await memSync())return memLoad()}}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
 /* once per page load, when the family has a Stripe customer, ask the server to re-read Stripe (covers a missed webhook,
    and shows a cancel or plan change made on Stripe's page right away) */
@@ -3501,6 +3504,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
     <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
    ${coinReport(k)}
    ${reviewReport(k)}
+   <div id="parProg">${progressReport(k)}</div>
    `:tab==='settings'?`
    <div class="chips pkids">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
    <h3 id="parLim">${tr('Daily limit','每日时长')}</h3>
@@ -3540,7 +3544,8 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#memPortal')||t.closest('#memPortal2')||t.closest('#memBills')){memGo('portal');return}
   if(t.closest('#memCancel')){memGo('cancel');return}
   if(t.closest('#memSignIn')){$('#parSheet').hidden=true;PAR.open=false;$('#setBtn').click();return}
-  if(t.closest('#aiJoin')){parTab('member');return}
+  if(t.closest('#aiJoin')||t.closest('#progJoin')){parTab('member');return}
+  const pw=t.closest('[data-pwin]');if(pw){PAR.win=+pw.dataset.pwin;sfx('click');const b=$('#parProg');if(b)b.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0]);return}
   if(t.closest('#aiGo')){aiGenerate();return}
   const ad=t.closest('[data-aidrop]');if(ad&&AI.draft){AI.draft.questions.splice(+ad.dataset.aidrop,1);aiRedraw();return}
   if(t.closest('#aiDiscard')){AI.draft=null;aiRedraw();return}
@@ -3556,6 +3561,38 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
 $('#parSheet').addEventListener('change',e=>{if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
 $('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
 $('#parentBtn').addEventListener('click',openParent);
+/* member progress report (docs/parent.md): accuracy trends per subject over 30 or 90 days, level reached, strengths and
+   weak spots, math by question type, and the full mistakes list. Built from mq_rounds / mq_wrong on this device (synced). */
+const isMemberNow=()=>!!(MEM.row&&MEM_ON.has(MEM.row.status));
+function progStats(kid,days){const from=Date.now()-days*864e5,rows=allRows().filter(r=>r.kid===kid&&r.ts>=from&&r.total);
+  const by={};for(const r of rows){const o=by[r.subject]=by[r.subject]||{n:0,sc:0,tot:0,maxLv:0,perfLv:0,rows:[],types:{}};o.n++;o.sc+=r.score;o.tot+=r.total;o.maxLv=Math.max(o.maxLv,r.level);if(r.score===r.total)o.perfLv=Math.max(o.perfLv,r.level);o.rows.push(r);
+    if(r.subject==='math'&&r.type){const t=o.types[r.type]=o.types[r.type]||{n:0,sc:0,tot:0};t.n++;t.sc+=r.score;t.tot+=r.total}}
+  for(const sid in by){const o=by[sid],half=Math.floor(o.rows.length/2),acc=a=>a.length?a.reduce((x,r)=>x+r.score,0)/a.reduce((x,r)=>x+r.total,0):null;
+    o.acc=o.sc/o.tot;o.trend=o.rows.length>=4?acc(o.rows.slice(half))-acc(o.rows.slice(0,half)):null;
+    const wk=Math.ceil(days/7),b=Array.from({length:wk},()=>[0,0]);for(const r of o.rows){const i=Math.min(wk-1,Math.floor((r.ts-from)/(7*864e5)));b[i][0]+=r.score;b[i][1]+=r.total}o.weeks=b.map(([x,y])=>y?x/y:null)}
+  return{rows,by}}
+function sparkSVG(v){const w=96,h=26,pts=v.map((x,i)=>x==null?null:[i*(w-4)/Math.max(1,v.length-1)+2,h-3-x*(h-6)]).filter(Boolean);if(!pts.length)return'';
+  return`<svg class="pspark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="currentColor"/>`).join('')}</svg>`}
+const pct=x=>Math.round(x*100)+'%';
+const qAns=q=>{try{if(Array.isArray(q.choices)&&Number.isInteger(q.ans)&&q.choices[q.ans])return String(q.choices[q.ans].t||'');if(q.ans!=null&&typeof q.ans!=='object')return String(q.ans)}catch(e){}return''};
+function progressReport(k){const head=`<h3>${tr('Learning progress','学习进度')} <span class="hint">${tr('membership','会员功能')}</span></h3>`;
+  if(!isMemberNow())return head+`<div class="plock"><div class="plock-fake" aria-hidden="true">${['Math','Chinese','Science'].map((x,i)=>`<div><span>${x}</span><b>${[86,72,91][i]}%</b><i style="width:${[86,72,91][i]}%"></i></div>`).join('')}</div>
+    <div class="plock-msg"><p>${tr('Members see accuracy trends for every subject over 30 or 90 days, the level reached, strengths and weak spots, math by question type, and every saved mistake.','会员可以看到每科 30 天或 90 天的正确率趋势、达到的等级、强项和弱项、数学各题型的表现，以及全部错题。')}</p><button class="chip" id="progJoin">${tr('See membership','查看会员')}</button></div></div>`;
+  const days=PAR.win||30,{rows,by}=progStats(k.id,days),subs=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);
+  let h=head+`<div class="chips" id="progWin">${[30,90].map(d=>`<button class="chip" data-pwin="${d}" aria-pressed="${days===d}">${tr(`${d} days`,`${d} 天`)}</button>`).join('')}</div>`;
+  if(!rows.length)return h+`<p class="hint">${tr(`No rounds in the last ${days} days yet.`,`近 ${days} 天还没有练习。`)}</p>`;
+  const tot=rows.reduce((a,r)=>a+r.total,0),sc=rows.reduce((a,r)=>a+r.score,0),perf=rows.filter(r=>r.score===r.total).length;
+  h+=`<div class="pstats"><div><b>${rows.length}</b><span>${tr('rounds','轮练习')}</span></div><div><b>${pct(sc/tot)}</b><span>${tr('right answers','正确率')}</span></div><div><b>${perf}</b><span>${tr('perfect rounds','满分轮')}</span></div></div>`;
+  h+=`<ul class="plist pprog">${subs.map(([sid,o])=>{const sb=subjOf(sid),t=o.trend,arrow=t==null?'':t>.04?`<em class="up">▲ ${Math.round(t*100)}</em>`:t<-.04?`<em class="down">▼ ${Math.round(-t*100)}</em>`:`<em>●</em>`;
+    return`<li><span><b>${esc(sb?sName(sb):sid)}</b><small>${tr(`${o.n} rounds · up to ${lvName(sid,o.maxLv)}`,`${o.n} 轮 · 最高 ${lvName(sid,o.maxLv)}`)}${o.perfLv?' · '+tr(`10/10 at ${lvName(sid,o.perfLv)}`,`${lvName(sid,o.perfLv)} 拿过满分`):''}</small></span>${sparkSVG(o.weeks)}<b>${pct(o.acc)} ${arrow}</b></li>`}).join('')}</ul>
+   <p class="hint">${tr('The line shows right answers week by week; ▲/▼ compares the later half of the period with the earlier half (points).','折线是每周的正确率；▲/▼ 是后半段和前半段相比（百分点）。')}</p>`;
+  const ranked=subs.filter(([,o])=>o.n>=3).sort((a,b)=>b[1].acc-a[1].acc);
+  if(ranked.length>=2){const nm=([sid])=>esc(sName(subjOf(sid)));h+=`<div class="psw"><div><span>💪 ${tr('Strongest','最强')}</span><b>${ranked.slice(0,2).map(nm).join(tr(', ','、'))}</b></div><div><span>🎯 ${tr('Needs practice','需要多练')}</span><b>${ranked.slice(-2).reverse().filter(x=>!ranked.slice(0,2).includes(x)).map(nm).join(tr(', ','、'))||'–'}</b></div></div>`}
+  const mt=by.math&&Object.entries(by.math.types).filter(([,t])=>t.n>=2).sort((a,b)=>a[1].sc/a[1].tot-b[1].sc/b[1].tot);
+  if(mt&&mt.length)h+=`<h3>${tr('Math by question type','数学各题型')}</h3><ul class="plist">${mt.map(([ty,t])=>`<li><span>${esc(typeName(ty))}</span><b>${pct(t.sc/t.tot)} · ${tr(`${t.n} rounds`,`${t.n} 轮`)}</b></li>`).join('')}</ul>`;
+  const wl=((wrongAll()[k.id]||{}).list||[]).slice().sort((a,b)=>(b.x||1)-(a.x||1)||b.ts-a.ts).slice(0,60);
+  if(wl.length)h+=`<details class="pall"><summary>${tr(`All saved mistakes (${wl.length})`,`全部错题（${wl.length}）`)}</summary><ul class="plist rtop">${wl.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc((String(w.q.q||'')+(w.q.big?' '+w.q.big:'')).slice(0,90))}${qAns(w.q)?`<small>${tr('Answer','答案')}: ${esc(qAns(w.q).slice(0,40))}</small>`:''}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)}</b></li>`}).join('')}</ul></details>`;
+  return h}
 /* parent report: mistakes waiting for review per subject, due now, mastered, and the questions missed most often */
 function reviewReport(k){const a=wrongAll()[k.id]||{},list=a.list||[],m=a.m||{},subs=[...new Set([...list.map(w=>w.sid),...Object.keys(m)])];
   if(!subs.length)return`<h3>${tr('Mistakes to review','错题复习')}</h3><p class="hint">${tr('No mistakes saved yet.','还没有错题。')}</p>`;
