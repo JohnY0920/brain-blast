@@ -19,6 +19,10 @@ Retries, tax threshold monitoring):
   `POST /api/portal {action:'cancel'}`, which opens the portal straight at the cancel step for the family's subscription
   (`flow_data.subscription_cancel`, back to `/?member=cancelled`). When already cancelled the button is "Keep my membership"
   (plain portal, where it can be renewed). Non-members with an old customer get "Past invoices and receipts".
+- Every time the parent area loads membership on a new page load and the family has a Stripe customer, the page calls
+  `POST /api/portal {action:'sync'}` once: the server lists the customer's subscriptions (`syncFromStripe`) and stores the
+  one that counts (`bestSub`: a live one that keeps billing, else a live one that is ending, else the newest). So a cancel
+  or plan change shows right away even if a webhook was missed, and a duplicate that would still charge is never hidden.
 - The portal (configuration `bpc_…` is the account default:
   cancel at period end with a reason, update card, invoices, switch monthly/yearly with proration, update email).
 - `POST /api/stripe-webhook`: verifies `Stripe-Signature` (HMAC-SHA256, 5-minute tolerance) on the raw body, then for

@@ -3411,11 +3411,12 @@ function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
   if(MEM.msg)h+=`<p class="hint acctmsg" id="memMsg">${esc(MEM.msg)}</p>`;
   return h+`<p class="hint memfoot">🔒 ${tr('Payments are handled by Stripe. Brain Blast never sees your card number.','付款由 Stripe 处理，Brain Blast 看不到你的卡号。')}</p>`}
 function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML()}
-async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg='';if(r&&r.customer&&!MEM_ON.has(r.status)&&!MEM.synced){MEM.synced=1;memRedraw();if(await memSync())return memLoad()}}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
-/* the row says "not a member" but there is a Stripe customer: ask the server to re-read Stripe once (covers a missed webhook) */
+async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg='';if(r&&r.customer&&!MEM.synced){MEM.synced=1;if(await memSync())return memLoad()}}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
+/* once per page load, when the family has a Stripe customer, ask the server to re-read Stripe (covers a missed webhook,
+   and shows a cancel or plan change made on Stripe's page right away) */
 async function memSync(){try{const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok)return false;
   const r=await fetch('/api/portal',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'sync'})});
-  const j=await r.json().catch(()=>({}));return r.ok&&MEM_ON.has(j.status)}catch(e){return false}}
+  return r.ok}catch(e){return false}}
 const MEM_ERR={sign_in:['Sign in to cloud save first.','请先登录云端存档。'],already_member:['This family already has a membership.','这个家庭已经是会员了。'],no_customer:['There is no membership to manage yet.','还没有可以管理的会员。'],
   not_configured:['Payments are not switched on for this site yet.','这个网站还没有开启付款。'],not_set_up:['Payments are not fully set up yet.','付款还没设置完。']};
 async function memGo(kind,plan){const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok){MEM.msg=tr(...MEM_ERR.sign_in);memRedraw();return}
