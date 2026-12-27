@@ -30,6 +30,12 @@ begin
   if p_secret is null or p_secret <> (select v from public.bb_private where k = 'member_sync_secret') then
     raise exception 'not allowed';
   end if;
+  -- 'gone': the stored Stripe customer does not exist in this Stripe account (test-mode ids after going live, or deleted)
+  if p_status = 'gone' then
+    update public.bb_members set customer = null, subscription = null, status = 'none', price = null, interval = null,
+      current_period_end = null, cancel_at_period_end = false, trial_end = null, updated_at = now() where uid = p_uid;
+    return;
+  end if;
   insert into public.bb_members as m (uid, customer, subscription, status, price, interval, current_period_end, cancel_at_period_end, trial_end, updated_at)
   values (p_uid, p_customer, p_subscription, coalesce(p_status, 'none'), p_price, p_interval,
           case when p_period_end is null then null else to_timestamp(p_period_end) end, coalesce(p_cancel, false),

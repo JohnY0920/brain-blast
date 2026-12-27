@@ -45,8 +45,16 @@ Retries, tax threshold monitoring):
    customer.subscription.deleted, customer.subscription.paused, customer.subscription.resumed, invoice.paid,
    invoice.payment_failed. Copy its signing secret (whsec_…) into `STRIPE_WEBHOOK_SECRET`, then redeploy.
 4. Stripe Dashboard → Billing → Revenue recovery: keep Smart Retries and failed-payment emails on.
-5. Going live: recreate the product, prices (same lookup keys) and portal settings in live mode, live keys and a live
-   webhook endpoint. Not before the BMO outside-activity check.
+5. Live (done 2026-12-27, account PlayProjection Inc.): product `prod_VtAjzAzBTzqnFl`, prices
+   `price_1UrONtGvEuwgdjp4ssNJc3bh` (CAD 5.99/month, `bb_family_monthly`) and `price_1UrONuGvEuwgdjp4KAacXFLZ`
+   (CAD 49/year, `bb_family_yearly`), default portal configuration `bpc_1UrOO2GvEuwgdjp4ZLEVOIte` (switch plan, card,
+   invoices, cancel at period end), webhook `we_1UrKGEGvEuwgdjp4FbU2T9zT`, live keys in Vercel.
+   Founding code `FOUNDING`: coupon `ZGLOZrmA`, CA$20 off once (CA$29 first year), yearly plan only (minimum
+   CA$49), first payment only, 100 uses. Families type it on the Stripe checkout page.
+
+A stored Stripe customer that this Stripe account does not know (test-mode ids after going live, or a deleted
+customer) is cleared by `syncFromStripe` (`bb_member_set` with status `gone`); checkout then makes a fresh customer.
+With a customer on file, checkout asks Stripe before refusing as "already a member".
 
 Tests: `node tests/check_members.mjs` (in CI: checkout, portal, signature, webhook ordering/duplicates, save failure,
 membership gating of AI topics) and `tests/e2e_membership.py` (parent-area UI with faked Supabase and /api).

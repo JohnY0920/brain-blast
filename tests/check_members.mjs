@@ -18,6 +18,7 @@ function world(o = {}) {
       if (a.p_secret !== 'sync') return json({ message: 'not allowed' }, 400);
       if (o.saveFails) return json({}, 500);
       db.saves.push(a);
+      if (a.p_status === 'gone') { db.row = { uid: a.p_uid, customer: null, subscription: null, status: 'none' }; return json(null, 204); }
       db.row = { uid: a.p_uid, customer: a.p_customer || db.row?.customer, subscription: a.p_subscription || db.row?.subscription, status: a.p_subscription || !db.row?.subscription ? a.p_status : db.row.status };
       return json(null, 204);
     }
@@ -40,7 +41,7 @@ function world(o = {}) {
       if (url.includes('/v1/prices')) return json({ data: url.includes('bb_family_yearly') ? [{ id: 'price_y' }] : [{ id: 'price_m' }] });
       if (url.endsWith('/v1/checkout/sessions')) return json({ id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' });
       if (url.endsWith('/v1/billing_portal/sessions')) return o.refuseFlow && String(body).includes('flow_data') ? json({ error: { code: 'invalid', message: 'already set to be canceled' } }, 400) : json({ url: 'https://billing.stripe.com/p/session/x' });
-      if (url.includes('/v1/subscriptions?')) return json({ data: o.list || [] });
+      if (url.includes('/v1/subscriptions?')) return o.gone ? json({ error: { code: 'resource_missing', message: 'No such customer: cus_test' } }, 400) : json({ data: o.list || [] });
       if (url.includes('/v1/subscriptions/')) return json(db.sub);
       if (url.includes('/balance_transactions')) return json({ id: 'cbtxn_1' });
       if (url.includes('/v1/customers/')) return json({ id: 'cus_1', metadata: { uid: UID } });
@@ -57,7 +58,20 @@ ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't'
 ok(await code(checkout({ body: { plan: 'weekly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world().f })) === 'bad_plan', 'unknown plan');
 ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: '', env, fetchFn: world().f })) === 'sign_in', 'signed out');
 ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world({ noSql: true }).f })) === 'not_set_up', 'membership SQL missing');
-ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world({ row: { status: 'active', customer: 'cus_1', subscription: 'sub_1' } }).f })) === 'already_member', 'already a member');
+ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world({ row: { status: 'active', customer: 'cus_1', subscription: 'sub_1' }, list: [{ id: 'sub_1', status: 'active', created: 5, items: { data: [{ price: { id: 'price_m', recurring: { interval: 'month' } } }] } }] }).f })) === 'already_member', 'already a member (checked with Stripe)');
+ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world({ row: { status: 'active', subscription: 'sub_1' } }).f })) === 'already_member', 'already a member (no customer on file)');
+{ // a test-mode customer left over after going live: Stripe says it does not exist, so start fresh
+  const w = world({ gone: true, row: { status: 'trialing', customer: 'cus_test', subscription: 'sub_test' } });
+  const r = await checkout({ body: { plan: 'monthly', rid: 'abcdefgh1', ref: 'AB3CDEFG' }, token: 't', env, fetchFn: w.f });
+  ok(r.url && w.db.saves.some((x) => x.p_status === 'gone'), 'missing customer: row cleared, checkout continues');
+  ok(w.db.stripe.some((x) => x.url.endsWith('/v1/customers') && x.method === 'POST') && w.db.row.customer === 'cus_1', 'missing customer: a new Live customer is made');
+  ok(w.db.stripe.some((x) => x.url.endsWith('/v1/checkout/sessions') && String(x.body).includes('AB3CDEFG')), 'missing customer: invite code still counts');
+  const w2 = world({ gone: true, row: { status: 'trialing', customer: 'cus_test', subscription: 'sub_test' } });
+  ok(await code(portal({ token: 't', env, action: 'cancel', fetchFn: w2.f })) === 'no_customer' && w2.db.row.status === 'none', 'missing customer: cancel says no membership');
+  const w3 = world({ gone: true, row: { status: 'trialing', customer: 'cus_test', subscription: 'sub_test' } });
+  const s3 = await portal({ token: 't', env, action: 'sync', fetchFn: w3.f });
+  ok(s3.status === 'none', 'missing customer: sync reports none');
+}
 {
   const w = world();
   const out = await checkout({ body: { plan: 'yearly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: w.f });

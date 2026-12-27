@@ -12,7 +12,7 @@ minors' gaming rules and WeChat Pay (`docs/china.md`).
 |---|---|---|
 | Family membership | CAD 5.99 a month, CAD 49 a year | any number of children; no free trial (practice is already free) |
 | What it adds | learning progress report, weekly email with mistakes and next steps, AI practice topics, subject requests | practice, games, cloud save and the 7-day report stay free |
-| Founding families | CAD 29 first year, first 100 families | a Stripe promotion code, made on the day Stripe goes live |
+| Founding families | CAD 29 first year, first 100 families | Stripe promotion code `FOUNDING` (yearly plan, first payment, 100 uses) |
 | Invites | both families get one month (CAD 5.99 credit) when the invited family first pays | `docs/membership.md` "Invites" |
 | Later: teacher plan | monthly, per teacher | assign AI topics to a class, see class progress; channel to 10–30 families per teacher |
 
@@ -39,11 +39,10 @@ at least 3% of active families pay; keep going only if a paying family costs CAD
 - Where families come from: `bb_sessions.src` (first link tag) and invites that turned into payments (`bb_referrals`).
 
 ## Done
-Home page and subject request tickets; AI practice topics; Stripe checkout, portal, cancel, self-repair (test mode);
+Home page and subject request tickets; AI practice topics; Stripe live (product, prices, portal, webhook, founding code `FOUNDING`), checkout, portal, cancel, self-repair;
 parent area tabs with the top-bar entry; learning progress; weekly email; invites with credits; share card; subject pages.
 
 ## Before charging (live)
-- Stripe live: recreate product, prices (same lookup keys), portal and webhook; founding promotion code; live keys in Vercel.
 - Review anime and game question banks for trademark risk; no character images.
 - Stripe Tax; GST/HST small supplier threshold (CAD 30,000); COPPA if marketed in the US; legal review of the privacy notice.
 - Support inbox: privacy@brainblast.online (Resend).
