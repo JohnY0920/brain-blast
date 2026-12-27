@@ -714,6 +714,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="brand"><div class="owl" id="owlHead"></div><div><h1>Brain Blast</h1></div></div>
   <button class="pill" id="navPlay" aria-pressed="true" data-zh="游戏">Play</button>
   <button class="pill" id="navHist" aria-pressed="false" data-zh="成绩">Scores</button>
+  <button class="pill" id="navPar" aria-pressed="false" title="Parent area" data-zh="家长">Parents</button>
   <button class="pill" id="muteBtn" aria-pressed="false"></button>
   <button class="pill" id="setBtn" aria-pressed="false" title="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span data-zh="设置">Settings</span></button>
  </div>
@@ -1551,6 +1552,7 @@ function drawChart(){const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)re
   chart.innerHTML=g}
 const ro=new ResizeObserver(drawChart);ro.observe(chart);
 /* ---------- nav + toggles ---------- */
+$('#navPar').addEventListener('click',openParent);
 $('#navPlay').addEventListener('click',()=>{sfx('click');if(S.phase==='ask'||S.phase==='feedback')show('vPlay');else{renderHome();show('vHome')}});
 $('#navHist').addEventListener('click',()=>{S.histKid=S.histKid||S.kid;openHist()});
 /* ---------- battle vs the computer (rules: docs/battle.md, engine: battle.js) ---------- */

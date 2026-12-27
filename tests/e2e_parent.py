@@ -21,7 +21,8 @@ async def main():
           const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,a=JSON.parse(localStorage.getItem('mq_inv')||'{}');
           a[kid]=Object.assign(a[kid]||{items:{},xp:{}},{coins:42,led:{[ds]:{i:{practice:30,quests:50},o:{shop:45}}}});localStorage.setItem('mq_inv',JSON.stringify(a))}""",kid)
         await pg.reload();await pg.wait_for_timeout(900)
-        await pg.click('#setBtn');await pg.wait_for_timeout(200);await pg.click('#parentBtn');await pg.wait_for_timeout(200)
+        # the parent area is one tap away in the top bar (behind the PIN)
+        await pg.click('#navPar');await pg.wait_for_timeout(200);assert await pg.is_visible('#parSheet');print('top-bar Parents opens the parent area')
         print('gate:',await pg.text_content('#parBody p'))
         await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
         print('stats tiles',(await pg.inner_text('#parBody .pstats')).replace('\n',' '))
