@@ -80,8 +80,11 @@ async function syncDeleteAccount(){clearTimeout(syncT);let how='device';
   syncWipeDevice();return how}
 /* the signed-in parent's session token, for /api/gen (AI practice topics); null when signed out */
 window.bbAuthToken=async()=>{if(!syncUser)return null;try{const c=await sbGet();const {data}=await c.auth.getSession();return data&&data.session&&data.session.access_token||null}catch(e){return null}};
+/* this family's membership row (docs/membership.sql), null if none, undefined while sign-in is still loading; throws when the cloud can't be reached */
+window.bbMembership=async()=>{if(!syncUser)return undefined;const c=await sbGet();const r=await c.rpc('bb_my_membership');if(r.error)throw r.error;const d=r.data;return Array.isArray(d)?d[0]||null:d||null};
 /* on start: only load the library when this device has signed in before */
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
   if(netLocal&&!window.supabase)return;let has=false;try{has=!!localStorage.getItem(SYNC_AUTH_KEY)}catch(e){}if(!has)return;
   try{const c=await sbGet();const {data}=await c.auth.getSession();syncUser=data&&data.session&&data.session.user||null;syncUI();if(syncUser)syncNow()}catch(e){}})();
-function syncUI(){if(typeof window.bbSyncUI==='function')window.bbSyncUI({user:syncUser,busy:syncBusy,last:syncLast,err:syncErr})}
+window.bbSyncState=()=>({user:syncUser,busy:syncBusy,last:syncLast,err:syncErr});
+function syncUI(){if(typeof window.bbSyncUI==='function')window.bbSyncUI(window.bbSyncState())}

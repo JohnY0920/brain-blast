@@ -241,6 +241,7 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .aidraft ol{padding-left:20px;margin:8px 0;max-height:46vh;overflow:auto}.aidraft li{margin:0 0 10px;display:flex;flex-direction:column;gap:2px;font-size:14px}.aidraft li .chip{align-self:flex-start;padding:3px 10px;font-size:12px}.aians{color:var(--good);font-weight:700}
 .aitext textarea{width:100%;min-height:70px;border-radius:10px;border:2px solid var(--chip);padding:8px;font:inherit;background:var(--card);color:inherit}.ailist{padding-left:18px;margin:4px 0}.ailist li{margin:4px 0}
 #myTopics .chip small{opacity:.7;font-weight:700}
+.memplans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.memplan{border:2px solid var(--chip);background:var(--card);color:inherit;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit;text-align:left}.memplan b{font-size:17px}.memplan.best{border-color:var(--sky)}.memplan small{color:var(--good);font-weight:800}.memline{font-weight:700;margin:6px 0 8px}
 .chip.danger{color:#c92a2a;border-color:#ffa8a8}.pardel{border:2px solid #ffa8a8;border-radius:14px;padding:10px 12px;margin:6px 0}
 .hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
 .hopq{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;text-align:center;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
@@ -1146,7 +1147,9 @@ function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
 (()=>{let how=null;try{how=sessionStorage.getItem('bb_deleted');sessionStorage.removeItem('bb_deleted')}catch(e){}if(!how)return;
   const m={account:tr('All data was deleted: the cloud account, its saved progress and everything on this device.','全部数据已删除：云端账号、保存的进度和这台设备上的数据。'),data:tr('Saved progress in the cloud and everything on this device were deleted. To also remove the sign-in email, ask for the account to be deleted (see the privacy notice).','云端保存的进度和这台设备上的数据已删除。如果也要删除登录邮箱，请按隐私说明里的方式申请删除账号。'),device:tr('Everything on this device was deleted.','这台设备上的数据已全部删除。')}[how];
   if(m)setTimeout(()=>{const d=document.createElement('div');d.className='delnote';d.id='delNote';d.textContent='✓ '+m;document.body.appendChild(d);setTimeout(()=>d.remove(),9000)},300)})();
-window.bbSyncUI=st=>{ACCT=st;renderAcct();renderCloudHint()};
+window.bbSyncUI=st=>{const was=ACCT&&ACCT.user&&ACCT.user.id;ACCT=st;renderAcct();renderCloudHint();const now=ACCT&&ACCT.user&&ACCT.user.id;if(was!==now&&typeof memLoad==='function'){MEM.row=undefined;if($('#parMemBox'))memLoad()}};
+/* sync.js may have signed in before this hook existed: pick up its current state */
+setTimeout(()=>{if(window.bbSyncState){const st=window.bbSyncState();if(st.user&&!(ACCT&&ACCT.user))window.bbSyncUI(st)}},0);
 function renderCloudHint(){const h=$('#cloudHint');if(!h)return;h.hidden=!!ACCT.user||!KIDS.length;const o=!ACCT.user&&otpGet();h.classList.toggle('otp',!!o);h.textContent=o?tr(`📩 A sign-in code was emailed to ${maskEmail(o.email)}. Tap here to type it.`,`📩 登录验证码已发到 ${maskEmail(o.email)}。点这里输入。`):tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
 $('#cloudHint').addEventListener('click',()=>{A();renderSet();$('#setSheet').hidden=false;sfx('pop');setTimeout(()=>{const i=$('#acctCode')||$('#acctEmail');if(i){i.scrollIntoView({block:'center'});i.focus()}},200)});
 $('#acct').addEventListener('click',async e=>{const id=e.target.id;
@@ -3374,10 +3377,45 @@ function parDelHTML(){const u=ACCT&&ACCT.user,st=PAR.del||0;
   if(st===2)return`<p class="hint acctmsg">${tr('Deleting...','正在删除…')}</p>`;
   return`<div class="pardel"><b>${tr('Delete everything?','确定全部删除？')}</b><p class="hint">${u?tr(`This deletes the cloud account ${esc(maskEmail(u.email))} with all saved progress, and every player, coin and setting on this device. It cannot be undone. Other devices signed in to this account keep their own copy until you delete it there too.`,`这会删除云端账号 ${esc(maskEmail(u.email))} 和所有保存的进度，以及这台设备上的全部玩家、金币和设置，无法恢复。其他登录过这个账号的设备会保留自己的副本，需要在那台设备上也删除。`):tr('This deletes every player, coin and setting on this device. It cannot be undone.','这会删除这台设备上的全部玩家、金币和设置，无法恢复。')}</p>${PAR.delMsg?`<p class="hint acctmsg">${esc(PAR.delMsg)}</p>`:''}
    <div class="acctbtns"><button class="chip" id="parDelNo">${tr('Cancel','取消')}</button><button class="chip danger" id="parDelYes">${tr('Yes, delete everything','确定，全部删除')}</button></div></div>`}
+/* family membership (Stripe; docs/membership.md): status from bb_my_membership, join via /api/checkout, manage via /api/portal */
+const MEM={row:undefined,busy:'',msg:''};
+const MEM_ON=new Set(['active','trialing','past_due']);
+const memDate=s=>{if(!s)return'';const d=new Date(s);return d.toLocaleDateString(S.lang==='zh'?'zh-CN':'en-CA',{year:'numeric',month:'short',day:'numeric'})};
+function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
+  if(!u)return`<p class="hint">${tr('Membership belongs to your family account. Sign in to cloud save first (Settings → Cloud save).','会员绑定在家庭账号上。请先登录云端存档（设置 → 云端存档）。')}</p>`;
+  if(r===undefined)return`<p class="hint">${tr('Checking membership…','正在查询会员状态…')}</p>`;
+  let h='';
+  if(r&&MEM_ON.has(r.status)){const plan=r.interval==='year'?tr('Yearly','年付'):tr('Monthly','月付');
+    const line=r.status==='trialing'?tr(`Free trial until ${memDate(r.trial_end)}, then ${plan.toLowerCase()}.`,`免费试用到 ${memDate(r.trial_end)}，之后按${plan}收费。`)
+      :r.status==='past_due'?tr('The last payment did not go through. Update the card to keep the membership.','上一次扣款没有成功。请更新银行卡以保留会员。')
+      :r.cancel_at_period_end?tr(`${plan} membership, ends on ${memDate(r.current_period_end)}.`,`${plan}会员，${memDate(r.current_period_end)} 到期后结束。`)
+      :tr(`${plan} membership, renews on ${memDate(r.current_period_end)}.`,`${plan}会员，${memDate(r.current_period_end)} 自动续费。`);
+    h+=`<p class="memline">${r.status==='past_due'?'⚠️':'✅'} ${esc(line)}</p><button class="chip" id="memPortal"${MEM.busy?' disabled':''}>${MEM.busy==='portal'?tr('Opening…','正在打开…'):tr('Manage membership','管理会员')}</button><p class="hint">${tr('Change plan, update the card, see invoices or cancel, on Stripe\u2019s secure page.','在 Stripe 的安全页面上换套餐、更新银行卡、查看发票或取消。')}</p>`}
+  else{const again=r&&r.subscription;
+    h+=`<p class="hint">${tr('One membership covers every child in the family. It adds AI practice topics and more member features; everyday practice stays free.','一个会员覆盖家里所有孩子。会员可以用 AI 出题和更多会员功能，日常练习一直免费。')}${again?'':' '+tr('Starts with a 14-day free trial; cancel any time before it ends and you pay nothing.','先免费试用 14 天，试用结束前取消不收费。')}</p>
+    <div class="memplans"><button class="memplan" data-plan="monthly"${MEM.busy?' disabled':''}><b>${tr('Monthly','月付')}</b><span>CA$5.99 ${tr('/ month','/ 月')}</span></button><button class="memplan best" data-plan="yearly"${MEM.busy?' disabled':''}><b>${tr('Yearly','年付')}</b><span>CA$49 ${tr('/ year','/ 年')}</span><small>${tr('save 32%','省 32%')}</small></button></div>
+    ${MEM.busy==='checkout'?`<p class="hint">${tr('Opening Stripe checkout…','正在打开 Stripe 付款页…')}</p>`:''}`}
+  if(MEM.msg)h+=`<p class="hint acctmsg" id="memMsg">${esc(MEM.msg)}</p>`;
+  return h}
+function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML()}
+async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg=''}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
+const MEM_ERR={sign_in:['Sign in to cloud save first.','请先登录云端存档。'],already_member:['This family already has a membership.','这个家庭已经是会员了。'],no_customer:['There is no membership to manage yet.','还没有可以管理的会员。'],
+  not_configured:['Payments are not switched on for this site yet.','这个网站还没有开启付款。'],not_set_up:['Payments are not fully set up yet.','付款还没设置完。']};
+async function memGo(kind,plan){const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok){MEM.msg=tr(...MEM_ERR.sign_in);memRedraw();return}
+  MEM.busy=kind;MEM.msg='';memRedraw();let url=null,err='';
+  try{const rid=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+    const r=await fetch(kind==='checkout'?'/api/checkout':'/api/portal',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(kind==='checkout'?{plan,rid}:{})});
+    const j=await r.json().catch(()=>({}));if(r.ok&&j.url)url=j.url;else err=j.error||'server'}catch(e){err='net'}
+  if(url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(url)){location.href=url;return}
+  MEM.busy='';MEM.msg=MEM_ERR[err]?tr(...MEM_ERR[err]):tr("Couldn't open Stripe. Try again in a moment.",'打不开 Stripe，请稍后再试。');memRedraw()}
+/* back from Stripe: ?member=success|cancel|back */
+(()=>{const m=new URLSearchParams(location.search).get('member');if(!m)return;const sp=new URLSearchParams(location.search);sp.delete('member');history.replaceState(null,'',location.pathname+(sp.toString()?'?'+sp:'')+location.hash);
+  const t={success:tr('Welcome! Your membership is starting; it can take a few seconds to show in the parent area.','欢迎加入！会员正在开通，家长区里可能要过几秒才显示。'),cancel:tr('Checkout was cancelled; nothing was charged.','已取消付款，没有扣费。')}[m];
+  if(t)setTimeout(()=>{const d=document.createElement('div');d.className='delnote';d.id='memNote';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),9000)},400)})();
 /* AI practice topics in the parent area: generate with /api/gen (lib/gen.js), preview, save to mq_custom */
 const AI={busy:false,msg:'',draft:null,f:{topic:'',text:'',grade:'',lang:'both',count:10}};
 const AI_ERR={sign_in:['Sign in to cloud save first (Settings → Cloud save); AI topics belong to your family account.','请先登录云端存档（设置 → 云端存档）；AI 出题绑定在家庭账号上。'],
-  not_member:['AI topics are a membership feature. During the beta they are open to invited families.','AI 出题是会员功能。测试期间只对受邀家庭开放。'],
+  not_member:['AI topics are a membership feature. Start a free trial in Family membership above.','AI 出题是会员功能。可以在上面的“家庭会员”里开始免费试用。'],
   month_budget:['The AI budget for this month has been used up. Try again next month.','本月的 AI 额度已经用完，下个月再试。'],
   day_limit:['You have made the most topics allowed today. Try again tomorrow.','今天能生成的主题数已经用完，明天再试。'],
   need_topic:['Write a topic, or paste a word list or a short reading.','请写一个主题，或者贴上单词表、短文。'],
@@ -3396,7 +3434,7 @@ function aiBoxHTML(){const f=AI.f,mine=cusList();const gopt=['K',1,2,3,4,5,6,7,8
     <div class="srow"><span>${tr('Language','语言')}</span><select id="aiLang"><option value="both"${f.lang==='both'?' selected':''}>${tr('English and Chinese','中英双语')}</option><option value="en"${f.lang==='en'?' selected':''}>${tr('English practice','英文练习')}</option><option value="zh"${f.lang==='zh'?' selected':''}>${tr('Chinese practice','中文练习')}</option></select></div>
     <div class="srow"><span>${tr('Questions','题数')}</span><select id="aiCount">${[10,15,20].map(n=>`<option${+f.count===n?' selected':''}>${n}</option>`).join('')}</select></div>
     <button class="chip on" id="aiGo"${AI.busy?' disabled':''}>${AI.busy?tr('Writing questions… (up to a minute)','正在出题…（最多一分钟）'):tr('Make questions','生成题目')}</button>`;
-  if(AI.msg)h+=`<p class="hint acctmsg" id="aiMsg">${esc(AI.msg)}</p>`;
+  if(AI.msg)h+=`<p class="hint acctmsg" id="aiMsg">${esc(AI.msg)}</p>`+(AI.err==='not_member'?`<button class="chip on" id="aiJoin">${tr('See membership','查看会员')}</button>`:'');
   if(mine.length)h+=`<p class="hint" style="margin-top:12px"><b>${tr('Saved topics','已保存的主题')}</b></p><ul class="ailist">${mine.map(t=>`<li>${esc(tr(t.title.en||t.title.zh,t.title.zh||t.title.en))} <span class="hint">${t.qs.length} ${tr('questions','道题')}</span> <button class="chip" data-aidel="${esc(t.id)}">${tr('Delete','删除')}</button></li>`).join('')}</ul>`;
   return h}
 function aiRedraw(){const b=$('#parAIBox');if(b)b.innerHTML=aiBoxHTML()}
@@ -3407,7 +3445,7 @@ async function aiGenerate(){aiReadForm();const f=AI.f;if(f.topic.trim().length<2
   try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),130000);
     const r=await fetch('/api/gen',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({topic:f.topic,text:f.text,grade:f.grade||'grade 3',lang:f.lang,count:f.count}),signal:ctl.signal});clearTimeout(t);
     const j=await r.json().catch(()=>({}));if(r.ok&&j&&Array.isArray(j.questions))out=j;else{err=AI_ERR[j.error]?j.error:'ai_failed';detail=j.detail||''}}catch(e){}
-  AI.busy=false;if(out){AI.draft=out;AI.msg=''}else AI.msg=tr(...AI_ERR[err])+(detail?` (${detail})`:'');aiRedraw()}
+  AI.busy=false;AI.err=out?'':err;if(out){AI.draft=out;AI.msg=''}else AI.msg=tr(...AI_ERR[err])+(detail?` (${detail})`:'');aiRedraw()}
 function renderParent(){const el=$('#parBody'),p=parentCfg();
   if(!PAR.open){const forgot=PAR.step==='forgot';PAR.q=PAR.q||[23+Math.floor(Math.random()*60),13+Math.floor(Math.random()*40)];
     el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
@@ -3418,6 +3456,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
      <div class="row" style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="parClose">${tr('Close','关闭')}</button><button class="big" id="parGo">${tr('OK','确定')}</button></div>
      ${PAR.step==='gate'?`<button class="linkish" id="parForgot">${tr('Forgot the PIN?','忘记密码？')}</button>`:''}`;
     setTimeout(()=>{const i=$(forgot?'#parQ':'#parPin');i&&i.focus()},50);return}
+  if(MEM.row===undefined||Date.now()-(MEM.at||0)>30000){MEM.at=Date.now();setTimeout(memLoad,0)}
   const k=kidOf(PAR.kid)||KIDS[0];if(!k){el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2><p>${tr('Add a player first.','请先添加玩家。')}</p><button class="big" id="parClose">${tr('Close','关闭')}</button>`;return}
   const L=p.lim[k.id]||{},days=Array.from({length:7},(_,i)=>dayAdd(i-6)),dd=days.map(d=>uDay(k.id,d)),max=Math.max(10,...dd.map(x=>uMin(x.s)));
   const wk=dd.reduce((a,x)=>a+x.s,0),t=uDay(k.id,today()),st=limitState(k.id);
@@ -3430,7 +3469,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
   el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2>
    <div class="chips">${KIDS.map(x=>`<button class="chip" data-pkid="${esc(x.id)}" aria-pressed="${x.id===k.id}">${esc(x.name)}</button>`).join('')}</div>
    <p class="hint">${tr('The PIN keeps these settings for grown-ups. Jump to:','密码让这里只有大人能改。跳到：')}</p>
-   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button><button class="chip" data-pjump="parPriv">🔒 ${tr('Privacy & data','隐私与数据')}</button><button class="chip" data-pjump="parAI">✨ ${tr('AI topics','AI 出题')}</button></div>
+   <div class="chips pjump"><button class="chip" data-pjump="parLim">⏱ ${tr('Time limits','时长限制')}</button><button class="chip" data-pjump="parTry">🕹️ ${tr('Try a portal game','试玩传送门小游戏')}</button><button class="chip" data-pjump="parRep">📊 ${tr('Play report','游戏报告')}</button><button class="chip" data-pjump="parSnd">🔊 ${tr('Sound check','声音检查')}</button><button class="chip" data-pjump="parPriv">🔒 ${tr('Privacy & data','隐私与数据')}</button><button class="chip" data-pjump="parMem">⭐ ${tr('Membership','会员')}</button><button class="chip" data-pjump="parAI">✨ ${tr('AI topics','AI 出题')}</button></div>
    <div class="pstats"><div><b>${uMin(t.s)}</b><span>${tr('min today','今天（分钟）')}</span></div><div><b>${uMin(wk)}</b><span>${tr('min, last 7 days','近 7 天（分钟）')}</span></div><div><b>${Math.round(uMin(wk)/7)}</b><span>${tr('min a day on average','平均每天（分钟）')}</span></div></div>
    ${st&&st.k==='ok'?`<p class="hint">${tr(`${st.left} min left today.`,`今天还剩 ${st.left} 分钟。`)}</p>`:st?`<p class="hint">${st.k==='quiet'?tr('Quiet time now.','现在是休息时间。'):tr('Today’s time is used up.','今天的时间已用完。')}</p>`:''}
    <h3 id="parRep">${tr('Last 7 days','近 7 天')}</h3>
@@ -3452,6 +3491,8 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
    <h3 id="parSnd">${tr('Sound check','声音检查')}</h3><div id="parSndBox">${sndCheck()}</div>
+   <h3 id="parMem">${tr('Family membership','家庭会员')}</h3>
+   <div id="parMemBox">${memBoxHTML()}</div>
    <h3 id="parAI">${tr('AI practice topics','AI 出题')} <span class="hint">${tr('membership','会员功能')}</span></h3>
    <div id="parAIBox">${aiBoxHTML()}</div>
    <h3 id="parReq">${tr('Request a subject','申请新科目')}</h3>
@@ -3476,6 +3517,9 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   const tb=t.closest('[data-ptry]');if(tb){arcTry(PAR.kid,tb.dataset.ptry);sfx('unlock');$('#parSheet').hidden=true;PAR.open=false;if(KIDS.some(k=>k.id===PAR.kid)){S.kid=PAR.kid;store.set('mq_kid',S.kid)}renderHome();show('vHome');return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
+  const mp=t.closest('[data-plan]');if(mp){memGo('checkout',mp.dataset.plan);return}
+  if(t.closest('#memPortal')){memGo('portal');return}
+  if(t.closest('#aiJoin')){const el=$('#parMem');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.closest('#aiGo')){aiGenerate();return}
   const ad=t.closest('[data-aidrop]');if(ad&&AI.draft){AI.draft.questions.splice(+ad.dataset.aidrop,1);aiRedraw();return}
   if(t.closest('#aiDiscard')){AI.draft=null;aiRedraw();return}

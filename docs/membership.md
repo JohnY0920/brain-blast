@@ -1,0 +1,42 @@
+# Family membership (Stripe Billing)
+
+One membership per family account (Supabase Auth user, the cloud save sign-in), any number of children.
+Plans: monthly CAD 5.99 (`bb_family_monthly`) and yearly CAD 49 (`bb_family_yearly`), product
+"Brain Blast Family Membership". New families get a 14-day free trial with a card on file; a family that had a
+subscription before gets no second trial. Members get AI practice topics (and later other member features);
+everyday practice stays free.
+
+Integration (Stripe implementation planner: hosted Checkout, flat-rate prices, free trial, customer portal, Smart
+Retries, tax threshold monitoring):
+- Parent area → "Family membership" (`memBoxHTML`, needs cloud save sign-in): plan buttons → `POST /api/checkout`
+  `{plan, rid}` with the Supabase session token → `lib/members.js checkout()`: one Stripe customer per family
+  (idempotency key `bb-cust-<uid>`, metadata `uid`), stored with `bb_member_set` before Checkout; price looked up by
+  lookup key; Checkout Session in subscription mode with `subscription_data.metadata.uid`, `client_reference_id`,
+  trial for first-timers, promotion codes allowed, idempotency key `bb-co-<uid>-<rid>`; the page goes to the
+  returned checkout.stripe.com URL. Back on `/?member=success|cancel|back` a short note shows.
+- "Manage membership" → `POST /api/portal` → customer portal (configuration `bpc_…` is the account default:
+  cancel at period end with a reason, update card, invoices, switch monthly/yearly with proration, update email).
+- `POST /api/stripe-webhook`: verifies `Stripe-Signature` (HMAC-SHA256, 5-minute tolerance) on the raw body, then for
+  checkout.session.completed, customer.subscription.created/updated/deleted/paused/resumed, invoice.paid and
+  invoice.payment_failed re-reads the subscription from Stripe and stores its current state with `bb_member_set`
+  (so duplicate or out-of-order events cannot leave stale state). A failed save returns an error so Stripe retries.
+- Supabase (`docs/membership.sql`): table `bb_members` (status, plan, period end, cancel flag, trial end; parents read
+  their own row via `bb_my_membership()`), `bb_private` with `member_sync_secret`, and `bb_member_set(p_secret, …)`
+  which only the webhook and checkout can call (shared secret, no service key).
+- Who is a member: status `active`, `trialing` or `past_due` (Stripe retries the card meanwhile). `lib/gen.js` also
+  accepts accounts listed in `AI_ALLOW_EMAILS` (complimentary access).
+
+## Setup
+1. Run `docs/membership.sql` in Supabase; copy the `member_sync_secret` it prints.
+2. Vercel env: `STRIPE_SECRET_KEY` (sk_test_… while testing), `MEMBER_SYNC_SECRET` (from step 1),
+   `STRIPE_WEBHOOK_SECRET` (step 3).
+3. Stripe Dashboard → Developers → Webhooks → Add endpoint `https://brainblast.online/api/stripe-webhook`, events:
+   checkout.session.completed, customer.subscription.created, customer.subscription.updated,
+   customer.subscription.deleted, customer.subscription.paused, customer.subscription.resumed, invoice.paid,
+   invoice.payment_failed. Copy its signing secret (whsec_…) into `STRIPE_WEBHOOK_SECRET`, then redeploy.
+4. Stripe Dashboard → Billing → Revenue recovery: keep Smart Retries and failed-payment emails on.
+5. Going live: recreate the product, prices (same lookup keys) and portal settings in live mode, live keys and a live
+   webhook endpoint. Not before the BMO outside-activity check.
+
+Tests: `node tests/check_members.mjs` (in CI: checkout, portal, signature, webhook ordering/duplicates, save failure,
+membership gating of AI topics) and `tests/e2e_membership.py` (parent-area UI with faked Supabase and /api).

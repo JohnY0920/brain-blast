@@ -10,7 +10,8 @@ Saved sets appear for every child under "My topics" on the home screen and play 
    in `src/sync.js`), so the parent must be signed in to cloud save.
 2. `api/gen.js` → `lib/gen.js` `generate()`:
    - checks the token with Supabase `/auth/v1/user`;
-   - members only: during the beta the account email must be in `AI_ALLOW_EMAILS` (comma separated);
+   - members only: a family membership in `active`, `trialing` or `past_due` (docs/membership.md), or an account
+     email listed in `AI_ALLOW_EMAILS` (comma separated, complimentary access);
    - budget: `bb_ai_month_total()` (all families, this UTC month) against `AI_MONTHLY_USD` (default 15) and
      `bb_ai_my_today()` against `AI_DAILY_PER_FAMILY` (default 10); refuses if these cannot be checked;
    - calls Claude (`AI_MODEL`, default `claude-sonnet-5-5`, Sonnet 5.5 at USD 2 / 10 per million input / output

@@ -1,0 +1,126 @@
+// Checks lib/members.js (Stripe membership) against fake Supabase and Stripe. No network.
+import { createHmac } from 'node:crypto';
+import { checkout, portal, webhook, verifySignature, formEncode, subOf, PayError } from '../lib/members.js';
+import { generate } from '../lib/gen.js';
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
+const json = (v, status = 200) => ({ ok: status < 400, status, json: async () => v });
+const UID = '11111111-2222-3333-4444-555555555555';
+const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_test', MEMBER_SYNC_SECRET: 'sync', ANTHROPIC_API_KEY: 'k' };
+function world(o = {}) {
+  const db = { row: o.row === undefined ? null : o.row, saves: [], stripe: [], sub: o.sub || null };
+  const f = async (url, init = {}) => {
+    const body = init.body;
+    if (url.endsWith('/auth/v1/user')) return o.noUser ? json({}, 401) : json({ id: UID, email: 'mom@example.com' });
+    if (url.endsWith('/rpc/bb_my_membership')) return o.noSql ? json({}, 404) : json(db.row ? [db.row] : []);
+    if (url.endsWith('/rpc/bb_member_set')) {
+      const a = JSON.parse(body);
+      if (a.p_secret !== 'sync') return json({ message: 'not allowed' }, 400);
+      if (o.saveFails) return json({}, 500);
+      db.saves.push(a);
+      db.row = { uid: a.p_uid, customer: a.p_customer || db.row?.customer, subscription: a.p_subscription || db.row?.subscription, status: a.p_subscription || !db.row?.subscription ? a.p_status : db.row.status };
+      return json(null, 204);
+    }
+    if (url.includes('api.stripe.com')) {
+      db.stripe.push({ url, method: init.method, body, idem: init.headers['Idempotency-Key'] });
+      if (url.endsWith('/v1/customers') && init.method === 'POST') return json({ id: 'cus_1' });
+      if (url.includes('/v1/prices')) return json({ data: url.includes('bb_family_yearly') ? [{ id: 'price_y' }] : [{ id: 'price_m' }] });
+      if (url.endsWith('/v1/checkout/sessions')) return json({ id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' });
+      if (url.endsWith('/v1/billing_portal/sessions')) return json({ url: 'https://billing.stripe.com/p/session/x' });
+      if (url.includes('/v1/subscriptions/')) return json(db.sub);
+      if (url.includes('/v1/customers/')) return json({ id: 'cus_1', metadata: { uid: UID } });
+    }
+    return json({}, 404);
+  };
+  return { f, db };
+}
+async function code(p) { try { await p; return 'none'; } catch (e) { return e instanceof PayError ? e.code : 'crash:' + e.message; } }
+
+ok(formEncode({ a: 1, b: { c: 'x y' }, d: [{ e: 2 }], k: ['p'] }) === 'a=1&b%5Bc%5D=x%20y&d%5B0%5D%5Be%5D=2&k%5B0%5D=p', 'form encoding of nested params');
+// checkout
+ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env: {}, fetchFn: world().f })) === 'not_configured', 'no keys: not configured');
+ok(await code(checkout({ body: { plan: 'weekly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world().f })) === 'bad_plan', 'unknown plan');
+ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: '', env, fetchFn: world().f })) === 'sign_in', 'signed out');
+ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world({ noSql: true }).f })) === 'not_set_up', 'membership SQL missing');
+ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: world({ row: { status: 'active', customer: 'cus_1', subscription: 'sub_1' } }).f })) === 'already_member', 'already a member');
+{
+  const w = world();
+  const out = await checkout({ body: { plan: 'yearly', rid: 'abcdefgh1' }, token: 't', env, fetchFn: w.f });
+  ok(out.url.startsWith('https://checkout.stripe.com/'), 'returns the hosted Checkout URL');
+  const cust = w.db.stripe.find((c) => c.url.endsWith('/v1/customers'));
+  ok(cust && cust.idem === `bb-cust-${UID}` && cust.body.includes('metadata%5Buid%5D=' + UID), 'customer created once per family with the family id');
+  ok(w.db.saves[0]?.p_customer === 'cus_1' && w.db.saves[0].p_status === 'none', 'customer id stored before checkout');
+  const cs = w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions'));
+  const p = new URLSearchParams(cs.body);
+  ok(p.get('mode') === 'subscription' && p.get('customer') === 'cus_1' && p.get('line_items[0][price]') === 'price_y', 'subscription session for the yearly price');
+  ok(p.get('subscription_data[trial_period_days]') === '14' && p.get('subscription_data[metadata][uid]') === UID && p.get('client_reference_id') === UID, '14-day trial and family id on the subscription');
+  ok(cs.idem === `bb-co-${UID}-abcdefgh1`, 'idempotency key from the family and request id');
+}
+{
+  const w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_old' } });
+  await checkout({ body: { plan: 'monthly', rid: 'abcdefgh2' }, token: 't', env, fetchFn: w.f });
+  const p = new URLSearchParams(w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions')).body);
+  ok(!w.db.stripe.some((c) => c.url.endsWith('/v1/customers')) && !p.has('subscription_data[trial_period_days]'), 'returning family: same customer, no second trial');
+}
+// portal
+ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer', 'portal without a customer');
+{ const out = await portal({ token: 't', env, fetchFn: world({ row: { status: 'active', customer: 'cus_1' } }).f }); ok(out.url.includes('billing.stripe.com'), 'portal session URL'); }
+// webhook
+const now = Date.UTC(2027, 0, 5, 12) ;
+const sign = (raw, t = Math.floor(now / 1000), secret = 'whsec_test') => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`;
+const sub = (status, extra = {}) => ({ id: 'sub_1', customer: 'cus_1', status, metadata: { uid: UID }, cancel_at_period_end: false, trial_end: 1800000000, items: { data: [{ current_period_end: 1801000000, price: { id: 'price_m', recurring: { interval: 'month' } } }] }, ...extra });
+const evt = (type, object) => JSON.stringify({ id: 'evt_' + Math.random(), type, data: { object } });
+ok(verifySignature('{"a":1}', sign('{"a":1}'), 'whsec_test', now), 'valid signature accepted');
+ok(!verifySignature('{"a":2}', sign('{"a":1}'), 'whsec_test', now), 'changed body rejected');
+ok(!verifySignature('{"a":1}', sign('{"a":1}', Math.floor(now / 1000) - 600), 'whsec_test', now), 'old timestamp rejected');
+ok(await code(webhook({ raw: '{}', sig: 't=1,v1=00', env, fetchFn: world().f, now })) === 'bad_signature', 'webhook with a bad signature');
+{
+  const w = world({ sub: sub('trialing') });
+  const raw = evt('checkout.session.completed', { mode: 'subscription', subscription: 'sub_1', client_reference_id: UID });
+  const out = await webhook({ raw, sig: sign(raw), env, fetchFn: w.f, now });
+  const s = w.db.saves.at(-1);
+  ok(out.saved === 'trialing' && s.p_status === 'trialing' && s.p_subscription === 'sub_1' && s.p_period_end === 1801000000 && s.p_interval === 'month', 'checkout completed: stores the subscription as Stripe reports it');
+  ok(w.db.stripe.some((c) => c.url.endsWith('/v1/subscriptions/sub_1') && c.method === 'GET'), 'reads the subscription fresh from Stripe');
+  // duplicate event and an older event after a newer one: the state always comes from the fresh subscription
+  w.db.sub = sub('active');
+  const old = evt('customer.subscription.updated', sub('trialing'));
+  await webhook({ raw: old, sig: sign(old), env, fetchFn: w.f, now });
+  ok(w.db.saves.at(-1).p_status === 'active', 'an older event cannot roll the status back');
+  await webhook({ raw: old, sig: sign(old), env, fetchFn: w.f, now });
+  ok(w.db.saves.at(-1).p_status === 'active', 'a duplicate event is harmless');
+  w.db.sub = sub('canceled', { cancel_at_period_end: true });
+  const del = evt('customer.subscription.deleted', { id: 'sub_1' });
+  await webhook({ raw: del, sig: sign(del), env, fetchFn: w.f, now });
+  ok(w.db.saves.at(-1).p_status === 'canceled' && w.db.saves.at(-1).p_cancel === true, 'cancellation stored');
+}
+{
+  const w = world({ sub: sub('past_due', { metadata: {} }) });
+  const raw = evt('invoice.payment_failed', { parent: { subscription_details: { subscription: 'sub_1' } } });
+  await webhook({ raw, sig: sign(raw), env, fetchFn: w.f, now });
+  ok(w.db.saves.at(-1).p_status === 'past_due' && w.db.saves.at(-1).p_uid === UID, 'failed payment: family found through the customer');
+}
+{
+  const w = world({ sub: sub('active'), saveFails: true });
+  const raw = evt('invoice.paid', { subscription: 'sub_1' });
+  ok(await code(webhook({ raw, sig: sign(raw), env, fetchFn: w.f, now })) === 'save_failed', 'save failure returns an error so Stripe retries');
+}
+{ const raw = evt('charge.refunded', {}); const out = await webhook({ raw, sig: sign(raw), env, fetchFn: world().f, now }); ok(out.ignored === 'charge.refunded', 'other events ignored'); }
+ok(subOf({ type: 'invoice.paid', data: { object: { subscription: 'sub_9' } } }) === 'sub_9', 'invoice subscription id (older API shape)');
+// AI topics now follow the membership
+{
+  const w = world({ row: { status: 'trialing' } });
+  const base = w.f;
+  const f = async (url, init) => {
+    if (url.includes('/rpc/bb_ai_month_total')) return json(0);
+    if (url.includes('/rpc/bb_ai_my_today')) return json(0);
+    if (url.includes('/rest/v1/bb_ai_usage')) return json(null, 201);
+    if (url.includes('anthropic')) return json({ usage: {}, content: [{ type: 'tool_use', name: 'save_questions', input: { title_en: 'T', title_zh: 'T', questions: Array.from({ length: 6 }, (_, i) => ({ q_en: 'q' + i, q_zh: '', answer_en: 'a' + i, answer_zh: '', wrong: [{ en: 'x' + i }, { en: 'y' + i }, { en: 'z' + i }], why_en: '', why_zh: '' })) } }] });
+    return base(url, init);
+  };
+  const out = await generate({ body: { topic: 'fractions', count: 10 }, token: 't', env, fetchFn: f }).catch((e) => e);
+  ok(out && out.questions && out.questions.length === 6, 'a trialing member may make AI topics without being on the allow list');
+  w.db.row = { status: 'canceled' };
+  const e2 = await generate({ body: { topic: 'fractions', count: 10 }, token: 't', env, fetchFn: f }).catch((e) => e);
+  ok(e2 && e2.code === 'not_member', 'a canceled family may not');
+}
+if (fails) { console.log(fails, 'failed'); process.exit(1); } else console.log('check_members: all passed');
