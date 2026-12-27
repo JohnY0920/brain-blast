@@ -899,6 +899,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="canvas.js"></script>
 <script src="online.js"></script>
 <script src="sync.js"></script>
+<script src="qr.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -1774,7 +1775,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},kidSvg:(...a)=>kidSvg(...a),petOf:(...a)=>petOf(...a),rev:{wrongAdd:(...a)=>wrongAdd(...a),wrongHit:(...a)=>wrongHit(...a),wrongs:(...a)=>wrongs(...a),revInject:(...a)=>revInject(...a),all:()=>wrongAll()},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX,arcTry:(...a)=>arcTry(...a)};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},kidSvg:(...a)=>kidSvg(...a),petOf:(...a)=>petOf(...a),rev:{wrongAdd:(...a)=>wrongAdd(...a),wrongHit:(...a)=>wrongHit(...a),wrongs:(...a)=>wrongs(...a),revInject:(...a)=>revInject(...a),all:()=>wrongAll()},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX,arcTry:(...a)=>arcTry(...a),shareCard:()=>makeShareCard(KIDS[0])};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -3522,6 +3523,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <ul class="plist">${subs.length?subs.map(([s,v])=>{const sb=subjOf(s);return`<li><span>${esc(sb?sName(sb):s)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`}).join(''):`<li><span>${tr('No play time yet.','还没有游戏时间。')}</span></li>`}
     ${Object.entries(mode).filter(([m])=>m!=='menu').map(([m,v])=>`<li class="pmode"><span>${esc(modeName[m]||m)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`).join('')}
     <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
+   <div class="chips"><button class="chip" id="shareCard">📤 ${tr('Share this week as a picture','把本周进度做成图片分享')}</button></div>
    ${coinReport(k)}
    ${reviewReport(k)}
    <div id="parProg">${progressReport(k)}</div>
@@ -3567,6 +3569,7 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#memSignIn')){$('#parSheet').hidden=true;PAR.open=false;$('#setBtn').click();return}
   if(t.closest('#aiJoin')||t.closest('#progJoin')||t.closest('#reqJoin')){parTab('member');return}
   if(t.closest('#wkPrev')){wkPreview();return}
+  if(t.closest('#shareCard')){sfx('click');shareCard();return}
   if(t.closest('#invCopy')){const u=invUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{INV.msg=tr('Link copied.','链接已复制。');invRedraw()},()=>{INV.msg=u;invRedraw()});return}
   if(t.closest('#invShare')){navigator.share({title:'Brain Blast',text:tr('My kids practise all their subjects in Brain Blast. Join with this link and we both get a month free:','我家孩子在 Brain Blast 练习各科。用这个链接加入，我们两家都能多一个月会员：'),url:invUrl()}).catch(()=>{});return}
   const pw=t.closest('[data-pwin]');if(pw){PAR.win=+pw.dataset.pwin;sfx('click');const b=$('#parProg');if(b)b.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0]);return}
@@ -3633,6 +3636,39 @@ function progressReport(k){const head=`<h3>${tr('Learning progress','学习进�
   const wl=((wrongAll()[k.id]||{}).list||[]).slice().sort((a,b)=>(b.x||1)-(a.x||1)||b.ts-a.ts).slice(0,60);
   if(wl.length)h+=`<details class="pall" open><summary>${tr(`All saved mistakes (${wl.length})`,`全部错题（${wl.length}）`)}</summary><ul class="plist rtop">${wl.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc((String(w.q.q||'')+(w.q.big?' '+w.q.big:'')).slice(0,90))}${qAns(w.q)?`<small>${tr('Answer','答案')}: ${esc(qAns(w.q).slice(0,40))}</small>`:''}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)}</b></li>`}).join('')}</ul></details>`;
   return h+weeklyHTML()}
+/* share card (docs/parent.md "Share card"): a 1080x1350 picture of one child's week with the buddy, numbers, top subjects
+   and a QR code of the family's invite link (or the site); for WeChat moments / Xiaohongshu. Drawn on a canvas, nothing uploaded. */
+function buddyImg(k){return new Promise(res=>{try{const sym=document.querySelector('svg symbol')?.closest('svg');const p=petOf(k);let f=0;try{f=evoOf(k.id,p)}catch(e){}
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" width="480" height="480">${sym?sym.innerHTML:''}${f?EVO_BACK[f]:''}<use href="#${p}" xlink:href="#${p}"/>${f?EVO_FRONT[f]:''}</svg>`;
+  const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}catch(e){res(null)}})}
+function qrCanvas(text,px){try{const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),c=document.createElement('canvas'),m=Math.floor(px/(n+4));c.width=c.height=m*(n+4);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#14213d';
+  for(let r=0;r<n;r++)for(let col=0;col<n;col++)if(q.isDark(r,col))g.fillRect((col+2)*m,(r+2)*m,m,m);return c}catch(e){return null}}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+async function makeShareCard(k){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='Fredoka, Nunito, "PingFang SC", "Microsoft YaHei", sans-serif';
+  try{await document.fonts.ready}catch(e){}
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3aa0ff');bg.addColorStop(1,'#1f4e9c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const {rows,by}=progStats(k.id,7);let secs=0;for(let i=0;i<7;i++){const d=new Date(Date.now()-i*864e5);secs+=uDay(k.id,`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`).s||0}
+  const tot=rows.reduce((a,r)=>a+r.total,0),sc=rows.reduce((a,r)=>a+r.score,0),perf=rows.filter(r=>r.score===r.total).length;
+  g.fillStyle='#fff';g.font=`700 44px ${F}`;g.fillText('Brain Blast',70,100);g.font=`600 30px ${F}`;g.globalAlpha=.85;g.fillText(tr('My week of practice','我这周的练习'),70,148);g.globalAlpha=1;
+  const im=await buddyImg(k);if(im)g.drawImage(im,W-450,30,400,400);
+  g.font=`700 84px ${F}`;g.fillText(String(k.name||'').slice(0,12),70,300);
+  const lvl=(()=>{try{return lvFromXp(inv(k.id).xp[petOf(k)]||0).l}catch(e){return null}})();if(lvl){g.font=`600 34px ${F}`;g.fillText(tr(`Buddy level ${lvl}`,`伙伴等级 ${lvl}`),74,354)}
+  const stats=[[secs?Math.round(secs/60):'–',tr('minutes','分钟')],[rows.length,tr('rounds','轮练习')],[tot?Math.round(sc/tot*100)+'%':'–',tr('right answers','正确率')],[perf,tr('perfect rounds','满分轮')]];
+  stats.forEach(([v,l],i)=>{const x=70+(i%2)*480,y=450+Math.floor(i/2)*200;g.fillStyle='rgba(255,255,255,.16)';rrect(g,x,y,460,180,28);g.fill();g.fillStyle='#fff';g.font=`700 76px ${F}`;g.fillText(String(v),x+34,y+100);g.font=`600 30px ${F}`;g.globalAlpha=.85;g.fillText(l,x+36,y+148);g.globalAlpha=1});
+  const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,3);let y=900;
+  if(top.length){g.font=`700 34px ${F}`;g.fillStyle='#fff';g.fillText(tr('Top subjects','练得最多'),70,y);y+=24;
+    for(const [sid,o] of top){y+=56;g.font=`600 30px ${F}`;g.fillStyle='#fff';g.fillText(sName(subjOf(sid))||sid,70,y);const bx=430,bw=420;g.fillStyle='rgba(255,255,255,.2)';rrect(g,bx,y-24,bw,26,13);g.fill();g.fillStyle='#ffd34d';rrect(g,bx,y-24,Math.max(26,bw*o.acc),26,13);g.fill();g.fillStyle='#fff';g.font=`700 30px ${F}`;g.fillText(Math.round(o.acc*100)+'%',bx+bw+24,y)}}
+  else{g.font=`600 32px ${F}`;g.fillStyle='#fff';g.fillText(tr('A fresh start this week!','这周刚刚开始！'),70,y)}
+  const url=invUrl()||'https://brainblast.online/?src=share';g.fillStyle='#fff';rrect(g,50,1120,W-100,190,30);g.fill();
+  const q=qrCanvas(url,170);if(q)g.drawImage(q,72,1130,170,170);
+  g.fillStyle='#14213d';g.font=`700 38px ${F}`;g.fillText(tr('Practise every subject, free','各科练习，免费玩'),270,1190);g.font=`600 28px ${F}`;g.fillStyle='#3b4a66';
+  g.fillText(tr('Math · Chinese · French · Science · RCM music','数学 · 中文 · 法语 · 科学 · RCM 乐理'),270,1238);g.fillText(INV.code?tr(`Scan to join · invite code ${INV.code}`,`扫码加入 · 邀请码 ${INV.code}`):'brainblast.online',270,1282);
+  return c}
+async function shareCard(){const k=kidOf(PAR.kid)||KIDS[0];if(!k)return;if(ACCT&&ACCT.user)await invLoad();const c=await makeShareCard(k);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=blob&&new File([blob],'brain-blast-week.png',{type:'image/png'});
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Brain Blast'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob),d=document.createElement('div');d.className='wkview';d.id='wkView';
+  d.innerHTML=`<div class="wkbox"><button class="ghost" id="wkClose">${tr('Close','关闭')}</button><img src="${u}" alt="${tr('Share card','分享图片')}" style="flex:1;min-height:0;object-fit:contain;width:100%"><a class="big" href="${u}" download="brain-blast-week.png" style="text-align:center;text-decoration:none">${tr('Save picture','保存图片')}</a><p class="hint" style="margin:0">${tr('On a phone, press and hold the picture to save or share it.','手机上可以长按图片保存或分享。')}</p></div>`;document.body.appendChild(d)}
 /* weekly email (members): on/off with bb_set_weekly, preview from /api/weekly (lib/weekly.js) */
 const WK={busy:false,msg:''};
 function weeklyHTML(){if(!isMemberNow())return'';const on=!!MEM.row.weekly,em=ACCT&&ACCT.user&&ACCT.user.email||'';

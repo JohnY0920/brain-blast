@@ -61,6 +61,15 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 - On the live site the page loads `/_vercel/insights/script.js` (page views and visitors).
 - Turn it on in Vercel → project → Analytics → Enable. Until then that script returns 404, which is harmless.
 
+## Share card
+
+Report tab → "Share this week as a picture" (`shareCard`, free for everyone): a 1080×1350 PNG drawn on a canvas (nothing
+uploaded) with the child's buddy (the page's SVG symbols drawn as an image), name, buddy level, minutes / rounds / right
+answers / perfect rounds for the last 7 days, the top 3 subjects with accuracy bars, and a QR code (`src/qr.js`, vendored
+qrcode-generator, MIT) of the family's invite link (or `brainblast.online/?src=share` when signed out). Opens the
+system share sheet where the browser can share files, otherwise a preview with "Save picture" (press and hold on phones).
+Test: `tests/e2e_parent.py`.
+
 ## Learning progress (members)
 
 Report tab → "Learning progress" (`progressReport`, data from `mq_rounds` and `mq_wrong` on this device, synced with cloud save):
