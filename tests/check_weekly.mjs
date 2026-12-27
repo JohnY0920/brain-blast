@@ -16,7 +16,7 @@ function keys() {
   return {
     mq_settings: { guests: [{ id: 'g_ava', name: 'Ava<b>' }, { id: 'g_leo', name: 'Leo' }, { id: 'g_old', name: 'Old' }, { id: 'g_mom', name: 'Mom', adult: true }], removed: ['g_old'] },
     mq_rounds: rows, mq_usage: usage,
-    mq_wrong: { g_ava: { list: [{ sid: 'zh', due: NOW - 1 }, { sid: 'zh', due: NOW + DAY }], m: {} } },
+    mq_wrong: { g_ava: { list: [{ sid: 'zh', due: NOW - 1, x: 3, ts: NOW - DAY, q: { kind: 'choice', q: 'How is this character read?', big: '森', choices: [{ t: 'sēn' }, { t: 'mù' }], ans: 0 } }, { sid: 'math', due: NOW + DAY, x: 1, ts: NOW, q: { q: '7 × 8', ans: 56 } }], m: {} } },
   };
 }
 // stats
@@ -34,10 +34,20 @@ function keys() {
   const m = renderEmail(st, { lang: 'en', unsubUrl: 'https://brainblast.online/api/weekly?off=x&sig=y', now: NOW });
   ok(m.subject.startsWith('Brain Blast weekly report'), 'subject');
   ok(m.html.includes('Ava&lt;b&gt;') && !m.html.includes('Ava<b>'), 'player names are escaped');
-  ok(m.html.includes('No practice this week') && m.html.includes('Turn off the weekly email') && m.html.includes('Worth practising'), 'sections and unsubscribe link');
+  ok(m.html.includes('No practice this week') && m.html.includes('Turn off the weekly email') && m.html.includes('Suggested next steps') && m.html.includes('was the hardest'), 'sections and unsubscribe link');
+  ok(m.html.includes('Mistakes to go over together') && m.html.includes('How is this character read? 森') && m.html.includes('Answer: sēn') && m.html.includes('Answer: 56') && m.html.includes('3× wrong'), 'mistakes with the right answers, most missed first');
+  ok(m.html.indexOf('How is this character') < m.html.indexOf('7 × 8'), 'most-missed mistake listed first');
+  ok(m.html.includes('1 mistake is due'), 'review tip when mistakes are due');
   ok(m.text.includes('Ava<b>: 30 min, 10 rounds, 70% right'), 'plain text version');
   const z = renderEmail(st, { lang: 'zh', now: NOW });
-  ok(z.subject.startsWith('Brain Blast 每周报告') && z.html.includes('建议多练') && z.html.includes('中文认字'), 'Chinese email'); }
+  ok(z.subject.startsWith('Brain Blast 每周报告') && z.html.includes('学习建议') && z.html.includes('一起看看这些错题') && z.html.includes('中文认字'), 'Chinese email'); }
+// tips and resources
+{ const { tipsFor, tipHtml } = await import('../lib/weekly.js');
+  const s = { practise: { sid: 'math', acc: 0.5 }, due: 0, subjects: [{ sid: 'theory', n: 4, acc: 0.95 }, { sid: 'math', n: 3, acc: 0.5 }], rounds: 7 };
+  const t = tipsFor(s); ok(t.map((x) => x.k).join() === 'weak,up', 'tips: weak subject, then ready to move up');
+  ok(tipHtml(t[0]).includes('https://www.khanacademy.org/math') && tipHtml(t[1]).includes('https://www.musictheory.net/lessons'), 'tips link a free resource where there is one');
+  ok(!tipHtml({ k: 'weak', sid: 'zh', acc: 0.4 }).includes('href'), 'no link for a subject without a checked resource');
+  ok(tipsFor({ practise: null, due: 0, subjects: [], rounds: 1 })[0].k === 'habit', 'few rounds: daily habit tip'); }
 // unsubscribe link
 { const u = unsubUrl(UID, 's3cret'); const q = new URL(u).searchParams;
   ok(checkUnsub(q.get('off'), q.get('sig'), 's3cret'), 'signed link checks out');

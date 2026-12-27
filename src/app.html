@@ -248,6 +248,7 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .membadge{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px}.membadge.ok{background:rgba(70,200,120,.18);color:var(--good)}.membadge.warn{background:rgba(255,180,60,.2);color:#f0a23a}.membadge.bad{background:rgba(255,90,90,.2);color:#ff6b6b}
 .plock{position:relative;border-radius:16px;overflow:hidden;border:1px dashed var(--line);margin:6px 0}.plock-fake{filter:blur(4px);opacity:.55;padding:12px}.plock-fake div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}.plock-fake i{grid-column:1/3;height:6px;border-radius:4px;background:var(--sky)}.plock-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;background:color-mix(in srgb,var(--card) 70%,transparent)}.plock-msg p{margin:0;font-size:13.5px}
 .pprog li{align-items:center}.pprog li>span{display:flex;flex-direction:column;flex:1;min-width:0}.pprog small,.rtop small{display:block;color:var(--soft);font-size:12px}.pspark{width:96px;height:26px;color:var(--sky);flex:none}.pprog em{font-style:normal;font-size:12px;color:var(--soft)}.pprog em.up{color:var(--good)}.pprog em.down{color:#ff6b6b}
+.ptips{margin:4px 0 8px;padding-left:20px}.ptips li{margin:6px 0;font-size:14px}.ptips a{color:var(--sky)}
 .psw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.psw div{background:var(--chip);border-radius:14px;padding:8px 10px}.psw span{display:block;font-size:12px;color:var(--soft)}.pall{margin-top:10px}.pall summary{cursor:pointer;font-weight:700}
 .srow.wkrow{grid-template-columns:1fr auto}.wkview{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}.wkbox{background:var(--card);border-radius:18px;padding:10px;width:min(620px,100%);height:min(86vh,900px);display:flex;flex-direction:column;gap:8px}.wkbox iframe{flex:1;border:0;border-radius:12px;background:#fff;width:100%}.wkbox .ghost{align-self:flex-end;margin:0}
 .memacts{display:flex;flex-direction:column;align-items:stretch;gap:8px}.memacts .big,.memacts .ghost{margin:0;width:100%}.memben{list-style:none;padding:0;margin:6px 0 10px}.memben li{padding:6px 0;border-bottom:1px dashed var(--line)}.memfoot{margin-top:14px}.pmem .big#memSignIn{display:block;margin:12px auto 0}
@@ -3577,6 +3578,19 @@ function progStats(kid,days){const from=Date.now()-days*864e5,rows=allRows().fil
 function sparkSVG(v){const w=96,h=26,pts=v.map((x,i)=>x==null?null:[i*(w-4)/Math.max(1,v.length-1)+2,h-3-x*(h-6)]).filter(Boolean);if(!pts.length)return'';
   return`<svg class="pspark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="currentColor"/>`).join('')}</svg>`}
 const pct=x=>Math.round(x*100)+'%';
+/* free outside resources per subject (checked to exist); keep in sync with RES in lib/weekly.js */
+const LEARN_RES={math:['Khan Academy math','https://www.khanacademy.org/math'],sci:['Khan Academy science','https://www.khanacademy.org/science'],theory:['musictheory.net lessons','https://www.musictheory.net/lessons'],ear:['musictheory.net exercises','https://www.musictheory.net/exercises'],sight:['musictheory.net exercises','https://www.musictheory.net/exercises'],geo:['Seterra map games','https://www.geoguessr.com/l/wor']};
+const resLink=sid=>{const r=LEARN_RES[sid];return r?` ${tr('Also good:','可以配合：')} <a href="${r[1]}" target="_blank" rel="noopener">${esc(r[0])}</a>`:''};
+/* next steps from the chosen period: hardest subject (<80%, 2+ rounds), mistakes due, a subject ready to move up (90%+, 3+ rounds), too few rounds */
+function progTips(by,k){const subs=Object.entries(by),out=[],nm=sid=>`<b>${esc(sName(subjOf(sid)))}</b>`;
+  const weak=subs.filter(([,o])=>o.n>=2&&o.acc<.8).sort((a,b)=>a[1].acc-b[1].acc)[0];
+  if(weak)out.push(`<li>🎯 ${tr(`${nm(weak[0])} is the hardest right now (${pct(weak[1].acc)}). Stay at ${esc(lvName(weak[0],weak[1].maxLv))} until rounds reach 9/10, then move up.`,`${nm(weak[0])} 目前最难（正确率 ${pct(weak[1].acc)}）。先停在 ${esc(lvName(weak[0],weak[1].maxLv))}，连续拿到 9/10 再升级。`)}${resLink(weak[0])}</li>`);
+  const due=((wrongAll()[k.id]||{}).list||[]).filter(revDue).length;
+  if(due)out.push(`<li>🔁 ${tr(`${due} ${due>1?'mistakes are':'mistake is'} due for review. They come back in practice rounds; going over the list below together helps too.`,`有 ${due} 道错题该复习了。练习时会自动再出，也可以和孩子一起看看下面的错题。`)}</li>`);
+  const up=subs.filter(([,o])=>o.n>=3&&o.acc>=.9).sort((a,b)=>b[1].acc-a[1].acc)[0];
+  if(up)out.push(`<li>🚀 ${tr(`${nm(up[0])} looks easy now (${pct(up[1].acc)}). Try the level above ${esc(lvName(up[0],up[1].maxLv))}.`,`${nm(up[0])} 现在很熟练（${pct(up[1].acc)}），可以试试比 ${esc(lvName(up[0],up[1].maxLv))} 高一级。`)}${resLink(up[0])}</li>`);
+  const n=subs.reduce((a,[,o])=>a+o.n,0);if(n<3*(PAR.win||30)/7)out.push(`<li>📅 ${tr('About one round a day (3 minutes) keeps things fresh.','每天大约一轮（3 分钟）就能保持手感。')}</li>`);
+  return out.slice(0,3)}
 const qAns=q=>{try{if(Array.isArray(q.choices)&&Number.isInteger(q.ans)&&q.choices[q.ans])return String(q.choices[q.ans].t||'');if(q.ans!=null&&typeof q.ans!=='object')return String(q.ans)}catch(e){}return''};
 function progressReport(k){const head=`<h3>${tr('Learning progress','学习进度')} <span class="hint">${tr('membership','会员功能')}</span></h3>`;
   if(!isMemberNow())return head+`<div class="plock"><div class="plock-fake" aria-hidden="true">${['Math','Chinese','Science'].map((x,i)=>`<div><span>${x}</span><b>${[86,72,91][i]}%</b><i style="width:${[86,72,91][i]}%"></i></div>`).join('')}</div>
@@ -3591,10 +3605,12 @@ function progressReport(k){const head=`<h3>${tr('Learning progress','学习进�
    <p class="hint">${tr('The line shows right answers week by week; ▲/▼ compares the later half of the period with the earlier half (points).','折线是每周的正确率；▲/▼ 是后半段和前半段相比（百分点）。')}</p>`;
   const ranked=subs.filter(([,o])=>o.n>=3).sort((a,b)=>b[1].acc-a[1].acc);
   if(ranked.length>=2){const nm=([sid])=>esc(sName(subjOf(sid)));h+=`<div class="psw"><div><span>💪 ${tr('Strongest','最强')}</span><b>${ranked.slice(0,2).map(nm).join(tr(', ','、'))}</b></div><div><span>🎯 ${tr('Needs practice','需要多练')}</span><b>${ranked.slice(-2).reverse().filter(x=>!ranked.slice(0,2).includes(x)).map(nm).join(tr(', ','、'))||'–'}</b></div></div>`}
+  const tips=progTips(by,k);
+  if(tips.length)h+=`<h3>${tr('Suggested next steps','学习建议')}</h3><ul class="ptips">${tips.join('')}</ul>`;
   const mt=by.math&&Object.entries(by.math.types).filter(([,t])=>t.n>=2).sort((a,b)=>a[1].sc/a[1].tot-b[1].sc/b[1].tot);
   if(mt&&mt.length)h+=`<h3>${tr('Math by question type','数学各题型')}</h3><ul class="plist">${mt.map(([ty,t])=>`<li><span>${esc(typeName(ty))}</span><b>${pct(t.sc/t.tot)} · ${tr(`${t.n} rounds`,`${t.n} 轮`)}</b></li>`).join('')}</ul>`;
   const wl=((wrongAll()[k.id]||{}).list||[]).slice().sort((a,b)=>(b.x||1)-(a.x||1)||b.ts-a.ts).slice(0,60);
-  if(wl.length)h+=`<details class="pall"><summary>${tr(`All saved mistakes (${wl.length})`,`全部错题（${wl.length}）`)}</summary><ul class="plist rtop">${wl.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc((String(w.q.q||'')+(w.q.big?' '+w.q.big:'')).slice(0,90))}${qAns(w.q)?`<small>${tr('Answer','答案')}: ${esc(qAns(w.q).slice(0,40))}</small>`:''}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)}</b></li>`}).join('')}</ul></details>`;
+  if(wl.length)h+=`<details class="pall" open><summary>${tr(`All saved mistakes (${wl.length})`,`全部错题（${wl.length}）`)}</summary><ul class="plist rtop">${wl.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc((String(w.q.q||'')+(w.q.big?' '+w.q.big:'')).slice(0,90))}${qAns(w.q)?`<small>${tr('Answer','答案')}: ${esc(qAns(w.q).slice(0,40))}</small>`:''}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)}</b></li>`}).join('')}</ul></details>`;
   return h+weeklyHTML()}
 /* weekly email (members): on/off with bb_set_weekly, preview from /api/weekly (lib/weekly.js) */
 const WK={busy:false,msg:''};
