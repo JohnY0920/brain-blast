@@ -69,7 +69,11 @@ Report tab → "Learning progress" (`progressReport`, data from `mq_rounds` and 
   (`sparkSVG`) and a trend arrow (later half of the period minus the earlier half, in points; shown with 4+ rounds);
 - strongest and needs-practice subjects (subjects with 3+ rounds);
 - math by question type (types with 2+ rounds, weakest first);
-- all saved mistakes (up to 60) with the right answer.
+- suggested next steps (`progTips`, at most 3): the hardest subject (<80%, 2+ rounds: stay at the level until 9/10),
+  mistakes due for review, a subject ready to move up (90%+, 3+ rounds), and a daily-round nudge when practice is light;
+  subjects with a checked free resource get a link (`LEARN_RES`: Khan Academy math/science, musictheory.net lessons and
+  exercises, Seterra map games; same list as `RES` in `lib/weekly.js`);
+- all saved mistakes (up to 60) with the right answer, open by default.
 Non-members see a blurred preview with "See membership", which opens the Membership tab. The gate is in the page
 (the data is the family's own and already on the device); it is a feature line, not a security boundary.
 Test: `tests/e2e_progress.py`.
@@ -86,7 +90,8 @@ Report tab, under Learning progress (`weeklyHTML`): "Email a weekly report every
   `Authorization: Bearer CRON_SECRET`. `lib/weekly.js runWeekly` asks `bb_weekly_batch(MEMBER_SYNC_SECRET)` for members
   with the email on and nothing sent in 6 days (80 per run), builds each report from the cloud save (`weekStats`:
   per child minutes, rounds and right answers vs the week before, perfect rounds, per subject, the weakest subject under
-  80%, mistakes saved/due; adult and removed players left out) and sends it with Resend (`RESEND_API_KEY`, from
+  80%, mistakes saved/due, the 5 most-missed mistakes with the right answer, and up to 3 next steps from `tipsFor`
+  with the same resource links as the app; adult and removed players left out) and sends it with Resend (`RESEND_API_KEY`, from
   `REPORT_FROM`, default `Brain Blast <reports@brainblast.online>`), then marks it sent (`bb_weekly_server 'sent'`).
   A failed send is not marked, so the next run tries again.
 - Every email has a signed one-click unsubscribe link (`/api/weekly?off=<uid>&sig=<hmac>`, plus `List-Unsubscribe` and

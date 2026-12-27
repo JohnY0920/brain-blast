@@ -50,7 +50,10 @@ async def main():
         t90=await pg.inner_text('#parProg');n90=int(t90.split('\n')[t90.split('\n').index('rounds')-1])
         print('rounds 30d/90d:',n30,n90);assert n90==40 and n30 is not None and n30<n90
         assert 'Math by question type' in t90
-        await pg.click('.pall summary');t=await pg.inner_text('.pall');print('mistakes:',t.replace('\n',' ')[:120]);assert 'Answer: sēn' in t and '3× wrong' in t
+        tp=await pg.inner_text('.ptips');print('tips:',tp.replace('\n',' | ')[:300])
+        assert 'Chinese characters is the hardest' in tp and 'due for review' in tp and 'Science looks easy' in tp
+        assert await pg.locator('.ptips a[href="https://www.khanacademy.org/science"]').count()==1
+        t=await pg.inner_text('.pall');print('mistakes:',t.replace('\n',' ')[:120]);assert 'Answer: sēn' in t and '3× wrong' in t
         # weekly email: switch on, preview
         assert await pg.locator('#wkOn').count()==1 and not await pg.is_checked('#wkOn')
         await pg.click('#wkOn');await pg.wait_for_timeout(500)
