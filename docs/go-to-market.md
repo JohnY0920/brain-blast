@@ -12,7 +12,7 @@ WeChat Pay.
 | Monthly | CAD 5.99 | |
 | Yearly | CAD 49 | about 4.08 a month, the main offer |
 | Founding families | CAD 29 first year | first 100 families |
-Learning stays free. Paid unlocks more adventure worlds, raids, mini games and the full parent report. 14-day trial.
+Learning stays free. Paid unlocks more adventure worlds, raids, mini games and the full parent report. No free trial (practice is already free).
 Web checkout with Stripe (no app store cut).
 
 ## Phases
