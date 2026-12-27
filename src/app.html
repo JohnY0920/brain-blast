@@ -251,6 +251,7 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .ptips{margin:4px 0 8px;padding-left:20px}.ptips li{margin:6px 0;font-size:14px}.ptips a{color:var(--sky)}
 .psw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.psw div{background:var(--chip);border-radius:14px;padding:8px 10px}.psw span{display:block;font-size:12px;color:var(--soft)}.pall{margin-top:10px}.pall summary{cursor:pointer;font-weight:700}
 .srow.wkrow{grid-template-columns:1fr auto}.wkview{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}.wkbox{background:var(--card);border-radius:18px;padding:10px;width:min(620px,100%);height:min(86vh,900px);display:flex;flex-direction:column;gap:8px}.wkbox iframe{flex:1;border:0;border-radius:12px;background:#fff;width:100%}.wkbox .ghost{align-self:flex-end;margin:0}
+.invbox{background:var(--chip);border-radius:14px;padding:10px 12px;margin:6px 0}.invbox code{display:block;word-break:break-all;font-size:13px;margin-bottom:6px}.invited{background:color-mix(in srgb,var(--sky) 18%,transparent);border-radius:12px;padding:8px 10px}
 .memacts{display:flex;flex-direction:column;align-items:stretch;gap:8px}.memacts .big,.memacts .ghost{margin:0;width:100%}.memben{list-style:none;padding:0;margin:6px 0 10px}.memben li{padding:6px 0;border-bottom:1px dashed var(--line)}.memfoot{margin-top:14px}.pmem .big#memSignIn{display:block;margin:12px auto 0}
 .chip.danger{color:#c92a2a;border-color:#ffa8a8}.pardel{border:2px solid #ffa8a8;border-radius:14px;padding:10px 12px;margin:6px 0}
 .hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
@@ -1157,7 +1158,7 @@ function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
 (()=>{let how=null;try{how=sessionStorage.getItem('bb_deleted');sessionStorage.removeItem('bb_deleted')}catch(e){}if(!how)return;
   const m={account:tr('All data was deleted: the cloud account, its saved progress and everything on this device.','全部数据已删除：云端账号、保存的进度和这台设备上的数据。'),data:tr('Saved progress in the cloud and everything on this device were deleted. To also remove the sign-in email, ask for the account to be deleted (see the privacy notice).','云端保存的进度和这台设备上的数据已删除。如果也要删除登录邮箱，请按隐私说明里的方式申请删除账号。'),device:tr('Everything on this device was deleted.','这台设备上的数据已全部删除。')}[how];
   if(m)setTimeout(()=>{const d=document.createElement('div');d.className='delnote';d.id='delNote';d.textContent='✓ '+m;document.body.appendChild(d);setTimeout(()=>d.remove(),9000)},300)})();
-window.bbSyncUI=st=>{const was=ACCT&&ACCT.user&&ACCT.user.id;ACCT=st;renderAcct();renderCloudHint();const now=ACCT&&ACCT.user&&ACCT.user.id;if(was!==now&&typeof memLoad==='function'){MEM.row=undefined;if($('#parMemBox'))memLoad()}};
+window.bbSyncUI=st=>{const was=ACCT&&ACCT.user&&ACCT.user.id;ACCT=st;renderAcct();renderCloudHint();const now=ACCT&&ACCT.user&&ACCT.user.id;if(was!==now&&typeof memLoad==='function'){MEM.row=undefined;try{INV.code=null;INV.joined=0}catch(e){}if($('#parMemBox'))memLoad()}};
 /* sync.js may have signed in before this hook existed: pick up its current state */
 setTimeout(()=>{if(window.bbSyncState){const st=window.bbSyncState();if(st.user&&!(ACCT&&ACCT.user))window.bbSyncUI(st)}},0);
 function renderCloudHint(){const h=$('#cloudHint');if(!h)return;h.hidden=!!ACCT.user||!KIDS.length;const o=!ACCT.user&&otpGet();h.classList.toggle('otp',!!o);h.textContent=o?tr(`📩 A sign-in code was emailed to ${maskEmail(o.email)}. Tap here to type it.`,`📩 登录验证码已发到 ${maskEmail(o.email)}。点这里输入。`):tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
@@ -3416,7 +3417,21 @@ function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
     ${r&&r.customer?`<button class="linkish" id="memBills"${busy}>${tr('Past invoices and receipts','以前的发票和收据')}</button>`:''}`}
   if(MEM.msg)h+=`<p class="hint acctmsg" id="memMsg">${esc(MEM.msg)}</p>`;
   return h+`<p class="hint memfoot">🔒 ${tr('Payments are handled by Stripe. Brain Blast never sees your card number.','付款由 Stripe 处理，Brain Blast 看不到你的卡号。')}</p>`}
-function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML();const g=$('#parProg');if(g&&typeof progressReport==='function')g.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0])}
+/* invite a family (members tab): own code from bb_my_ref_code, share link; both families get a month when the invited one pays */
+const INV={code:null,joined:0,busy:false,msg:'',tried:false};
+const invUrl=()=>INV.code?`https://brainblast.online/?ref=${INV.code}`:'';
+function inviteHTML(){const u=ACCT&&ACCT.user;let h=`<h3 id="parInv">${tr('Invite a family','邀请其他家庭')}</h3><p class="hint">${tr('When a family you invite joins the membership, you both get one month free (CA$5.99 off your next payment).','你邀请的家庭加入会员后，你们两家各送一个月（下次付款减 CA$5.99）。')}</p>`;
+  let mine='';try{mine=localStorage.getItem('bb_ref')||''}catch(e){}
+  if(mine&&!(MEM.row&&MEM_ON.has(MEM.row.status))&&mine!==INV.code)h=`<p class="hint invited">🎁 ${tr('You came through another family\u2019s invite: after your first payment you both get one month free.','你是通过其他家庭的邀请来的：第一次付款后，你们两家各送一个月。')}</p>`+h;
+  if(!u)return h+`<p class="hint">${tr('Sign in to cloud save to get your invite link.','登录云端存档后就能拿到你的邀请链接。')}</p>`;
+  if(!INV.code)return h+`<p class="hint">${INV.msg||tr('Getting your link…','正在生成邀请链接…')}</p>`;
+  return h+`<div class="invbox"><code id="invLink">${esc(invUrl())}</code><div class="chips"><button class="chip" id="invCopy">${tr('Copy link','复制链接')}</button>${navigator.share?`<button class="chip" id="invShare">${tr('Share','分享')}</button>`:''}</div></div>
+   ${INV.joined?`<p class="hint">${tr(`${INV.joined} invited ${INV.joined>1?'families have':'family has'} joined. Thank you!`,`已有 ${INV.joined} 个你邀请的家庭加入，谢谢！`)}</p>`:''}${INV.msg?`<p class="hint" id="invMsg">${esc(INV.msg)}</p>`:''}`}
+function invRedraw(){const b=$('#parInvite');if(b)b.innerHTML=inviteHTML()}
+async function invLoad(){if(INV.busy||INV.code||!(ACCT&&ACCT.user)||!window.bbRpc)return;INV.busy=true;
+  try{const d=await window.bbRpc('bb_my_ref_code');const r=Array.isArray(d)?d[0]:d;if(r&&r.code){INV.code=r.code;INV.joined=r.joined|0;INV.msg=''}}catch(e){INV.msg=tr("Couldn't get your link right now. Try again later.",'暂时拿不到邀请链接，请稍后再试。')}
+  INV.busy=false;invRedraw()}
+function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML();invRedraw();if($('#parInvite'))invLoad();const g=$('#parProg');if(g&&typeof progressReport==='function')g.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0])}
 async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg='';if(r&&r.customer&&!MEM.synced){MEM.synced=1;if(await memSync())return memLoad()}}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
 /* once per page load, when the family has a Stripe customer, ask the server to re-read Stripe (covers a missed webhook,
    and shows a cancel or plan change made on Stripe's page right away) */
@@ -3428,7 +3443,7 @@ const MEM_ERR={sign_in:['Sign in to cloud save first.','请先登录云端存档
 async function memGo(kind,plan){const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok){MEM.msg=tr(...MEM_ERR.sign_in);memRedraw();return}
   MEM.busy=kind;MEM.msg='';memRedraw();let url=null,err='';const api=kind==='checkout'?'/api/checkout':'/api/portal';
   try{const rid=(Date.now().toString(36)+Math.random().toString(36).slice(2,10));
-    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(kind==='checkout'?{plan,rid}:kind==='cancel'?{action:'cancel'}:{})});
+    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(kind==='checkout'?{plan,rid,ref:(()=>{try{return localStorage.getItem('bb_ref')||undefined}catch(e){}})()}:kind==='cancel'?{action:'cancel'}:{})});
     const j=await r.json().catch(()=>({}));if(r.ok&&j.url)url=j.url;else err=j.error||'server'}catch(e){err='net'}
   if(url&&/^https:\/\/(checkout|billing)\.stripe\.com\//.test(url)){location.href=url;return}
   MEM.busy='';MEM.msg=MEM_ERR[err]?tr(...MEM_ERR[err]):tr("Couldn't open Stripe. Try again in a moment.",'打不开 Stripe，请稍后再试。');memRedraw()}
@@ -3483,6 +3498,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
      ${PAR.step==='gate'?`<button class="linkish" id="parForgot">${tr('Forgot the PIN?','忘记密码？')}</button>`:''}`;
     setTimeout(()=>{const i=$(forgot?'#parQ':'#parPin');i&&i.focus()},50);return}
   if(MEM.row===undefined||Date.now()-(MEM.at||0)>30000){MEM.at=Date.now();setTimeout(memLoad,0)}
+  if(PAR.tab==='member')setTimeout(invLoad,0);
   const k=kidOf(PAR.kid)||KIDS[0];if(!k){el.innerHTML=`<h2>👪 ${tr('Parent area','家长专区')}</h2><p>${tr('Add a player first.','请先添加玩家。')}</p><button class="big" id="parClose">${tr('Close','关闭')}</button>`;return}
   const tab=PAR.tab||'report',L=p.lim[k.id]||{},days=Array.from({length:7},(_,i)=>dayAdd(i-6)),dd=days.map(d=>uDay(k.id,d)),max=Math.max(10,...dd.map(x=>uMin(x.s)));
   const wk=dd.reduce((a,x)=>a+x.s,0),t=uDay(k.id,today()),st=limitState(k.id);
@@ -3528,6 +3544,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <div id="parAIBox">${aiBoxHTML()}</div>
    `:`
    <div id="parMemBox" class="pmem">${memBoxHTML()}</div>
+   <div id="parInvite">${inviteHTML()}</div>
    `}
    <div class="row" style="display:flex;justify-content:center"><button class="big" id="parClose">${tr('Done','完成')}</button></div>`}
 $('#parSheet').addEventListener('click',async e=>{const t=e.target;
@@ -3550,6 +3567,8 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#memSignIn')){$('#parSheet').hidden=true;PAR.open=false;$('#setBtn').click();return}
   if(t.closest('#aiJoin')||t.closest('#progJoin')||t.closest('#reqJoin')){parTab('member');return}
   if(t.closest('#wkPrev')){wkPreview();return}
+  if(t.closest('#invCopy')){const u=invUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{INV.msg=tr('Link copied.','链接已复制。');invRedraw()},()=>{INV.msg=u;invRedraw()});return}
+  if(t.closest('#invShare')){navigator.share({title:'Brain Blast',text:tr('My kids practise all their subjects in Brain Blast. Join with this link and we both get a month free:','我家孩子在 Brain Blast 练习各科。用这个链接加入，我们两家都能多一个月会员：'),url:invUrl()}).catch(()=>{});return}
   const pw=t.closest('[data-pwin]');if(pw){PAR.win=+pw.dataset.pwin;sfx('click');const b=$('#parProg');if(b)b.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0]);return}
   if(t.closest('#aiGo')){aiGenerate();return}
   const ad=t.closest('[data-aidrop]');if(ad&&AI.draft){AI.draft.questions.splice(+ad.dataset.aidrop,1);aiRedraw();return}
@@ -3640,6 +3659,7 @@ const STAT={dev:devId('bb_sdev'),t0:new Date().toISOString(),secs:0,rounds:0,bat
 function statSend(){const p=parentCfg();if(p.stats===false||STAT.secs<U_TICK)return;if(!PROD&&!/[?&]bbstats\b/.test(location.search))return;
   const body={dev:STAT.dev,started_at:STAT.t0,ended_at:new Date().toISOString(),active_secs:STAT.secs,kids:KIDS.length,signed_in:!!(ACCT&&ACCT.user),lang:S.lang,
     rounds:STAT.rounds,battles:STAT.battles,dungeons:STAT.dungeons,online:STAT.online,app:'web'};
+  try{const src=localStorage.getItem('bb_src');if(src&&/^[a-z0-9_-]{1,24}$/.test(src))body.src=src}catch(e){}
   try{fetch(NET_CFG.url+'/rest/v1/bb_sessions',{method:'POST',keepalive:true,headers:{apikey:NET_CFG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)}).catch(()=>{})}catch(err){}
   Object.assign(STAT,{t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0})}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')statSend()});addEventListener('pagehide',statSend);
@@ -3710,6 +3730,10 @@ function audioKick(){unlockAudio();if(!A())return;if(S.music&&!musT)musicStart()
 /* home page: new visitors (no players on this device) on brainblast.online / *.vercel.app go to /home/ (public/home,
    docs/landing.md); local copies and CI only with ?bblanding. /?start=1 (Start free) opens Add a player,
    /?signin=1 opens Settings at the cloud save box. */
+/* invite code (?ref=) and first-touch source (?src=) from links: kept on this device (docs/membership.md "Invites") */
+(()=>{try{const sp=new URLSearchParams(location.search),ref=String(sp.get('ref')||'').trim().toUpperCase(),src=String(sp.get('src')||'').trim().toLowerCase();
+  if(/^[A-Z2-9]{6,10}$/.test(ref))localStorage.setItem('bb_ref',ref);
+  if(!localStorage.getItem('bb_src')){const v=/^[a-z0-9_-]{1,24}$/.test(src)?src:/^[A-Z2-9]{6,10}$/.test(ref)?'ref':'';if(v)localStorage.setItem('bb_src',v)}}catch(e){}})();
 const LAND_ON=()=>(/(^|\.)brainblast\.online$|\.vercel\.app$/.test(location.hostname)&&!/[?&]bbtest\b/.test(location.search))||/[?&]bblanding\b/.test(location.search);
 const LAND_GO=/[?&](start|signin)=1\b/.test(location.search);
 function landArrive(){const sp=new URLSearchParams(location.search),act=sp.get('signin')==='1'?'signin':sp.get('start')==='1'?'start':null;if(!act)return false;

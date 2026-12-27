@@ -50,3 +50,22 @@ Retries, tax threshold monitoring):
 
 Tests: `node tests/check_members.mjs` (in CI: checkout, portal, signature, webhook ordering/duplicates, save failure,
 membership gating of AI topics) and `tests/e2e_membership.py` (parent-area UI with faked Supabase and /api).
+
+## Invites (`docs/referrals.sql`)
+
+- Every signed-in family has one invite code (`bb_my_ref_code`, 7 characters from A-Z and 2-9). Membership tab →
+  "Invite a family" (`inviteHTML`): the link `https://brainblast.online/?ref=CODE`, Copy, Share (Web Share where the
+  browser has it) and how many invited families have joined.
+- A link with `?ref=CODE` (app or `/home/`) keeps the code in `localStorage.bb_ref` (this device, not synced) and marks
+  the first-touch source `bb_src = 'ref'` (`?src=<tag>` sets any other tag). Not-yet-members who came through a code see a
+  note in the Membership tab.
+- Checkout sends `ref`; the server puts it on the subscription (`subscription_data.metadata.ref`) only for a family's
+  first subscription (no stored subscription and none in Stripe).
+- Reward: on `invoice.paid` with `billing_reason = subscription_create` and `amount_paid > 0`, the webhook calls
+  `bb_ref_record` (first code wins; own code ignored) and gives a CA$5.99 credit (`REF_CREDIT`, customer balance
+  transaction, idempotency key `bb-ref-<invited uid>-referred|referrer`) to the invited family and to the inviting
+  family's Stripe customer, marking each side with `bb_ref_mark`. If the inviting family has no Stripe customer yet,
+  its month waits (`bb_ref_pending`) and is credited at its own first checkout.
+- The credit is used by Stripe on the family's next invoice. The Stripe key needs Customers write (balance transactions).
+- Tests: `node tests/check_members.mjs` (code on checkout, first payment credits both once, renewals and own code don't,
+  pending inviter), `tests/e2e_membership.py` (code and source kept from the link, invite block, copy, `ref` on checkout).

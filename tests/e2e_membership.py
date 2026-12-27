@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 from e2e_account import FAKE,add_player
 U=os.environ.get('BB_URL','http://localhost:5173/')
 FAKE3=FAKE.replace("async signOut(){","async getSession(){return{data:{session:user?{user,access_token:'tok_'+user.id}:null}}},\n  async signOut(){").replace(
- " channel(){"," async rpc(n){if(n==='bb_my_membership'){const m=JSON.parse(localStorage.getItem('__mem')||'null');return{data:m?[m]:[],error:null}}return{data:null,error:{message:'no'}}},\n channel(){")
+ " channel(){"," async rpc(n){if(n==='bb_my_ref_code')return{data:[{code:'MYC0DE7'.replace('0','Q'),joined:2}],error:null};if(n==='bb_my_membership'){const m=JSON.parse(localStorage.getItem('__mem')||'null');return{data:m?[m]:[],error:null}}return{data:null,error:{message:'no'}}},\n channel(){")
 assert 'getSession' in FAKE3 and 'bb_my_membership' in FAKE3
 async def parent(pg,first=False):
     await pg.click('#setBtn');await pg.wait_for_timeout(200);await pg.click('#parentBtn');await pg.wait_for_timeout(200)
@@ -36,10 +36,15 @@ async def main():
         t=await pg.inner_text('#parMemBox');print('signed out:',t[:70]);assert 'Sign in to cloud save' in t
         assert await pg.locator('[data-ptab="member"]').count()==1
         await pg.evaluate("async()=>{await syncVerify('mom@x.com','1')}");await pg.wait_for_timeout(800)
-        await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await parent(pg)
+        await pg.goto(U+'?bbtest&ref=ab3cdef&src=XHS');await pg.wait_for_timeout(900)
+        assert await pg.evaluate("localStorage.bb_ref")=='AB3CDEF' and await pg.evaluate("localStorage.bb_src")=='xhs';print('invite code and source kept')
+        await parent(pg)
         try:await pg.wait_for_selector('.memplan',timeout=15000)
         except Exception:print('BOX:',await pg.inner_text('#parMemBox'),await pg.evaluate("async()=>JSON.stringify({u:localStorage.__fakeuser,a:localStorage['bb-auth'],t:await window.bbAuthToken(),acct:document.getElementById('acct')&&document.getElementById('acct').textContent.slice(0,80)})"));raise
         assert await pg.locator('.memplan').count()==2;t=await pg.inner_text('#parMemBox');print('no membership:',t.replace('\n',' ')[:140]);assert 'Cancel any time' in t and 'trial' not in t.lower() and 'CA$49' in t
+        await pg.wait_for_selector('#invLink',timeout=10000);t=await pg.inner_text('#parInvite');print('invite:',t.replace('\n',' ')[:200])
+        assert 'https://brainblast.online/?ref=MYCQDE7' in t and '2 invited families have joined' in t and 'came through another family' in t
+        await ctx.grant_permissions(['clipboard-read','clipboard-write']);await pg.click('#invCopy');await pg.wait_for_timeout(200);assert 'copied' in (await pg.inner_text('#parInvite')).lower();print('invite link copied')
         # server not configured
         mode['co']='down';await pg.click('[data-plan="monthly"]');await pg.wait_for_timeout(500)
         m=await pg.inner_text('#memMsg');print('error:',m);assert 'not switched on' in m
@@ -47,7 +52,7 @@ async def main():
         mode['co']='ok'
         async with pg.expect_navigation():await pg.click('[data-plan="yearly"]')
         c=[x for x in calls if 'checkout' in x['url']][-1];print('checkout call:',c['body'],c['auth'])
-        assert c['body']['plan']=='yearly' and len(c['body']['rid'])>=8 and c['auth']=='Bearer tok_u_mom@x.com'
+        assert c['body']['plan']=='yearly' and len(c['body']['rid'])>=8 and c['auth']=='Bearer tok_u_mom@x.com' and c['body'].get('ref')=='AB3CDEF'
         assert 'checkout.stripe.com' in pg.url;print('went to Stripe Checkout')
         # back from Stripe, membership now trialing
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(500)
