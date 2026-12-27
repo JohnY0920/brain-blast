@@ -8,7 +8,7 @@ const json = (v, status = 200) => ({ ok: status < 400, status, json: async () =>
 const UID = '11111111-2222-3333-4444-555555555555';
 const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_test', MEMBER_SYNC_SECRET: 'sync', ANTHROPIC_API_KEY: 'k' };
 function world(o = {}) {
-  const db = { row: o.row === undefined ? null : o.row, saves: [], stripe: [], sub: o.sub || null };
+  const db = { row: o.row === undefined ? null : o.row, saves: [], stripe: [], sub: o.sub || null, refs: o.refs || { codes: {}, pairs: {}, customers: {} }, rpcs: [] };
   const f = async (url, init = {}) => {
     const body = init.body;
     if (url.endsWith('/auth/v1/user')) return o.noUser ? json({}, 401) : json({ id: UID, email: 'mom@example.com' });
@@ -21,6 +21,19 @@ function world(o = {}) {
       db.row = { uid: a.p_uid, customer: a.p_customer || db.row?.customer, subscription: a.p_subscription || db.row?.subscription, status: a.p_subscription || !db.row?.subscription ? a.p_status : db.row.status };
       return json(null, 204);
     }
+    if (url.includes('/rpc/bb_ref_')) {
+      const a = JSON.parse(body); db.rpcs.push({ fn: url.split('/rpc/')[1], ...a });
+      if (a.p_secret !== 'sync') return json({ message: 'not allowed' }, 400);
+      const R = db.refs; // { codes: {CODE: uid}, pairs: {referred: {referrer, rd, rr}}, customers: {uid: cus} }
+      if (url.endsWith('bb_ref_record')) {
+        const ref = R.codes?.[a.p_code];
+        if (ref && ref !== a.p_referred && !R.pairs[a.p_referred]) R.pairs[a.p_referred] = { referrer: ref, rd: false, rr: false };
+        const p = R.pairs[a.p_referred];
+        return json(p ? [{ referrer: p.referrer, referrer_customer: R.customers?.[p.referrer] || null, referred_credited: p.rd, referrer_credited: p.rr }] : []);
+      }
+      if (url.endsWith('bb_ref_mark')) { const p = R.pairs[a.p_referred]; if (a.p_who === 'referred') p.rd = true; else p.rr = true; return json(null, 204); }
+      if (url.endsWith('bb_ref_pending')) return json(Object.entries(R.pairs).filter(([, p]) => p.referrer === a.p_uid && p.rd && !p.rr).map(([k]) => ({ referred: k })));
+    }
     if (url.includes('api.stripe.com')) {
       db.stripe.push({ url, method: init.method, body, idem: init.headers['Idempotency-Key'] });
       if (url.endsWith('/v1/customers') && init.method === 'POST') return json({ id: 'cus_1' });
@@ -29,6 +42,7 @@ function world(o = {}) {
       if (url.endsWith('/v1/billing_portal/sessions')) return o.refuseFlow && String(body).includes('flow_data') ? json({ error: { code: 'invalid', message: 'already set to be canceled' } }, 400) : json({ url: 'https://billing.stripe.com/p/session/x' });
       if (url.includes('/v1/subscriptions?')) return json({ data: o.list || [] });
       if (url.includes('/v1/subscriptions/')) return json(db.sub);
+      if (url.includes('/balance_transactions')) return json({ id: 'cbtxn_1' });
       if (url.includes('/v1/customers/')) return json({ id: 'cus_1', metadata: { uid: UID } });
     }
     return json({}, 404);
@@ -96,6 +110,7 @@ ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer'
   const { bestSub } = await import('../lib/members.js');
   ok(bestSub([b, a]).id === 'sub_a', 'a duplicate that will still charge is shown before a cancelled one');
   ok(bestSub([b]).id === 'sub_b', 'only a cancelled live one: show it (ending)'); }
+
 // webhook
 const now = Date.UTC(2027, 0, 5, 12) ;
 const sign = (raw, t = Math.floor(now / 1000), secret = 'whsec_test') => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}`;
@@ -154,4 +169,52 @@ ok(subOf({ type: 'invoice.paid', data: { object: { subscription: 'sub_9' } } }) 
   const e2 = await generate({ body: { topic: 'fractions', count: 10 }, token: 't', env, fetchFn: f }).catch((e) => e);
   ok(e2 && e2.code === 'not_member', 'a canceled family may not');
 }
+// invites
+{ const REFERRER = '99999999-2222-3333-4444-555555555555';
+  const credits = (w) => w.db.stripe.filter((c) => c.url.includes('/balance_transactions'));
+  // checkout carries a valid invite code into the subscription, only for a first subscription
+  let w = world();
+  await checkout({ body: { plan: 'monthly', rid: 'abcdefgh7', ref: 'ab3cdef' }, token: 't', env, fetchFn: w.f });
+  let q = new URLSearchParams(w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions')).body);
+  ok(q.get('subscription_data[metadata][ref]') === 'AB3CDEF', 'invite code goes into the subscription metadata');
+  w = world();
+  await checkout({ body: { plan: 'monthly', rid: 'abcdefgh8', ref: 'bad code!' }, token: 't', env, fetchFn: w.f });
+  q = new URLSearchParams(w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions')).body);
+  ok(!q.has('subscription_data[metadata][ref]'), 'malformed code dropped');
+  w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_old' }, list: [{ id: 'sub_old', status: 'canceled', created: 1, items: { data: [] } }] });
+  await checkout({ body: { plan: 'monthly', rid: 'abcdefgh9', ref: 'AB3CDEF' }, token: 't', env, fetchFn: w.f });
+  q = new URLSearchParams(w.db.stripe.find((c) => c.url.endsWith('/v1/checkout/sessions')).body);
+  ok(!q.has('subscription_data[metadata][ref]'), 'returning family: no invite reward');
+  // first paid invoice: both families credited once
+  const refs = { codes: { AB3CDEF: REFERRER }, pairs: {}, customers: { [REFERRER]: 'cus_ref' } };
+  w = world({ sub: sub('active', { metadata: { uid: UID, ref: 'AB3CDEF' } }), refs });
+  const paid = evt('invoice.paid', { subscription: 'sub_1', billing_reason: 'subscription_create', amount_paid: 599 });
+  let out = await webhook({ raw: paid, sig: sign(paid), env, fetchFn: w.f, now });
+  const cr = credits(w);
+  ok(out.invite?.referred === 'credited' && out.invite?.referrer === 'credited' && cr.length === 2, 'first payment: both families credited');
+  ok(cr.some((c) => c.url.includes('/v1/customers/cus_1/') && new URLSearchParams(c.body).get('amount') === '-599' && c.idem === `bb-ref-${UID}-referred`), 'invited family: CA$5.99 credit, idempotent');
+  ok(cr.some((c) => c.url.includes('/v1/customers/cus_ref/') && c.idem === `bb-ref-${UID}-referrer`), 'inviting family credited on its own customer');
+  out = await webhook({ raw: paid, sig: sign(paid), env, fetchFn: w.f, now });
+  ok(credits(w).length === 2, 'the same event again gives no second credit');
+  // renewals and zero invoices never reward
+  const w2 = world({ sub: sub('active', { metadata: { uid: UID, ref: 'AB3CDEF' } }), refs: { codes: { AB3CDEF: REFERRER }, pairs: {}, customers: {} } });
+  const renew = evt('invoice.paid', { subscription: 'sub_1', billing_reason: 'subscription_cycle', amount_paid: 599 });
+  await webhook({ raw: renew, sig: sign(renew), env, fetchFn: w2.f, now });
+  ok(!credits(w2).length && !w2.db.rpcs.length, 'renewal: no invite reward');
+  // self-invite is ignored by the database (the fake mirrors it)
+  const w3 = world({ sub: sub('active', { metadata: { uid: UID, ref: 'SELFAB2' } }), refs: { codes: { SELFAB2: UID }, pairs: {}, customers: {} } });
+  out = await webhook({ raw: paid, sig: sign(paid), env, fetchFn: w3.f, now });
+  ok(out.invite?.invite === 'none' && !credits(w3).length, 'own code: no reward');
+  // inviter had no Stripe customer: owed month is credited at its own first checkout
+  const r4 = { codes: { AB3CDEF: REFERRER }, pairs: {}, customers: {} };
+  const w4 = world({ sub: sub('active', { metadata: { uid: UID, ref: 'AB3CDEF' } }), refs: r4 });
+  out = await webhook({ raw: paid, sig: sign(paid), env, fetchFn: w4.f, now });
+  ok(out.invite?.referrer === 'pending' && credits(w4).length === 1, 'inviter without a customer: pending');
+  const wR = world({ refs: { ...r4, pairs: { [UID]: { referrer: REFERRER, rd: true, rr: false } } } });
+  // the inviter checks out (their uid is REFERRER in this world)
+  const wf = async (url, init) => url.endsWith('/auth/v1/user') ? json({ id: REFERRER, email: 'dad@example.com' }) : wR.f(url, init);
+  await checkout({ body: { plan: 'yearly', rid: 'abcdefgh10' }, token: 't', env, fetchFn: wf });
+  const c5 = credits(wR);
+  ok(c5.length === 1 && c5[0].idem === `bb-ref-${UID}-referrer` && wR.db.refs.pairs[UID].rr === true, 'owed month credited at the inviter\'s checkout'); }
+
 if (fails) { console.log(fails, 'failed'); process.exit(1); } else console.log('check_members: all passed');

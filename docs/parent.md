@@ -19,7 +19,7 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
   - **Report**: player chips and the report below;
   - **Settings**: player chips, limits, request a subject, privacy & data, change PIN;
   - **AI topics** (`docs/ai-topics.md`);
-  - **Membership** (status, change plan or card, cancel, invoices; `docs/membership.md`).
+  - **Membership** (status, change plan or card, cancel, invoices, invite a family; `docs/membership.md`).
 - Report for each player:
   - minutes today, in the last 7 days and per day;
   - a 7-day bar chart;

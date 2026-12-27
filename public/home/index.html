@@ -301,6 +301,8 @@ $('#share').addEventListener('click',async()=>{const d={title:'Brain Blast',text
  try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);$('#share').textContent=tr('Link copied','链接已复制')}}catch(e){}});
 /* request a subject: one row in Supabase table bb_requests (docs/requests.sql); the publishable key is public by design */
 const SB={url:'https://cozyijdtyqnwmeogipys.supabase.co',key:'sb_publishable_wL7K0c9qnGEEnntv88Ot5A_axGZXHqq'};
+// invite code (?ref=) and first-touch source (?src=) for the app on this device (docs/membership.md "Invites")
+(()=>{try{const sp=new URLSearchParams(location.search),ref=String(sp.get('ref')||'').trim().toUpperCase(),src=String(sp.get('src')||'').trim().toLowerCase();if(/^[A-Z2-9]{6,10}$/.test(ref))localStorage.setItem('bb_ref',ref);if(!localStorage.getItem('bb_src')){const v=/^[a-z0-9_-]{1,24}$/.test(src)?src:/^[A-Z2-9]{6,10}$/.test(ref)?'ref':'';if(v)localStorage.setItem('bb_src',v)}}catch(e){}})();
 function dev(){try{let v=localStorage.getItem('bb_rdev');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('bb_rdev',v)}return v}catch(e){return 'nostore'+Date.now().toString(36)}}
 const src=/[?&]from=parent\b/.test(location.search)?'parent':'home';
 $('#req').addEventListener('submit',async e=>{e.preventDefault();const m=$('#rMsg'),subject=$('#rSubj').value.trim(),grade=$('#rGrade').value.trim(),email=$('#rEmail').value.trim(),details=$('#rDetails').value.trim();

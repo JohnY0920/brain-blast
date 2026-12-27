@@ -24,6 +24,11 @@ drop policy if exists "anyone can add a visit" on public.bb_sessions;
 create policy "anyone can add a visit" on public.bb_sessions for insert to anon, authenticated
   with check (ended_at >= started_at and ended_at <= now() + interval '5 minutes' and started_at > now() - interval '2 days');
 create index if not exists bb_sessions_started on public.bb_sessions (started_at);
+-- where the device first came from: ?src=<tag> on any link (xhs, wechat, teacher…), or 'ref' for an invite link; no ids
+alter table public.bb_sessions add column if not exists src text check (src ~ '^[a-z0-9_-]{1,24}$');
+
+-- New devices by first source, last 30 days
+-- select coalesce(src,'direct') src, count(distinct dev) from bb_sessions where started_at > now() - interval '30 days' group by 1 order by 2 desc;
 
 -- ===== Handy queries (times in Toronto time) =====
 
