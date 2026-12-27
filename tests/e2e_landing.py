@@ -63,6 +63,12 @@ async def main():
         await pg.evaluate("localStorage.setItem('bb-auth',JSON.stringify({access_token:'tok_abc',expires_at:Math.floor(Date.now()/1000)+3600}))");await pg.goto(U+'home/?from=parent');await pg.wait_for_timeout(400);await pg.fill('#rSubj','Cursive');await pg.click('#rSend');await pg.wait_for_timeout(300);assert sent[-1]['p_src']=='parent'
         # desktop look
         pd=await (await b.new_context(viewport={'width':1280,'height':800})).new_page();await pd.goto(U+'home/');await pd.wait_for_timeout(700);await pd.screenshot(path='/tmp/home_desktop.png',full_page=True)
+        # subject pages
+        for slug in ['','rcm-music-theory/','math-practice/','chinese-characters/','french-for-kids/']:
+            await pg.goto(U+'learn/'+slug);h=await pg.inner_text('h1');assert h and await pg.locator('link[rel=canonical]').count()==1
+            if slug:assert await pg.locator(f'a.btn[href="/?start=1&src=seo-{slug[:-1]}"]').count()==2
+        await pg.goto(U+'learn/rcm-music-theory/?src=teacher&ref=ab3cdef');h=await pg.get_attribute('a.btn','href');assert 'src=teacher' in h and 'ref=AB3CDEF' in h,h
+        print('subject pages ok');r=await pg.goto(U+'sitemap.xml');assert r.ok and 'learn/rcm-music-theory/' in await r.text()
         print('errors',errs);assert not errs
         await b.close()
 asyncio.run(main())
