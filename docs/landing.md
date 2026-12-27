@@ -43,3 +43,13 @@ sunshine `#ffcf3a` only for small markers. English first; the EN / 中文 switch
 Images: `public/landing/battle.webp`, `map.webp`, `kart.webp`, link preview `public/landing/og.jpg`.
 
 Test: `tests/e2e_landing.py`.
+
+## Subject pages (`/learn/`)
+
+Static pages for search engines and for sharing with teachers, built by `python3 tools/build_learn.py` (writes
+`public/learn/*/index.html`, `public/sitemap.xml`, `public/robots.txt`; edit the script, not the HTML):
+`/learn/` (index), `/learn/rcm-music-theory/`, `/learn/math-practice/`, `/learn/chinese-characters/`, `/learn/french-for-kids/`.
+Each has an English body, a Chinese section, FAQ structured data, and "Try it free" → `/?start=1&src=seo-<slug>` (the
+source tag shows up in `bb_sessions.src`). Sample questions on the pages were copied from what the generators produce;
+levels and topics come from `SUBJ`/`TYPES` and `docs/music-rcm.md`. The RCM page says the questions are not official RCM
+material. Linked from the home page footer ("Subjects"). Test: `tests/e2e_landing.py`.
