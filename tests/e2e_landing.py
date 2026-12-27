@@ -14,6 +14,7 @@ async def main():
         async def rpc(route):
             body=json.loads(route.request.post_data or '{}');body['_auth']=route.request.headers.get('authorization');sent.append(body)
             if body.get('p_subject')=='EXPIRED' and body['_auth']:await route.fulfill(status=401,body='{}')
+            elif body.get('p_subject')=='NOTMEMBER':await route.fulfill(status=400,content_type='application/json',body='{"code":"P0001","message":"members_only"}')
             elif body.get('p_subject')=='FAIL':await route.fulfill(status=500,body='{}')
             else:await route.fulfill(status=200,content_type='application/json',body='42')
         await ctx.route('**/rest/v1/rpc/bb_submit_request',rpc)
@@ -34,16 +35,19 @@ async def main():
         # request ticket
         await pg.click('#rSend');print('empty:',await pg.inner_text('#rMsg'));assert 'subject' in await pg.inner_text('#rMsg')
         await pg.fill('#rSubj','RCM Level 9 theory');await pg.fill('#rEmail','not-an-email');await pg.click('#rSend');assert 'email' in (await pg.inner_text('#rMsg')).lower()
-        await pg.fill('#rEmail','mom@example.com');await pg.fill('#rGrade','Level 9');await pg.fill('#rDetails','Harmony and analysis');await pg.click('#rSend');await pg.wait_for_timeout(400)
-        msg=await pg.inner_text('#rMsg');print('sent:',msg,'| body',sent[-1]);assert '#42' in msg and sent[-1]['p_subject']=='RCM Level 9 theory' and sent[-1]['p_src']=='home' and sent[-1]['p_email']=='mom@example.com'
-        assert await pg.input_value('#rSubj')==''
-        assert not sent[-1]['_auth'];print('signed out: no session token sent')
-        # signed in on this device: the session token goes along so the server can mark a member's request
+        # signed out: requesting a subject is for members, nothing is sent
+        await pg.fill('#rEmail','mom@example.com');await pg.fill('#rGrade','Level 9');await pg.fill('#rDetails','Harmony and analysis');n0=len(sent);await pg.click('#rSend');await pg.wait_for_timeout(300)
+        msg=await pg.inner_text('#rMsg');print('signed out:',msg);assert 'membership feature' in msg and len(sent)==n0 and await pg.locator('#rMsg a[href="/?signin=1"]').count()==1
+        # signed in on this device: the session token goes along; the server decides membership
         await pg.evaluate("localStorage.setItem('bb-auth',JSON.stringify({access_token:'tok_abc',expires_at:Math.floor(Date.now()/1000)+3600}))")
-        await pg.fill('#rSubj','Grade 5 cursive');await pg.click('#rSend');await pg.wait_for_timeout(400);assert sent[-1]['_auth']=='Bearer tok_abc';print('signed in: token sent')
-        await pg.fill('#rSubj','EXPIRED');await pg.click('#rSend');await pg.wait_for_timeout(500);assert '#42' in await pg.inner_text('#rMsg') and not sent[-1]['_auth'];print('rejected token: sent again without it')
-        await pg.evaluate("localStorage.removeItem('bb-auth')")
+        await pg.click('#rSend');await pg.wait_for_timeout(400)
+        msg=await pg.inner_text('#rMsg');print('sent:',msg,'| body',sent[-1]);assert '#42' in msg and sent[-1]['p_subject']=='RCM Level 9 theory' and sent[-1]['p_src']=='home' and sent[-1]['p_email']=='mom@example.com' and sent[-1]['_auth']=='Bearer tok_abc'
+        assert await pg.input_value('#rSubj')==''
+        await pg.fill('#rSubj','NOTMEMBER');await pg.click('#rSend');await pg.wait_for_timeout(400);assert 'membership feature' in await pg.inner_text('#rMsg');print('signed in, not a member: told to join')
+        await pg.fill('#rSubj','EXPIRED');await pg.click('#rSend');await pg.wait_for_timeout(400);assert 'membership feature' in await pg.inner_text('#rMsg');print('expired session: asked to sign in')
         await pg.fill('#rSubj','FAIL');await pg.click('#rSend');await pg.wait_for_timeout(400);print('fail:',await pg.inner_text('#rMsg'));assert "Couldn't send" in await pg.inner_text('#rMsg')
+        await pg.evaluate("localStorage.removeItem('bb-auth')")
+        assert await pg.locator('#membership .mtier').count()==2;print('membership section on the page')
         await pg.screenshot(path='/tmp/home_mobile.png',full_page=True)
         # share falls back to copying the link
         await ctx.grant_permissions(['clipboard-read','clipboard-write']);await pg.evaluate("()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true})")
@@ -56,7 +60,7 @@ async def main():
         await pg.fill('#gName','Zoe');await pg.click('[data-gg="2"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(400)
         await pg.goto(U+'?bblanding');await pg.wait_for_timeout(900);assert '/home/' not in pg.url;print('returning family stays in the game')
         # parent area link, and the form knows it came from there
-        await pg.goto(U+'home/?from=parent');await pg.wait_for_timeout(400);await pg.fill('#rSubj','Cursive');await pg.click('#rSend');await pg.wait_for_timeout(300);assert sent[-1]['p_src']=='parent'
+        await pg.evaluate("localStorage.setItem('bb-auth',JSON.stringify({access_token:'tok_abc',expires_at:Math.floor(Date.now()/1000)+3600}))");await pg.goto(U+'home/?from=parent');await pg.wait_for_timeout(400);await pg.fill('#rSubj','Cursive');await pg.click('#rSend');await pg.wait_for_timeout(300);assert sent[-1]['p_src']=='parent'
         # desktop look
         pd=await (await b.new_context(viewport={'width':1280,'height':800})).new_page();await pd.goto(U+'home/');await pd.wait_for_timeout(700);await pd.screenshot(path='/tmp/home_desktop.png',full_page=True)
         print('errors',errs);assert not errs

@@ -3,7 +3,7 @@
 One membership per family account (Supabase Auth user, the cloud save sign-in), any number of children.
 Plans: monthly CAD 5.99 (`bb_family_monthly`) and yearly CAD 49 (`bb_family_yearly`), product
 "Brain Blast Family Membership". There is no free trial: everyday practice is already free, so the first payment is at checkout.
-(Subscriptions that started with a trial during testing still show as "Free trial" until it ends.) Members get AI practice topics, the Learning progress report in the parent area and priority on subject requests (and later other member features);
+(Subscriptions that started with a trial during testing still show as "Free trial" until it ends.) Members get AI practice topics, the Learning progress report and the weekly email (docs/parent.md), and subject requests (members only, `docs/requests.sql`);
 everyday practice stays free.
 
 Integration (Stripe implementation planner: hosted Checkout, flat-rate prices, customer portal, Smart

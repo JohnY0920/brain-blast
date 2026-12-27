@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 from e2e_account import FAKE,add_player
 U=os.environ.get('BB_URL','http://localhost:5173/')
 FAKE3=FAKE.replace("async signOut(){","async getSession(){return{data:{session:user?{user,access_token:'tok_'+user.id}:null}}},\n  async signOut(){").replace(
- " channel(){"," async rpc(n){if(n==='bb_my_membership'){const m=JSON.parse(localStorage.getItem('__mem')||'null');return{data:m?[m]:[],error:null}}return{data:null,error:{message:'no'}}},\n channel(){")
+ " channel(){"," async rpc(n){if(n==='bb_my_membership'){const m=JSON.parse(localStorage.getItem('__mem')||'null');return{data:m?[m]:[],error:null}}if(n==='bb_set_weekly'){const m=JSON.parse(localStorage.getItem('__mem')||'{}');m.weekly=!!arguments[1].p_on;m.weekly_lang=arguments[1].p_lang;localStorage.setItem('__mem',JSON.stringify(m));return{data:m.weekly,error:null}}return{data:null,error:{message:'no'}}},\n channel(){")
 assert 'getSession' in FAKE3 and 'bb_my_membership' in FAKE3
 KID="JSON.parse(localStorage.mq_settings).guests[0].id"
 async def parent(pg,first=False):
@@ -18,8 +18,13 @@ async def main():
     async with async_playwright() as p:
         exe=os.environ.get('CHROME_PATH');b=await p.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox'])
         ctx=await b.new_context(viewport={'width':390,'height':844});await ctx.add_init_script(FAKE3);pg=await ctx.new_page()
-        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        errs=[];pg.on('pageerror',lambda e:'is sandboxed' in str(e) or errs.append(str(e)))  # the test's fake sign-in script also runs in the sandboxed preview frame
         await ctx.route('**/api/portal',lambda r:r.fulfill(status=200,content_type='application/json',body='{"status":"none"}'))
+        prev=[]
+        async def weekly(route):
+            prev.append({'auth':route.request.headers.get('authorization'),'body':json.loads(route.request.post_data or '{}')})
+            await route.fulfill(status=200,content_type='application/json',body=json.dumps({'subject':'s','html':'<h1>Weekly report</h1><p>Ava</p>','text':''}))
+        await ctx.route('**/api/weekly',weekly)
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await add_player(pg,'Ava')
         # 40 rounds over 60 days: math (getting better), Chinese (weaker), science (strong)
         now=int(time.time()*1000)
@@ -46,6 +51,16 @@ async def main():
         print('rounds 30d/90d:',n30,n90);assert n90==40 and n30 is not None and n30<n90
         assert 'Math by question type' in t90
         await pg.click('.pall summary');t=await pg.inner_text('.pall');print('mistakes:',t.replace('\n',' ')[:120]);assert 'Answer: sēn' in t and '3× wrong' in t
+        # weekly email: switch on, preview
+        assert await pg.locator('#wkOn').count()==1 and not await pg.is_checked('#wkOn')
+        await pg.click('#wkOn');await pg.wait_for_timeout(500)
+        m=await pg.evaluate("JSON.parse(localStorage.__mem)");print('weekly on:',m.get('weekly'),m.get('weekly_lang'));assert m['weekly'] is True and m['weekly_lang']=='en'
+        assert await pg.is_checked('#wkOn') and 'Sunday' in await pg.inner_text('#wkMsg')
+        await pg.click('#wkPrev');await pg.wait_for_selector('#wkView iframe',timeout=5000)
+        assert prev[-1]['body']=={'action':'preview','lang':'en'} and prev[-1]['auth'].startswith('Bearer ')
+        fr=pg.frame_locator('#wkView iframe');assert 'Weekly report' in await fr.locator('h1').inner_text();print('preview shown')
+        await pg.click('#wkClose');assert await pg.locator('#wkView').count()==0
+        await pg.click('#wkOn');await pg.wait_for_timeout(500);assert await pg.evaluate("JSON.parse(localStorage.__mem).weekly") is False;print('weekly off')
         await pg.evaluate("document.getElementById('parProg').scrollIntoView()");await pg.screenshot(path='/tmp/progress.png')
         # Chinese UI
         await pg.evaluate("localStorage.setItem('mq_lang',JSON.stringify('zh'))");await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900);await parent(pg)

@@ -10,8 +10,10 @@ Links back into the app:
   Both remove their query parameter from the address afterwards.
 - The parent area (behind the PIN) links to `/home/?from=parent#custom`, so tickets record `src = parent`.
 - If the family is signed in on the device (`bb-auth` in localStorage, not expired), the form sends the session token;
-  `bb_submit_request` stores `uid` and marks `member = true` for active/trialing/past_due members, so those are read
-  first (`order by member desc`). A rejected token is retried without it.
+  `bb_submit_request` accepts the ticket only from active/trialing/past_due members (`members_only` otherwise) and stores
+  `uid`. Signed out, an expired session or a non-member gets a message with a link to sign in and join.
+- The "Free to practise. Members see more." section (`#membership`) lists what is free and what the membership adds;
+  keep it true to the app (no price shown until Stripe is live).
 
 ## Content (parent-facing)
 Positioning: one bilingual app for every subject a child practises (K to grade 8), not only Chinese and music.
