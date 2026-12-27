@@ -40,7 +40,7 @@
 <tr><td>A copy of the progress above</td><td>Supabase database</td><td>Cloud save, so progress shows up on every device. Each account can only read its own copy.</td></tr>
 <tr><td>Family membership: your Stripe customer and subscription ids, plan, status and renewal date (card details stay with Stripe; we never see them)</td><td>Supabase database; payments are handled by Stripe</td><td>To know whether your family is a member and to let you manage the subscription.</td></tr>
 <tr><td>AI practice topics (members): the topic and any word list or reading you paste</td><td>Sent to Anthropic (Claude) to draft questions; the questions are kept on your device and in your cloud save, plus a usage record (time and cost) in Supabase</td><td>To make the practice set you asked for. Only sent when you press Make questions.</td></tr>
-<tr><td>Subject request tickets: the subject, grade and details you write, an optional email for a reply, and a random device id</td><td>Supabase database</td><td>To plan new subjects and answer you. Only sent when you submit the form.</td></tr>
+<tr><td>Subject request tickets: the subject, grade and details you write, an optional email for a reply, a random device id, and, if you are signed in on that device, your account id so a member's request can be handled first</td><td>Supabase database</td><td>To plan new subjects and answer you. Only sent when you submit the form.</td></tr>
 <tr><td>Anonymous usage stats: a random device id, visit time, active seconds, number of players, language, number of rounds</td><td>Supabase database</td><td>To see whether the app is used and working. No names, emails or account ids. A parent can turn this off in the parent area.</td></tr>
 <tr><td>World boss hits: a random device id, the week and the damage</td><td>Supabase database</td><td>For the shared weekly boss. No names.</td></tr>
 <tr><td>Page views without cookies</td><td>Vercel Web Analytics</td><td>Counting visits. No cookies, no cross-site tracking.</td></tr>
@@ -79,7 +79,7 @@
 <tr><td>上面进度的一份副本</td><td>Supabase 数据库</td><td>云端保存，让进度在所有设备上同步。每个账号只能读取自己的数据。</td></tr>
 <tr><td>家庭会员：你在 Stripe 的客户编号和订阅编号、套餐、状态和续费日期（银行卡信息只保存在 Stripe，我们看不到）</td><td>Supabase 数据库；付款由 Stripe 处理</td><td>用来判断你家是否是会员，以及让你管理订阅。</td></tr>
 <tr><td>AI 出题（会员）：你填写的主题，以及贴上的单词表或短文</td><td>发送给 Anthropic（Claude）用来生成题目；题目保存在你的设备和云端存档里，Supabase 另记一条使用记录（时间和费用）</td><td>生成你要求的练习题。只有点“生成题目”时才会发送。</td></tr>
-<tr><td>新科目申请单：你填写的科目、年级和说明，可选的回复邮箱，以及随机设备编号</td><td>Supabase 数据库</td><td>用来安排新科目和回复你。只有提交表单时才会发送。</td></tr>
+<tr><td>新科目申请单：你填写的科目、年级和说明，可选的回复邮箱、随机设备编号；如果这台设备已登录，还有你的账号编号，用来让会员的申请优先处理</td><td>Supabase 数据库</td><td>用来安排新科目和回复你。只有提交表单时才会发送。</td></tr>
 <tr><td>匿名使用统计：随机设备编号、访问时间、活跃秒数、玩家人数、语言、答题轮数</td><td>Supabase 数据库</td><td>了解应用有没有人用、运行是否正常。不含名字、邮箱或账号编号。家长可以在家长区关闭。</td></tr>
 <tr><td>世界 Boss 伤害记录：随机设备编号、周次和伤害</td><td>Supabase 数据库</td><td>用于每周共享的 Boss。不含名字。</td></tr>
 <tr><td>不用 Cookie 的访问统计</td><td>Vercel Web Analytics</td><td>统计访问量。不用 Cookie，不做跨网站追踪。</td></tr>

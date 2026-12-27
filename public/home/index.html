@@ -205,7 +205,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color
   </div>
   <form class="req" id="req" novalidate>
    <h3 data-zh="申请新科目">Request a subject</h3>
-   <p class="soft" style="margin:0;font-size:15px" data-zh="每条申请会生成一个编号，我们会逐条处理。">Each request gets a ticket number and is reviewed one by one.</p>
+   <p class="soft" style="margin:0;font-size:15px" data-zh="每条申请会生成一个编号，我们会逐条处理。家庭会员登录后提交的申请优先处理。">Each request gets a ticket number and is reviewed one by one. Requests from signed-in family members are handled first.</p>
    <label for="rSubj" data-zh="科目">Subject</label>
    <input id="rSubj" maxlength="80" required autocomplete="off">
    <div class="row2"><div><label for="rGrade" data-zh="年级或等级（可选）">Grade or level (optional)</label><input id="rGrade" maxlength="30" autocomplete="off"></div>
@@ -290,7 +290,9 @@ $('#req').addEventListener('submit',async e=>{e.preventDefault();const m=$('#rMs
  $('#rSend').disabled=true;m.textContent=tr('Sending…','正在发送…');
  const body={dev:dev(),subject,grade:grade||null,details:details||null,email:email||null,lang,src};
  let ok=false,tid=null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
-  const r=await fetch(SB.url+'/rest/v1/rpc/bb_submit_request',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_dev:body.dev,p_subject:subject,p_grade:body.grade,p_details:body.details,p_email:body.email,p_lang:lang,p_src:src}),signal:ctl.signal});clearTimeout(t);
+  const tok=(()=>{try{const a=JSON.parse(localStorage.getItem('bb-auth')||'null');return a&&a.access_token&&(!a.expires_at||a.expires_at*1000>Date.now()+30000)?a.access_token:null}catch(e){return null}})();
+  const send=t=>fetch(SB.url+'/rest/v1/rpc/bb_submit_request',{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),body:JSON.stringify({p_dev:body.dev,p_subject:subject,p_grade:body.grade,p_details:body.details,p_email:body.email,p_lang:lang,p_src:src}),signal:ctl.signal});
+  let r=await send(tok);if(tok&&r.status===401)r=await send(null);clearTimeout(t);
   if(r.ok){ok=true;tid=await r.json().catch(()=>null)}}catch(er){}
  $('#rSend').disabled=false;
  if(ok){m.classList.add('ok');const n=Number.isFinite(+tid)&&tid?` #${+tid}`:'';m.textContent=tr(`Request${n} received. We read every ticket${email?' and will reply by email':''}.`,`已收到申请${n}。每张申请单我们都会看${email?'，并通过邮件回复':''}。`);$('#req').reset()}
