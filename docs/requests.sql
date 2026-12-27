@@ -1,5 +1,5 @@
--- Subject request tickets from families ("Request a subject" on /home and in the parent area). Safe to re-run.
--- Anyone can add a request; nobody can read them through the public API (read them in the Supabase dashboard).
+-- Subject request tickets from member families ("Request a subject" on /home and in the parent area). Safe to re-run.
+-- Needs docs/membership.sql first. Only signed-in members can add a request; nobody can read them through the public API (read them in the Supabase dashboard).
 create table if not exists public.bb_requests (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
@@ -25,9 +25,11 @@ create or replace function public.bb_submit_request(p_dev text, p_subject text, 
 returns bigint language plpgsql security definer set search_path = public as $$
 declare v_id bigint; v_uid uuid := auth.uid(); v_member boolean := false;
 begin
-  if v_uid is not null and to_regclass('public.bb_members') is not null then
-    execute 'select exists(select 1 from public.bb_members where uid = $1 and status in (''active'',''trialing'',''past_due''))' into v_member using v_uid;
+  -- requesting a subject is a membership feature: the caller's session decides, never what the page says
+  if v_uid is not null then
+    select exists(select 1 from public.bb_members where uid = v_uid and status in ('active','trialing','past_due')) into v_member;
   end if;
+  if not coalesce(v_member, false) then raise exception 'members_only'; end if;
   insert into public.bb_requests (dev, subject, grade, details, email, lang, src, uid, member)
   values (p_dev, btrim(p_subject), nullif(btrim(coalesce(p_grade,'')),''), nullif(btrim(coalesce(p_details,'')),''), nullif(btrim(coalesce(p_email,'')),''), p_lang, p_src, v_uid, coalesce(v_member, false))
   returning id into v_id;

@@ -249,6 +249,7 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .plock{position:relative;border-radius:16px;overflow:hidden;border:1px dashed var(--line);margin:6px 0}.plock-fake{filter:blur(4px);opacity:.55;padding:12px}.plock-fake div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}.plock-fake i{grid-column:1/3;height:6px;border-radius:4px;background:var(--sky)}.plock-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;background:color-mix(in srgb,var(--card) 70%,transparent)}.plock-msg p{margin:0;font-size:13.5px}
 .pprog li{align-items:center}.pprog li>span{display:flex;flex-direction:column;flex:1;min-width:0}.pprog small,.rtop small{display:block;color:var(--soft);font-size:12px}.pspark{width:96px;height:26px;color:var(--sky);flex:none}.pprog em{font-style:normal;font-size:12px;color:var(--soft)}.pprog em.up{color:var(--good)}.pprog em.down{color:#ff6b6b}
 .psw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.psw div{background:var(--chip);border-radius:14px;padding:8px 10px}.psw span{display:block;font-size:12px;color:var(--soft)}.pall{margin-top:10px}.pall summary{cursor:pointer;font-weight:700}
+.srow.wkrow{grid-template-columns:1fr auto}.wkview{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}.wkbox{background:var(--card);border-radius:18px;padding:10px;width:min(620px,100%);height:min(86vh,900px);display:flex;flex-direction:column;gap:8px}.wkbox iframe{flex:1;border:0;border-radius:12px;background:#fff;width:100%}.wkbox .ghost{align-self:flex-end;margin:0}
 .memacts{display:flex;flex-direction:column;align-items:stretch;gap:8px}.memacts .big,.memacts .ghost{margin:0;width:100%}.memben{list-style:none;padding:0;margin:6px 0 10px}.memben li{padding:6px 0;border-bottom:1px dashed var(--line)}.memfoot{margin-top:14px}.pmem .big#memSignIn{display:block;margin:12px auto 0}
 .chip.danger{color:#c92a2a;border-color:#ffa8a8}.pardel{border:2px solid #ffa8a8;border-radius:14px;padding:10px 12px;margin:6px 0}
 .hopchase.danger .trk{animation:pulse .6s infinite alternate}@keyframes pulse{to{box-shadow:0 0 0 4px rgba(250,82,82,.35)}}
@@ -3512,8 +3513,8 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <h3>${tr('Quiet hours','休息时间')}</h3>
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
-   <h3 id="parReq">${tr('Request a subject','申请新科目')}</h3>
-   <p class="hint">${tr('Missing a subject or a level? Send a request ticket and we will look at it.','缺少某个科目或等级？提交一张申请单，我们会逐条处理。')} <a href="/home/?from=parent#custom" target="_blank" rel="noopener">${tr('Open the request form','打开申请表')}</a></p>
+   <h3 id="parReq">${tr('Request a subject','申请新科目')} <span class="hint">${tr('membership','会员功能')}</span></h3>
+   <p class="hint">${isMemberNow()?`${tr('Missing a subject or a level? Send a request ticket and we will look at it.','缺少某个科目或等级？提交一张申请单，我们会逐条处理。')} <a href="/home/?from=parent#custom" target="_blank" rel="noopener">${tr('Open the request form','打开申请表')}</a>`:`${tr('Members can ask for a new subject or level, and new subjects are planned around their requests.','会员可以申请新科目或新等级，新科目按会员的申请排期。')} <button class="linkish" id="reqJoin">${tr('See membership','查看会员')}</button>`}</p>
    <h3 id="parPriv">${tr('Privacy & data','隐私与数据')}</h3>
    <p class="hint">${tr('Progress stays on this device unless you sign in to cloud save. Stats are anonymous. In online battles other players see the player name, so a nickname is a good idea.','不登录云端保存，进度只留在这台设备上。统计是匿名的。在线对战时对方能看到玩家名，建议用昵称。')} <a href="/privacy.html" target="_blank" rel="noopener">${tr('Read the privacy notice','查看隐私说明')}</a></p>
    <div id="parDelBox">${parDelHTML()}</div>
@@ -3544,7 +3545,8 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
   if(t.closest('#memPortal')||t.closest('#memPortal2')||t.closest('#memBills')){memGo('portal');return}
   if(t.closest('#memCancel')){memGo('cancel');return}
   if(t.closest('#memSignIn')){$('#parSheet').hidden=true;PAR.open=false;$('#setBtn').click();return}
-  if(t.closest('#aiJoin')||t.closest('#progJoin')){parTab('member');return}
+  if(t.closest('#aiJoin')||t.closest('#progJoin')||t.closest('#reqJoin')){parTab('member');return}
+  if(t.closest('#wkPrev')){wkPreview();return}
   const pw=t.closest('[data-pwin]');if(pw){PAR.win=+pw.dataset.pwin;sfx('click');const b=$('#parProg');if(b)b.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0]);return}
   if(t.closest('#aiGo')){aiGenerate();return}
   const ad=t.closest('[data-aidrop]');if(ad&&AI.draft){AI.draft.questions.splice(+ad.dataset.aidrop,1);aiRedraw();return}
@@ -3558,9 +3560,10 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
     catch(er){PAR.del=1;PAR.delMsg=tr("Couldn't reach the cloud, so nothing was deleted. Try again when you are online.",'连不上云端，所以什么都没删除。联网后再试一次。');$('#parDelBox').innerHTML=parDelHTML()}return}
   if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}
   });
-$('#parSheet').addEventListener('change',e=>{if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
+$('#parSheet').addEventListener('change',e=>{if(e.target.id==='wkOn'){wkSet(e.target.checked);return}if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
 $('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
 $('#parentBtn').addEventListener('click',openParent);
+document.addEventListener('click',e=>{const v=document.getElementById('wkView');if(v&&(e.target.id==='wkClose'||e.target===v))v.remove()});
 /* member progress report (docs/parent.md): accuracy trends per subject over 30 or 90 days, level reached, strengths and
    weak spots, math by question type, and the full mistakes list. Built from mq_rounds / mq_wrong on this device (synced). */
 const isMemberNow=()=>!!(MEM.row&&MEM_ON.has(MEM.row.status));
@@ -3592,7 +3595,21 @@ function progressReport(k){const head=`<h3>${tr('Learning progress','学习进�
   if(mt&&mt.length)h+=`<h3>${tr('Math by question type','数学各题型')}</h3><ul class="plist">${mt.map(([ty,t])=>`<li><span>${esc(typeName(ty))}</span><b>${pct(t.sc/t.tot)} · ${tr(`${t.n} rounds`,`${t.n} 轮`)}</b></li>`).join('')}</ul>`;
   const wl=((wrongAll()[k.id]||{}).list||[]).slice().sort((a,b)=>(b.x||1)-(a.x||1)||b.ts-a.ts).slice(0,60);
   if(wl.length)h+=`<details class="pall"><summary>${tr(`All saved mistakes (${wl.length})`,`全部错题（${wl.length}）`)}</summary><ul class="plist rtop">${wl.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc((String(w.q.q||'')+(w.q.big?' '+w.q.big:'')).slice(0,90))}${qAns(w.q)?`<small>${tr('Answer','答案')}: ${esc(qAns(w.q).slice(0,40))}</small>`:''}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)}</b></li>`}).join('')}</ul></details>`;
-  return h}
+  return h+weeklyHTML()}
+/* weekly email (members): on/off with bb_set_weekly, preview from /api/weekly (lib/weekly.js) */
+const WK={busy:false,msg:''};
+function weeklyHTML(){if(!isMemberNow())return'';const on=!!MEM.row.weekly,em=ACCT&&ACCT.user&&ACCT.user.email||'';
+  return`<h3 id="parWeekly">${tr('Weekly email','每周邮件')}</h3><label class="srow wkrow"><span>${tr(`Email a weekly report every Sunday${em?' to '+esc(em):''}`,`每周日把报告发到${em?esc(em):'你的邮箱'}`)}</span><input type="checkbox" id="wkOn"${on?' checked':''}${WK.busy?' disabled':''}></label>
+   <div class="chips"><button class="chip" id="wkPrev"${WK.busy?' disabled':''}>${tr('Preview this week\u2019s email','预览本周邮件')}</button></div>${WK.msg?`<p class="hint" id="wkMsg">${esc(WK.msg)}</p>`:''}`}
+function wkRedraw(){const g=$('#parProg');if(g)g.innerHTML=progressReport(kidOf(PAR.kid)||KIDS[0])}
+async function wkSet(on){WK.busy=true;WK.msg='';wkRedraw();
+  try{const v=await window.bbRpc('bb_set_weekly',{p_on:on,p_lang:S.lang==='zh'?'zh':'en'});MEM.row.weekly=!!v;WK.msg=v?tr('On. The first one comes on Sunday.','已开启，第一封会在周日发出。'):tr('Off.','已关闭。')}
+  catch(e){WK.msg=tr("Couldn't change it. Check your connection and try again.",'修改失败，请检查网络后重试。')}
+  WK.busy=false;wkRedraw()}
+async function wkPreview(){WK.busy=true;WK.msg='';wkRedraw();let html=null;
+  try{const tok=window.bbAuthToken?await window.bbAuthToken():null;const r=await fetch('/api/weekly',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'preview',lang:S.lang==='zh'?'zh':'en'})});const j=await r.json().catch(()=>({}));if(r.ok&&j.html)html=j.html}catch(e){}
+  WK.busy=false;if(!html)WK.msg=tr("Couldn't make the preview. Try again in a moment.",'预览生成失败，请稍后再试。');wkRedraw();
+  if(html){const d=document.createElement('div');d.className='wkview';d.id='wkView';d.innerHTML=`<div class="wkbox"><button class="ghost" id="wkClose">${tr('Close','关闭')}</button><iframe sandbox title="${tr('Weekly email preview','每周邮件预览')}"></iframe></div>`;document.body.appendChild(d);d.querySelector('iframe').srcdoc=html}}
 /* parent report: mistakes waiting for review per subject, due now, mastered, and the questions missed most often */
 function reviewReport(k){const a=wrongAll()[k.id]||{},list=a.list||[],m=a.m||{},subs=[...new Set([...list.map(w=>w.sid),...Object.keys(m)])];
   if(!subs.length)return`<h3>${tr('Mistakes to review','错题复习')}</h3><p class="hint">${tr('No mistakes saved yet.','还没有错题。')}</p>`;

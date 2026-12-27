@@ -94,6 +94,7 @@ button{font:inherit}
 .custom h3{font-size:22px;margin-bottom:8px}
 .soon{display:inline-block;font-size:13px;font-weight:800;color:var(--acc);background:#e8f1fd;border-radius:8px;padding:2px 9px;margin-left:8px;vertical-align:middle}
 .cblock{border-left:3px solid var(--sun);padding-left:18px;margin-bottom:28px}
+.mtiers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}@media(max-width:760px){.mtiers{grid-template-columns:1fr}}.mtier{border:1px solid var(--line,#e3e7ee);border-radius:20px;padding:22px 24px}.mtier.best{border:2px solid var(--acc)}.mtier h3{margin:0 0 10px}.mtier ul{margin:0 0 16px;padding-left:20px}.mtier li{margin:6px 0;color:var(--soft)}
 .cblock p{margin:0;color:var(--soft)}
 form.req{background:var(--tint);border:1px solid var(--line);border-radius:20px;padding:26px}
 form.req h3{margin-bottom:4px}
@@ -199,13 +200,13 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color
  <div class="custom">
   <div>
    <h2 data-zh="缺的科目，告诉我们">Missing a subject? Tell us</h2>
-   <p class="secl" data-zh="Brain Blast 由一位家长开发，新科目按家庭的需求来排。">Brain Blast is made by a parent, and new subjects are added based on what families ask for.</p>
-   <div class="cblock"><h3 data-zh="申请新科目">Request a subject</h3><p data-zh="写下科目、年级和你希望练什么，比如“三年级拼音”“RCM 9 级乐理”“DELF Prim A1 法语”。">Name the subject, the grade and what you'd like practised, for example "Grade 3 cursive spelling", "RCM Level 9 theory" or "DELF Prim A1 French".</p></div>
-   <div class="cblock"><h3><span data-zh="用你自己的主题生成题目">Practice from your own topic</span><span class="soon" data-zh="会员功能 · 测试中">Membership · in beta</span></h3><p data-zh="输入一个主题，或者贴上本周的单词表、课文，用 AI 生成一套练习题，家长确认后孩子就能在游戏里练。">Type a topic or paste this week's word list or reading, and AI drafts a set of practice questions. You check them, then your child plays them in the game.</p></div>
+   <p class="secl" data-zh="Brain Blast 由一位家长开发，新科目按会员家庭的需求来排。">Brain Blast is made by a parent, and new subjects are added based on what member families ask for.</p>
+   <div class="cblock"><h3><span data-zh="申请新科目">Request a subject</span><span class="soon" data-zh="会员功能">Membership</span></h3><p data-zh="写下科目、年级和你希望练什么，比如“三年级拼音”“RCM 9 级乐理”“DELF Prim A1 法语”。">Name the subject, the grade and what you'd like practised, for example "Grade 3 cursive spelling", "RCM Level 9 theory" or "DELF Prim A1 French".</p></div>
+   <div class="cblock"><h3><span data-zh="用你自己的主题生成题目">Practice from your own topic</span><span class="soon" data-zh="会员功能">Membership</span></h3><p data-zh="输入一个主题，或者贴上本周的单词表、课文，用 AI 生成一套练习题，家长确认后孩子就能在游戏里练。">Type a topic or paste this week's word list or reading, and AI drafts a set of practice questions. You check them, then your child plays them in the game.</p></div>
   </div>
   <form class="req" id="req" novalidate>
    <h3 data-zh="申请新科目">Request a subject</h3>
-   <p class="soft" style="margin:0;font-size:15px" data-zh="每条申请会生成一个编号，我们会逐条处理。家庭会员登录后提交的申请优先处理。">Each request gets a ticket number and is reviewed one by one. Requests from signed-in family members are handled first.</p>
+   <p class="soft" style="margin:0;font-size:15px" data-zh="申请新科目是家庭会员功能：请先在这台设备的 App 里登录云端存档。每条申请会生成一个编号，我们逐条处理。">Requesting a subject is part of the family membership: sign in to cloud save in the app on this device first. Each request gets a ticket number and is reviewed one by one.</p>
    <label for="rSubj" data-zh="科目">Subject</label>
    <input id="rSubj" maxlength="80" required autocomplete="off">
    <div class="row2"><div><label for="rGrade" data-zh="年级或等级（可选）">Grade or level (optional)</label><input id="rGrade" maxlength="30" autocomplete="off"></div>
@@ -222,7 +223,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color
  <h2 data-zh="家长看得到，也管得了">You can see progress and set the limits</h2>
  <p class="secl" data-zh="家长区有密码保护，孩子打不开。">The parent area is behind a PIN, so children can't change it.</p>
  <div class="par"><ul class="feat">
-  <li><b data-zh="学习报告">Progress report</b><span data-zh="每个科目的正确率和练习量、每天的时长，以及金币从哪里来、花在哪里。">Accuracy and volume by subject, daily time, and where coins were earned and spent.</span></li>
+  <li><b data-zh="学习报告">Progress report</b><span data-zh="每天的时长、玩了哪些科目，以及金币从哪里来、花在哪里。会员还能看到各科正确率趋势，并每周收到邮件周报。">Daily time, which subjects were played, and where coins were earned and spent. Members also get accuracy trends per subject and a weekly email.</span></li>
   <li><b data-zh="错题复习">Mistake review</b><span data-zh="答错的题会在 1 天、3 天和 7 天后再出现，连续答对才算掌握。">Missed questions come back after 1, 3 and 7 days and count as learned only after repeated right answers.</span></li>
   <li><b data-zh="时长限制">Play-time limits</b><span data-zh="设置每天的分钟数和可以玩的时段。">Set daily minutes and the hours when the app can be used.</span></li>
   <li><b data-zh="隐私">Privacy</b><span data-zh="没有广告。进度保存在设备上；云端保存只需要家长邮箱，可以随时删除全部数据。">No ads. Progress stays on the device; cloud save needs only a parent's email, and all data can be deleted at any time.</span></li>
@@ -233,9 +234,28 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;font-size:14px;color
  </div>
 </section>
 
+<section class="wrap sec" id="membership">
+ <h2 data-zh="免费练习，会员看得更清楚">Free to practise. Members see more.</h2>
+ <p class="secl" data-zh="一个家庭会员覆盖家里所有孩子，随时可以取消。">One family membership covers every child in the family and can be cancelled at any time.</p>
+ <div class="mtiers">
+  <div class="mtier"><h3 data-zh="免费">Free</h3><ul>
+   <li data-zh="全部 14 个科目的练习">Practice in all fourteen subjects</li>
+   <li data-zh="冒险地图、对战、地下城和伙伴">Adventure map, battles, raids and buddies</li>
+   <li data-zh="云端存档，多台设备同步">Cloud save across devices</li>
+   <li data-zh="家长区：近 7 天时长、时长限制、错题复习">Parent area: the last 7 days, play-time limits, mistake review</li>
+  </ul></div>
+  <div class="mtier best"><h3 data-zh="家庭会员">Family membership</h3><ul>
+   <li data-zh="学习进度：每科 30 天和 90 天的正确率趋势、等级、强项和弱项">Learning progress: 30 and 90 day accuracy trends per subject, levels reached, strengths and weak spots</li>
+   <li data-zh="每周日发到家长邮箱的周报">A weekly report emailed to you every Sunday</li>
+   <li data-zh="AI 出题：用你的主题或单词表生成练习">AI practice topics from your own topic or word list</li>
+   <li data-zh="申请新科目，按会员需求排期">Request new subjects, planned around member requests</li>
+  </ul><a class="btn s" href="/?start=1" data-zh="在家长区加入">Join in the parent area</a></div>
+ </div>
+</section>
+
 <section class="wrap sec" id="faq">
  <h2 style="margin-bottom:24px" data-zh="常见问题">Questions parents ask</h2>
- <details><summary data-zh="真的免费吗？">Is it free?</summary><p data-zh="测试期间全部免费。以后会推出家庭会员，按家庭收费、孩子不限；基础练习会一直免费。">Everything is free during the beta. A family membership will come later, priced per family with any number of children; core practice will stay free.</p></details>
+ <details><summary data-zh="真的免费吗？">Is it free?</summary><p data-zh="练习、游戏、云端存档和基础家长区都免费，不用注册。家庭会员按家庭收费、孩子不限，增加学习进度报告、每周邮件、AI 出题和申请新科目，随时可以取消。">Practice, the games, cloud save and the basic parent area are free, with no account needed. The family membership is priced per family with any number of children and adds the learning progress report, the weekly email, AI practice topics and subject requests. You can cancel at any time.</p></details>
  <details><summary data-zh="需要注册账号吗？">Do we need an account?</summary><p data-zh="不需要，进度保存在这台设备上。想在几台设备之间同步，家长可以用邮箱开启云端保存。">No. Progress is saved on the device. To use several devices, a parent can turn on cloud save with an email address.</p></details>
  <details><summary data-zh="内容和学校课程是什么关系？">How does it relate to the school curriculum?</summary><p data-zh="音乐科目对应 RCM 等级；中文认字参考部编版各年级的生字；科学围绕安省课程的主题；数学和拼写按年级出题。我们正在把更多科目逐条对齐到具体的课程标准。">Music follows RCM levels; Chinese characters are based on the 部编版 grade lists; science is built around Ontario curriculum topics; math and spelling are set by grade. We are mapping more subjects to specific curriculum expectations.</p></details>
  <details><summary data-zh="适合多大的孩子？">What ages is it for?</summary><p data-zh="主要是幼儿园到 8 年级；音乐按 RCM 等级，不分年龄。">Mainly kindergarten to grade 8. Music goes by RCM level rather than age.</p></details>
@@ -289,13 +309,14 @@ $('#req').addEventListener('submit',async e=>{e.preventDefault();const m=$('#rMs
  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.classList.add('bad');m.textContent=tr('That email address looks incomplete. Fix it or leave it empty.','邮箱地址好像不完整，请改正或留空。');$('#rEmail').focus();return}
  $('#rSend').disabled=true;m.textContent=tr('Sending…','正在发送…');
  const body={dev:dev(),subject,grade:grade||null,details:details||null,email:email||null,lang,src};
- let ok=false,tid=null;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+ let ok=false,tid=null,memberOnly=false;try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
   const tok=(()=>{try{const a=JSON.parse(localStorage.getItem('bb-auth')||'null');return a&&a.access_token&&(!a.expires_at||a.expires_at*1000>Date.now()+30000)?a.access_token:null}catch(e){return null}})();
   const send=t=>fetch(SB.url+'/rest/v1/rpc/bb_submit_request',{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{}),body:JSON.stringify({p_dev:body.dev,p_subject:subject,p_grade:body.grade,p_details:body.details,p_email:body.email,p_lang:lang,p_src:src}),signal:ctl.signal});
-  let r=await send(tok);if(tok&&r.status===401)r=await send(null);clearTimeout(t);
-  if(r.ok){ok=true;tid=await r.json().catch(()=>null)}}catch(er){}
+  let r=tok?await send(tok):null;clearTimeout(t);
+  if(!r||r.status===401){memberOnly=true}else if(r.ok){ok=true;tid=await r.json().catch(()=>null)}else{const j=await r.json().catch(()=>({}));if(/members_only/.test(String(j.message||'')))memberOnly=true}}catch(er){}
  $('#rSend').disabled=false;
  if(ok){m.classList.add('ok');const n=Number.isFinite(+tid)&&tid?` #${+tid}`:'';m.textContent=tr(`Request${n} received. We read every ticket${email?' and will reply by email':''}.`,`已收到申请${n}。每张申请单我们都会看${email?'，并通过邮件回复':''}。`);$('#req').reset()}
+ else if(memberOnly){m.classList.add('bad');m.innerHTML=tr('Requesting a subject is a family membership feature. <a href="/?signin=1">Sign in on this device</a>, then join in the parent area.','申请新科目是家庭会员功能。请先<a href="/?signin=1">在这台设备上登录</a>，再在家长区加入会员。')}
  else{m.classList.add('bad');m.textContent=tr("Couldn't send it. Check your connection and try again, or email privacy@brainblast.online.",'发送失败。请检查网络后重试，或发邮件到 privacy@brainblast.online。')}});
 applyLang();
 if(location.hash==='#custom'||src==='parent')setTimeout(()=>{const el=document.getElementById('custom');if(el)el.scrollIntoView()},50);

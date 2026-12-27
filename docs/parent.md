@@ -74,6 +74,27 @@ Non-members see a blurred preview with "See membership", which opens the Members
 (the data is the family's own and already on the device); it is a feature line, not a security boundary.
 Test: `tests/e2e_progress.py`.
 
+## Weekly email (members)
+
+Report tab, under Learning progress (`weeklyHTML`): "Email a weekly report every Sunday to <account email>" switch and
+"Preview this week's email".
+- The switch calls `bb_set_weekly(p_on, p_lang)` (SQL `docs/weekly.sql`; members only, language from the UI) and stores
+  `weekly`, `weekly_lang` on the family's `bb_members` row.
+- Preview: `POST /api/weekly {action:'preview', lang}` with the session token; the server reads the family's own
+  `bb_progress` with that token and returns the email HTML, shown in a sandboxed iframe.
+- Sending: Vercel cron (`vercel.json`, Sundays 13:07 UTC = 8:07 Toronto) calls `GET /api/weekly` with
+  `Authorization: Bearer CRON_SECRET`. `lib/weekly.js runWeekly` asks `bb_weekly_batch(MEMBER_SYNC_SECRET)` for members
+  with the email on and nothing sent in 6 days (80 per run), builds each report from the cloud save (`weekStats`:
+  per child minutes, rounds and right answers vs the week before, perfect rounds, per subject, the weakest subject under
+  80%, mistakes saved/due; adult and removed players left out) and sends it with Resend (`RESEND_API_KEY`, from
+  `REPORT_FROM`, default `Brain Blast <reports@brainblast.online>`), then marks it sent (`bb_weekly_server 'sent'`).
+  A failed send is not marked, so the next run tries again.
+- Every email has a signed one-click unsubscribe link (`/api/weekly?off=<uid>&sig=<hmac>`, plus `List-Unsubscribe` and
+  `List-Unsubscribe-Post` headers) that calls `bb_weekly_server 'off'`.
+- Only families signed in to cloud save get a report, since it is built from the cloud copy.
+Vercel env: `RESEND_API_KEY` (Resend, sending access for brainblast.online), `CRON_SECRET` (any long random string),
+optional `REPORT_FROM`. Tests: `node tests/check_weekly.mjs`, `tests/e2e_progress.py`.
+
 ## Coins in the report
 
 The report has a "Coins (last 7 days)" section: earned, spent, saved now, then earned by source and spent by use, from the coin ledger (`coinReport`, see `docs/rewards.md`). Time per mode was already there (practice, battles, dungeons; adventure and World Boss fights count under battles/dungeons).

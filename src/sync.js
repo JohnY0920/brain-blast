@@ -81,6 +81,7 @@ async function syncDeleteAccount(){clearTimeout(syncT);let how='device';
 /* the signed-in parent's session token, for /api/gen (AI practice topics); null when signed out */
 window.bbAuthToken=async()=>{if(!syncUser)return null;try{const c=await sbGet();const {data}=await c.auth.getSession();return data&&data.session&&data.session.access_token||null}catch(e){return null}};
 /* this family's membership row (docs/membership.sql), null if none, undefined while sign-in is still loading; throws when the cloud can't be reached */
+window.bbRpc=async(fn,args)=>{if(!syncUser)throw new Error('sign_in');const c=await sbGet();const r=await c.rpc(fn,args||{});if(r.error)throw r.error;return r.data};
 window.bbMembership=async()=>{if(!syncUser)return undefined;const c=await sbGet();const r=await c.rpc('bb_my_membership');if(r.error)throw r.error;const d=r.data;return Array.isArray(d)?d[0]||null:d||null};
 /* on start: only load the library when this device has signed in before */
 (async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
