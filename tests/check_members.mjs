@@ -26,7 +26,7 @@ function world(o = {}) {
       if (url.endsWith('/v1/customers') && init.method === 'POST') return json({ id: 'cus_1' });
       if (url.includes('/v1/prices')) return json({ data: url.includes('bb_family_yearly') ? [{ id: 'price_y' }] : [{ id: 'price_m' }] });
       if (url.endsWith('/v1/checkout/sessions')) return json({ id: 'cs_1', url: 'https://checkout.stripe.com/c/pay/cs_1' });
-      if (url.endsWith('/v1/billing_portal/sessions')) return json({ url: 'https://billing.stripe.com/p/session/x' });
+      if (url.endsWith('/v1/billing_portal/sessions')) return o.refuseFlow && String(body).includes('flow_data') ? json({ error: { code: 'invalid', message: 'already set to be canceled' } }, 400) : json({ url: 'https://billing.stripe.com/p/session/x' });
       if (url.includes('/v1/subscriptions?')) return json({ data: o.list || [] });
       if (url.includes('/v1/subscriptions/')) return json(db.sub);
       if (url.includes('/v1/customers/')) return json({ id: 'cus_1', metadata: { uid: UID } });
@@ -66,13 +66,20 @@ ok(await code(checkout({ body: { plan: 'monthly', rid: 'abcdefgh1' }, token: 't'
 // portal
 ok(await code(portal({ token: 't', env, fetchFn: world().f })) === 'no_customer', 'portal without a customer');
 { const out = await portal({ token: 't', env, fetchFn: world({ row: { status: 'active', customer: 'cus_1' } }).f }); ok(out.url.includes('billing.stripe.com'), 'portal session URL'); }
-{ const w = world({ row: { status: 'trialing', customer: 'cus_1', subscription: 'sub_1' } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
-  const q = new URLSearchParams(w.db.stripe.at(-1).body);
-  ok(q.get('flow_data[type]') === 'subscription_cancel' && q.get('flow_data[subscription_cancel][subscription]') === 'sub_1' && q.get('flow_data[after_completion][redirect][return_url]').endsWith('?member=cancelled'), 'cancel goes straight to the cancel step'); }
-{ const w = world({ row: { status: 'active', customer: 'cus_1', subscription: 'sub_1', cancel_at_period_end: true } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
-  ok(!new URLSearchParams(w.db.stripe.at(-1).body).has('flow_data[type]'), 'already cancelled: plain portal'); }
-{ const w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_1' } }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
-  ok(!new URLSearchParams(w.db.stripe.at(-1).body).has('flow_data[type]'), 'not a member: plain portal (invoices)'); }
+{ const live = (id, created, extra = {}) => ({ id, status: 'trialing', created, customer: 'cus_1', items: { data: [] }, ...extra });
+  const body = (w) => new URLSearchParams(w.db.stripe.filter((c) => c.url.endsWith('/v1/billing_portal/sessions')).at(-1).body);
+  let w = world({ row: { status: 'trialing', customer: 'cus_1', subscription: 'sub_1' }, list: [live('sub_1', 10)] }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  let q = body(w);
+  ok(q.get('flow_data[type]') === 'subscription_cancel' && q.get('flow_data[subscription_cancel][subscription]') === 'sub_1' && q.get('flow_data[after_completion][redirect][return_url]').endsWith('?member=cancelled'), 'cancel goes straight to the cancel step');
+  w = world({ row: { status: 'trialing', customer: 'cus_1', subscription: 'sub_new' }, list: [live('sub_new', 20, { cancel_at: 1799552558 }), live('sub_old', 10)] }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  ok(body(w).get('flow_data[subscription_cancel][subscription]') === 'sub_old', 'stale row: cancel targets the duplicate that still bills, read from Stripe');
+  w = world({ row: { status: 'trialing', customer: 'cus_1', subscription: 'sub_1' }, list: [live('sub_1', 10, { cancel_at: 1799552558 })] }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  ok(!body(w).has('flow_data[type]'), 'already cancelled: plain portal');
+  w = world({ row: { status: 'canceled', customer: 'cus_1', subscription: 'sub_1' }, list: [{ ...live('sub_1', 10), status: 'canceled' }] }); await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  ok(!body(w).has('flow_data[type]'), 'not a member: plain portal (invoices)');
+  w = world({ row: { status: 'trialing', customer: 'cus_1', subscription: 'sub_1' }, list: [live('sub_1', 10)], refuseFlow: true });
+  const out = await portal({ token: 't', env, action: 'cancel', fetchFn: w.f });
+  ok(out.url.includes('billing.stripe.com') && !body(w).has('flow_data[type]'), 'Stripe refuses the cancel step: falls back to the plain portal'); }
 
 // missed webhook: Stripe has subscriptions the site never heard about
 { const trial = { id: 'sub_new', status: 'trialing', created: 20, customer: 'cus_1', cancel_at_period_end: false, trial_end: 1799552558, items: { data: [{ current_period_end: 1799552558, price: { id: 'price_y', recurring: { interval: 'year' } } }] } };

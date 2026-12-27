@@ -16,8 +16,9 @@ Retries, tax threshold monitoring):
   returned checkout.stripe.com URL. Back on `/?member=success|cancel|cancelled|back` a short note shows.
 - Parent area → **Membership** tab. Members see a status card (plan, price, Free trial / Active / Ending / Payment problem) and
   three actions: "Change plan or card" and "Invoices and receipts" → `POST /api/portal`; "Cancel membership" →
-  `POST /api/portal {action:'cancel'}`, which opens the portal straight at the cancel step for the family's subscription
-  (`flow_data.subscription_cancel`, back to `/?member=cancelled`). When already cancelled the button is "Keep my membership"
+  `POST /api/portal {action:'cancel'}`, which first re-reads Stripe (`syncFromStripe`) and opens the portal straight at
+  the cancel step for the live subscription that would still bill (`flow_data.subscription_cancel`, back to
+  `/?member=cancelled`); if none is left to cancel, or Stripe refuses the cancel step, it opens the plain portal. When already cancelled the button is "Keep my membership"
   (plain portal, where it can be renewed). Non-members with an old customer get "Past invoices and receipts".
 - Every time the parent area loads membership on a new page load and the family has a Stripe customer, the page calls
   `POST /api/portal {action:'sync'}` once: the server lists the customer's subscriptions (`syncFromStripe`) and stores the
