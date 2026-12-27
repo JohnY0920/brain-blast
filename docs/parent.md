@@ -14,6 +14,7 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 
 - Protected by a 4-digit parent PIN, stored as a SHA-256 hash in `mq_parent.pin`. It keeps children out of the settings; it is not account security.
 - Forgot the PIN: answer a two-digit × two-digit multiplication, then set a new PIN.
+- Opened from the top bar ("Parents", `#navPar`) or Settings → Parent area; both go through the PIN.
 - Four tabs (`PAR_TABS`, last tab kept in `PAR_TAB` for the page session; back from Stripe opens Membership):
   - **Report**: player chips and the report below;
   - **Settings**: player chips, limits, request a subject, privacy & data, change PIN;
