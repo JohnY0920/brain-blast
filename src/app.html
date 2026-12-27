@@ -243,7 +243,7 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 #myTopics .chip small{opacity:.7;font-weight:700}
 .memplans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.memplan{border:2px solid var(--chip);background:var(--card);color:inherit;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;font:inherit;text-align:left}.memplan b{font-size:17px}.memplan.best{border-color:var(--sky)}.memplan small{color:var(--good);font-weight:800}.memline{margin:4px 0 0}
 .ptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--chip);border-radius:14px;padding:4px;margin:6px 0 12px;position:sticky;top:-2px;z-index:2}.ptabs button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--soft);font-family:inherit;font-weight:700;font-size:11.5px;line-height:1.15;padding:7px 1px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;border-radius:10px;cursor:pointer}.ptabs button span{font-size:17px}.ptabs button[aria-selected=true]{background:var(--card);color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.pmore{margin-top:18px;border-top:1px dashed var(--line);padding-top:8px}.pmore summary{cursor:pointer;color:var(--soft);font-weight:700}
+
 .pmem h3{margin-top:4px}.memcard{border:2px solid var(--sky);border-radius:16px;padding:14px;margin:8px 0 12px;background:var(--card)}.memtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.memtop b{font:800 20px Fredoka,sans-serif}.memprice{margin:2px 0 6px;color:var(--soft)}
 .membadge{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px}.membadge.ok{background:rgba(70,200,120,.18);color:var(--good)}.membadge.warn{background:rgba(255,180,60,.2);color:#f0a23a}.membadge.bad{background:rgba(255,90,90,.2);color:#ff6b6b}
 .memacts{display:flex;flex-direction:column;align-items:stretch;gap:8px}.memacts .big,.memacts .ghost{margin:0;width:100%}.memben{list-style:none;padding:0;margin:6px 0 10px}.memben li{padding:6px 0;border-bottom:1px dashed var(--line)}.memfoot{margin-top:14px}.pmem .big#memSignIn{display:block;margin:12px auto 0}
@@ -1767,7 +1767,7 @@ function battleGoals(kid){const w=bStats(kid).w,have=owned(kid),out=[],st=winStr
   for(const [id,need] of [['phoenix',5],['wolf',10],['titan',25]])if(!have.includes(id)&&w<need){out.push(tr(`${need-w} more win${need-w>1?'s':''}: secret buddy`,`再赢 ${need-w} 场：神秘伙伴`));break}
   if(!have.includes('wizard'))out.push(tr('Win one level above ★: secret buddy','在 ★ 上一级赢一场：神秘伙伴'));
   if(!have.includes('unicorn'))out.push(tr('Win with 80+ HP left: secret buddy','赢的时候还剩 80 血以上：神秘伙伴'));return out}
-if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},kidSvg:(...a)=>kidSvg(...a),petOf:(...a)=>petOf(...a),rev:{wrongAdd:(...a)=>wrongAdd(...a),wrongHit:(...a)=>wrongHit(...a),wrongs:(...a)=>wrongs(...a),revInject:(...a)=>revInject(...a),all:()=>wrongAll()},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX};
+if(/[?&]bbtest\b/.test(location.search))window.__bb={S,get adv(){return ADV},get audio(){return{ctx:ac&&ac.state,music:!!musT,gain:master?+master.gain.value.toFixed(2):null}},get ac(){return ac},get EV(){return EV},get advNext(){return advNext},get advLay(){return advLay},kidSvg:(...a)=>kidSvg(...a),petOf:(...a)=>petOf(...a),rev:{wrongAdd:(...a)=>wrongAdd(...a),wrongHit:(...a)=>wrongHit(...a),wrongs:(...a)=>wrongs(...a),revInject:(...a)=>revInject(...a),all:()=>wrongAll()},get advOpen(){return advOpen},get advIsOpen(){return advIsOpen},get advRoute(){return advRoute},get advBrg(){return advBrg},get ADVG(){return ADVG},btResolve,evRoll,advFinish,arc:()=>ARCX,arcTry:(...a)=>arcTry(...a)};
 $('#bRes').addEventListener('click',e=>{const g=e.target.closest('[data-dgtier]');if(g){DGS.sid=g.dataset.dgsid;openDungeon();DGS.tier=Math.min(+g.dataset.dgtier,dgOpenTier(dClears(S.kid),DGS.sid));renderDgSheet();return}
   const a=e.target.closest('[data-again]');if(a){S.bFoe=null;openBattle(+a.dataset.again,!!a.dataset.online);return}
   if(e.target.id==='bHome'){sfx('click');setTheme(homeTheme());renderHome();show('vHome')}});
@@ -3411,7 +3411,11 @@ function memBoxHTML(){const u=ACCT&&ACCT.user,r=MEM.row;
   if(MEM.msg)h+=`<p class="hint acctmsg" id="memMsg">${esc(MEM.msg)}</p>`;
   return h+`<p class="hint memfoot">🔒 ${tr('Payments are handled by Stripe. Brain Blast never sees your card number.','付款由 Stripe 处理，Brain Blast 看不到你的卡号。')}</p>`}
 function memRedraw(){const b=$('#parMemBox');if(b)b.innerHTML=memBoxHTML()}
-async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg=''}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
+async function memLoad(){if(!(ACCT&&ACCT.user)){MEM.row=null;MEM.at=0;memRedraw();return}try{const r=window.bbMembership?await window.bbMembership():null;if(r===undefined){MEM.tries=(MEM.tries||0)+1;if(MEM.tries<20)setTimeout(memLoad,500);return}MEM.tries=0;MEM.row=r;MEM.msg='';if(r&&r.customer&&!MEM_ON.has(r.status)&&!MEM.synced){MEM.synced=1;memRedraw();if(await memSync())return memLoad()}}catch(e){MEM.row=null;MEM.msg=tr("Couldn't check the membership. Check your connection.",'查询会员状态失败，请检查网络。')}memRedraw()}
+/* the row says "not a member" but there is a Stripe customer: ask the server to re-read Stripe once (covers a missed webhook) */
+async function memSync(){try{const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok)return false;
+  const r=await fetch('/api/portal',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({action:'sync'})});
+  const j=await r.json().catch(()=>({}));return r.ok&&MEM_ON.has(j.status)}catch(e){return false}}
 const MEM_ERR={sign_in:['Sign in to cloud save first.','请先登录云端存档。'],already_member:['This family already has a membership.','这个家庭已经是会员了。'],no_customer:['There is no membership to manage yet.','还没有可以管理的会员。'],
   not_configured:['Payments are not switched on for this site yet.','这个网站还没有开启付款。'],not_set_up:['Payments are not fully set up yet.','付款还没设置完。']};
 async function memGo(kind,plan){const tok=window.bbAuthToken?await window.bbAuthToken():null;if(!tok){MEM.msg=tr(...MEM_ERR.sign_in);memRedraw();return}
@@ -3504,9 +3508,6 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <h3>${tr('Quiet hours','休息时间')}</h3>
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
-   <h3 id="parTry">${tr('Try a portal game','试玩传送门小游戏')}</h3>
-   <p class="hint">${tr(`The kids find these by chance after a round. Tap one to open its portal for ${esc(k.name)} on the home screen now.`,`孩子是做完一轮后随机遇到的。点一个，就马上在首页给 ${esc(k.name)} 打开传送门。`)}</p>
-   <div class="chips">${ARC_LIVE.map(g=>`<button class="chip" data-ptry="${g}">${esc(tr(...ARC_NAME[g]))}</button>`).join('')}</div>
    <h3 id="parReq">${tr('Request a subject','申请新科目')}</h3>
    <p class="hint">${tr('Missing a subject or a level? Send a request ticket and we will look at it.','缺少某个科目或等级？提交一张申请单，我们会逐条处理。')} <a href="/home/?from=parent#custom" target="_blank" rel="noopener">${tr('Open the request form','打开申请表')}</a></p>
    <h3 id="parPriv">${tr('Privacy & data','隐私与数据')}</h3>
@@ -3514,7 +3515,6 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <div id="parDelBox">${parDelHTML()}</div>
    <label class="srow"><span>${tr('Share anonymous usage stats (no names or emails)','分享匿名使用统计（不含名字和邮箱）')}</span><input type="checkbox" id="parStats"${p.stats===false?'':' checked'}></label>
    <h3>${tr('Parent PIN','家长密码')}</h3><button class="chip" id="parPinNew">${tr('Change PIN','修改密码')}</button>
-   <details class="pmore" id="parSndD"><summary>${tr('Troubleshooting','故障排查')}</summary><h3 id="parSnd">${tr('Sound check','声音检查')}</h3><div id="parSndBox">${sndCheck()}</div></details>
    `:tab==='ai'?`
    <h3 id="parAI">${tr('AI practice topics','AI 出题')} <span class="hint">${tr('membership','会员功能')}</span></h3>
    <div id="parAIBox">${aiBoxHTML()}</div>
@@ -3534,7 +3534,6 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
     if(await pinOk(pin)){PAR.open=true;sfx('good');renderParent()}else{msg.textContent=tr('That PIN is not right.','密码不对。');sfx('bad')}return}
   const kb=t.closest('[data-pkid]');if(kb){PAR.kid=kb.dataset.pkid;sfx('click');renderParent();return}
   const pt=t.closest('[data-ptab]');if(pt){sfx('click');parTab(pt.dataset.ptab);return}
-  const tb=t.closest('[data-ptry]');if(tb){arcTry(PAR.kid,tb.dataset.ptry);sfx('unlock');$('#parSheet').hidden=true;PAR.open=false;if(KIDS.some(k=>k.id===PAR.kid)){S.kid=PAR.kid;store.set('mq_kid',S.kid)}renderHome();show('vHome');return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
   const mp=t.closest('[data-plan]');if(mp){memGo('checkout',mp.dataset.plan);return}
@@ -3553,11 +3552,7 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
     try{const how=await syncDeleteAccount();try{sessionStorage.setItem('bb_deleted',how)}catch(e2){}location.reload()}
     catch(er){PAR.del=1;PAR.delMsg=tr("Couldn't reach the cloud, so nothing was deleted. Try again when you are online.",'连不上云端，所以什么都没删除。联网后再试一次。');$('#parDelBox').innerHTML=parDelHTML()}return}
   if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}
-  if(t.closest('#sndTest')){A();sfx('crown');alog('test sound');setTimeout(()=>{const b=$('#parSndBox');if(b)b.innerHTML=sndCheck()},400);return}
-  if(t.closest('#sndRestart')){alog('restart sound (parent)');try{if(musT){clearInterval(musT);musT=null}if(ac)ac.close().catch(()=>{})}catch(e){}ac=null;A();if(S.music)musicStart();sfx('good');setTimeout(()=>{const b=$('#parSndBox');if(b)b.innerHTML=sndCheck()},500);return}
-  if(t.closest('#sndRefresh')){const b=$('#parSndBox');if(b)b.innerHTML=sndCheck();return}
-  if(t.closest('#sndCopy')){const txt=sndReport();try{navigator.clipboard.writeText(txt).then(()=>{$('#sndCopy').textContent=tr('Copied','已复制')}).catch(()=>{})}catch(e){}return}
-  if(t.closest('#sndClear')){alogBuf=[];try{localStorage.removeItem(ALOG)}catch(e){}const b=$('#parSndBox');if(b)b.innerHTML=sndCheck();return}});
+  });
 $('#parSheet').addEventListener('change',e=>{if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
 $('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
 $('#parentBtn').addEventListener('click',openParent);
@@ -3568,18 +3563,6 @@ function reviewReport(k){const a=wrongAll()[k.id]||{},list=a.list||[],m=a.m||{},
   return`<h3>${tr('Mistakes to review','错题复习')}</h3><p class="hint">${tr(`A mistake comes back 1 day later, then 3 and 7 days after each right answer; ${REV_N} right answers master it.`,`错题隔 1 天再出现，答对后隔 3 天、7 天再出现；答对 ${REV_N} 次就算掌握。`)}</p>
    <ul class="plist">${subs.map(s=>{const sb=subjOf(s),l=list.filter(w=>w.sid===s);return`<li><span>${esc(sb?sName(sb):s)}</span><b>${tr(`${l.length} to review · ${l.filter(revDue).length} due · ${m[s]||0} mastered`,`待复习 ${l.length} · 今天该复习 ${l.filter(revDue).length} · 已掌握 ${m[s]||0}`)}</b></li>`}).join('')}</ul>
    ${top.length?`<p class="hint">${tr('Missed most often:','最常错的题：')}</p><ul class="plist rtop">${top.map(w=>{const sb=subjOf(w.sid);return`<li><span>${esc(qtext(w).slice(0,80))}</span><b>${esc(sb?sName(sb):w.sid)} · ${tr(`${w.x||1}× wrong`,`错 ${w.x||1} 次`)} · ${w.n||0}/${REV_N}</b></li>`}).join('')}</ul>`:''}`}
-/* sound check (parent area): what the sound engine is doing right now and the recent sound events, to send when sound drops */
-function sndFacts(){const ua=navigator.userAgent,br=/CriOS/.test(ua)?'Chrome (iOS)':/FxiOS/.test(ua)?'Firefox (iOS)':/iPhone|iPad/.test(ua)?'Safari (iOS)':/Edg\//.test(ua)?'Edge':/Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'?';
-  let voices=0;try{voices=(speechSynthesis.getVoices()||[]).length}catch(e){}
-  return[[tr('Sound engine','声音引擎'),ac?ac.state:tr('not started','未启动')],[tr('Music loop','音乐循环'),musT?tr('playing','播放中')+' ('+theme+')':tr('stopped','停止')],
-    [tr('Music / effects / mute','音乐 / 音效 / 静音'),`${S.music?Math.round(S.vol.m*100)+'%':tr('off','关')} / ${S.sfx?Math.round(S.vol.s*100)+'%':tr('off','关')} / ${S.mute?tr('on','开'):tr('off','关')}`],
-    [tr('Main volume','总音量'),master?(+master.gain.value).toFixed(2):'–'],[tr('Music lowered for voice','读题时压低音乐'),ducked?tr('yes','是'):tr('no','否')],
-    [tr('Page','页面'),document.visibilityState],[tr('Voice','朗读'),tts?'TTS':'speechSynthesis · '+voices],[tr('Browser','浏览器'),br]]}
-function sndCheck(){return`<table class="sndt">${sndFacts().map(([a,b])=>`<tr><td>${esc(a)}</td><td><b>${esc(String(b))}</b></td></tr>`).join('')}</table>
-   <div class="chips"><button class="chip" id="sndTest">🔔 ${tr('Test sound','测试声音')}</button><button class="chip" id="sndRestart">🔄 ${tr('Restart sound','重启声音')}</button><button class="chip" id="sndRefresh">↻ ${tr('Refresh','刷新')}</button><button class="chip" id="sndCopy">📋 ${tr('Copy report','复制报告')}</button><button class="chip" id="sndClear">🧹 ${tr('Clear log','清空记录')}</button></div>
-   <p class="hint">${tr('When the sound drops, open this, take a screenshot (or copy the report) and send it. Recent sound events, newest first:','声音断了的时候打开这里，截图（或复制报告）发过来。最近的声音记录（最新的在上面）：')}</p>
-   <pre class="sndlog">${esc(alogBuf.slice().reverse().join('\n')||tr('(nothing yet)','（还没有记录）'))}</pre>`}
-function sndReport(){return sndFacts().map(([a,b])=>a+': '+b).join('\n')+'\n'+navigator.userAgent+'\n---\n'+alogBuf.join('\n')}
 /* ---- anonymous product stats: one row per visit (random device id, times, counts; no names or emails) ---- */
 const STAT={dev:devId('bb_sdev'),t0:new Date().toISOString(),secs:0,rounds:0,battles:0,dungeons:0,online:0};
 function statSend(){const p=parentCfg();if(p.stats===false||STAT.secs<U_TICK)return;if(!PROD&&!/[?&]bbstats\b/.test(location.search))return;

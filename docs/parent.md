@@ -16,7 +16,7 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 - Forgot the PIN: answer a two-digit × two-digit multiplication, then set a new PIN.
 - Four tabs (`PAR_TABS`, last tab kept in `PAR_TAB` for the page session; back from Stripe opens Membership):
   - **Report**: player chips and the report below;
-  - **Settings**: player chips, limits, try a portal game, request a subject, privacy & data, change PIN, and a closed **Troubleshooting** section with the sound check;
+  - **Settings**: player chips, limits, request a subject, privacy & data, change PIN;
   - **AI topics** (`docs/ai-topics.md`);
   - **Membership** (status, change plan or card, cancel, invoices; `docs/membership.md`).
 - Report for each player:
@@ -64,15 +64,10 @@ Code: `src/app.html` ("parent tools"). Test: `tests/e2e_parent.py`.
 
 The report has a "Coins (last 7 days)" section: earned, spent, saved now, then earned by source and spent by use, from the coin ledger (`coinReport`, see `docs/rewards.md`). Time per mode was already there (practice, battles, dungeons; adventure and World Boss fights count under battles/dungeons).
 
-## Sound check
+## Sound log
 
-Parent area → Settings → Troubleshooting → "Sound check" (closed by default). Shows what the sound engine is doing right now (engine state, music loop and
-theme, music/effects volume and mute, main volume, whether music is lowered for a voice line, page visibility, voice
-engine, browser) and the last 40 sound events on this device (`bb_audlog` in localStorage, not synced): engine created /
-state changes, page hidden/visible, resume refused, music loop waking the engine, music falling behind, slow voice lines,
-mute. Buttons: test sound, restart sound (closes and rebuilds the audio context, restarts music), refresh, copy report
-(state + user agent + log to the clipboard), clear log. Used to diagnose sound that drops on a real phone.
-Test: `tests/e2e_audio.py`.
+The app still keeps the last 40 sound events on this device (`bb_audlog` in localStorage, not synced) for debugging, but
+the parent area no longer shows them; developers can read the key in the browser tools.
 
 ## Privacy & data
 The parent area has a **Privacy & data** section (Settings tab) with a short summary, a link to the privacy notice

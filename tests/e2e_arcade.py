@@ -125,14 +125,10 @@ async def main():
             await answer(pg,True);await pg.click('#arcX');await pg.wait_for_timeout(300)
             if g=='tower':await pg.screenshot(path='/tmp/arc_zh.png')
             await home(pg)
-        # parents can open one from the parent area (behind the PIN); no link a kid could find
+        # a portal can be opened for testing only through the ?bbtest hook; no link a kid could find
         await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev.ao=0;localStorage.mq_inv=JSON.stringify(a)}}")
         await pg.goto(U+'?bbtest&portal=fly');await pg.wait_for_timeout(800);assert await pg.locator('#bq .arcp').count()==0;print('a ?portal= link does nothing')
-        await pg.evaluate("()=>{const b=document.querySelector('#parBtn,[data-parent],#parentBtn');b&&b.click()}");await pg.wait_for_timeout(300)
-        if await pg.locator('#parPin').count():
-            for _ in range(2):
-                await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
-        await pg.click('[data-ptab="settings"]');await pg.click('[data-ptry="fly"]');await pg.wait_for_timeout(500)
+        await pg.evaluate(f"()=>window.__bb.arcTry({KID},'fly')");await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
         t=await pg.inner_text('#bq .arcp');print('parent try:',t.replace('\n',' ')[:60]);assert '穿越天门' in t
         # after an adventure stop (EV.ARC_P2): the card shows on the result screen and opens the game
         await pg.evaluate(f"()=>{{const a=JSON.parse(localStorage.mq_inv),k={KID};a[k].ev={{}};localStorage.mq_inv=JSON.stringify(a)}}")
