@@ -1,6 +1,7 @@
 # Brain Blast: notes for Claude Code
 
 - Edit sources in `src/`, never `dist/` (generated). Build with `node build.mjs`.
+- Old iPads (iOS 12-13): `build.mjs` lowers all shipped JS/CSS with esbuild (dev dependency, `npm install`), `src/compat.js` loads first with polyfills and a blank-page error box; `node tests/check_compat.mjs` must pass (docs/compat.md). Avoid regex lookbehind; new built-ins newer than Safari 12 need a polyfill in compat.js.
 - `src/app.html` holds the whole UI in one `{ ... }` block script; helpers `$`, `esc`, `tr(en, zh)` (UI language), `LL(en, zh)` (spoken line).
   Any user-entered text (player names) must go through `esc()` before entering HTML.
 - Players live in `settings().guests` (localStorage key `mq_settings`); `syncGuests()` rebuilds `KIDS` and `DEF` from it.

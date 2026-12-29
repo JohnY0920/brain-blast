@@ -884,6 +884,7 @@ td.n{text-align:right;white-space:nowrap}
 <div class="rv" id="bagSheet" hidden><div class="rv-card set-card" role="dialog" aria-label="Bag"><div id="bagBody"></div></div></div>
 <div class="rv" id="dgSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="dgTitle"><div id="dgBody"></div></div></div>
 <div class="rv" id="battleSheet" hidden><div class="rv-card set-card" role="dialog" aria-labelledby="bsTitle"><div id="bsBody"></div></div></div>
+<script src="compat.js"></script>
 <script src="battle.js"></script>
 <script src="dungeon.js"></script>
 <script src="core.js"></script>
@@ -1554,7 +1555,7 @@ function drawChart(){const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)re
   days.forEach((d,i)=>{g+=`<circle cx="${x(i)}" cy="${y(d.best)}" r="6" fill="var(--sun)" stroke="var(--card)" stroke-width="2"><title>${esc(dlabel(d.date))}${tr(`: best ${d.best}/10, average ${d.avg.toFixed(1)} over ${d.n} round${d.n>1?'s':''}`,`：最好 ${d.best}/10，平均 ${d.avg.toFixed(1)}，共 ${d.n} 轮`)}</title></circle><circle cx="${x(i)}" cy="${y(d.avg)}" r="4.5" fill="var(--sky)"/>`;
     if(d.reward)g+=`<g transform="translate(${x(i)},${Math.max(12,y(d.best)-16)})"><circle r="9" fill="#7cd18a" stroke="#2f8f46" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#1f6b33">$</text></g>`});
   chart.innerHTML=g}
-const ro=new ResizeObserver(drawChart);ro.observe(chart);
+const ro=new ResizeObserver(drawChart);ro.observe(chart); /* compat.js stands in on old Safari */
 /* ---------- nav + toggles ---------- */
 $('#navPar').addEventListener('click',openParent);
 $('#navPlay').addEventListener('click',()=>{sfx('click');if(S.phase==='ask'||S.phase==='feedback')show('vPlay');else{renderHome();show('vHome')}});
