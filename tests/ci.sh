@@ -4,6 +4,7 @@
 set -u
 cd "$(dirname "$0")/.."
 node build.mjs >/dev/null || exit 1
+node tests/check_compat.mjs || exit 1
 node tests/check_music.cjs >/tmp/bb_music.txt || { cat /tmp/bb_music.txt; exit 1; }
 node tests/check_piano.cjs || exit 1
 node tests/check_anime.cjs || exit 1
