@@ -1,10 +1,10 @@
 # Adventure (single player)
 
-Home → "🗺️ Adventure". There is one land per subject (11 lands), and every land is open from the start. Each land has endless **worlds** (see below), each an island with 12 stops on the big world map (see "Map"). A stop opens once a stop on a road leading to it has at least 1 star. Stars are saved per player in `mq_adv` (`{[kid]: {r: {[sid]: {stars:[12]}}, ts}}`), which cloud save syncs, newest record per player wins.
+Home → "🗺️ Adventure". There is one land per subject (12 lands), and every land is open from the start. Each land has endless **worlds** (see below), each an island with 12 stops on the big world map (see "Map"). A stop opens once a stop on a road leading to it has at least 1 star. Stars are saved per player in `mq_adv` (`{[kid]: {r: {[sid]: {stars:[12]}}, ts}}`), which cloud save syncs, newest record per player wins.
 
 | Lands | |
 |---|---|
-| math Number Mountains · zh Ink Valley · spell Word Woods · fr Bonjour Bay · jp Cherry Isle · sci Lab Volcano | geo Atlas Plains · biz Market Town · theory Melody Meadow · ear Echo Caves · sight Note Tower |
+| math Number Mountains · zh Ink Valley · spell Word Woods · fr Bonjour Bay · jp Cherry Isle · sci Lab Volcano | geo Atlas Plains · biz Market Town · theory Melody Meadow · ear Echo Caves · sight Note Tower · piano Piano Palace |
 
 Each land has its own scenery behind the path (sky, hills, clouds and themed decorations from `ADV_SCENE`, drawn as one SVG by `advScene`). Story: the land's tier-3 dungeon boss (for example the Grammar Dragon) stole the Golden Star. An owl guide tells the story for the next stop.
 

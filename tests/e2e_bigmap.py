@@ -25,7 +25,7 @@ async def main():
         await pg.evaluate(f"()=>{{const v=JSON.parse(localStorage.mq_inv||'{{}}');v[{KID}]=Object.assign(v[{KID}]||{{}},{{tut:3}});localStorage.mq_inv=JSON.stringify(v)}}")
         await setstars(pg,{'math':{'stars':[3,3,3,3,3,3,3,3,3,3,3,0]},'spell':{'stars':[2]+[0]*11}})
         await openadv(pg);print('new player starts at',await pos(pg));assert (await pos(pg)).endswith('|1|0')
-        lands=await pg.eval_on_selector_all('.aland:not(.w)','e=>e.length');print('lands',lands);assert lands==11 and await pg.locator('.advtitle').count()==0
+        lands=await pg.eval_on_selector_all('.aland:not(.w)','e=>e.length');print('lands',lands);assert lands==12 and await pg.locator('.advtitle').count()==0
         await pg.locator('#advVp').screenshot(path='/tmp/bigmap_hub.png')
         # walk: hub -> math stop 3, then across to spelling stop 2 (through Hoot's Island)
         await go(pg,'math|1|2');print('at',await pos(pg));assert await pos(pg)=='math|1|2'

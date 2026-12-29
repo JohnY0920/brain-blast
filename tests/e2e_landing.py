@@ -22,7 +22,7 @@ async def main():
         await pg.goto(U);await pg.wait_for_timeout(900);assert '/home/' not in pg.url and await pg.is_visible('#guestSheet');print('local copy: no redirect, Add a player opens')
         await pg.goto(U+'?bblanding');await pg.wait_for_url('**/home/**');await pg.wait_for_timeout(500);print('new visitor goes to',pg.url)
         h=await pg.inner_text('h1');print('hero:',h);assert 'Every subject' in h  # English first even in a Chinese browser
-        assert await pg.locator('.subj > div').count()==14
+        assert await pg.locator('.subj > div').count()==15
         for img in ['battle','map','q_math','q_zh','q_theory','q_sci','q_geo','q_fr','q_report']:assert await pg.evaluate(f"fetch('/landing/{img}.webp').then(r=>r.ok)")
         # question card
         q0=await pg.inner_text('#dQ');await pg.click('#dOpts [data-o="1"]');fb=await pg.inner_text('#dFb');print('card:',q0,'->',fb[:50]);assert fb.startswith('Right')

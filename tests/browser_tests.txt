@@ -27,3 +27,4 @@ e2e_landing
 e2e_aitopics
 e2e_membership
 e2e_progress
+e2e_piano

@@ -10,7 +10,7 @@ async def main():
         pg=await b.new_page(viewport={'width':420,'height':900});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(900)
         await pg.fill('#gName','Ava');await pg.click('[data-gg="3"]');await pg.click('[data-sx="girl"]');await pg.click('#gOk');await pg.wait_for_timeout(300)
-        rep=await pg.evaluate("""()=>{const L=window.__bb.advLay,lands=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight'],out={names:[],bad:[]};
+        rep=await pg.evaluate("""()=>{const L=window.__bb.advLay,lands=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight','piano'],out={names:[],bad:[]};
           const seen=new Set();
           for(const s of lands)for(let w=1;w<=4;w++){const y=L(s,w);seen.add(y.name+(y.mir?'~':''));if(w===1)out.names.push(y.name+(y.mir?'~':''));
             if(y.N.length!==12||y.N[0]==='boss'||y.N[11]!=='boss')out.bad.push(s+w+' kinds');
