@@ -24,6 +24,8 @@ async def main():
         await pg.click('.kid >> nth=0');await pg.wait_for_timeout(200)
         assert await pg.locator('[data-s="piano"]').count()==1;await pg.click('[data-s="piano"]');await pg.wait_for_timeout(300)
         print('subject:',await pg.inner_text('[data-s="piano"] b'))
+        locked=await pg.locator('#levels [data-g][disabled], #levels .lock, #levels svg rect').count()
+        chips=await pg.locator('#levels [data-g]').count();print('piano level chips',chips,'locked',locked);assert chips>=9 and locked==0
         n=await round_(pg);print('round done, listening questions:',n)
         # every melody renders offline (same path the phone uses)
         bad=await pg.evaluate("""async()=>{const out=[];for(const id in PIANO_MEL){try{const u=await renderMel(PIANO_MEL[id][1],PIANO_MEL[id][0]);if(!u)out.push(id)}catch(e){out.push(id+':'+e.message)}}return out}""")

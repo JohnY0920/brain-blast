@@ -5,7 +5,8 @@ with `node tests/check_piano.cjs` (in CI), browser test `tests/e2e_piano.py`.
 
 ## Levels and question types
 
-Same levels as the music subjects (`rcm: true`): 1 = RCM Prep, 2–9 = RCM Levels 1–8, 10 = RCM 9–10 and beyond (kids up
+All levels are open from the start (`open: true` in `SUBJ`, no 10/10 unlock), and the bonus level defaults to RCM
+(grade + 2), i.e. app level grade + 3 (`defFor`; parents can change it). Same levels as the music subjects (`rcm: true`): 1 = RCM Prep, 2–9 = RCM Levels 1–8, 10 = RCM 9–10 and beyond (kids up
 to 9, adults 9–10). A piece first appears at its level `PP[id][3]`: syllabus pieces at their RCM level + 1 (RCM 9 and 10
 both at 10), famous pieces earlier (Für Elise is RCM 7 but known by every beginner, so level 1). Pieces at the round's
 level and the two below come up 65% of the time (`pickPiece`). Facts have a difficulty 1–5 mapped to first app levels
