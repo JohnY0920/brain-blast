@@ -28,7 +28,7 @@ def render(id,src,start,beats,sec,outdir):
     mid=f'/tmp/c_{id}.mid';wav=f'/tmp/c_{id}.wav';length=crop(src,mid,start,beats,sec)
     subprocess.run(['fluidsynth','-ni','-q','-g','0.8','-r','44100','-F',wav,SF,mid],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     T=length+1.2
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',wav,'-t',f'{T:.2f}','-af',f'afade=t=out:st={T-1.2:.2f}:d=1.2,loudnorm=I=-16:TP=-1.5','-ar','44100','-ac','2','-b:a','96k',f'{outdir}/{id}.mp3'],check=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-i',wav,'-t',f'{T:.2f}','-af',f'afade=t=out:st={T-1.2:.2f}:d=1.2,loudnorm=I=-13:TP=-1','-ar','44100','-ac','2','-b:a','96k',f'{outdir}/{id}.mp3'],check=True)
     return T
 if __name__=='__main__':
     cfg=json.load(open(sys.argv[1]));outdir=sys.argv[2];os.makedirs(outdir,exist_ok=True);tot=0
