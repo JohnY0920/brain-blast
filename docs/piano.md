@@ -15,7 +15,7 @@ level and the two below come up 65% of the time (`pickPiece`). Facts have a diff
 |---|---|
 | 1–2 | 45% listen → piece, 25% listen → composer, 30% facts |
 | 3–5 | 32% piece, 20% composer, 8% period, 7% listen → period, 5% country, 28% facts |
-| 6–10 | 12% listen → RCM level of a syllabus piece, 25% piece, 15% composer, 6% period, 7% listen → period, 3% country, 32% facts |
+| 6–10 | 35% piece, 20% composer, 6% period, 7% listen → period, 3% country, 29% facts |
 
 From level 4, half the "which piece" questions use other pieces by the same composer as wrong answers.
 
@@ -32,8 +32,8 @@ Debussy, Satie, Joplin and Rachmaninoff have none, because their period is debat
 `PP[id][4]` is the level of the piece in the RCM Celebration Series, Sixth Edition (2022), as listed by composer at
 https://dacapomusic.ca/rcm-piano-repertoire-all-pieces (checked 29 Dec 2026): e.g. Soldiers' March 2, Petzold Minuet in
 G 3, Clementi Op. 36 No. 1 3, The Happy Farmer 4, Bach Little Prelude BWV 939 5, Für Elise 7, Mozart K. 545 8, Chopin
-Nocturne Op. 9 No. 2 9, Rachmaninoff Op. 3 No. 2 10. The RCM-level question names the 2022 edition; update the numbers
-when RCM publishes a new edition.
+Nocturne Op. 9 No. 2 9, Rachmaninoff Op. 3 No. 2 10. The RCM level is only mentioned in the answer explanation (no question asks for it); update the
+numbers when RCM publishes a new edition.
 
 ## Content
 
