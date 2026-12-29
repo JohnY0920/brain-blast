@@ -28,6 +28,9 @@ async def main():
         # every melody renders offline (same path the phone uses)
         bad=await pg.evaluate("""async()=>{const out=[];for(const id in PIANO_MEL){try{const u=await renderMel(PIANO_MEL[id][1],PIANO_MEL[id][0]);if(!u)out.push(id)}catch(e){out.push(id+':'+e.message)}}return out}""")
         print('melodies that failed to render:',bad);assert not bad
+        miss=await pg.evaluate("async()=>{const out=[];for(const id in PIANO_CLIP){const r=await fetch('/piano/'+id+'.mp3');if(!r.ok||!(r.headers.get('content-type')||'').includes('audio'))out.push(id)}return out}")
+        print('clips missing:',miss);assert not miss
+        src=await pg.evaluate("()=>{playMel('elise');return AU.el?AU.el.src:''}");print('clip playing:',src);assert src.endswith('/piano/elise.mp3')
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800)
         await pg.evaluate("()=>localStorage.setItem('mq_lang',JSON.stringify('zh'))")
         await pg.reload();await pg.wait_for_timeout(900)

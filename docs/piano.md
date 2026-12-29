@@ -29,7 +29,15 @@ Debussy, Satie, Joplin and Rachmaninoff have none, because their period is debat
 
 La Campanella and Liebestraum are facts only: no public-domain score of them was available to extract a melody from.
 
-## Melodies
+## Audio
+
+Each listening question plays `/piano/<id>.mp3`: the opening of the real score with both hands, rendered with a
+sampled grand piano (`tools/piano_render.py`: crop the LilyPond MIDI to the window in `tools/piano_render_cfg.json`
+(start beat, beats, seconds per beat), FluidSynth with the MuseScore_General SoundFont (MIT licence), 1.2 s fade-out,
+loudness -16 LUFS, 96 kbps MP3). Lengths in `PIANO_CLIP`. If a clip cannot load (offline), the melody-only line
+below is played on the ear-training synth instead.
+
+## Melodies (fallback)
 
 `PIANO_MEL[id] = [seconds per beat, [[midi, beats], ...]]`, the opening few bars of the top line. They were extracted,
 not typed from memory:
