@@ -229,7 +229,6 @@ const pcName=k=>[PC[k][0],PC[k][1]];
 const pTitle=id=>[PP[id][0],PP[id][1]];
 const pNote=id=>[PP[id][5],PP[id][6]];
 const FACT_LV={1:1,2:3,3:5,4:7,5:9};  /* fact difficulty 1-5 -> first app level */
-const rcmName=r=>r?[`RCM Level ${r}`,`RCM ${r} 级`]:['',''];
 const piecesUpTo=lv=>Object.keys(PP).filter(id=>PP[id][3]<=lv&&PIANO_MEL[id]);
 /* pieces of the round's level and the two below come up more often than older, easier ones */
 function pickPiece(lv,ok){const pool=piecesUpTo(lv).filter(ok||(()=>true));if(!pool.length)return null;const near=pool.filter(id=>PP[id][3]>=lv-2);return P(near.length&&Math.random()<.65?near:pool)}
@@ -243,9 +242,6 @@ function pqPiece(lv){const id=pickPiece(lv),pool=piecesUpTo(lv),c=PP[id][2],same
 function pqWho(lv){const id=pickPiece(lv,x=>PC[PP[x][2]]&&(PP[x][2]!=='petzold'||lv>=4));const c=PP[id][2];
   const near=Object.keys(PC).filter(k=>k!==c&&k!=='leschetizky'&&k!=='petzold'),wrong=pickN(near,3),n=pNote(id);
   return pListen(['Listen. Who wrote this piece?','听一听：这首曲子是谁写的？'],id,pcName(c),wrong.map(pcName),[[`${PP[id][0]}, by ${PC[c][0]}. ${n[0]}`,`${PP[id][1]}，作曲：${PC[c][1]}。${n[1]}`]])}
-/* RCM book level of a syllabus piece (2022 Celebration Series): wrong answers are nearby levels */
-function pqRcm(lv){const id=pickPiece(lv,x=>PP[x][4]);if(!id)return null;const r=PP[id][4],opts=[r-1,r+1,r-2,r+2,r-3,r+3].filter(x=>x>=1&&x<=10).slice(0,4);
-  return pListen([`Listen: this is ${PP[id][0]}. In which RCM level book (2022 edition) is it?`,`听一听：这是${PP[id][1]}。它在 RCM 哪一级的曲集里（2022 版）？`],id,rcmName(r),pickN(opts,3).map(rcmName),[[`${PP[id][0]} is an RCM Level ${r} piece.`,`${PP[id][1]}是 RCM ${r} 级的曲子。`]])}
 function pqEra(){const ks=Object.keys(PC).filter(k=>PC[k][2]),k=P(ks),e=PC[k][2];
   return rq([`${PC[k][0]} belongs to which music period?`,`${PC[k][1]}属于哪个音乐时期？`],PERA[e],Object.keys(PERA).filter(x=>x!==e).map(x=>PERA[x]),[[`${PC[k][0]} (${PC[k][4]}): ${PERA[e][0]} period.`,`${PC[k][1]}（${PC[k][4].replace('about ','约 ')}）：${PERA[e][1]}。`]])}
 function pqCountry(){const k=P(Object.keys(PC).filter(x=>x!=='petzold')),c=PC[k][3],all=[...new Map(Object.values(PC).map(v=>[v[3][0],v[3]])).values()].filter(x=>x[0]!==c[0]);
@@ -257,4 +253,4 @@ function pqFact(lv){const pool=PF.filter(f=>FACT_LV[f[0]]<=lv),near=pool.filter(
 function genPiano(lv){lv=Math.max(1,Math.min(10,lv|0));const r=Math.random();
   if(lv<=2)return r<.45?pqPiece(lv):r<.7?pqWho(lv):pqFact(lv);
   if(lv<=5)return r<.32?pqPiece(lv):r<.52?pqWho(lv):r<.6?pqEra():r<.67?pqListenEra(lv):r<.72?pqCountry():pqFact(lv);
-  return (r<.12&&pqRcm(lv))||(r<.37?pqPiece(lv):r<.52?pqWho(lv):r<.58?pqEra():r<.65?pqListenEra(lv):r<.68?pqCountry():pqFact(lv))}
+  return r<.35?pqPiece(lv):r<.55?pqWho(lv):r<.61?pqEra():r<.68?pqListenEra(lv):r<.71?pqCountry():pqFact(lv)}
