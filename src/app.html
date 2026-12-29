@@ -892,6 +892,7 @@ td.n{text-align:right;white-space:nowrap}
 <script src="geo_zh.js"></script>
 <script src="content_zh.js"></script>
 <script src="music.js"></script>
+<script src="piano.js"></script>
 <script src="anime_more.js"></script>
 <script src="games.js"></script>
 <script src="science_more.js"></script>
@@ -907,7 +908,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KIDS=[];
 const GPETS=['dino','bunny','cat','panda','robot','penguin','max','mia','leo','zoe','dad','mom'],GCOL=['#f08c00','#0ca678','#7950f2','#e64980','#1098ad','#5c940d'];
 function defFor(g){const c=(sid,v)=>{const sb=subjOf(sid);return Math.min(sb.kidMax||sb.lv[1],Math.max(sb.lv[0],v))},o={};
-  const m={math:[g+2,g+2],life:[g,g+1],zh:[g-2,g-1],py:[1,2],ci:[1,2],spell:[g+1,g+2],fr:[1,2],jp:[1,3],sci:[g+1,g+1],geo:[g-2,g-1],biz:[1,9],theory:[g-1,g],ear:[g-1,g],sight:[g-1,g]};
+  const m={math:[g+2,g+2],life:[g,g+1],zh:[g-2,g-1],py:[1,2],ci:[1,2],spell:[g+1,g+2],fr:[1,2],jp:[1,3],sci:[g+1,g+1],geo:[g-2,g-1],biz:[1,9],theory:[g-1,g],ear:[g-1,g],sight:[g-1,g],piano:[g-2,g-1]};
   for(const k in m)o[k]=k==='biz'?[1,9]:[c(k,m[k][0]),c(k,m[k][1])];return o}
 function syncGuests(){KIDS.splice(0);const ro=false;for(const g of settings().guests){KIDS.push({id:g.id,name:g.name,school:g.adult?0:g.school,adult:!!g.adult,noBank:!ro,pet:g.pet,color:g.color});DEF[g.id]=defFor(g.adult?8:g.school)}}
 const NOBODY={id:'_',name:'',school:3,pet:'cat',color:'#888',noBank:true};
@@ -928,7 +929,8 @@ const SUBJ=[
  {id:'biz',name:'Tech & business',zh:'名人·公司·商业',ic:'$',c:'#e8590c',lv:[1,5],kidMax:4,lab:'Level',gen:genBiz,noReward:true},
  {id:'theory',name:'Music theory',zh:'乐理',ic:'♪',c:'#7950f2',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmTheory},
  {id:'ear',name:'Ear training',zh:'练耳',ic:'♫',c:'#9c36b5',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmEar},
- {id:'sight',name:'Sight reading',zh:'视奏',ic:'♩',c:'#5f3dc4',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmSight}];
+ {id:'sight',name:'Sight reading',zh:'视奏',ic:'♩',c:'#5f3dc4',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmSight},
+ {id:'piano',name:'Piano masters',zh:'钢琴名家',ic:'♬',c:'#364fc7',lv:[1,5],kidMax:5,lab:'Level',gen:genPiano}];
 const subjOf=id=>SUBJ.find(s=>s.id===id)||SUBJ[0];
 const DEF={};
 const typeName=id=>S.lang==='zh'&&TYPEZH[id]?TYPEZH[id]:(TYPES.find(t=>t.id===id)||{name:String(id)}).name;
@@ -2089,7 +2091,7 @@ const AKEY='mq_adv';
 const ADV_NODES=['fight','puzzle','chest','fight','fight','shop','puzzle','mini','chest','fight','puzzle','boss'];
 const ADV_GL={fight:'⚔️',puzzle:'❓',chest:'🎁',shop:'🏪',boss:'👹',mini:'🛡️',treasure:'💎'};
 const ADV_REG={math:['Number Mountains','数字山脉','🏔️'],zh:['Ink Valley','墨水山谷','🏞️'],spell:['Word Woods','单词森林','🌲'],fr:['Bonjour Bay','法语海湾','⛵'],jp:['Cherry Isle','樱花岛','🌸'],
-  sci:['Lab Volcano','实验火山','🌋'],geo:['Atlas Plains','地图平原','🧭'],biz:['Market Town','集市小镇','🏙️'],theory:['Melody Meadow','旋律草原','🎼'],ear:['Echo Caves','回声洞穴','🦇'],sight:['Note Tower','音符高塔','🗼']};
+  sci:['Lab Volcano','实验火山','🌋'],geo:['Atlas Plains','地图平原','🧭'],biz:['Market Town','集市小镇','🏙️'],theory:['Melody Meadow','旋律草原','🎼'],ear:['Echo Caves','回声洞穴','🦇'],sight:['Note Tower','音符高塔','🗼'],piano:['Piano Palace','钢琴宫殿','🎹']};
 const ADV_COINS={fight:12,puzzle:10,chest:20,shop:0,boss:60,mini:30,treasure:45};
 const advAll=()=>store.get(AKEY,{});
 /* each land has endless worlds (chapters): world 1 keeps its stars in r[sid].stars, world n in r[sid]['c'+n].stars (docs/adventure.md) */
@@ -2177,7 +2179,8 @@ const ADV_SCENE={math:{sky:'#a5d8ff',mid:'#d0ebff',gnd:'#b2f2bb',hill:'#8ce99a',
   biz:{sky:'#d0ebff',mid:'#e7f5ff',gnd:'#ced4da',hill:'#adb5bd',big:'🏙️',deco:['🏠','🏪','🌳','🏦','🚲']},
   theory:{sky:'#e5dbff',mid:'#f3f0ff',gnd:'#d8f5a2',hill:'#c0eb75',big:'🎼',deco:['🌼','🎵','🦋','🌷','🎶']},
   ear:{sky:'#3b2f63',mid:'#5f3dc4',gnd:'#2b2148',hill:'#3b2f63',big:'💎',deco:['🦇','💎','🪨','🕯️','🍄'],dark:1},
-  sight:{sky:'#1c2541',mid:'#3a506b',gnd:'#1c2541',hill:'#0b132b',big:'🗼',deco:['⭐','🌙','🎶','✨','⭐'],dark:1}};
+  sight:{sky:'#1c2541',mid:'#3a506b',gnd:'#1c2541',hill:'#0b132b',big:'🗼',deco:['⭐','🌙','🎶','✨','⭐'],dark:1},
+  piano:{sky:'#dbe4ff',mid:'#edf2ff',gnd:'#e9ecef',hill:'#ced4da',big:'🎹',deco:['🎼','🕯️','🎵','🏛️','🎶']}};
 function advScene(sid,ch=1){const T0=ADV_SCENE[sid]||ADV_SCENE.math,C=advChT(ch),T=Object.assign({},T0,{deco:[...T0.deco,...C.deco,...C.deco]});let h=ch*977;for(const c of sid)h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>((h=(h*1103515245+12345)>>>0)>>>8)/16777216;
   const deco=[];for(let y=120;y<1300;y+=78){const left=rnd()<.5,x=left?14+rnd()*60:326+rnd()*60,sz=30+rnd()*26;deco.push(`<text x="${x|0}" y="${y+(rnd()*40|0)}" font-size="${sz|0}" opacity="${(.55+rnd()*.35).toFixed(2)}" text-anchor="middle">${T.deco[(rnd()*T.deco.length)|0]}</text>`)}
   const clouds=T.dark?Array.from({length:14},()=>`<circle cx="${rnd()*400|0}" cy="${rnd()*1300|0}" r="${(1+rnd()*2).toFixed(1)}" fill="#fff" opacity="${(.4+rnd()*.5).toFixed(2)}"/>`).join(''):

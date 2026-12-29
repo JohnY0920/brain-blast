@@ -148,7 +148,7 @@ Runs are stored in localStorage `mq_dungeons` (synced to the cloud like battles)
 |---|---|
 | math, biz, sight | ⚡ Thunder |
 | zh, ear | 🌙 Dark |
-| spell, fr | 💧 Water |
+| spell, fr, piano | 💧 Water |
 | jp, geo | 🌿 Wood |
 | sci, theory | 🔥 Fire |
 

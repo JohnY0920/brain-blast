@@ -2,9 +2,9 @@
    A team of 1 to 5 fights one boss. Every round each member answers their own question (own subject level),
    then the round is resolved here. See docs/dungeon.md for the rules and numbers. */
 const DG={COMBO:.2,CROWD:.05,TIERS:5,ROUNDS:15,TSEC:15,RUSH_SEC:10,WRONG:5,REVIVE_HP:30,REVIVE_STREAK:2,MAX:5,SHIELD_PER:15,SMASH:1.2,FOCUS:2.6,DRAIN_HEAL:2,CURSE:[6,3],REGEN:.15,ENRAGE:1.5,DEF:.25,ATK:.25,SUBJ_BOTH:.2};
-const DG_SUBJ=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight'];
+const DG_SUBJ=['math','zh','spell','fr','jp','sci','geo','biz','theory','ear','sight','piano'];
 /* each subject's bosses have an element (see BT_ELEM in battle.js) */
-const DG_BOSS_EL={math:'thunder',zh:'dark',spell:'water',fr:'water',jp:'wood',sci:'fire',geo:'wood',biz:'thunder',theory:'fire',ear:'dark',sight:'thunder'};
+const DG_BOSS_EL={math:'thunder',zh:'dark',spell:'water',fr:'water',jp:'wood',sci:'fire',geo:'wood',biz:'thunder',theory:'fire',ear:'dark',sight:'thunder',piano:'water'};
 /* phase 2 (difficulty 2+): when the boss first drops to half HP it shakes off its weaken, burn and freeze, hits 2 harder,
    and calls a Question Storm for the next round: half the time to answer, team hits ×1.5 */
 const DG_PHASE={tier:3,heal:.15,atk:3,stormHit:1.5,stormSec:8};
@@ -42,7 +42,8 @@ const DG_BOSSES={
   biz:[['slime','Coin Slime','金币史莱姆'],['golem','Market Golem','市场石巨人'],['drake','Startup Dragon','创业巨龙']],
   theory:[['slime','Note Slime','音符史莱姆'],['golem','Chord Golem','和弦石巨人'],['drake','Symphony Dragon','交响巨龙']],
   ear:[['slime','Echo Slime','回声史莱姆'],['golem','Drum Golem','鼓声石巨人'],['drake','Thunder Dragon','雷鸣巨龙']],
-  sight:[['slime','Staff Slime','五线谱史莱姆'],['golem','Tempo Golem','节拍石巨人'],['drake','Clef Dragon','谱号巨龙']]};
+  sight:[['slime','Staff Slime','五线谱史莱姆'],['golem','Tempo Golem','节拍石巨人'],['drake','Clef Dragon','谱号巨龙']],
+  piano:[['slime','Key Slime','琴键史莱姆'],['golem','Metronome Golem','节拍器石巨人'],['drake','Grand Piano Dragon','三角钢琴巨龙']]};
 const DG_SPECIALS={
   smash:{gl:'💥',en:'Ground Smash',zh:'震地猛击',desc:{en:'Hits every team member at once.',zh:'同时攻击所有队员。'}},
   focus:{gl:'🎯',en:'Crushing Blow',zh:'重击弱者',desc:{en:`A huge hit (×${DG.FOCUS}) on the member with the least HP.`,zh:`对血量最少的队员造成重击（×${DG.FOCUS}）。`}},
