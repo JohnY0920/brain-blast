@@ -22,12 +22,13 @@ Debussy, Satie, Joplin and Rachmaninoff have none, because their period is debat
 ## Content
 
 - `PC`: 18 composers with Chinese names, period, country, years.
-- `PP`: 33 pieces: title (English and Chinese), composer, first level, a one-line note shown after the answer.
+- `PP`: 35 pieces: title (English and Chinese), composer, first level, a one-line note shown after the answer.
 - `PF`: 52 facts by first level, each with three wrong answers and an explanation, in both languages: who taught whom
   (Haydn → Beethoven → Czerny → Liszt and Leschetizky → Paderewski, Schnabel), Liszt's La Campanella and Liebestraum,
   catalogue numbers (K., BWV, Op.), Czerny's études, the piano itself (Cristofori, 88 keys, pedals).
 
-La Campanella and Liebestraum are facts only: no public-domain score of them was available to extract a melody from.
+La Campanella and Liebestraum No. 3 come from piano-midi.de sequences by Bernd Krüger (CC BY-SA 3.0 DE; see Credits),
+not Mutopia. No Czerny piece students would recognise (Op. 599, 849, 299) is in either source yet, so Czerny has facts only.
 
 ## Audio
 
@@ -50,3 +51,11 @@ not typed from memory:
 3. Tempo (seconds per beat) is set by hand per piece so each clip is about 2–10 seconds.
 
 Every piece was published before 1929 (the latest, Rachmaninoff's prelude, in 1893), so the music is in the public domain.
+
+## Credits
+
+- Mutopia Project scores (public domain or Creative Commons), compiled with LilyPond.
+- La Campanella and Liebestraum No. 3: MIDI sequences © Bernd Krüger, www.piano-midi.de, CC BY-SA 3.0 DE. Their clips
+  (`public/piano/campanella.mp3`, `liebestraum.mp3`) are derived works under the same licence; the credit is shown in the
+  answer explanation and in `public/piano/CREDITS.txt`. Rendered with `tools/piano_render_pm.py` (start 9 s / 1.3 s).
+- Piano sound: MuseScore_General SoundFont (MIT).
