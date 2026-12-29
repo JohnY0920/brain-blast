@@ -3,6 +3,7 @@ Brain Blast piano clips
 Most clips: rendered from Mutopia Project scores (https://www.mutopiaproject.org), public domain or Creative Commons,
 with the MuseScore_General SoundFont (MIT licence).
 
-campanella.mp3 (Liszt, La Campanella) and liebestraum.mp3 (Liszt, Liebestraum No. 3):
-rendered from MIDI sequences (c) Bernd Krueger, http://www.piano-midi.de, licensed CC BY-SA 3.0 DE
-(https://creativecommons.org/licenses/by-sa/3.0/de/). These two clips are shared under the same licence.
+The clips listed in tools/piano_render_pm_list.txt of the source code (campanella, liebestraum, clem2, clem3, mend303,
+shepherd, gradus, k330, mm6, october, june, op102, moon3, path3, funeral, valse18, revol, wedding, butterfly, dwarfs,
+prelcm, imp2): rendered from MIDI sequences (c) Bernd Krueger, http://www.piano-midi.de, licensed CC BY-SA 3.0 DE
+(https://creativecommons.org/licenses/by-sa/3.0/de/). These clips are shared under the same licence.

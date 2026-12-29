@@ -14,7 +14,7 @@ mf.save('/tmp/pm_'+id+'.mid')
 wav='/tmp/pm_'+id+'.wav'
 subprocess.run(['fluidsynth','-ni','-q','-g','0.8','-r','44100','-F',wav,SF,'/tmp/pm_'+id+'.mid'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 T=ln+1.2
-subprocess.run(['ffmpeg','-loglevel','error','-y','-ss',f'{st:.2f}','-i',wav,'-t',f'{T:.2f}','-af',f'afade=t=in:d=0.05,afade=t=out:st={T-1.2:.2f}:d=1.2,loudnorm=I=-16:TP=-1.5','-ar','44100','-ac','2','-b:a','96k',f'{outdir}/{id}.mp3'],check=True)
+subprocess.run(['ffmpeg','-loglevel','error','-y','-ss',f'{st:.2f}','-i',wav,'-t',f'{T:.2f}','-af',f'afade=t=in:d=0.05,afade=t=out:st={T-1.2:.2f}:d=1.2,loudnorm=I=-13:TP=-1','-ar','44100','-ac','2','-b:a','96k',f'{outdir}/{id}.mp3'],check=True)
 # fallback melody: right-hand track by name, else the highest-pitched track
 t=0;on={};notes=[]
 names=[next((m.name for m in tr if m.type=='track_name'),'') for tr in mf.tracks]

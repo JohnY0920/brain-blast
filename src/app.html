@@ -909,7 +909,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const KIDS=[];
 const GPETS=['dino','bunny','cat','panda','robot','penguin','max','mia','leo','zoe','dad','mom'],GCOL=['#f08c00','#0ca678','#7950f2','#e64980','#1098ad','#5c940d'];
 function defFor(g){const c=(sid,v)=>{const sb=subjOf(sid);return Math.min(sb.kidMax||sb.lv[1],Math.max(sb.lv[0],v))},o={};
-  const m={math:[g+2,g+2],life:[g,g+1],zh:[g-2,g-1],py:[1,2],ci:[1,2],spell:[g+1,g+2],fr:[1,2],jp:[1,3],sci:[g+1,g+1],geo:[g-2,g-1],biz:[1,9],theory:[g-1,g],ear:[g-1,g],sight:[g-1,g],piano:[g-2,g-1]};
+  const m={math:[g+2,g+2],life:[g,g+1],zh:[g-2,g-1],py:[1,2],ci:[1,2],spell:[g+1,g+2],fr:[1,2],jp:[1,3],sci:[g+1,g+1],geo:[g-2,g-1],biz:[1,9],theory:[g-1,g],ear:[g-1,g],sight:[g-1,g],piano:[g-1,g]};
   for(const k in m)o[k]=k==='biz'?[1,9]:[c(k,m[k][0]),c(k,m[k][1])];return o}
 function syncGuests(){KIDS.splice(0);const ro=false;for(const g of settings().guests){KIDS.push({id:g.id,name:g.name,school:g.adult?0:g.school,adult:!!g.adult,noBank:!ro,pet:g.pet,color:g.color});DEF[g.id]=defFor(g.adult?8:g.school)}}
 const NOBODY={id:'_',name:'',school:3,pet:'cat',color:'#888',noBank:true};
@@ -931,7 +931,7 @@ const SUBJ=[
  {id:'theory',name:'Music theory',zh:'乐理',ic:'♪',c:'#7950f2',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmTheory},
  {id:'ear',name:'Ear training',zh:'练耳',ic:'♫',c:'#9c36b5',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmEar},
  {id:'sight',name:'Sight reading',zh:'视奏',ic:'♩',c:'#5f3dc4',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genRcmSight},
- {id:'piano',name:'Piano masters',zh:'钢琴名家',ic:'♬',c:'#364fc7',lv:[1,5],kidMax:5,lab:'Level',gen:genPiano}];
+ {id:'piano',name:'Piano masters',zh:'钢琴名家',ic:'♬',c:'#364fc7',lv:[1,10],kidMax:9,lab:'Level',rcm:true,gen:genPiano}];
 const subjOf=id=>SUBJ.find(s=>s.id===id)||SUBJ[0];
 const DEF={};
 const typeName=id=>S.lang==='zh'&&TYPEZH[id]?TYPEZH[id]:(TYPES.find(t=>t.id===id)||{name:String(id)}).name;
@@ -1054,8 +1054,8 @@ function mkTheme(id,[sc,root,bpm,lw,kick,bw,len,hat,gl]){const rnd=seeded(id),n=
 for(const id in BM)THEMES['pet_'+id]=mkTheme(id,BM[id]);
 const buddyTheme=k=>{const p=petOf(k);return p!==k.pet&&THEMES['pet_'+p]?'pet_'+p:null};
 const homeTheme=()=>buddyTheme(kidOf(S.kid))||homeTheme0();
-let theme='home',musT=null,step=0,nextT=0,ducked=false;
-function musVol(){if(!ac)return;const v=S.music?S.vol.m*.2:0;musG.gain.setTargetAtTime(ducked?v*.3:v,ac.currentTime,.15);sfxG.gain.setTargetAtTime(S.vol.s*1.25,ac.currentTime,.05)}
+let theme='home',musT=null,step=0,nextT=0,ducked=false,quietUntil=0;
+function musVol(){if(!ac)return;const v=S.music?S.vol.m*.2:0,quiet=Date.now()<quietUntil;musG.gain.setTargetAtTime(quiet?0:ducked?v*.3:v,ac.currentTime,quiet?.05:.15);sfxG.gain.setTargetAtTime(S.vol.s*1.25,ac.currentTime,.05)}
 /* notes are scheduled 0.6 s ahead so a busy moment (map redraw, game frame) does not leave a gap; if the timer fell behind,
    skip the missed notes instead of playing them all at once; a context Safari parked is woken while the page is visible */
 let musWake=0;
@@ -1354,7 +1354,8 @@ function kaboom(){const b=$('#buddy');let pts='';for(let i=0;i<18;i++){const a=i
   const k=document.createElement('div');k.className='kaboom';k.innerHTML=`<svg viewBox="0 0 240 240" width="240" height="240"><polygon points="${pts}" fill="#ff5d2a"/><polygon points="${pts2}" fill="#ffd23f"/><text x="120" y="133" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="40" fill="#b3200c" stroke="#fff" stroke-width="2" paint-order="stroke">BOOM!</text></svg>`;
   b.appendChild(k);setTimeout(()=>k.remove(),850);
   for(let i=0;i<7;i++){const s=document.createElement('span');s.className='smoke';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDelay=(.15+i*.06)+'s';b.appendChild(s);setTimeout(()=>s.remove(),2000)}}
-function playQ(q){if(!q.audio)return Promise.resolve();$('#qVis .listen')?.classList.add('play');const ms=q.audio()||1500;return new Promise(r=>setTimeout(()=>{$('#qVis .listen')?.classList.remove('play');r()},ms))}
+/* a listening question silences the background music until its clip has finished (piano clips, intervals, chords) */
+function playQ(q){if(!q.audio)return Promise.resolve();$('#qVis .listen')?.classList.add('play');const ms=q.audio()||1500;quietUntil=Date.now()+ms;musVol();setTimeout(musVol,ms+60);return new Promise(r=>setTimeout(()=>{$('#qVis .listen')?.classList.remove('play');r()},ms))}
 function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[S.slot]=undefined;drawTimer(S.tsec);S.phase='ask';S.typed='';$('#padDisp').textContent=' ';
   const bub=$('#bubble');bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');sfx('whoosh');
   $('#qNum').textContent=tr(`Question ${S.slot+1} of 10${q.ch?' \u00b7 CHALLENGE':''}${S.inCh?` \u00b7 ${S.tsec} s`:''}`,`第 ${S.slot+1} 题 / 共 10 题${q.ch?' \u00b7 挑战':''}${S.inCh?` \u00b7 ${S.tsec} 秒`:''}`);$('#bubble').classList.toggle('ch',!!q.ch);const qt=$('#qText'),pr=$('#qPrompt'),vis=$('#qVis');
