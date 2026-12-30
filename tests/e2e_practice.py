@@ -58,7 +58,8 @@ async def main():
                 if not await pg.locator('#tapBtn').count(): await pg.wait_for_timeout(150); continue
                 await pg.evaluate("""async()=>{const q=window.__bb.S.qs[window.__bb.S.i],ds=q.rh.durs,btn=document.getElementById('tapBtn');for(let i=0;i<ds.length;i++){btn.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));if(i<ds.length-1)await new Promise(r=>setTimeout(r,ds[i]*450))}}""")
                 await pg.wait_for_timeout(500); continue
-            await pg.click(f'#choices [data-i="{q["ans"]}"]'); await pg.wait_for_timeout(150)
+            ok = await pg.evaluate("(i)=>{const b=document.querySelector('#choices [data-i=\"'+i+'\"]');if(!b||b.disabled)return false;b.click();return true}", q['ans'])
+            await pg.wait_for_timeout(150 if ok else 250)
         await pg.wait_for_timeout(900); assert await pg.is_visible('#vDone')
         print('done:', await pg.inner_text('#doneMsg'))
         st = await pg.evaluate("()=>{const v=JSON.parse(localStorage.getItem('mq_inv'))[window.__bb.S.kid].pr;return v}")
