@@ -28,3 +28,4 @@ e2e_aitopics
 e2e_membership
 e2e_progress
 e2e_piano
+e2e_rhythm
