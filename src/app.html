@@ -300,6 +300,9 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .mode i svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}.mode.practice{background:linear-gradient(135deg,#fa5252,#ff922b)}.mode.mshop{background:linear-gradient(135deg,#e67700,#fab005)}
 .qhead{display:flex;align-items:center;gap:6px;width:100%;margin-top:10px;border:0;background:none;padding:4px 0;font:800 15px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left}.qhead span{margin-left:auto;color:var(--soft)}.qhead em{font-style:normal;color:#e67700;font-size:13px}
 .qbody[hidden]{display:none}.qbody .hint{font-size:12px;margin:6px 2px 0}
+.prac{margin:8px 0 0;border:2px solid var(--line);border-radius:16px;padding:6px 10px}.prow{display:flex;align-items:center;gap:8px;min-height:40px}.prow+.prow{border-top:1px dashed var(--line)}
+.prac .pic{font-size:22px}.prac .pt{flex:1;min-width:0;line-height:1.25}.prac .pt span{color:var(--muted,#868e96);font-size:14px}.pfire{font-weight:800;color:#e8590c}
+.php{display:block;height:7px;border-radius:5px;background:#ffe3e3;margin-top:4px;overflow:hidden}.php i{display:block;height:100%;background:#fa5252;border-radius:5px}.pmins{justify-content:center;padding:4px 0 8px}
 .qbar{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;box-shadow:none;border:2px solid var(--line);border-radius:14px;background:rgba(250,176,5,.1);padding:4px 10px 4px 4px;font:700 14px Fredoka,'Noto Sans SC',sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:40px}
 .qbar .qav{width:32px;height:32px;flex:none}.qbar .qav svg{width:100%;height:100%}.qbar.ready .qav{animation:npchop .7s ease-in-out infinite}@keyframes npchop{0%,100%{transform:none}40%{transform:translateY(-5px) rotate(-5deg)}}
 .qbar .qt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbar .qt b{color:#e67700}.qbar .qt span{color:var(--soft);font-weight:600}
@@ -1252,6 +1255,7 @@ $('#types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if
 function buildRound(sid,lv){
   if(sid==='math'){const t=typeNow();return fresh('math-'+t,lv,()=>{const q=makeRound(t,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}})}
   if(sid==='custom')return cusRound();
+  if(sid==='exam')return examRound(lv);
   const gen=sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen;return fresh(sid,lv,()=>gen(lv))}
 /* avoid repeats: remember the questions each kid saw in this subject and level, and pick unseen ones first */
 function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.q+'|'+(q.big||'')+'|'+(q.vis?q.vis.length+q.vis.slice(-120):'')+'|'+q.ansText;
@@ -1281,13 +1285,13 @@ $('#myTopics').addEventListener('click',e=>{const b=e.target.closest('[data-topi
 function renderMyTopics(){const el=$('#myTopics');if(!el)return;const L2=cusList();el.hidden=!L2.length;if(!L2.length){el.innerHTML='';return}
   el.innerHTML=`<h2 class="lbl">${tr('My topics','我的主题')}</h2><div class="chips">${L2.map(t=>{const b=(t.best||{})[S.kid];return`<button class="chip topic" data-topic="${esc(t.id)}">✨ ${esc(tr(t.title.en||t.title.zh,t.title.zh||t.title.en))}${b!=null?` <small>${b}/10</small>`:''}</button>`}).join('')}</div>`}
 function start(bonus,adv){if(limitGate())return;S.adv=adv||null;$('#skBar').hidden=true;battleRestoreBuddy();S.mode='normal';$('#quitBtn').textContent=tr('Stop','停止');$('#vPlay').classList.remove('battle','dungeon');$('#bhud').hidden=true;$('#dhud').hidden=true;unlockAudio();shuffleVoice();if(S.music)musicStart();rot++;store.set('mq_rot',rot);setTheme(bonus?'bonus':(buddyTheme(kidOf(S.kid))||PLAY_T[rot%PLAY_T.length]));
-  const k=kidOf(S.kid),sid=bonus==='custom'?'custom':bonus?(bonus==='games'?'games':'anime'):adv?adv.sid:subjNow(),lv=bonus?1:adv?advLv(k,sid,adv.ch):lvNow(k.id,sid);
+  const k=kidOf(S.kid),sid=bonus==='custom'?'custom':bonus==='exam'?'exam':bonus?(bonus==='games'?'games':'anime'):adv?adv.sid:subjNow(),lv=bonus==='exam'?examLv(k.id):bonus?1:adv?advLv(k,sid,adv.ch):lvNow(k.id,sid);
   const lvC=bonus?lv:Math.min(subjOf(sid).lv[1],lv+1);
   Object.assign(S,{t0:Date.now(),bonus:!!bonus,sid,level:lv,lvC,type:sid==='math'?typeNow():'mix',pool:bonus?buildRound(sid,lv):revInject(k.id,sid,buildRound(sid,lv)),cpool:bonus?[]:buildRound(sid,lvC),qs:[],i:-1,slot:0,res:[],wrong:0,score:0,streak:0,cCount:0,inCh:false,challenge:!bonus&&!adv,tsec:TSEC});if(!bonus)questEvent(k.id,'subjects',1,sid);
-  const sb=sid==='custom'?{name:CUS.set.title.en||CUS.set.title.zh,zh:CUS.set.title.zh||CUS.set.title.en,lab:''}:bonus?{name:realmName(sid,'en'),zh:realmName(sid,'zh'),lab:''}:subjOf(sid);if(bonus&&sid!=='custom')portalTry(k.id);
+  const sb=sid==='custom'?{name:CUS.set.title.en||CUS.set.title.zh,zh:CUS.set.title.zh||CUS.set.title.en,lab:''}:sid==='exam'?{name:`${rcmLvName(examState(k.id).rcm)} exam training`,zh:`${rcmLvName(examState(k.id).rcm)}考前训练`,lab:''}:bonus?{name:realmName(sid,'en'),zh:realmName(sid,'zh'),lab:''}:subjOf(sid);if(bonus&&sid!=='custom'&&sid!=='exam')portalTry(k.id);
   $('#whoTag').innerHTML=adv?`${kidSvg(k)}<span>🗺️ ${esc(advRegName(sid))} · ${adv.kind==='wild'?'⚔️ '+esc(adv.name):tr(`Stop ${adv.i+1}`,`第 ${adv.i+1} 关`)} · ${esc(lvName(sid,lv))}</span>`:`${kidSvg(k)}<span>${esc(k.name)} · ${esc(sName(sb))}${bonus?'':' · '+esc(lvName(sid,lv))}${sid==='math'?' · '+esc(typeName(S.type)):''}</span>`;
   $('#buddy').innerHTML=kidSvg(k);show('vPlay');ask()}
-function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='custom'?cusQ:sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen)(lv)}
+function oneQ(sid,lv){if(sid==='math'){const q=makeRound(S.type,lv,1)[0];return{...q,kind:'pad',say:[L(q.say)],sayAns:[L(q.sayAns)]}}return(sid==='custom'?cusQ:sid==='exam'?examQ:sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen)(lv)}
 function pickQ(){if(S.mode==='battle')return battlePickQ();if(S.mode==='dungeon')return dungeonPickQ();const ch=S.challenge&&S.slot>=8;let q=ch?S.cpool.shift():S.pool.shift();if(!q)q=oneQ(S.sid,ch?S.lvC:S.level);q=Object.assign({},q,{ch});
   if(S.challenge&&(ch||S.inCh)){if(!S.inCh){S.inCh=true;setTimeout(()=>{banner(tr('CHALLENGE!','挑战题！'),'ch');sfx('unlock')},150)}S.cCount++;S.tsec=Math.max(MINSEC,TSEC-2*S.cCount)}else S.tsec=TSEC;return q}
 function banner(t,cls=''){const c=document.createElement('div');c.className='combo '+cls;c.textContent=t;$('.stage').appendChild(c);setTimeout(()=>c.remove(),1700)}
@@ -1482,6 +1486,12 @@ function unlockStuff(k,perfect,omBefore){const out=[];if(!perfect)return;
   setTimeout(()=>{$('#doneUnlocks').innerHTML=out.map(o=>`<div class="${o.sec?'sec':''}">${o.id?`<svg viewBox="0 0 120 120"><use href="#${o.id}"/></svg>`:''}<span>${esc(o.t)}</span></div>`).join('');queueReveal(out)},1600)}
 function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish(ctx,{right:S.res.filter(x=>x==='ok').length,correct:S.res.filter(x=>x==='ok').length});return}S.score=Math.max(0,10-S.wrong);const k=kidOf(S.kid),sc=S.score,perfect=sc===10,omBefore=S.bonus?0:openMax(k.id,S.sid);
   $('#doneBuddy').innerHTML=kidSvg(k);$('#doneBill').classList.remove('on');$('#doneBonus').classList.remove('on');$('#doneStars').innerHTML='';$('#doneUnlocks').innerHTML='';$('#doneLoot').innerHTML='';$('#doneStars').classList.remove('ready');setTheme(homeTheme());
+  if(S.sid==='exam'){show('vDone');countUp(sc);const r=examFinish(k,sc);$('#doneLoot').innerHTML=lootHtml(r.loot);lvUpReveal(r.loot);
+    const msg=r.hit&&r.e&&r.e.hp===0?tr(`The exam boss is beaten, ${k.name}! You are ready.`,`考试 Boss 被打败了，${k.name}！你准备好了。`)
+      :r.hit?tr(`${sc} out of 10! The exam boss loses one heart: ${r.e?r.e.hp:0} left.`,`答对 ${sc} 题！考试 Boss 掉了一颗心，还剩 ${r.e?r.e.hp:0} 颗。`)
+      :sc>=6?tr(`${sc} out of 10. You already hit the boss today; extra practice still helps!`,`答对 ${sc} 题。今天已经打过 Boss 了，多练一次也有帮助！`)
+      :tr(`${sc} out of 10. Get 6 or more to hit the exam boss. Try again!`,`答对 ${sc} 题。答对 6 题以上才能打到考试 Boss，再试一次！`);
+    $('#doneMsg').textContent=msg;sfx(r.hit?'fanfare':'good');confetti(r.hit?90:30);setTimeout(()=>say(msg),500);return}
   if(S.sid==='custom'){show('vDone');countUp(sc);const st=cusAll()[CUS.id];if(st){st.best=Object.assign({},st.best,{[k.id]:Math.max(sc,(st.best||{})[k.id]||0)});st.ts=Date.now();cusPut(st)}
     {const loot=grant(k.id,{src:'custom',coins:sc,xp:sc,char:petOf(k)});$('#doneLoot').innerHTML=lootHtml(loot);lvUpReveal(loot)}
     const msg=perfect?tr(`10 out of 10 on ${CUS.set.title.en||CUS.set.title.zh}, ${k.name}!`,`${CUS.set.title.zh||CUS.set.title.en}：10 题全对，${k.name}！`):tr(`${CUS.set.title.en||CUS.set.title.zh} done, ${k.name}! You got ${sc} right.`,`${CUS.set.title.zh||CUS.set.title.en}完成，${k.name}！答对 ${sc} 题。`);
@@ -1519,7 +1529,7 @@ function finish(){S.phase='done';stopTimer();if(S.adv){const ctx=S.adv;advFinish
   if(unlockedNow)setTimeout(()=>{sfx('unlock');confetti(80)},1800);
   const spoken=zh?(sc===10?'满分！10 题全对！':`你答对了 ${sc} 题，共 10 题。`)+msg.replace(/^[^！]*！/,'').replace(/\$(\d+)/g,'$1 元')+(unlockedNow?'而且你打开了神秘传送门！':''):(sc===10?`Perfect score! Ten out of ten! `:`You got ${sc} out of 10. `)+msg.replace(/^[^!]*!\s*/,'').replace(/\$(\d+)/g,'$1 dollars')+(unlockedNow?' And you opened a secret portal!':'');
   setTimeout(()=>say(spoken),reward?1200:500)}
-$('#againBtn').addEventListener('click',()=>{sfx('click');if(S.sid==='custom'&&CUS.id&&cusAll()[CUS.id])return startCustom(CUS.id);start(S.bonus&&false)});
+$('#againBtn').addEventListener('click',()=>{sfx('click');if(S.sid==='exam')return startExam();if(S.sid==='custom'&&CUS.id&&cusAll()[CUS.id])return startCustom(CUS.id);start(S.bonus&&false)});
 $('#homeBtn').addEventListener('click',()=>{sfx('click');renderHome();show('vHome')});
 $('#seeHist').addEventListener('click',()=>{S.histKid=S.kid;openHist()});
 $('#startBtn').addEventListener('click',()=>start(false));
@@ -1882,7 +1892,7 @@ const EVO_FRONT=['',EVO_SPARK('#ffd43b'),EVO_SPARK('#fff'),EVO_SPARK('#fff3bf')+
 /* add coins, items and XP for the buddy that played; returns what was given (with a level-up, if any) */
 /* coin ledger for the parent report: mq_inv[kid].led = {date:{i:{source:n},o:{use:n}}}, last 21 days */
 function ledger(v,kind,key,n){if(!n)return;const d=today(),L=(v.led=v.led||{}),e=(L[d]=L[d]||{i:{},o:{}}),m=e[kind];m[key]=(m[key]||0)+n;const cut=dayAdd(-21);for(const x in L)if(x<cut)delete L[x]}
-const coinSrc=()=>S.dg&&S.dg.wb&&!S.dg.done?'world':S.sid==='custom'&&S.bonus?'custom':S.bonus?'realm':S.adv?'adventure':S.mode==='battle'?'battle':S.mode==='dungeon'?(S.dg&&S.dg.wb?'world':'dungeon'):'practice';
+const coinSrc=()=>S.sid==='exam'&&S.bonus?'exam':S.dg&&S.dg.wb&&!S.dg.done?'world':S.sid==='custom'&&S.bonus?'custom':S.bonus?'realm':S.adv?'adventure':S.mode==='battle'?'battle':S.mode==='dungeon'?(S.dg&&S.dg.wb?'world':'dungeon'):'practice';
 function grant(kid,{coins=0,items=[],xp=0,char=null,src=null}){if(perk('gold'))coins=Math.round(coins*1.5);if(perk('xp'))xp*=2;if(perk('treasure')&&coins>0&&Math.random()<.25)items=[...items,randItem()];const v=inv(kid);v.coins+=coins;ledger(v,'i',src||coinSrc(),coins);for(const it of items)v.items[it]=(v.items[it]||0)+1;let lvUp=null;
   if(xp>0&&char){const b=lvFromXp(v.xp[char]).l;v.xp[char]=(v.xp[char]||0)+xp;const a=lvFromXp(v.xp[char]).l;if(a>b)lvUp={from:b,to:a,char}}
   invSave(kid,v);return{coins,items,xp,lvUp}}
@@ -2066,15 +2076,63 @@ function qShort(q){if(q.list.some(x=>x.done&&!x.claimed))return tr('Reward ready
 /* the "Go" button next to a quest opens the mode that counts for it */
 const QUEST_GO={right:'practice',perfect:'practice',fast:'practice',subjects:'practice',revenge:'practice',battleWin:'battle',skill:'battle',online:'online',dungeon:'dungeon',combo:'dungeon',adv:'adventure',advBoss:'adventure'};
 function questGo(id){const g=QUEST_GO[id];if(g==='practice')start(false);else if(g==='battle')openBattle(undefined,false);else if(g==='online')openBattle(undefined,true);else if(g==='dungeon')openDungeon();else if(g==='adventure')openAdv()}
+/* ---- piano practice check-in and RCM exam boss: one switch per player in the parent Settings (docs/practice.md) ----
+   Settings in mq_parent .piano[kid] = {on, goal (minutes), exam:{date, rcm, hp0}}; the child's log in mq_inv .pr =
+   {d:{'YYYY-MM-DD':minutes}, ex:{examDate:{'YYYY-MM-DD':score}}}. Both synced. */
+const PRAC_MINS=[45,60,75,90,120];
+const pracCfg=kid=>((parentCfg().piano||{})[kid])||null;
+const pracOn=kid=>{const c=pracCfg(kid);return!!(c&&c.on)};
+const pracLog=kid=>((inv(kid).pr||{}).d)||{};
+/* days in a row with practice; today counts once logged, and an unlogged today does not break the run yet */
+function pracStreak(kid){const d=pracLog(kid);let n=0;for(let i=d[today()]?0:1;i<400;i++){if(d[dayAdd(-i)])n++;else break}return n}
+function pracSet(kid,min){const k=kidOf(kid);if(!k)return;const v=inv(kid),pr=v.pr=Object.assign({d:{},ex:{}},v.pr),d=today(),first=!pr.d[d];pr.d[d]=min;
+  const keys=Object.keys(pr.d).sort();while(keys.length>200)delete pr.d[keys.shift()];invSave(kid,v);
+  if(!first){S.npcSay={until:Date.now()+6000,txt:tr(`Changed to ${min} minutes today.`,`今天改成 ${min} 分钟了。`)};sfx('click');renderQCard();return}
+  const goal=(pracCfg(kid)||{}).goal||45,st=pracStreak(kid),wk=st>0&&st%7===0;
+  const loot=grant(kid,{src:'piano',coins:10+(min>=goal?10:0)+(wk?30:0),items:wk?[randItem()]:[],xp:10,char:petOf(k)});lvUpReveal(loot);
+  S.npcSay={until:Date.now()+9000,txt:wk?tr(`${st} days of piano in a row, ${esc(k.name)}! A bonus chest for you!`,`连续练琴 ${st} 天了，${esc(k.name)}！送你一个奖励宝箱！`)
+    :min>=goal?tr(`${min} minutes, goal reached! Well done, ${esc(k.name)}!`,`${min} 分钟，达成目标！真棒，${esc(k.name)}！`):tr(`${min} minutes logged. Every day counts!`,`记下 ${min} 分钟。每天坚持最重要！`)};
+  sfx(wk?'fanfare':'good');confetti(wk?80:25);banner(`🪙 +${loot.coins}`,'');renderQCard()}
+/* parent sets the exam date or level; the boss health (days left, 7 to 180) is fixed when the date is set or changed */
+function pracExam(ch){const p=parentCfg(),pi=p.piano=p.piano||{},c=pi[PAR.kid]=Object.assign({goal:45,on:true},pi[PAR.kid]),e=Object.assign({rcm:4},c.exam);
+  if(ch.date!==undefined){if(!ch.date){delete c.exam;saveParent(p);renderParent();renderQCard();return}e.date=ch.date;const days=Math.round((new Date(ch.date+'T00:00')-new Date(today()+'T00:00'))/864e5);e.hp0=Math.max(7,Math.min(180,days))}
+  if(ch.rcm!==undefined)e.rcm=ch.rcm;if(!e.date){const kd=kidOf(PAR.kid);e.rcm=ch.rcm!==undefined?ch.rcm:e.rcm}
+  c.exam=e;saveParent(p);renderParent();renderQCard()}
+/* the exam as a boss: its health is the number of days from when the date was set; each day with a training round of 6+ hits it once */
+function examState(kid){const c=pracCfg(kid);if(!c||!c.on||!c.exam||!c.exam.date)return null;const e=c.exam,
+  days=Math.round((new Date(e.date+'T00:00')-new Date(today()+'T00:00'))/864e5);if(days<-2)return null;
+  const hits=(((inv(kid).pr||{}).ex)||{})[e.date]||{},hp0=e.hp0||Math.max(7,days),done=Object.keys(hits).filter(d=>hits[d]>=6).length;
+  return{rcm:e.rcm,date:e.date,days,hp0,hp:Math.max(0,hp0-done),doneToday:(hits[today()]||0)>=6}}
+const examLv=kid=>{const e=examState(kid);return e?Math.min(10,Math.max(1,e.rcm+1)):5};
+const rcmLvName=r=>r?tr(`RCM ${r}`,`RCM ${r} 级`):tr('RCM Prep','RCM 预备级');
+/* a training round: 4 theory, 3 ear, 3 sight reading at the exam level */
+function examRound(lv){const out=[];for(let i=0;i<4;i++)out.push(genRcmTheory(lv));for(let i=0;i<3;i++)out.push(genRcmEar(lv));for(let i=0;i<3;i++)out.push(genRcmSight(lv));return SH(out)}
+const examQ=lv=>P([genRcmTheory,genRcmEar,genRcmSight])(lv);
+function startExam(){const k=kidOf(S.kid);if(!k||!examState(k.id)||limitGate())return;start('exam')}
+function examFinish(k,sc){const e=examState(k.id),v=inv(k.id),pr=v.pr=Object.assign({d:{},ex:{}},v.pr);let hit=false;
+  if(e){const h=pr.ex[e.date]=pr.ex[e.date]||{},before=(h[today()]||0)>=6;h[today()]=Math.max(h[today()]||0,sc);hit=!before&&sc>=6;
+    for(const dt of Object.keys(pr.ex))if(dt<dayAdd(-60))delete pr.ex[dt];invSave(k.id,v)}
+  const e2=examState(k.id),loot=grant(k.id,{src:'exam',coins:sc+(hit?10:0),xp:sc,char:petOf(k)});return{hit,e:e2,loot}}
+/* home card row: shown only when the parent switched it on for this player */
+function pracHTML(k){if(!pracOn(k.id))return'';const c=pracCfg(k.id),d=pracLog(k.id)[today()],st=pracStreak(k.id),e=examState(k.id),open=S.prOpen===k.id;
+  let h=`<div class="prac"><div class="prow"><span class="pic">🎹</span><span class="pt"><b>${tr('Piano practice','练琴打卡')}</b> <span>${d?tr(`✓ ${d} min today`,`✓ 今天 ${d} 分钟`):tr('Did you practise today?','今天练琴了吗？')}</span></span>${st?`<span class="pfire" title="${tr('days in a row','连续天数')}">🔥 ${st}</span>`:''}<button class="chip" id="prBtn">${d?tr('Change','修改'):tr('I practised','我练了')}</button></div>`;
+  if(open)h+=`<div class="chips pmins">${PRAC_MINS.map(m=>`<button class="chip" data-prmin="${m}" aria-pressed="${d===m}">${m}${m===PRAC_MINS[PRAC_MINS.length-1]?'+':''} ${tr('min','分钟')}${m===c.goal?' ⭐':''}</button>`).join('')}</div>`;
+  if(e){const pct=Math.round(e.hp/e.hp0*100);h+=`<div class="prow exam"><span class="pic">👹</span><span class="pt"><b>${tr(`${rcmLvName(e.rcm)} exam boss`,`${rcmLvName(e.rcm)}考试 Boss`)}</b> <span>${e.days>0?tr(`${e.days} days to go`,`还有 ${e.days} 天`):e.days===0?tr('Exam day! Good luck!','今天考试，加油！'):tr('Exam done','考试已结束')}</span><i class="php"><i style="width:${pct}%"></i></i></span>
+    <button class="chip" id="exBtn"${e.days<0?' disabled':''}>${e.doneToday?tr('Train again','再练一次'):tr('Train','考前训练')}</button></div>`}
+  return h+'</div>'}
 /* ---- home card: coins, bag, today's quests ---- */
-function renderQCard(){setTimeout(()=>{const k=kidOf(S.kid);if(k&&tutStep(k.id)===1){const t=$('#qToggle');if(t)t.classList.add('tutpulse')}},0);const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen!=null?S.qOpen:q.list.some(x=>x.done&&!x.claimed);
+function renderQCard(){setTimeout(()=>{const k=kidOf(S.kid),el=$('#qCard');if(!k||!el)return;let p=$('#pracBox');if(!p){p=document.createElement('div');p.id='pracBox';el.appendChild(p)}p.innerHTML=pracHTML(k)},0);setTimeout(()=>{const k=kidOf(S.kid);if(k&&tutStep(k.id)===1){const t=$('#qToggle');if(t)t.classList.add('tutpulse')}},0);const el=$('#qCard'),k=kidOf(S.kid);if(!el)return;if(!k){el.innerHTML='';return}const v=inv(k.id),q=todayQuests(k.id),lv=lvFromXp(v.xp[petOf(k)]),qOpen=S.qOpen!=null?S.qOpen:q.list.some(x=>x.done&&!x.claimed);
   const items=Object.keys(BT_ITEMS).filter(it=>(v.items[it]||0)>0).map(it=>`${BT_ITEMS[it].gl}${v.items[it]}`).join(' ');
   el.innerHTML=`<div class="qtop"><span class="coins">🪙 ${v.coins}</span><button class="chip" id="bagBtn">🎒 ${tr('Bag & shop','背包和商店')}${items?' · '+items:''}</button>
     <span class="blv" title="${tr('Buddy level','伙伴等级')}">⭐ ${esc(petName(petOf(k)))} Lv ${lv.l}${lv.need?`<i style="--p:${Math.round(lv.cur/lv.need*100)}%"></i>`:' MAX'}</span></div>
    <button class="qbar${q.list.some(x=>x.done&&!x.claimed)?' ready':''}" id="qToggle" aria-expanded="${qOpen}"><span class="qav">${OWL}</span><span class="qt"><b>${tr('Quests','任务')}</b> <span>${qShort(q)}</span></span>${q.list.some(x=>x.done&&!x.claimed)?'<em>🎁</em>':''}<span class="qdots">${q.list.map(x=>`<i class="${x.done?'on':''}"></i>`).join('')}</span><span class="qarr">${qOpen?'▲':'▼'}</span></button>
    <div class="qbody"${qOpen?'':' hidden'}><p class="qsay">🦉 ${npcLine(k,q)}</p><ul class="qlist">${q.list.map((it,i)=>{const Q=QUESTS[it.id],n=Math.min(it.n,Q.goal);return`<li class="${it.claimed?'claimed':it.done?'done':''}"><span>${Q.gl} ${esc(tr(Q.en,Q.zh))}</span><b>${n}/${Q.goal}</b>${it.done&&!it.claimed?`<button class="chip claim" data-claim="${i}">🪙 ${tr('Claim','领取')}</button>`:it.claimed?'<em>✓</em>':`<button class="go" data-go="${it.id}">${tr('Go','去做')} ›</button>`}</li>`}).join('')}</ul>
    <p class="hint">${q.chest?tr('All done today! Chest opened.','今天全部完成！宝箱已打开。'):tr(`Finish all 3 for a bonus chest (🪙 ${Q_CHEST} + an item).`,`3 个全部完成可开宝箱（🪙 ${Q_CHEST} + 一个道具）。`)}</p></div>`}
-$('#qCard').addEventListener('click',e=>{if(e.target.closest('#qToggle')){sfx('click');tutAdvance(1);S.qOpen=$('#qToggle').getAttribute('aria-expanded')!=='true';renderQCard();return}const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);S.qOpen=true;
+$('#qCard').addEventListener('click',e=>{const k0=kidOf(S.kid);
+  if(e.target.closest('#prBtn')&&k0){sfx('click');S.prOpen=S.prOpen===k0.id?null:k0.id;renderQCard();return}
+  const pm=e.target.closest('[data-prmin]');if(pm&&k0){S.prOpen=null;pracSet(k0.id,+pm.dataset.prmin);return}
+  if(e.target.closest('#exBtn')&&k0){sfx('click');startExam();return}
+  if(e.target.closest('#qToggle')){sfx('click');tutAdvance(1);S.qOpen=$('#qToggle').getAttribute('aria-expanded')!=='true';renderQCard();return}const c=e.target.closest('[data-claim]');if(c){const g=claimQuest(S.kid,+c.dataset.claim);if(g){sfx('crown');confetti(g.chest?100:40);burstAt(c,'🪙',10);S.qOpen=true;
     S.npcSay={until:Date.now()+6000,txt:g.chest?tr(`Wow, all 3! Here is a bonus chest: 🪙 ${g.coins} and ${BT_ITEMS[g.items[0]].gl}!`,`哇，3 个全完成！奖励宝箱：🪙 ${g.coins} 和 ${BT_ITEMS[g.items[0]].gl}！`):tr(`Here you go: 🪙 ${g.coins}! Thanks for the help!`,`给你：🪙 ${g.coins}！谢谢你帮忙！`)};setTimeout(()=>{if($('#vHome').classList.contains('on'))renderQCard()},6100);
     if(g.chest)setTimeout(()=>banner(tr('Bonus chest!','奖励宝箱！'),'ch'),300)}renderQCard();return}
   const go=e.target.closest('[data-go]');if(go){sfx('click');questGo(go.dataset.go);return}
@@ -3405,9 +3463,16 @@ async function pinOk(pin){const p=parentCfg();if(!p.pin||!/^\d{4}$/.test(pin||''
 /* ---- parent area ---- */
 let PAR={kid:null,open:false,step:'gate',pin1:'',tab:'report'};let PAR_TAB='report';
 function openParent(){sfx('pop');PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:'',tab:PAR_TAB};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
+/* piano practice in the parent report (only when the switch is on for this player) */
+function pracReport(k){if(!pracOn(k.id))return'';const c=pracCfg(k.id),d=pracLog(k.id),days=Array.from({length:7},(_,i)=>dayAdd(-6+i)),mins=days.map(x=>d[x]||0),n=mins.filter(Boolean).length,tot=mins.reduce((a,b)=>a+b,0),e=examState(k.id),
+  ex=e?Object.values((((inv(k.id).pr||{}).ex)||{})[e.date]||{}).length:0,mx=Math.max(c.goal||45,...mins);
+  return`<h3>🎹 ${tr('Piano practice (last 7 days)','练琴（近 7 天）')}</h3><div class="pstats"><div><b>${n}</b><span>${tr('days','天')}</span></div><div><b>${tot}</b><span>${tr('minutes','分钟')}</span></div><div><b>${pracStreak(k.id)}</b><span>${tr('days in a row','连续天数')}</span></div></div>
+   <div class="pbars">${mins.map((m,i)=>`<div><i style="height:${Math.round(m/mx*100)}%;${m>=(c.goal||45)?'background:#2b8a3e':''}"></i><b>${m||''}</b><span>${days[i].slice(5).replace('-','/')}</span></div>`).join('')}</div>
+   <p class="hint">${tr(`Goal ${c.goal||45} min a day. The child taps “I practised” on the home screen; it is not checked.`,`目标每天 ${c.goal||45} 分钟。孩子在首页点“我练了”自己记录，不做验证。`)}</p>
+   ${e?`<p class="hint">${tr(`${rcmLvName(e.rcm)} exam on ${e.date}: ${e.days>=0?e.days+' days to go':'done'}. Training rounds: ${ex}. Boss hearts left: ${e.hp}/${e.hp0}.`,`${rcmLvName(e.rcm)}考试 ${e.date}：${e.days>=0?'还有 '+e.days+' 天':'已结束'}。考前训练 ${ex} 次，Boss 还剩 ${e.hp}/${e.hp0} 颗心。`)}</p>`:''}`}
 /* coins earned and spent in the last 7 days, by source (from the ledger; sources are by game mode) */
 function coinReport(k){const v=inv(k.id),L=v.led||{},from=dayAdd(-6),I={},O={};for(const d in L)if(d>=from){for(const x in L[d].i)I[x]=(I[x]||0)+L[d].i[x];for(const x in L[d].o)O[x]=(O[x]||0)+L[d].o[x]}
-  const nm={custom:tr('My topics','我的主题'),practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋'),arcade:tr('Portal games','传送门小游戏')};
+  const nm={piano:tr('Piano practice','练琴打卡'),exam:tr('Exam training','考前训练'),custom:tr('My topics','我的主题'),practice:tr('Practice','练习'),battle:tr('Battles','对战'),dungeon:tr('Dungeons','地下城'),adventure:tr('Adventure','冒险'),world:tr('World Boss','世界 Boss'),realm:tr('Anime Realm','动漫秘境'),quests:tr('Daily quests','每日任务'),gift:tr('Holiday gifts','节日礼物'),shop:tr('Shop items','商店道具'),merchant:tr('Merchant','流浪商人'),egg:tr('Mystery Eggs','神秘蛋'),arcade:tr('Portal games','传送门小游戏')};
   const row=([x,n])=>`<li><span>${esc(nm[x]||x)}</span><b>🪙 ${n}</b></li>`,sum=o=>Object.values(o).reduce((a,b)=>a+b,0),sort=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]);
   return`<h3>${tr('Coins (last 7 days)','金币（近 7 天）')}</h3><div class="pstats"><div><b>${sum(I)}</b><span>${tr('earned','赚到')}</span></div><div><b>${sum(O)}</b><span>${tr('spent','花掉')}</span></div><div><b>${v.coins}</b><span>${tr('saved now','现在存着')}</span></div></div>
    <ul class="plist">${sort(I).map(row).join('')||`<li><span>${tr('No coins earned yet.','还没赚到金币。')}</span></li>`}${sort(O).length?`<li class="pmode"><span><b>${tr('Spent on','花在')}</b></span><b></b></li>`+sort(O).map(row).join(''):''}</ul>`}
@@ -3547,10 +3612,11 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <h3>${tr('When they play (last 4 weeks)','什么时候玩（近 4 周）')}</h3>
    <div class="pheat">${heat.map((row,i)=>`<span>${wdn[i]}</span>${row.map((v,h)=>`<i title="${wdn[i]} ${h}:00 · ${uMin(v)} min" style="opacity:${v?.15+.85*v/hmax:.06}"></i>`).join('')}`).join('')}<span></span>${Array.from({length:24},(_,h)=>`<em>${h%6?'':h}</em>`).join('')}</div>
    <h3>${tr('What they play (last 7 days)','玩了什么（近 7 天）')}</h3>
-   <ul class="plist">${subs.length?subs.map(([s,v])=>{const sb=subjOf(s);return`<li><span>${esc(sb?sName(sb):s)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`}).join(''):`<li><span>${tr('No play time yet.','还没有游戏时间。')}</span></li>`}
+   <ul class="plist">${subs.length?subs.map(([s,v])=>{const sb=SUBJ.find(x=>x.id===s);return`<li><span>${esc(sb?sName(sb):s==='exam'?tr('Exam training','考前训练'):s==='custom'?tr('My topics','我的主题'):s)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`}).join(''):`<li><span>${tr('No play time yet.','还没有游戏时间。')}</span></li>`}
     ${Object.entries(mode).filter(([m])=>m!=='menu').map(([m,v])=>`<li class="pmode"><span>${esc(modeName[m]||m)}</span><b>${uMin(v)} ${tr('min','分钟')}</b></li>`).join('')}
     <li class="pmode"><span>${tr('Rounds · battles · dungeon raids','练习 · 对战 · 地下城（局数）')}</span><b>${nR} · ${nB} · ${nD}</b></li></ul>
    <div class="chips"><button class="chip" id="shareCard">📤 ${tr('Share this week as a picture','把本周进度做成图片分享')}</button></div>
+   ${pracReport(k)}
    ${coinReport(k)}
    ${reviewReport(k)}
    <div id="parProg">${progressReport(k)}</div>
@@ -3561,6 +3627,13 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <h3>${tr('Quiet hours','休息时间')}</h3>
    <div class="chips" id="parQuiet">${[['',''],['20:00','07:00'],['21:00','07:00'],['22:00','07:00']].map(([f,t2])=>`<button class="chip" data-pq="${f}-${t2}" aria-pressed="${(L.from||'')===f&&(L.to||'')===t2}">${f?f+'–'+t2:tr('None','不设')}</button>`).join('')}</div>
    <p class="hint">${tr('Play time is counted on each device and combined when the family is signed in on every device. When time is up, a grown-up can add time with the PIN.','游戏时间在每台设备上计算；每台设备都登录同一个账号后会合并。时间到了，家长输入密码可以加时间。')}</p>
+   <h3 id="parPianoH">🎹 ${tr('Piano practice & RCM exam','练琴打卡和考级')}</h3>
+   ${(()=>{const c=(p.piano||{})[k.id]||{},e=c.exam||{};return`<label class="srow"><span>${tr(`Practice check-in and exam boss for ${esc(k.name)}`,`为 ${esc(k.name)} 打开练琴打卡和考级 Boss`)}</span><input type="checkbox" id="parPiano"${c.on?' checked':''}></label>
+   ${c.on?`<p class="hint">${tr('Daily practice goal','每天练琴目标')}</p><div class="chips" id="parGoal">${PRAC_MINS.map(m=>`<button class="chip" data-pgoal="${m}" aria-pressed="${(c.goal||45)===m}">${m} ${tr('min','分钟')}</button>`).join('')}</div>
+   <p class="hint">${tr('Next RCM exam (optional): the date and level turn into a boss your child beats with daily training rounds.','下一次 RCM 考试（可选）：填日期和级别后，孩子每天做考前训练来打败考试 Boss。')}</p>
+   <label class="srow"><span>${tr('Exam date','考试日期')}</span><input type="date" id="parExDate" value="${esc(e.date||'')}" min="${today()}"></label>
+   <div class="chips" id="parExLv">${[0,1,2,3,4,5,6,7,8,9,10].map(r=>`<button class="chip" data-pexr="${r}" aria-pressed="${e.rcm===r}">${r?r:tr('Prep','预备')}</button>`).join('')}</div>
+   ${e.date?`<button class="chip" id="parExClear">${tr('Remove exam','删除考试')}</button>`:''}`:''}`})()}
    <h3 id="parReq">${tr('Request a subject','申请新科目')} <span class="hint">${tr('membership','会员功能')}</span></h3>
    <p class="hint">${isMemberNow()?`${tr('Missing a subject or a level? Send a request ticket and we will look at it.','缺少某个科目或等级？提交一张申请单，我们会逐条处理。')} <a href="/home/?from=parent#custom" target="_blank" rel="noopener">${tr('Open the request form','打开申请表')}</a>`:`${tr('Members can ask for a new subject or level, and new subjects are planned around their requests.','会员可以申请新科目或新等级，新科目按会员的申请排期。')} <button class="linkish" id="reqJoin">${tr('See membership','查看会员')}</button>`}</p>
    <h3 id="parPriv">${tr('Privacy & data','隐私与数据')}</h3>
@@ -3588,6 +3661,9 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
     if(await pinOk(pin)){PAR.open=true;sfx('good');renderParent()}else{msg.textContent=tr('That PIN is not right.','密码不对。');sfx('bad')}return}
   const kb=t.closest('[data-pkid]');if(kb){PAR.kid=kb.dataset.pkid;sfx('click');renderParent();return}
   const pt=t.closest('[data-ptab]');if(pt){sfx('click');parTab(pt.dataset.ptab);return}
+  const pg=t.closest('[data-pgoal]');if(pg){const p=parentCfg(),c=p.piano[PAR.kid];c.goal=+pg.dataset.pgoal;saveParent(p);sfx('click');renderParent();renderQCard();return}
+  const px=t.closest('[data-pexr]');if(px){pracExam({rcm:+px.dataset.pexr});sfx('click');return}
+  if(t.closest('#parExClear')){const p=parentCfg(),c=p.piano[PAR.kid];delete c.exam;saveParent(p);sfx('click');renderParent();renderQCard();return}
   const mb=t.closest('[data-pmin]');if(mb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{};L.min=Number(mb.dataset.pmin)||0;saveParent(p);uWarned={};sfx('click');renderParent();return}
   const qb=t.closest('[data-pq]');if(qb){const p=parentCfg(),L=p.lim[PAR.kid]=p.lim[PAR.kid]||{},[f,t2]=qb.dataset.pq.split('-');if(f){L.from=f;L.to=t2}else{delete L.from;delete L.to}saveParent(p);sfx('click');renderParent();return}
   const mp=t.closest('[data-plan]');if(mp){memGo('checkout',mp.dataset.plan);return}
@@ -3612,7 +3688,9 @@ $('#parSheet').addEventListener('click',async e=>{const t=e.target;
     catch(er){PAR.del=1;PAR.delMsg=tr("Couldn't reach the cloud, so nothing was deleted. Try again when you are online.",'连不上云端，所以什么都没删除。联网后再试一次。');$('#parDelBox').innerHTML=parDelHTML()}return}
   if(t.closest('#parPinNew')){PAR.open=false;PAR.step='new';renderParent();return}
   });
-$('#parSheet').addEventListener('change',e=>{if(e.target.id==='wkOn'){wkSet(e.target.checked);return}if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
+$('#parSheet').addEventListener('change',e=>{if(e.target.id==='wkOn'){wkSet(e.target.checked);return}
+  if(e.target.id==='parPiano'){const p=parentCfg(),pi=p.piano=p.piano||{},c=pi[PAR.kid]=Object.assign({goal:45},pi[PAR.kid]);c.on=e.target.checked;saveParent(p);renderParent();renderQCard();return}
+  if(e.target.id==='parExDate'){pracExam({date:e.target.value});return}if(e.target.id==='parStats'){const p=parentCfg();p.stats=e.target.checked;saveParent(p)}});
 $('#parSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='parPin'||e.target.id==='parQ'))$('#parGo').click()});
 $('#parentBtn').addEventListener('click',openParent);
 document.addEventListener('click',e=>{const v=document.getElementById('wkView');if(v&&(e.target.id==='wkClose'||e.target===v))v.remove()});
