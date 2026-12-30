@@ -35,7 +35,7 @@
 <h2>What is kept, and where</h2>
 <table>
 <tr><th>What</th><th>Where</th><th>Why</th></tr>
-<tr><td>Players (a first name or nickname, grade, buddy), scores, coins, items, play time, parent settings and PIN (stored hashed)</td><td>On your device (browser storage)</td><td>So the game works. Nothing leaves the device unless a parent turns on cloud save.</td></tr>
+<tr><td>Players (a first name or nickname, grade, buddy), scores, coins, items, play time, piano practice minutes and RCM exam date (only if a parent turns that on), parent settings and PIN (stored hashed)</td><td>On your device (browser storage)</td><td>So the game works. Nothing leaves the device unless a parent turns on cloud save.</td></tr>
 <tr><td>Parent email address</td><td>Our sign-in provider (Supabase)</td><td>Only if a parent turns on cloud save: to send a sign-in code. If a member turns on the weekly email in the parent area, also to send that report once a week (every email has a one-click link to turn it off). We never send marketing email.</td></tr>
 <tr><td>A copy of the progress above</td><td>Supabase database</td><td>Cloud save, so progress shows up on every device. Each account can only read its own copy.</td></tr>
 <tr><td>Family membership: your Stripe customer and subscription ids, plan, status and renewal date (card details stay with Stripe; we never see them)</td><td>Supabase database; payments are handled by Stripe</td><td>To know whether your family is a member and to let you manage the subscription.</td></tr>
@@ -75,7 +75,7 @@
 <h2>保存什么、保存在哪里</h2>
 <table>
 <tr><th>内容</th><th>保存位置</th><th>用途</th></tr>
-<tr><td>玩家（名字或昵称、年级、伙伴）、成绩、金币、道具、游戏时长、家长设置和密码（只保存加密后的结果）</td><td>你的设备（浏览器存储）</td><td>让游戏正常运行。家长不开启云端保存，这些就不会离开设备。</td></tr>
+<tr><td>玩家（名字或昵称、年级、伙伴）、成绩、金币、道具、游戏时长、练琴分钟数和 RCM 考试日期（只有家长打开时才记录）、家长设置和密码（只保存加密后的结果）</td><td>你的设备（浏览器存储）</td><td>让游戏正常运行。家长不开启云端保存，这些就不会离开设备。</td></tr>
 <tr><td>家长邮箱</td><td>登录服务商（Supabase）</td><td>只有家长开启云端保存时才需要，用来发送登录验证码。如果会员在家长区开启了每周邮件，也用来每周发一次报告（每封邮件都有一键关闭的链接）。我们不会发推广邮件。</td></tr>
 <tr><td>上面进度的一份副本</td><td>Supabase 数据库</td><td>云端保存，让进度在所有设备上同步。每个账号只能读取自己的数据。</td></tr>
 <tr><td>家庭会员：你在 Stripe 的客户编号和订阅编号、套餐、状态和续费日期（银行卡信息只保存在 Stripe，我们看不到）</td><td>Supabase 数据库；付款由 Stripe 处理</td><td>用来判断你家是否是会员，以及让你管理订阅。</td></tr>
