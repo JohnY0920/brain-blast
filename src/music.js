@@ -41,9 +41,20 @@ function ivName(a,b){const n=pdia(b)-pdia(a)+1,semi=pmidi(b)-pmidi(a),diff=semi-
   else q=diff===0?'major':diff===-1?'minor':diff===1?'augmented':diff===-2?'diminished':null;
   return q?{n,q,semi,t:n===8&&q==='perfect'?'perfect octave':`${q} ${ORDN(n)}`}:null}
 /* ---- audio (set by app) ---- */
-let AU={ctx:null,dest:null,el:null};const setAudio=(ctx,dest,el)=>{AU.ctx=ctx;AU.dest=dest;if(el)AU.el=el};
+let AU={ctx:null,dest:null,el:null};const setAudio=(ctx,dest,el)=>{AU.ctx=ctx;AU.dest=dest;if(el)AU.el=el;pnLoad(ctx)};
+/* piano note samples (public/piano/notes/n36..n96, every 3 semitones, sampled grand piano): every music sound (intervals, chords,
+   cadences, melodies, sight reading) plays on them once loaded; until then, or if loading fails, the old synth tone is used */
+const PN={buf:{},state:0};
+function pnLoad(ctx){if(PN.state||!ctx||typeof fetch!=='function')return;PN.state=1;
+  for(let m=36;m<=96;m+=3)fetch('/piano/notes/n'+m+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((ok,no)=>{try{const p=ctx.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)}catch(e){no(e)}})).then(b=>{PN.buf[m]=b;
+    /* sounds rendered with the synth before the samples arrived are dropped, so they render again on the piano */
+    if(Object.keys(PN.buf).length===21&&typeof WAVC!=='undefined'){WAVC.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});WAVC.clear()}}).catch(()=>{})}
+function pnNear(m){const n=Math.max(36,Math.min(96,36+3*Math.round((m-36)/3)));return PN.buf[n]?[n,PN.buf[n]]:null}
 const mf=m=>440*2**((m-69)/12);
-function pluckOn(c,dest,m,t,d=1.1,v=.28){const g=c.createGain();g.connect(dest);
+function pluckOn(c,dest,m,t,d=1.1,v=.28){const pn=pnNear(m);
+  if(pn){try{const src=c.createBufferSource(),g=c.createGain();src.buffer=pn[1];src.playbackRate.value=Math.pow(2,(m-pn[0])/12);src.connect(g);g.connect(dest);
+    const vol=Math.min(1,v*2.4),end=t+Math.max(.35,d);g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,end-.2);g.gain.linearRampToValueAtTime(0,end+.15);src.start(t);src.stop(end+.2);return}catch(e){}}
+  const g=c.createGain();g.connect(dest);
   [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([h,type,amp])=>{const o=c.createOscillator();o.type=type;o.frequency.value=mf(m)*h;const og=c.createGain();og.gain.value=amp;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.1)});
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d)}
 function schedule(c,dest,ms,step,t0){let t=t0;ms.forEach(m=>{if(Array.isArray(m)){m.forEach(x=>pluckOn(c,dest,x,t,1.6,.2));t+=1.4}else{pluckOn(c,dest,m,t);t+=step}});return t}

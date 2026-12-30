@@ -32,6 +32,9 @@ async def main():
         print('melodies that failed to render:',bad);assert not bad
         miss=await pg.evaluate("async()=>{const out=[];for(const id in PIANO_CLIP){const r=await fetch('/piano/'+id+'.mp3');if(!r.ok||!(r.headers.get('content-type')||'').includes('audio'))out.push(id)}return out}")
         print('clips missing:',miss);assert not miss
+        nb=await pg.evaluate("async()=>{for(let i=0;i<30&&Object.keys(PN.buf).length<21;i++)await new Promise(r=>setTimeout(r,200));return Object.keys(PN.buf).length}")
+        print('piano note samples loaded:',nb);assert nb==21
+        u=await pg.evaluate("async()=>await renderSeq([60,64,67,[60,64,67]],.5)");assert u and u.startswith('blob:');print('ear sound renders on piano samples')
         src=await pg.evaluate("()=>{playMel('elise');return AU.el?AU.el.src:''}");print('clip playing:',src);assert src.endswith('/piano/elise.mp3')
         await pg.goto(U+'?bbtest');await pg.wait_for_timeout(800)
         await pg.evaluate("()=>localStorage.setItem('mq_lang',JSON.stringify('zh'))")
