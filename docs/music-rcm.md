@@ -34,3 +34,11 @@ Each question is picked from a weighted mix of these generators: notes, values a
 Sight reading keeps the "listen and pick the melody" format; app level n uses the melody settings of the old level n−1 (shorter, stepwise melodies at Prep, more keys and leaps higher up).
 
 Sources: RCM learning objectives Prep–Level 4 (rcmusic.com digital learning) and the RCM Online Theory topics for Levels 5–8.
+
+## Sound
+
+Every music sound (intervals, chords, cadences, melodies, sight reading, the Piano masters fallback) plays on sampled grand
+piano notes: `public/piano/notes/n36.mp3` … `n96.mp3`, one every 3 semitones, pitch-shifted to the nearest note (`pnLoad`,
+`pnNear`, `pluckOn` in `src/music.js`; rendered with FluidSynth + MuseScore_General, peak -2 dB). They load when the sound
+engine starts; until then, or if loading fails, the old synth tone plays. Sounds already rendered with the synth are
+dropped once all samples are in, so they render again on the piano.
