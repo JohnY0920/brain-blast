@@ -647,6 +647,11 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .again svg{width:20px}
 .ans{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .pad{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+.tappad{display:none;flex-direction:column;align-items:center;gap:12px;width:100%}.tappad.on{display:flex}
+.tapbtn{width:150px;height:150px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff922b,#e8590c 70%);color:#fff;font:800 30px/1.1 var(--fh,inherit);text-shadow:0 2px 3px rgba(0,0,0,.25);box-shadow:0 8px 0 #d9480f,0 12px 24px rgba(0,0,0,.18);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.tapbtn:active,.tapbtn.hit{transform:translateY(5px);box-shadow:0 3px 0 #d9480f,0 6px 12px rgba(0,0,0,.18)}
+.tapdots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:16px}.tapdots i{width:14px;height:14px;border-radius:50%;background:#dee2e6;display:block}.tapdots i.on{background:#f76707}
+.tapreset{background:none;border:0;color:var(--muted,#868e96);font-weight:700;text-decoration:underline;cursor:pointer}
 .pad.on{display:grid}
 .pad .disp{grid-column:1/-1;background:var(--chip);border-radius:14px;padding:8px 14px;font:700 32px Fredoka,sans-serif;min-height:56px;text-align:right}
 .pad button{background:var(--chip);border-radius:14px;font:700 28px Fredoka,sans-serif;min-height:62px;box-shadow:0 4px 0 var(--line)}
@@ -786,6 +791,7 @@ td.n{text-align:right;white-space:nowrap}
   <div class="ans" id="ansArea">
    <div class="pad" id="pad"></div>
    <div class="choices" id="choices"></div>
+   <div class="tappad" id="tapPad"></div>
   </div>
   <div class="fb" id="fb" aria-live="polite">
    <h2 id="fbTitle"></h2><div class="fbact" id="fbAct" hidden></div><p class="said" id="fbSaid"></p><b data-zh="解题步骤">How to solve it</b><ol id="fbSteps"></ol>
@@ -1356,7 +1362,7 @@ function kaboom(){const b=$('#buddy');let pts='';for(let i=0;i<18;i++){const a=i
   for(let i=0;i<7;i++){const s=document.createElement('span');s.className='smoke';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.animationDelay=(.15+i*.06)+'s';b.appendChild(s);setTimeout(()=>s.remove(),2000)}}
 /* a listening question silences the background music until its clip has finished (piano clips, intervals, chords) */
 function playQ(q){if(!q.audio)return Promise.resolve();$('#qVis .listen')?.classList.add('play');const ms=q.audio()||1500;quietUntil=Date.now()+ms;musVol();setTimeout(musVol,ms+60);return new Promise(r=>setTimeout(()=>{$('#qVis .listen')?.classList.remove('play');r()},ms))}
-function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[S.slot]=undefined;drawTimer(S.tsec);S.phase='ask';S.typed='';$('#padDisp').textContent=' ';
+function ask(){stopTimer();const q=qSound(pickQ());S.qs.push(q);S.i=S.qs.length-1;S.res[S.slot]=undefined;drawTimer(S.tsec);S.phase='ask';S.typed='';$('#padDisp').textContent=' ';
   const bub=$('#bubble');bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');sfx('whoosh');
   $('#qNum').textContent=tr(`Question ${S.slot+1} of 10${q.ch?' \u00b7 CHALLENGE':''}${S.inCh?` \u00b7 ${S.tsec} s`:''}`,`第 ${S.slot+1} 题 / 共 10 题${q.ch?' \u00b7 挑战':''}${S.inCh?` \u00b7 ${S.tsec} 秒`:''}`);$('#bubble').classList.toggle('ch',!!q.ch);const qt=$('#qText'),pr=$('#qPrompt'),vis=$('#qVis');
   $('#hearLbl').textContent=q.audio?tr('Play again','再播一次'):tr('Hear it again','再听一次');
@@ -1364,8 +1370,9 @@ function ask(){stopTimer();const q=pickQ();S.qs.push(q);S.i=S.qs.length-1;S.res[
   else{pr.textContent=q.q;qt.className='qtext'+(q.bigLang==='zh'?' zh':'')+(q.big&&q.big.length>14?' long':'');qt.textContent=q.big||'';
     vis.innerHTML=q.vis||((q.audio||q.spell)?`<button class="listen" id="listenBtn">${LISTEN_SVG}<span>${q.spell?tr('Listen to the word','听单词'):tr('Tap to listen','点击收听')}</span></button>`:'')}
   $('#fb').classList.remove('on');$('#ansArea').style.display='';mood('');document.querySelectorAll('.stage .fx,.stage .combo').forEach(e=>e.remove());dots();
-  $('#pad').classList.toggle('on',q.kind==='pad');const ch=$('#choices');ch.classList.toggle('on',q.kind!=='pad');ch.classList.toggle('wide',!!q.wide);
-  if(q.kind!=='pad')ch.innerHTML=q.choices.map((c,i)=>`<button class="choice ${q.zhChoices?'zh':''}" data-i="${i}" style="animation-delay:${i*70}ms">${c.vis?c.vis+(c.t?`<small>${esc(c.t)}</small>`:''):esc(c.t)}</button>`).join('');
+  $('#pad').classList.toggle('on',q.kind==='pad');const ch=$('#choices');ch.classList.toggle('on',q.kind!=='pad'&&q.kind!=='tap');ch.classList.toggle('wide',!!q.wide);
+  tapRender(q);
+  if(q.kind!=='pad'&&q.kind!=='tap')ch.innerHTML=q.choices.map((c,i)=>`<button class="choice ${q.zhChoices?'zh':''}" data-i="${i}" style="animation-delay:${i*70}ms">${c.vis?c.vis+(c.t?`<small>${esc(c.t)}</small>`:''):esc(c.t)}</button>`).join('');
   setTimeout(()=>sfx('pop'),200);
   const qi=S.i,go=()=>{if(S.phase==='ask'&&S.i===qi&&!tmr)startTimer()};
   const intro=[q.ch?LL(`Challenge question ${S.slot+1}!`,`挑战题，第 ${S.slot+1} 题！`):LL(`Question ${S.slot+1}.`,`第 ${S.slot+1} 题。`),...linesOf(q.say)];
@@ -1403,6 +1410,20 @@ function choose(i){if(S.phase!=='ask')return;const q=S.qs[S.i],ok=i===q.ans;
   document.querySelectorAll('#choices .choice').forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
   grade(ok,q.choices[i].t||(tr('option ','选项 ')+(i+1)))}
 $('#choices').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)choose(+b.dataset.i)});
+/* a question that came back from the saved-mistakes list (JSON) gets its sound back from its plain data */
+function qSound(q){if(!q)return q;if(q.kind==='tap')return tapHydrate(q);if(!q.audio&&q.seq)q.audio=()=>playSeq(q.seq,q.step);else if(!q.audio&&q.pid&&typeof playMel==='function')q.audio=()=>playMel(q.pid);return q}
+/* rhythm tapping (clapback in ear training, rhythm reading in sight reading): tap the big drum once per note */
+let TAP=[];
+function tapRender(q){const el=$('#tapPad');el.classList.toggle('on',q.kind==='tap');TAP=[];if(q.kind!=='tap'){el.innerHTML='';return}
+  el.innerHTML=`<button class="tapbtn" id="tapBtn" type="button">${tr('Tap','点')}</button><div class="tapdots" id="tapDots">${q.rh.durs.map(()=>'<i></i>').join('')}</div><button class="tapreset" id="tapReset" type="button">${tr('Start over','重新开始')}</button>`}
+function tapHit(){const q=S.qs[S.i];if(S.phase!=='ask'||!q||q.kind!=='tap'||TAP.length>=q.rh.durs.length)return;unlockAudio();
+  TAP.push(performance.now()/1000);sfx('click');const b=$('#tapBtn');if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)}
+  document.querySelectorAll('#tapDots i').forEach((d,i)=>d.classList.toggle('on',i<TAP.length));
+  if(TAP.length===q.rh.durs.length)setTimeout(()=>{if(S.phase!=='ask'||S.qs[S.i]!==q)return;const t0=TAP[0],res=tapScore(q.rh.durs,TAP.map(t=>t-t0));q.tapRes=res;
+    q.steps=[tr(`You tapped ${res.hit} of ${res.n} notes on time.`,`你有 ${res.hit} / ${res.n} 个音点得准。`),...q.steps.filter(x=>!/notes on time|个音点得准/.test(x))];
+    if(q.ear&&q.visAfter)$('#qVis').innerHTML=q.visAfter;grade(res.ok,res.ok?q.choices[0].t:q.choices[1].t)},250)}
+$('#tapPad').addEventListener('pointerdown',e=>{if(e.target.closest('#tapBtn')){e.preventDefault();tapHit()}});
+$('#tapPad').addEventListener('click',e=>{if(e.target.closest('#tapReset')){TAP=[];document.querySelectorAll('#tapDots i').forEach(d=>d.classList.remove('on'))}});
 /* keypad for math */
 const KEYS=['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.'];
 $('#pad').innerHTML=`<div class="disp" id="padDisp">&nbsp;</div>`+KEYS.map(k=>`<button data-k="${k}">${k}</button>`).join('')+`<button class="ok" data-k="ok" data-zh="确定">Check</button>`;
@@ -1414,6 +1435,7 @@ $('#pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 document.addEventListener('keydown',e=>{if(!$('#vPlay').classList.contains('on'))return;
   if(S.phase==='feedback'&&e.key==='Enter'){e.preventDefault();next();return}
   if(S.phase!=='ask')return;const q=S.qs[S.i];
+  if(q.kind==='tap'){if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)tapHit()}return}
   if(q.kind!=='pad'){if(/^[1-4]$/.test(e.key)&&+e.key<=q.choices.length){e.preventDefault();choose(+e.key-1)}return}
   const map={Backspace:'⌫',Enter:'ok','-':'−'};const k=map[e.key]||(/^[0-9./]$/.test(e.key)?e.key:null);if(k){e.preventDefault();padKey(k)}});
 function next(){if(S.mode==='dungeon'){if(S.dg.wait)return;clearTimeout(S.dg.autoT);sfx('click');stopSpeak();if(S.dg.over)dungeonFinish(false);else{S.slot++;ask()}return}

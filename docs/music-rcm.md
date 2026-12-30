@@ -42,3 +42,28 @@ piano notes: `public/piano/notes/n36.mp3` … `n96.mp3`, one every 3 semitones, 
 `pnNear`, `pluckOn` in `src/music.js`; rendered with FluidSynth + MuseScore_General, peak -2 dB). They load when the sound
 engine starts; until then, or if loading fails, the old synth tone plays. Sounds already rendered with the synth are
 dropped once all samples are in, so they render again on the piano.
+
+## Rhythm (tap questions)
+
+Ear training (18% of questions, the RCM clapback test) plays a short rhythm on a gentle piano melody; the child taps it
+back on a big drum button. Sight reading (30%) shows the rhythm on one line (`rhythmSVG`) and the child taps it. Both use
+`genTap(rcmLevel, ear)` in `src/music.js`; the question has `kind: 'tap'` and is answered with the tap pad
+(`tapRender`/`tapHit` in `src/app.html`; Space or Enter taps on a keyboard).
+
+| RCM level | Note values added (cumulative) | Bars, meters |
+|---|---|---|
+| Prep | quarter, half | 2 bars of 4/4 |
+| 1 | whole, dotted half, two eighths | 2 bars, 4/4 or 3/4 |
+| 2 | dotted quarter + eighth | 2 bars |
+| 3 | (2/4 added) | 2 bars, 4/4, 3/4 or 2/4 |
+| 4 | syncopation (eighth-quarter-eighth) | 2 bars |
+| 5 | sixteenths (4, eighth+2, 2+eighth) | 4 bars |
+| 6 | dotted eighth + sixteenth | 4 bars |
+| 7 | triplet eighths | 4 bars |
+| 8 | all | 4 bars |
+
+Scoring (`tapScore`) is tempo-free: the gaps between taps are scaled to the rhythm's total length, and each gap must be
+within 30% of its value (at least 0.18 beat); the tap count must match. The answer shows the rhythm in counting syllables
+(ta, ti-ti, ta-a…) and, for clapback, the notation. Portal games skip tap questions (`arcChoices` returns null).
+Tap questions and every listening question keep their notes as plain data (`seq`/`step`, `pid`, `rh`), so a question
+that comes back from the saved-mistakes list gets its sound back (`qSound`).

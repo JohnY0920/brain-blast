@@ -169,7 +169,7 @@ function genSight(lv){lv=Math.min(9,Math.max(1,lv));const m=melody(lv),ns=melNot
   const key=ns.map(pmidi).join(','),opts=[{t:'A',vis:staffSVG({clef:m.clef,key:m.k,notes:ns,gap:22}),ok:true}];const seen=new Set([key]);let g=0;
   while(opts.length<4&&g++<80){const v=variant(m),vn=melNotes(v),kk=vn.map(pmidi).join(',');if(seen.has(kk))continue;seen.add(kk);opts.push({t:'',vis:staffSVG({clef:m.clef,key:m.k,notes:vn,gap:22})})}
   const o=choiceQ({prompt:'Listen. Which melody did you hear?',correct:opts[0],wrong:opts.slice(1),steps:qz([`The melody was ${ns.map(pname).join(' ')}.`,'Follow the shape: does each note step up, step down, or skip?'],[`旋律是 ${ns.map(pname).join(' ')}。`,'跟着旋律的走向：每个音是级进向上、级进向下，还是跳进？']),say:[L('Listen. Which melody did you hear?')],sayAns:[L('the notes '+ns.map(pname).join(' ').replace(/♯/g,' sharp').replace(/♭/g,' flat'))]});
-  o.choices.forEach((c,i)=>{c.t=qz('Melody ','旋律 ')+(i+1)});o.ansText=qz('Melody ','旋律 ')+(o.ans+1);o.audio=play;o.listen=true;o.wide=true;return o}
+  o.choices.forEach((c,i)=>{c.t=qz('Melody ','旋律 ')+(i+1)});o.ansText=qz('Melody ','旋律 ')+(o.ans+1);o.audio=play;o.seq=ns.map(pmidi);o.step=lv<=4?.5:.4;o.listen=true;o.wide=true;return o}
 /* ---- life math: clock, money, units ---- */
 function clockSVG(h,m){const ha=((h%12)+m/60)*30*Math.PI/180,ma=m*6*Math.PI/180,X=(a,r)=>(60+r*Math.sin(a)).toFixed(1),Y=(a,r)=>(60-r*Math.cos(a)).toFixed(1);
   let s=`<circle cx="60" cy="60" r="54" fill="#fff" stroke="#2f9bff" stroke-width="5"/>`;
@@ -446,8 +446,10 @@ function genRcmTheory(lv){const r=rcmOf(lv);
   return P(mix)(rr)}
 /* ---- ear training by RCM level ---- */
 const RCM_EAR_IV=[[],[],[4,7],[3,4,7,12],[3,4,5,7,9,12],[2,3,4,5,7,8,9,12],[1,2,3,4,5,7,8,9,10,12],[1,2,3,4,5,6,7,8,9,10,11,12],[1,2,3,4,5,6,7,8,9,10,11,12]];
-function genRcmEar(lv){const r=Math.min(rcmOf(lv),8),root=R(55,67);
-  const mk=(prompt,seq,correct,wrong,steps,step)=>{const o=rq(prompt,correct,wrong,steps);o.audio=()=>playSeq(seq,step);o.listen=true;return o};
+function genRcmEar(lv,noTap){const r=Math.min(rcmOf(lv),8),root=R(55,67);
+  /* clapback (RCM ear tests at every level): listen, then tap the rhythm */
+  if(!noTap&&Math.random()<.18)return genTap(r,true);
+  const mk=(prompt,seq,correct,wrong,steps,step)=>{const o=rq(prompt,correct,wrong,steps);o.audio=()=>playSeq(seq,step);o.seq=seq;o.step=step;o.listen=true;return o};
   if(r<=1&&Math.random()<(r===0?1:.5)){const semis=P([2,4,5,7,9,12,0]),dir=semis===0?0:P([1,-1]),b=root+dir*semis,ans=dir>0?['Higher','更高']:dir<0?['Lower','更低']:['The same','一样'];
     return mk(['Listen. Is the second note higher, lower or the same?','听一听：第二个音更高、更低还是一样？'],[root,b],ans,[['Higher','更高'],['Lower','更低'],['The same','一样']].filter(x=>x[0]!==ans[0]),[[`The second note was ${ans[0].toLowerCase()}.`,`第二个音${ans[1]}。`]])}
   if(r>=6&&Math.random()<.3){const C=[60,64,67],F=[60,65,69],G=[59,62,67],G7=[59,62,65,67],cads=[['authentic cadence','完全终止',[F,G7,C]],['half cadence','半终止',[C,F,G]],...(r>=7?[['plagal cadence','变格终止',[G,F,C]]]:[])],c=P(cads);
@@ -458,4 +460,61 @@ function genRcmEar(lv){const r=Math.min(rcmOf(lv),8),root=R(55,67);
   const set=RCM_EAR_IV[r],s=P(set),up=r<6||Math.random()<.7,b=up?root+s:root-s;
   return mzhQ(mk([`Listen. What interval is this${up?'':' (going down)'}?`,`听一听：这是什么音程${up?'':'（下行）'}？`],[root,b,[root,b]],IVT[s],pickN(set,3,x=>x===s).map(x=>IVT[x]),[[`It was a ${IVT[s]}: ${s} half step${s>1?'s':''}.${IVSONG[s]&&up?` It sounds ${IVSONG[s]}.`:''}`,`这是${mzh(IVT[s])}：${s} 个半音。`]]))}
 /* sight reading uses the RCM keys of the level */
-function genRcmSight(lv){const r=rcmOf(lv);return genSight(Math.max(1,Math.min(9,r+1)))}
+/* rhythm reading (tap the written rhythm) joins note reading and melody matching */
+function genRcmSight(lv,noTap){const r=rcmOf(lv);if(!noTap&&Math.random()<.3)return genTap(Math.min(8,r),false);return genSight(Math.max(1,Math.min(9,r+1)))}
+/* ---- rhythm: tap-along questions (ear: clapback, sight: rhythm reading). Spec docs/music-rcm.md "Rhythm". ----
+   A rhythm is a list of groups, each one beat or more: RH_TOK[name] = [durations in beats, beamed?]. */
+const RH_TOK={w:[[4]],'h.':[[3]],h:[[2]],q:[[1]],ee:[[.5,.5],1],'q.e':[[1.5,.5]],eqe:[[.5,1,.5]],ssss:[[.25,.25,.25,.25],1],ess:[[.5,.25,.25],1],sse:[[.25,.25,.5],1],'e.s':[[.75,.25],1],trip:[[1/3,1/3,1/3],1]};
+/* tokens by RCM level (index = RCM level 0-8; cumulative) */
+const RH_LV=[['q','h'],['w','h.','ee'],['q.e'],[],['eqe'],['ssss','ess','sse'],['e.s'],['trip'],[]];
+const rhToks=r=>RH_LV.slice(0,Math.min(8,r)+1).flat();
+const rhBeats=t=>RH_TOK[t][0].reduce((a,b)=>a+b,0);
+function genRhythm(r){const meters=r>=3?[4,3,2]:r>=1?[4,3]:[4],beats=P(meters),bars=r>=5?4:2,toks=rhToks(r),out=[];
+  for(let b=0;b<bars;b++){let left=beats;const bar=[];
+    while(left>0){const fit=toks.filter(t=>rhBeats(t)<=left&&!(b===bars-1&&left<=2&&RH_TOK[t][0].length>2));
+      /* end the last bar on a longer note so the rhythm feels finished */
+      let t=b===bars-1&&left<=2&&fit.includes(left===2?'h':'q')&&Math.random()<.7?(left===2?'h':'q'):P(fit);
+      if(r<=1&&bar.length===0&&t==='w'&&beats!==4)t='q';bar.push(t);left-=rhBeats(t)}out.push(bar)}
+  const durs=out.flat().flatMap(t=>RH_TOK[t][0]);if(durs.length<4||durs.length>16)return genRhythm(r);return{beats,bars:out,durs}}
+/* notation on one line: time signature, notes with stems, beams for beamed groups, bar lines */
+function rhythmSVG(rh){const y=46,xs=[];let x=46,g=`<line x1="4" x2="@W" y1="${y}" y2="${y}" stroke="currentColor" stroke-width="1.2"/>`;
+  g+=`<text x="22" y="${y-4}" font-size="19" font-weight="700" text-anchor="middle" fill="currentColor">${rh.beats}</text><text x="22" y="${y+17}" font-size="19" font-weight="700" text-anchor="middle" fill="currentColor">4</text>`;
+  const head=(cx,hollow)=>`<ellipse cx="${cx}" cy="${y}" rx="6" ry="4.4" transform="rotate(-20 ${cx} ${y})" fill="${hollow?'none':'currentColor'}" stroke="currentColor" stroke-width="${hollow?1.8:1}"/>`;
+  rh.bars.forEach((bar,bi)=>{bar.forEach(t=>{const [ds,beam]=RH_TOK[t],stems=[];
+      ds.forEach(d=>{const cx=x+8,dot=[.75,1.5,3].includes(d),base=dot?d/1.5:d;g+=head(cx,base>=2);
+        if(base<4){g+=`<line x1="${cx+5.6}" x2="${cx+5.6}" y1="${y-1}" y2="${y-30}" stroke="currentColor" stroke-width="1.4"/>`;stems.push([cx+5.6,base])}
+        if(!beam&&base<=.5)g+=`<path d="M${cx+5.6},${y-30} q9,8 6,18" stroke="currentColor" stroke-width="1.8" fill="none"/>`;
+        if(dot)g+=`<circle cx="${cx+12}" cy="${y-3}" r="1.9" fill="currentColor"/>`;
+        x+=Math.max(22,Math.min(48,d*32))});
+      if(beam&&stems.length>1){const x1=stems[0][0],x2=stems[stems.length-1][0];g+=`<rect x="${x1}" y="${y-31}" width="${x2-x1}" height="4" fill="currentColor"/>`;
+        /* second beam over sixteenths */
+        for(let i=0;i<stems.length;i++)if(stems[i][1]<=.25){const a=stems[i][0],nb=stems[i+1]&&stems[i+1][1]<=.25?stems[i+1][0]:stems[i-1]&&stems[i-1][1]<=.25?null:a+(i?-8:8);if(nb!==null)g+=`<rect x="${Math.min(a,nb)}" y="${y-24}" width="${Math.abs(nb-a)||8}" height="4" fill="currentColor"/>`}
+        if(t==='trip')g+=`<text x="${(x1+x2)/2}" y="${y-36}" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">3</text>`}});
+    g+=`<line x1="${x+4}" x2="${x+4}" y1="${y-14}" y2="${y+14}" stroke="currentColor" stroke-width="${bi===rh.bars.length-1?3:1.4}"/>`;x+=12});
+  const W=Math.ceil(x+6);return`<svg class="staff rhythm" viewBox="0 0 ${W} 80" width="${W}" height="80" role="img" aria-label="rhythm">${g.replace('@W',W-4)}</svg>`}
+/* playback: the rhythm on a gentle melody (clapback) or one repeated note (reading) */
+function rhPlay(q){const c=AU.ctx;const seq=q.rh.durs.map((d,i)=>q.pitches?q.pitches[i]:72);let t0=0;
+  const sched=(ctx,dest,start)=>{let t=start;q.rh.durs.forEach((d,i)=>{pluckOn(ctx,dest,seq[i],t,Math.min(1.2,d*q.beat*1.1),.3);t+=d*q.beat});return t};
+  const len=q.rh.durs.reduce((a,b)=>a+b,0)*q.beat;
+  if(AU.el&&(window.OfflineAudioContext||window.webkitOfflineAudioContext)){const key=JSON.stringify(['rh',q.rh.durs,seq,q.beat]);
+    const go=url=>{try{AU.el.pause();AU.el.src=url;AU.el.currentTime=0;const p=AU.el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+    if(WAVC.has(key))go(WAVC.get(key));else{const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,sr=22050,oc=new OAC(1,Math.ceil(sr*(len+1.6)),sr);sched(oc,oc.destination,.05);
+      oc.startRendering().then(buf=>{const url=URL.createObjectURL(wavBlob(buf));WAVC.set(key,url);go(url)}).catch(()=>{if(c)sched(c,AU.dest||c.destination,c.currentTime+.08)})}}
+  else if(c)sched(c,AU.dest||c.destination,c.currentTime+.08);
+  return (len+.6)*1000}
+/* scoring a tapped rhythm: tempo-free (the child may tap faster or slower), each gap within 30% (at least 0.18 beat) */
+function tapScore(durs,taps){const n=durs.length;if(taps.length!==n)return{ok:false,hit:0,n};
+  const gaps=[];for(let i=1;i<n;i++)gaps.push(taps[i]-taps[i-1]);const exp=durs.slice(0,n-1),k=gaps.reduce((a,b)=>a+b,0)/exp.reduce((a,b)=>a+b,0);
+  if(!(k>.15&&k<2))return{ok:false,hit:0,n};let hit=1;gaps.forEach((g,i)=>{if(Math.abs(g/k-exp[i])<=Math.max(.18,.3*exp[i]))hit++});return{ok:hit===n,hit,n,spb:k}}
+/* a tap question rebuilds its sound from plain data (it may come back from the saved-mistakes list as JSON) */
+function tapHydrate(q){if(q&&q.kind==='tap'){q.audio=q.ear?()=>rhPlay(q):null;q.after=()=>rhPlay(q)}return q}
+/* the rhythm in the counting syllables used in music classes (ta = quarter, ti-ti = two eighths …); the notation itself is drawn as SVG */
+const RH_SYL={w:'ta-a-a-a',h:'ta-a','h.':'ta-a-a',q:'ta',ee:'ti-ti','q.e':'ta-i ti',eqe:'syn-co-pa',ssss:'tika-tika',ess:'ti-tika',sse:'tika-ti','e.s':'tim-ka',trip:'tri-o-la'};
+const rhText=rh=>rh.bars.map(b=>b.map(t=>RH_SYL[t]).join(' ')).join(' | ');
+function genTap(r,ear){const rh=genRhythm(r),beat=r<=2?.62:r<=5?.55:.5;
+  let p=P([60,62,64,65,67]);const pitches=rh.durs.map(()=>{p=Math.max(57,Math.min(76,p+P([-2,-1,0,1,2,2,-2])));return p});
+  const prompt=ear?['Listen, then tap the rhythm you heard.','听一听，然后点出你听到的节奏。']:['Tap this rhythm. Start whenever you are ready.','按照这个节奏点击，准备好就开始。'];
+  const q={kind:'tap',ear,rh,beat,pitches:ear?pitches:null,q:qz(...prompt),choices:[{t:qz('Right rhythm','节奏正确')},{t:qz('Try again','再试一次')}],ans:0,ansText:rhText(rh),
+    vis:ear?null:rhythmSVG(rh),steps:[qz(`${rh.durs.length} notes in ${rh.beats}/4: ${rhText(rh)}`,`${rh.beats}/4 拍，共 ${rh.durs.length} 个音：${rhText(rh)}`)],
+    say:[{text:qz(...prompt),lang:QLANG==='zh'?'zh':'en'}],sayAns:[{text:qz('Here is the rhythm.','这是正确的节奏。'),lang:QLANG==='zh'?'zh':'en'}],listen:ear,visAfter:rhythmSVG(rh)};
+  return tapHydrate(q)}
