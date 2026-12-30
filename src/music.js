@@ -77,7 +77,7 @@ function live(ms,step){const c=AU.ctx;if(!c)return;try{if(c.state!=='running')c.
 const TERMS1=[['forte','loud'],['piano','soft'],['mezzo forte','medium loud'],['mezzo piano','medium soft'],['crescendo','gradually louder'],['diminuendo','gradually softer'],['allegro','fast'],['andante','at a walking pace'],['moderato','at a moderate speed'],['adagio','slow'],['largo','very slow and broad'],['presto','very fast'],['legato','smooth and connected'],['staccato','short and detached'],['ritardando','gradually slower'],['a tempo','return to the original speed'],['fermata','hold the note longer'],['accent','stress the note']];
 const TERMS2=[['dolce','sweetly'],['cantabile','in a singing style'],['con moto','with movement'],['molto','much, very'],['poco','a little'],['sempre','always'],['accelerando','gradually faster'],['rubato','with flexible tempo'],['sostenuto','sustained'],['sforzando','a sudden strong accent'],['tenuto','hold for full value'],['D.C. al Fine','repeat from the beginning to Fine'],['8va','play one octave higher'],['simile','continue in the same way'],['tempo primo','return to the first tempo'],['leggiero','lightly'],['maestoso','majestic'],['grazioso','gracefully'],['vivace','lively and quick']];
 function tTerm(lv){const pool=lv>=4?[...TERMS1,...TERMS2]:TERMS1,it=P(pool);
-  const wrong=pickN(pool,3,x=>x[1]===it[1]).map(x=>({t:x[1]}));
+  const wrong=pickN(pool,3,x=>x[1]===it[1]||termGrp(x[1])===termGrp(it[1])).map(x=>({t:x[1]}));
   return choiceQ({prompt:`What does "${it[0]}" mean?`,big:it[0],correct:{t:it[1]},wrong,steps:[`"${it[0]}" means ${it[1]}.`],say:[L(`What does ${it[0]} mean?`)],sayAns:[L(`${it[0]} means ${it[1]}`)]})}
 function tNote(lv){const clef=P(['treble','bass']),C=CLEF[clef],led=lv<=1?2:lv<=4?3:4,lo=C.ref-2*led,hi=C.ref+8+2*led;
   const d=R(lo,hi),a=Math.random()<(lv<=1?.2:.35)?P([1,-1]):0,p=fromDia(d,a);
@@ -332,8 +332,8 @@ function rMeter(r){const ch=[];
   if(r>=3)ch.push(()=>rq(['A note or notes before the first full measure is called…','第一个完整小节之前的音叫做…'],['an anacrusis (upbeat)','弱起（不完全小节）'],[['a fermata','延长记号'],['a tie','连音线'],['a cadence','终止式']],[['An anacrusis is a pick-up before the first strong beat.','弱起是在第一个强拍之前的音。']]));
   if(r>=4)ch.push(()=>rq(['How many eighth notes are in a triplet that fills one quarter-note beat?','填满一个四分音符拍的三连音里有几个八分音符？'],'3',['2','4','6'],[['A triplet fits 3 notes into the time of 2.','三连音是用 2 个音的时间奏 3 个音。']]));
   if(r>=5)ch.push(()=>rq(['Cut time (₵, alla breve) is the same as…','"₵"（二二拍）等于…'],'2/2',['4/4','2/4','3/2'],[['Cut time is 2/2: two half-note beats.','₵ 就是 2/2：每小节两个二分音符拍。']],{big:'𝄵'}));
-  if(r>=6)ch.push(()=>{const ts=P(['6/8','9/8','12/8']),n=+ts[0]/3;return rq([`${ts} is compound time. How many dotted-quarter beats are in each measure?`,`${ts} 是复拍子。每小节有几个附点四分音符拍？`],String(n),pickN(['2','3','4','6','9','12'],3,x=>x===String(n)),[[`Compound time groups eighth notes in threes: ${ts[0]} ÷ 3 = ${n} beats.`,`复拍子把八分音符三个一组：${ts[0]} ÷ 3 = ${n} 拍。`]],{big:ts})});
-  if(r>=6)ch.push(()=>{const ts=P(['2/4','3/4','6/8','9/8','4/4','12/8']),comp=['6/8','9/8','12/8'].includes(ts),n=comp?+ts[0]/3:+ts[0],kind=['','','duple','triple','quadruple'][n];
+  if(r>=6)ch.push(()=>{const ts=P(['6/8','9/8','12/8']),n=parseInt(ts,10)/3;return rq([`${ts} is compound time. How many dotted-quarter beats are in each measure?`,`${ts} 是复拍子。每小节有几个附点四分音符拍？`],String(n),pickN(['2','3','4','6','9','12'],3,x=>x===String(n)),[[`Compound time groups eighth notes in threes: ${ts[0]} ÷ 3 = ${n} beats.`,`复拍子把八分音符三个一组：${ts[0]} ÷ 3 = ${n} 拍。`]],{big:ts})});
+  if(r>=6)ch.push(()=>{const ts=P(['2/4','3/4','6/8','9/8','4/4','12/8']),comp=['6/8','9/8','12/8'].includes(ts),top=parseInt(ts,10),n=comp?top/3:top, /* parseInt: 12/8 has a two-digit top */kind=['','','duple','triple','quadruple'][n];
     const ans=[`${comp?'compound':'simple'} ${kind}`,`${comp?'复':'单'}${{duple:'二',triple:'三',quadruple:'四'}[kind]}拍子`];
     const all=['simple duple','simple triple','simple quadruple','compound duple','compound triple','compound quadruple'].map(x=>[x,`${x.startsWith('c')?'复':'单'}${{duple:'二',triple:'三',quadruple:'四'}[x.split(' ')[1]]}拍子`]);
     return rq([`What kind of time is ${ts}?`,`${ts} 是什么拍子？`],ans,pickN(all,3,x=>x[0]===ans[0]),[[`${ts}: ${n} beats, ${comp?'each split in three (compound)':'each split in two (simple)'}.`,`${ts}：${n} 拍，${comp?'每拍分成三份（复拍子）':'每拍分成两份（单拍子）'}。`]],{big:ts})});
@@ -406,15 +406,19 @@ function rTriad(r){const K=rcmKeys(r),ch=[];
 /* ---- cadences, transposition, enharmonics ---- */
 function rCadence(r){const all=[['authentic cadence','完全终止（正格终止）','V – I'],['half cadence','半终止','I – V or IV – V'],['plagal cadence','变格终止','IV – I']].filter((_,i)=>r>=8||i<2),c=P(all);
   return Math.random()<.5?rq([`Which cadence is ${c[2]}?`,`${c[2]} 是什么终止式？`],[c[0],c[1]],[...all.filter(x=>x!==c),['deceptive cadence','阻碍终止']].slice(0,3).map(x=>[x[0],x[1]]),[[`${c[0]}: ${c[2]}.`,`${c[1]}：${c[2]}。`]])
-    :rq([`Which chords make a ${c[0]}?`,`${c[1]}是哪几个和弦？`],c[2],[...all.filter(x=>x!==c).map(x=>x[2]),'V – vi','ii – I'].slice(0,3),[[`${c[0]}: ${c[2]}.`,`${c[1]}：${c[2]}。`]])}
+    :rq([`Which chords make ${/^[aeiou]/.test(c[0])?'an':'a'} ${c[0]}?`,`${c[1]}是哪几个和弦？`],c[2],[...all.filter(x=>x!==c).map(x=>x[2]),'V – vi','ii – I'].slice(0,3),[[`${c[0]}: ${c[2]}.`,`${c[1]}：${c[2]}。`]])}
 const ENH=[['C♯','D♭'],['D♯','E♭'],['F♯','G♭'],['G♯','A♭'],['A♯','B♭'],['E♯','F'],['B♯','C'],['C♭','B'],['F♭','E']];
 function rEnh(r){const p=P(ENH),i=R(0,1),a=p[i],b=p[1-i],all=ENH.flat().filter(x=>x!==b&&x!==a);
   return rq([`Which note is enharmonic to ${a}? (same key on the piano)`,`哪个音和 ${a} 是等音？（钢琴上同一个键）`],b,pickN(all,3),[[`${a} and ${b} are the same piano key with different names.`,`${a} 和 ${b} 是钢琴上的同一个键，只是名字不同。`]])}
 function rTranspose(r){const ivs=[['major 2nd',2,1],['minor 3rd',3,2],['major 3rd',4,2],['perfect 4th',5,3],['perfect 5th',7,4]],iv=P(r>=6?ivs:ivs.slice(0,2)),ks=rcmKeys(r).maj;
   const names=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],semi=t=>({C:0,'C♯':1,'D♭':1,D:2,'D♯':3,'E♭':3,E:4,F:5,'F♯':6,'G♭':6,G:7,'G♯':8,'A♭':8,A:9,'A♯':10,'B♭':10,B:11,'C♭':11})[t];
-  const cand=ks.map(k=>MAJ[k]).filter(t=>semi(t)!==undefined),from=P(cand),toS=(semi(from)+iv[1])%12,lf=LET.indexOf(from[0]),letter=LET[(lf+iv[2])%7];
-  const to=[letter,letter+'♯',letter+'♭'].find(x=>semi(x)===toS)||names[toS];
-  return mzhQ(rq([`A melody in ${from} major is transposed up a ${iv[0]}. What is the new key?`,`${from} 大调的旋律向上移${mzh(iv[0])}，新调是？`],`${to} major`,pickN(names.filter(n=>n!==to),3).map(n=>`${n} major`),[[`${from} up a ${iv[0]} (${iv[1]} half steps) is ${to}.`,`${from} 向上${mzh(iv[0])}（${iv[1]} 个半音）是 ${to}。`]]))}
+  /* only the 15 real major keys: a key spelled with 8+ sharps or flats (G♯, F♭ major) is never the answer */
+  const REAL=['C','G','D','A','E','B','F♯','C♯','F','B♭','E♭','A♭','D♭','G♭','C♭'];
+  const cand=ks.map(k=>MAJ[k]).filter(t=>semi(t)!==undefined);let from,toS,to;
+  for(let tries=0;tries<30;tries++){from=P(cand);toS=(semi(from)+iv[1])%12;const lf=LET.indexOf(from[0]),letter=LET[(lf+iv[2])%7];
+    to=[letter,letter+'♯',letter+'♭'].find(x=>semi(x)===toS);if(to&&REAL.includes(to))break;to=null}
+  if(!to){from='C';toS=iv[1];to=['C','D','E♭','E','F','G'][[0,2,3,4,5,7].indexOf(iv[1])]}
+  return mzhQ(rq([`A melody in ${from} major is transposed up a ${iv[0]}. What is the new key?`,`${from} 大调的旋律向上移${mzh(iv[0])}，新调是？`],`${to} major`,pickN(names.filter(n=>semi(n)!==toS),3).map(n=>`${n} major`),[[`${from} up a ${iv[0]} (${iv[1]} half steps) is ${to}.`,`${from} 向上${mzh(iv[0])}（${iv[1]} 个半音）是 ${to}。`]]))}
 /* ---- terms and signs, by RCM level (cumulative) ---- */
 const RTERMS=[
  [['accent','stress the note','重音（加重这个音）'],['crescendo','gradually louder','渐强'],['decrescendo','gradually softer','渐弱'],['forte','loud','强'],['legato','smooth and connected','连奏（圆滑连贯）'],['mezzo forte','medium loud','中强'],['mezzo piano','medium soft','中弱'],['piano','soft','弱'],['staccato','short and detached','断奏（短而分开）'],['slur','play the notes smoothly (legato)','圆滑线（连贯地演奏）']],
@@ -426,8 +430,13 @@ const RTERMS=[
  [['ad libitum','at the performer\'s choice','随意（由演奏者决定）'],['con brio','with vigour','有活力地'],['più mosso','more movement, faster','更快一些'],['meno mosso','less movement, slower','稍慢一些'],['sforzando','a sudden strong accent','突强'],['sempre','always','始终'],['simile','continue in the same way','照前样'],['senza','without','不用、没有']],
  [['agitato','agitated','激动地'],['dolente','sorrowful','悲伤地'],['giocoso','playful, humorous','诙谐地'],['sostenuto','sustained','持续地'],['subito','suddenly','突然'],['tutti','all (everyone plays)','全体'],['lunga','long (a long pause)','长（长的停顿）'],['risoluto','resolute','坚决地']],
  [['langsam','slow (German)','慢（德语）'],['schnell','fast (German)','快（德语）'],['lebhaft','lively (German)','活泼（德语）'],['vite','fast (French)','快（法语）'],['lent','slow (French)','慢（法语）'],['très','very (French)','很（法语）'],['mässig','moderate (German)','中速（德语）'],['avec','with (French)','带着、用（法语）']]];
-function rTerm(r){const pool=RTERMS.slice(0,Math.min(r,8)+1).flat(),it=P(pool),seen=new Set([it[1],it[2]]),wrong=[];
-  for(const x of SH(pool)){if(wrong.length>=3)break;if(seen.has(x[1])||seen.has(x[2]))continue;seen.add(x[1]);seen.add(x[2]);wrong.push(x)}
+/* meanings that are the same or nearly so: never offered as a wrong answer next to each other */
+const TERM_SAME=[['smooth and connected','play the notes smoothly (legato)'],['gradually slower','slowing down','less movement, slower'],['slow','slow (German)','slow (French)','very slow and broad'],
+  ['fast','fast (German)','fast (French)','lively and quick','lively (German)'],['hold the note longer','long (a long pause)'],['hold the note for its full value','hold for full value','sustained'],
+  ['at a moderate speed','moderate (German)'],['much, very','very (French)'],['stress the note','marked, stressed','a sudden strong accent'],['little','a little'],['the end','marks the end of a piece or section']];
+const termGrp=m=>{const i=TERM_SAME.findIndex(g=>g.includes(m));return i<0?m:'#'+i};
+function rTerm(r){const pool=RTERMS.slice(0,Math.min(r,8)+1).flat(),it=P(pool),seen=new Set([it[1],it[2],termGrp(it[1])]),wrong=[];
+  for(const x of SH(pool)){if(wrong.length>=3)break;if(seen.has(x[1])||seen.has(x[2])||seen.has(termGrp(x[1])))continue;seen.add(termGrp(x[1]));seen.add(x[1]);seen.add(x[2]);wrong.push(x)}
   return rq([`What does "${it[0]}" mean?`,`"${it[0]}" 是什么意思？`],[it[1],it[2]],wrong.map(x=>[x[1],x[2]]),[[`"${it[0]}" means ${it[1]}.`,`"${it[0]}" 的意思是：${it[2]}。`]],{big:it[0]})}
 /* level mix */
 function genRcmTheory(lv){const r=rcmOf(lv);
