@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Blast for piano teachers: class code and student progress</title>
+<meta name="description" content="Free for piano teachers: make a class code, families join from the Brain Blast parent area, and you see each student's practice minutes, exam countdown and music theory, ear training and sight reading levels.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192">
+<style>
+/* Teacher page (docs/classes.md). Same look as /home/ and /rcm/. Talks to Supabase directly with fetch:
+   email-code sign-in (its own session key bb-teach-auth, so a parent's cloud save on this device is untouched)
+   and the bb_class_* functions in docs/classes.sql. */
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(/fonts/figtree-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(/fonts/figtree-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(/fonts/figtree-latin-800-normal.woff2) format('woff2')}
+:root{--ink:#14213d;--soft:#4a5672;--line:#e3e8f1;--tint:#f2f6fc;--acc:#1f7ae0;--acc2:#1767c2;--good:#14894b;--bad:#c4352b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.55 Figtree,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.02em;margin:0;font-weight:800}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+button,input{font:inherit}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;font-size:16px;padding:12px 20px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--acc2)}.btn:disabled{opacity:.6;cursor:default}
+.btn.q{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.q:hover{background:var(--tint)}
+.btn.s{padding:7px 12px;font-size:14px;border-radius:10px}
+.btn.d{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1.5px #f1c9c5}
+.nav{border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;margin-right:auto}
+.mark{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--acc) 0 50%,#ffcf3a 0 75%,#ff6b5d 0);box-shadow:inset 0 0 0 5px #fff}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px}
+.lang button{border:0;background:none;font-weight:700;font-size:13px;color:var(--soft);padding:5px 10px;border-radius:8px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+main{padding:40px 0 80px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin-bottom:10px}
+.soft{color:var(--soft)}
+.card{border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:24px}
+label{display:block;font-weight:700;font-size:15px;margin:0 0 6px}
+input[type=email],input[type=text],input[inputmode]{width:100%;max-width:360px;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px;color:var(--ink)}
+input:focus{outline:none;border-color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.msg{min-height:1.4em;margin:12px 0 0;font-weight:700;font-size:15px}.msg.bad{color:var(--bad)}.msg.ok{color:var(--good)}
+.classes{display:grid;gap:10px;margin-top:16px}
+.cls{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.cls:hover{background:var(--tint)}
+.cls b{flex:1;font-size:17px}.code{font-weight:800;letter-spacing:.12em;font-size:15px;color:var(--acc)}
+.big{font-size:clamp(34px,6vw,48px);font-weight:800;letter-spacing:.14em;color:var(--acc)}
+.invite{background:var(--tint);border-radius:14px;padding:14px 16px;white-space:pre-line;font-size:15px;margin:12px 0}
+.tbl{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:800}
+td small{display:block;color:var(--soft);font-size:13px}
+.bars{display:flex;gap:2px;align-items:flex-end;height:22px;margin-top:4px}.bars i{display:block;width:8px;background:#c9dbf3;border-radius:2px}.bars i.g{background:var(--good)}
+.empty{color:var(--soft);padding:16px 0}
+[hidden]{display:none!important}
+@media (max-width:560px){.wrap{padding:0 16px}main{padding-top:28px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap navin">
+ <a class="brand" href="/rcm/"><span class="mark" aria-hidden="true"></span>Brain Blast</a>
+ <span class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="zh">中文</button></span>
+ <button class="btn q s" id="out" hidden data-zh="退出登录">Sign out</button>
+</div></header>
+<main class="wrap">
+ <h1 data-zh="老师班级">Teacher classes</h1>
+ <p class="soft" data-zh="免费给钢琴老师用。建一个班，把班级码发给学生家长；家长在 Brain Blast 家长区加入后，你就能看到每个学生的练琴时间、考级倒计时，以及乐理、练耳、视奏的级别和正确率。">Free for piano teachers. Make a class and send its code to your students' parents. Once a family joins from the Brain Blast parent area, you see each student's practice time, exam countdown and their level and accuracy in theory, ear training and sight reading.</p>
+
+ <section class="card" id="signin">
+  <h2 style="font-size:22px;margin-bottom:12px" data-zh="用邮箱登录">Sign in with your email</h2>
+  <div id="stepEmail"><label for="email" data-zh="邮箱">Email</label><input type="email" id="email" autocomplete="email"><div class="row"><button class="btn" id="send" data-zh="发送登录码">Send a sign-in code</button></div></div>
+  <div id="stepCode" hidden><label for="code" data-zh="邮件里的登录码">Code from the email</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><div class="row"><button class="btn" id="verify" data-zh="登录">Sign in</button><button class="btn q" id="back" data-zh="换个邮箱">Use another email</button></div></div>
+  <p class="msg" id="sMsg" role="status"></p>
+ </section>
+
+ <section id="list" hidden>
+  <div class="card">
+   <h2 style="font-size:22px" data-zh="我的班级">My classes</h2>
+   <div class="classes" id="classes"></div>
+   <div class="row"><div><label for="newName" data-zh="新班级名称">New class name</label><input type="text" id="newName" maxlength="60" placeholder="Saturday students"></div><button class="btn" id="create" data-zh="建班">Make a class</button></div>
+   <p class="msg" id="lMsg" role="status"></p>
+  </div>
+ </section>
+
+ <section id="view" hidden>
+  <div class="card">
+   <button class="btn q s" id="toList" data-zh="← 所有班级">← All classes</button>
+   <h2 style="font-size:26px;margin-top:14px" id="vName"></h2>
+   <p class="soft" style="margin:8px 0 0" data-zh="班级码">Class code</p>
+   <div class="big" id="vCode"></div>
+   <p class="soft" style="margin:12px 0 0" data-zh="发给家长的话（可以复制）：">Message for parents (copy it):</p>
+   <div class="invite" id="vInvite"></div>
+   <div class="row"><button class="btn" id="copy" data-zh="复制这段话">Copy the message</button><button class="btn q" id="reload" data-zh="刷新">Refresh</button></div>
+   <div class="tbl"><table><thead><tr>
+    <th data-zh="学生">Student</th><th data-zh="最近 7 天练琴">Practice, last 7 days</th><th data-zh="连续">Streak</th><th data-zh="考试">Exam</th>
+    <th data-zh="乐理">Theory</th><th data-zh="练耳">Ear</th><th data-zh="视奏">Sight reading</th><th data-zh="钢琴大师">Piano masters</th><th data-zh="最近更新">Updated</th><th></th>
+   </tr></thead><tbody id="rows"></tbody></table></div>
+   <p class="soft" style="font-size:14px" data-zh="正确率是最近 14 天的平均值，括号里是轮数。数据在孩子玩完一轮或打卡后更新。">Accuracy is the average over the last 14 days, with the number of rounds in brackets. A student's row updates after they finish a round or log practice.</p>
+   <div class="row" style="margin-top:24px"><button class="btn q s" id="rename" data-zh="改班级名称">Rename class</button><button class="btn d s" id="del" data-zh="删除班级">Delete class</button></div>
+   <p class="msg" id="vMsg" role="status"></p>
+  </div>
+ </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='en';try{const v=JSON.parse(localStorage.getItem('mq_lang')||'null');if(v==='zh')lang='zh'}catch(e){}
+const tr=(en,zh)=>lang==='zh'?zh:en;
+const SB={url:'https://cozyijdtyqnwmeogipys.supabase.co',key:'sb_publishable_wL7K0c9qnGEEnntv88Ot5A_axGZXHqq'};
+const AKEY='bb-teach-auth';
+let ses=null,email='',cur=null,rows=[];
+try{ses=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
+function saveSes(s){ses=s;try{if(s)localStorage.setItem(AKEY,JSON.stringify(s));else localStorage.removeItem(AKEY)}catch(e){}}
+async function call(path,body,auth){const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch(SB.url+path,{method:'POST',signal:ctl.signal,headers:Object.assign({apikey:SB.key,'Content-Type':'application/json'},auth?{Authorization:'Bearer '+ses.access_token}:{}),body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>null);if(!r.ok){const e=new Error(j&&(j.message||j.msg||j.error_description||j.error)||('http '+r.status));e.status=r.status;throw e}return j}finally{clearTimeout(t)}}
+async function fresh(){if(!ses)throw new Error('sign_in');if(ses.expires_at&&ses.expires_at*1000>Date.now()+60000)return;
+ const j=await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:ses.refresh_token});saveSes(Object.assign({},j,{expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)}))}
+async function rpc(fn,args){await fresh();try{return await call('/rest/v1/rpc/'+fn,args,true)}catch(e){if(e.status===401){saveSes(null);show()}throw e}}
+const ERR={no_class:['No class has that code.','没有这个班级码。'],too_many:['You already have 10 classes.','你已经有 10 个班级了。'],name:['Give the class a name (up to 60 characters).','请给班级起个名字（60 个字以内）。'],not_yours:['That class is not one of yours.','这不是你的班级。']};
+const errText=e=>{const m=String(e&&e.message||e),k=Object.keys(ERR).find(x=>m.includes(x));return k?tr(...ERR[k]):tr("Couldn't reach the server. Check your connection and try again.",'连不上服务器，请检查网络后重试。')};
+const lvName=l=>!l?'–':l<=1?'Prep':l>=10?tr('Advanced','进阶'):'RCM '+(l-1);
+function msg(id,t,cls){const m=$(id);m.className='msg'+(cls?' '+cls:'');m.textContent=t||''}
+function day(n){const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ago(ts){const h=(Date.now()-new Date(ts).getTime())/36e5;return h<1?tr('just now','刚刚'):h<24?tr(Math.round(h)+' h ago',Math.round(h)+' 小时前'):tr(Math.round(h/24)+' d ago',Math.round(h/24)+' 天前')}
+function show(){const on=!!ses;$('#signin').hidden=on;$('#out').hidden=!on;if(!on){$('#list').hidden=true;$('#view').hidden=true;return}if(cur)openClass(cur.code);else loadList()}
+async function loadList(){cur=null;$('#view').hidden=true;$('#list').hidden=false;msg('#lMsg',tr('Loading…','正在加载…'));
+ try{const l=await rpc('bb_class_list')||[];msg('#lMsg','');$('#classes').innerHTML=l.length?l.map(c=>`<button class="cls" data-code="${esc(c.code)}"><b>${esc(c.name)}</b><span class="soft">${tr(`${c.kids} students`,`${c.kids} 个学生`)}</span><span class="code">${esc(c.code)}</span></button>`).join(''):`<p class="empty">${tr('No classes yet. Make one below.','还没有班级，在下面建一个。')}</p>`}catch(e){msg('#lMsg',errText(e),'bad')}}
+function invite(c){return tr(`Hello! I use Brain Blast for theory, ear training and sight reading practice. To join my class "${c.name}":
+1. Open https://brainblast.online/rcm/?src=teacher and add your child.
+2. In the app, open Parents → Settings, sign in to cloud save.
+3. Under Teacher class, enter the code ${c.code}.`,`您好！我用 Brain Blast 给学生练乐理、练耳和视奏。加入我的班级“${c.name}”：
+1. 打开 https://brainblast.online/rcm/?src=teacher ，添加孩子。
+2. 在 App 里打开“家长 → 设置”，登录云存档。
+3. 在“老师班级”里输入班级码 ${c.code}。`)}
+function cell(s){return s?`${s.acc==null?'–':s.acc+'%'} <small>${lvName(s.lv)} · (${s.n||0})</small>`:'<span class="soft">–</span>'}
+function renderRows(){const tb=$('#rows');if(!rows.length){tb.innerHTML=`<tr><td colspan="10" class="empty">${tr('No students yet. Send the message above to their parents.','还没有学生。把上面这段话发给家长。')}</td></tr>`;return}
+ tb.innerHTML=rows.map((r,i)=>{const s=r.summary||{},d=s.days||{},subj=s.subj||{};let min=0,dn=0;const bars=[];for(let k=6;k>=0;k--){const m=+d[day(k)]||0;min+=m;if(m)dn++;bars.push(`<i class="${s.goal&&m>=s.goal?'g':''}" style="height:${Math.max(2,Math.min(22,m/120*22))}px"></i>`)}
+  const ex=s.exam?(()=>{const n=Math.round((new Date(s.exam.date+'T00:00')-new Date(day(0)+'T00:00'))/864e5);return`${lvName(s.exam.rcm+1)}<small>${n>=0?tr(n+' days to go','还有 '+n+' 天'):esc(s.exam.date)}</small>`})():'<span class="soft">–</span>';
+  return`<tr><td><b>${esc(r.name)}</b></td><td>${tr(`${min} min · ${dn} days`,`${min} 分钟 · ${dn} 天`)}${s.goal?`<small>${tr('goal '+s.goal+' min/day','目标每天 '+s.goal+' 分钟')}</small>`:''}<div class="bars" aria-hidden="true">${bars.join('')}</div></td>
+   <td>${s.streak?tr(s.streak+' days',s.streak+' 天'):'–'}</td><td>${ex}</td><td>${cell(subj.theory)}</td><td>${cell(subj.ear)}</td><td>${cell(subj.sight)}</td><td>${cell(subj.piano)}</td>
+   <td>${ago(r.updated_at)}</td><td><button class="btn d s" data-rm="${i}">${tr('Remove','移除')}</button></td></tr>`}).join('')}
+async function openClass(code){$('#list').hidden=true;$('#view').hidden=false;msg('#vMsg',tr('Loading…','正在加载…'));
+ try{const l=await rpc('bb_class_list')||[];cur=l.find(c=>c.code===code);if(!cur){loadList();return}
+  $('#vName').textContent=cur.name;$('#vCode').textContent=cur.code;$('#vInvite').textContent=invite(cur);rows=await rpc('bb_class_view',{p_code:code})||[];renderRows();msg('#vMsg','')}catch(e){msg('#vMsg',errText(e),'bad')}}
+$('#send').addEventListener('click',async()=>{email=$('#email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('#sMsg',tr('Enter a valid email address.','请输入正确的邮箱。'),'bad');return}
+ $('#send').disabled=true;msg('#sMsg',tr('Sending…','正在发送…'));try{await call('/auth/v1/otp',{email,create_user:true});$('#stepEmail').hidden=true;$('#stepCode').hidden=false;msg('#sMsg',tr('Check your email for the code.','请查看邮箱里的登录码。'),'ok');$('#code').focus()}catch(e){msg('#sMsg',tr("Couldn't send the code. Wait a minute and try again.",'登录码发送失败，请等一分钟再试。'),'bad')}$('#send').disabled=false});
+$('#verify').addEventListener('click',async()=>{const token=$('#code').value.replace(/\s/g,'');if(!/^\d{6,10}$/.test(token)){msg('#sMsg',tr('Enter the code from the email.','请输入邮件里的登录码。'),'bad');return}
+ $('#verify').disabled=true;try{const j=await call('/auth/v1/verify',{type:'email',email,token});saveSes(Object.assign({},j,{expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600)}));msg('#sMsg','');show()}catch(e){msg('#sMsg',tr('That code did not work. Check it, or send a new one.','登录码不对，请检查或重新发送。'),'bad')}$('#verify').disabled=false});
+$('#back').addEventListener('click',()=>{$('#stepEmail').hidden=false;$('#stepCode').hidden=true;msg('#sMsg','')});
+$('#out').addEventListener('click',async()=>{try{await fresh();await call('/auth/v1/logout',{},true)}catch(e){}saveSes(null);cur=null;show()});
+$('#create').addEventListener('click',async()=>{const name=$('#newName').value.trim();if(!name){msg('#lMsg',tr(...ERR.name),'bad');return}$('#create').disabled=true;
+ try{const code=await rpc('bb_class_create',{p_name:name});$('#newName').value='';$('#create').disabled=false;openClass(code);return}catch(e){msg('#lMsg',errText(e),'bad')}$('#create').disabled=false});
+$('#classes').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(b)openClass(b.dataset.code)});
+$('#toList').addEventListener('click',loadList);
+$('#reload').addEventListener('click',()=>cur&&openClass(cur.code));
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(invite(cur));msg('#vMsg',tr('Copied.','已复制。'),'ok')}catch(e){msg('#vMsg',tr('Select the text and copy it.','请选中文字后复制。'),'bad')}});
+$('#rows').addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;const r=rows[+b.dataset.rm];if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=tr('Tap again','再点一次');return}
+ try{await rpc('bb_class_remove',{p_code:cur.code,p_uid:r.uid,p_kid:r.kid});openClass(cur.code)}catch(er){msg('#vMsg',errText(er),'bad')}});
+$('#rename').addEventListener('click',async()=>{const n=prompt(tr('New class name','新的班级名称'),cur.name);if(n==null)return;try{await rpc('bb_class_rename',{p_code:cur.code,p_name:n.trim()});openClass(cur.code)}catch(e){msg('#vMsg',errText(e),'bad')}});
+$('#del').addEventListener('click',async()=>{const b=$('#del');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=tr('Tap again to delete the class and remove every student','再点一次：删除班级并移除所有学生');return}
+ try{await rpc('bb_class_delete',{p_code:cur.code});b.dataset.arm='';loadList()}catch(e){msg('#vMsg',errText(e),'bad')}});
+function applyLang(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-zh]').forEach(e=>{if(e.dataset.en==null)e.dataset.en=e.textContent;e.textContent=lang==='zh'?e.dataset.zh:e.dataset.en});
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));document.title=tr('Brain Blast for piano teachers: class code and student progress','Brain Blast 老师版：班级码和学生进度');
+ if(cur){$('#vInvite').textContent=invite(cur);renderRows()}}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('mq_lang',JSON.stringify(lang))}catch(e){}applyLang();if(ses&&!cur)loadList()}));
+applyLang();show();
+}
+</script>
+</body>
+</html>
