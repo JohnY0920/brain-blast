@@ -74,7 +74,7 @@ main{max-width:1100px;margin:-40px auto 0;padding:0 max(4vw,14px) 48px;position:
 .kid[aria-pressed=true] svg{animation:bob 2.2s ease-in-out infinite}
 .pets{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-weight:800;color:var(--soft)}
 .pet{background:var(--chip);border-radius:16px;padding:4px 8px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;color:var(--soft)}
-.pet svg{width:46px;height:46px}
+.pet svg{width:46px;height:46px}.pet{width:96px;box-sizing:border-box;flex:none}.pet>span{min-height:2.4em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .pet.locked{cursor:not-allowed}.pet.locked svg{filter:brightness(0) opacity(.22)}
 .pet.secret{background:#1d1745;color:#cbbcff}.pet.secret svg{filter:brightness(0) invert(1) opacity(.35)}.pet small{font-size:10px;line-height:1.2;text-align:center;font-weight:700}
 .gname{font:inherit;font-weight:700;font-size:18px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;grid-column:2/4;min-width:0}.kid{position:relative}.kid .gdel{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;border-radius:99px;background:#fff;color:#c92a2a;font-weight:800;display:grid;place-items:center;padding:0 8px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.kid .gdel.arm{background:#c92a2a;color:#fff}.hint.first{font-size:17px;margin:4px 0 14px}.kid.add{justify-content:center;border:3px dashed var(--line);background:transparent;color:var(--soft);font-weight:800;min-height:84px}.kid.add svg{width:28px;height:28px}
@@ -415,7 +415,7 @@ svg.evo1 .evsp,svg.evo2 .evsp,svg.evo3 .evsp{animation:evsp 1.6s ease-in-out inf
 .bpill[hidden]{display:none!important}.bpill{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 14px Fredoka,'Noto Sans SC',sans-serif;background:light-dark(#f3f0ff,#2b2350);color:light-dark(#5f3dc4,#d0bfff);border-radius:99px;padding:6px 14px;margin-top:8px}
 .cstats{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}.cstats li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px dashed var(--line);padding-top:4px}.cstats li b{text-align:end;font-size:13px}
 .bcard.locked svg{filter:brightness(0) opacity(.45)}.bgoals{font-size:12.5px;font-weight:700;color:light-dark(#9c36b5,#e599f7);margin:6px 0}
-#charSheet .rv-card{max-width:440px}#charSheet .bcard p{font-size:14px;line-height:1.4;margin:4px 0;font-weight:500}#charSheet .cstats li span{white-space:nowrap}#charSheet .bcard{align-items:flex-start}#charSheet .bcard svg{width:84px;height:84px}
+#charSheet .rv-card{max-width:440px}#charSheet .bcard p{font-size:14px;line-height:1.4;margin:4px 0;font-weight:500}#charSheet .cstats li span{white-space:nowrap;flex:none}.cstats li b{min-width:0}.cstats li.long{flex-direction:column;gap:2px}.cstats li.long b{text-align:start}#charSheet .bcard{align-items:flex-start}#charSheet .bcard svg{width:84px;height:84px}@media(max-width:520px){#charSheet .bcard svg{width:60px;height:60px}}
 .fighter .bav{cursor:pointer}
 #skillCut{z-index:95;pointer-events:none;background:transparent;display:flex;align-items:center;justify-content:center}#skillCut[hidden]{display:none}
 #skillCut .scbg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--kc1) 0%,var(--kc2) 55%,rgba(0,0,0,.75) 100%);animation:scbg 1.5s ease-out forwards}
@@ -1210,7 +1210,7 @@ function renderBPill(){const el=$('#bPill');if(!el||!KIDS.length)return;const st
 function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderTut,0);setTimeout(renderBPill,0);setTimeout(renderQCard,0);const none=!KIDS.length;$('#firstRun').style.display=none?'':'none';$('#homeMain').style.display=none?'none':'';
   if(none){$('#kids').innerHTML=`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`;return}
   if(!KIDS.some(x=>x.id===S.kid))S.kid=KIDS[0].id;const k=kidOf(S.kid),sid=subjNow(),sb=subjOf(sid),lv=lvNow(k.id,sid),rf=rewardFrom(k.id,sid);
-  $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div>${true?`<span class="gdel" role="button" data-del="${x.id}" aria-label="${tr('Remove player','删除玩家')}">\u00d7</span>`:''}</button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
+  $('#kids').innerHTML=KIDS.map(x=>`<button class="kid" data-kid="${x.id}" aria-pressed="${S.kid===x.id}" style="--kc:${x.color}">${kidSvg(x)}<div><b>${esc(x.name)}</b><span>${x.adult?tr('Grown-up level','大人级别'):tr('Grade '+x.school,x.school+' 年级')}</span></div></button>`).join('')+(KIDS.length<8?`<button class="kid add" id="addGuest"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>${tr('Add player','添加玩家')}</button>`:'');
   const own=owned(k.id);
   const secLeft=PETS.filter(p=>p[2]&&!own.includes(p[0]));
   /* secret buddies stay hidden until unlocked; one chip lists how to find them */
@@ -1235,9 +1235,9 @@ function renderHome(){setTimeout(renderCloudHint,0);setTimeout(renderTut,0);setT
   if(k.adult){$('#rewardRule').textContent=tr(`Grown-up mode: only the hardest levels. Perfect rounds still earn portal stars.`,`大人模式：只有最难的级别。满分照样能拿传送门星星。`);return}
   $('#rewardRule').textContent=tr(`10/10 at ${lvName(sid,rf)} or higher puts $1 in ${k.name}'s piggy bank (up to $${MAXDAY} a day and $${MAXWEEK} a week). Today: $${Math.min(got,MAXDAY)} of $${MAXDAY}. This week: $${Math.min(wk,MAXWEEK)} of $${MAXWEEK}. Piggy bank: $${bk.bal}. Payout every $${payEvery()}.`,`在${lvName(sid,rf)}或以上拿 10/10，${k.name}的存钱罐 +$1（每天最多 $${MAXDAY}，每周最多 $${MAXWEEK}）。今天：$${Math.min(got,MAXDAY)}/$${MAXDAY}。本周：$${Math.min(wk,MAXWEEK)}/$${MAXWEEK}。存钱罐：$${bk.bal}。家长每满 $${payEvery()} 发一次。`)}
 let delArm=null;
-$('#kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){e.stopPropagation();sfx('click');
-    if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent=tr('Remove?','删除？');clearTimeout(delArm);delArm=setTimeout(()=>renderHome(),4000);return}
-    clearTimeout(delArm);const id=d.dataset.del;saveSettings({guests:settings().guests.filter(g=>g.id!==id),removed:[...settings().removed,id]});syncGuests();if(S.kid===id||!KIDS.some(k=>k.id===S.kid)){S.kid=(KIDS[0]||{}).id||'';store.set('mq_kid',S.kid)}renderHome();setTheme(homeTheme());return}
+/* removing a player lives in the parent area (PIN) so a tap on the home screen can never delete one */
+function removePlayer(id){saveSettings({guests:settings().guests.filter(g=>g.id!==id),removed:[...settings().removed,id]});syncGuests();if(S.kid===id||!KIDS.some(k=>k.id===S.kid)){S.kid=(KIDS[0]||{}).id||'';store.set('mq_kid',S.kid)}renderHome();setTheme(homeTheme())}
+$('#kids').addEventListener('click',e=>{
   if(e.target.closest('#addGuest')){A();sfx('pop');openGuest();return}
   const b=e.target.closest('[data-kid]');if(!b)return;A();sfx('pop');S.kid=b.dataset.kid;store.set('mq_kid',S.kid);renderHome();setTheme(homeTheme())});
 $('#secSheet').addEventListener('click',e=>{if(e.target.id==='secSheet'||e.target.id==='secOk'){sfx('click');$('#secSheet').hidden=true}});
@@ -1609,13 +1609,13 @@ function unlockHint(id){const p=PETS.find(x=>x[0]===id);if(!p)return'';if(p[2])r
 const elGl=c=>BT_ELEM[btCharEl(c)].gl;
 const elName=el=>tr(BT_ELEM[el].en,BT_ELEM[el].zh);
 /* "strong vs / weak vs" line for an element */
-function elMatch(el){const b=BT_BEATS[el],w=Object.keys(BT_BEATS).find(k=>BT_BEATS[k]===el);return tr(`strong vs ${BT_ELEM[b].gl} ${BT_ELEM[b].en}, weak vs ${BT_ELEM[w].gl} ${BT_ELEM[w].en}`,`克制 ${BT_ELEM[b].gl}${BT_ELEM[b].zh}，被 ${BT_ELEM[w].gl}${BT_ELEM[w].zh} 克制`)}
+function elMatch(el){const b=BT_BEATS[el],w=Object.keys(BT_BEATS).find(k=>BT_BEATS[k]===el);if(b===w)return tr(`${BT_ELEM[b].gl} ${BT_ELEM[b].en} and ${BT_ELEM[el].en} hit each other harder`,`和 ${BT_ELEM[b].gl}${BT_ELEM[b].zh} 互相克制`);return tr(`strong vs ${BT_ELEM[b].gl} ${BT_ELEM[b].en}, weak vs ${BT_ELEM[w].gl} ${BT_ELEM[w].en}`,`克制 ${BT_ELEM[b].gl}${BT_ELEM[b].zh}，被 ${BT_ELEM[w].gl}${BT_ELEM[w].zh} 克制`)}
 function charCard(id,full,lock){const cd=BT_CHARS[id]||BT_CHARS.dino,tyId=cd[0],skId=cd[1],sk=BT_SKILLS[skId],ty=BT_TYPES[tyId],hp=btSide(id).max,bon=sk.bonus||0;
   const rows=full?`<ul class="cstats"><li><span>${tr('HP','血量')}</span><b>${hp}</b></li><li><span>${tr('Normal hit','普通攻击')}</span><b>${esc(tr(...HITTXT[tyId]))}</b></li>
    <li><span>${tr('Challenge hit','挑战题攻击')}</span><b>18–22 · +${BT.EN_CH}⚡</b></li><li><span>${tr('Wrong answer','答错')}</span><b>−${BT.WRONG} ${tr('HP to yourself','自己扣血')}</b></li>
    <li><span>${tr('Skill','技能')}</span><b>⚡${BT.SKILL_COST}: ${tr('tap it, then answer right','先点技能，再答对')}${bon?` · ${tr('hit','伤害')} +${bon}`:''}</b></li>
-   <li><span>${BT_ULTS[tyId].gl} ${tr('Ultimate','大招')}</span><b>⚡${BT.ULT_COST}: ${esc(tr(btUltInfo(id).en,btUltInfo(id).zh))} · ${esc(tr(btUltInfo(id).desc.en,btUltInfo(id).desc.zh))}</b></li>
-   <li><span>${elGl(id)} ${tr('Element','属性')}</span><b>${esc(elName(btCharEl(id)))} · ${esc(elMatch(btCharEl(id)))}</b></li></ul>`:'';
+   <li class="long"><span>${BT_ULTS[tyId].gl} ${tr('Ultimate','大招')}</span><b>⚡${BT.ULT_COST}: ${esc(tr(btUltInfo(id).en,btUltInfo(id).zh))} · ${esc(tr(btUltInfo(id).desc.en,btUltInfo(id).desc.zh))}</b></li>
+   <li class="long"><span>${elGl(id)} ${tr('Element','属性')}</span><b>${esc(elName(btCharEl(id)))} · ${esc(elMatch(btCharEl(id)))}</b></li></ul>`:'';
   return`<div class="bcard${lock?' locked':''}"><svg viewBox="0 0 120 120"><use href="#${id}"/></svg><div><b>${lock&&sk.tier===3?'???':esc(petName(id))}</b> <span class="tier t${sk.tier}">${TIERN(sk.tier)}</span> <span class="elchip el-${btCharEl(id)}" title="${esc(elName(btCharEl(id)))}">${elGl(id)} ${esc(elName(btCharEl(id)))}</span>
   <p>${TYPEGLYPH[tyId]} ${esc(tr(ty.en,ty.zh))} · ${hp} ${tr('HP','血')}: ${esc(tr(ty.desc.en,ty.desc.zh))}</p><p>${SKFX[skId][0]} <b>${esc(tr(sk.en,sk.zh))}</b>: ${esc(tr(sk.desc.en,sk.desc.zh))}</p>${DG_PASSIVE[id]?`<p>🏰 ${esc(dgPassText(id))}</p>`:''}
   ${lock?`<p class="hint">🔒 ${esc(unlockHint(id))}</p>`:''}${rows}</div></div>`}
@@ -3635,6 +3635,8 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <label class="srow"><span>${tr('Exam date','考试日期')}</span><input type="date" id="parExDate" value="${esc(e.date||'')}" min="${today()}"></label>
    <div class="chips" id="parExLv">${[0,1,2,3,4,5,6,7,8,9,10].map(r=>`<button class="chip" data-pexr="${r}" aria-pressed="${e.rcm===r}">${r?r:tr('Prep','预备')}</button>`).join('')}</div>
    ${e.date?`<button class="chip" id="parExClear">${tr('Remove exam','删除考试')}</button>`:''}`:''}`})()}
+   <h3 id="parPlayerH">${tr('Player','玩家')}</h3>
+   ${PAR.delArm===k.id?`<p class="hint" id="parKidWarn">${tr(`This removes ${esc(k.name)} and all of ${esc(k.name)}'s progress, on every signed-in device. It cannot be undone.`,`这会删除 ${esc(k.name)} 和 ${esc(k.name)} 的全部进度，所有登录的设备都会删除，无法恢复。`)}</p><div class="chips"><button class="chip" id="parKidGo" style="background:#e03131;color:#fff">${tr(`Remove ${esc(k.name)}`,`删除 ${esc(k.name)}`)}</button><button class="chip" id="parKidKeep">${tr('Keep','保留')}</button></div>`:`<button class="chip" id="parKidDel">${tr(`Remove ${esc(k.name)}…`,`删除 ${esc(k.name)}…`)}</button>`}
    <h3 id="parReq">${tr('Request a subject','申请新科目')} <span class="hint">${tr('membership','会员功能')}</span></h3>
    <p class="hint">${isMemberNow()?`${tr('Missing a subject or a level? Send a request ticket and we will look at it.','缺少某个科目或等级？提交一张申请单，我们会逐条处理。')} <a href="/home/?from=parent#custom" target="_blank" rel="noopener">${tr('Open the request form','打开申请表')}</a>`:`${tr('Members can ask for a new subject or level, and new subjects are planned around their requests.','会员可以申请新科目或新等级，新科目按会员的申请排期。')} <button class="linkish" id="reqJoin">${tr('See membership','查看会员')}</button>`}</p>
    <h3 id="parPriv">${tr('Privacy & data','隐私与数据')}</h3>
@@ -3651,6 +3653,9 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    `}
    <div class="row" style="display:flex;justify-content:center"><button class="big" id="parClose">${tr('Done','完成')}</button></div>`}
 $('#parSheet').addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='parKidDel'){PAR.delArm=(kidOf(PAR.kid)||KIDS[0]).id;sfx('click');renderParent();return}
+  if(t.id==='parKidKeep'){PAR.delArm='';sfx('click');renderParent();return}
+  if(t.id==='parKidGo'&&PAR.delArm){const id=PAR.delArm;PAR.delArm='';removePlayer(id);PAR.kid=(KIDS[0]||{}).id||'';sfx('pop');renderParent();return}
   if(t.id==='parSheet'||t.closest('#parClose')){sfx('click');$('#parSheet').hidden=true;PAR.open=false;return}
   if(t.closest('#parForgot')){PAR.step='forgot';renderParent();return}
   if(t.closest('#parGo')){const pin=$('#parPin').value,msg=$('#parMsg');

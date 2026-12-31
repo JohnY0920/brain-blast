@@ -36,8 +36,15 @@ async def main():
         await pg.screenshot(path='tests/out_w_hist.png',full_page=True)
         await pg.reload();await pg.wait_for_timeout(800)
         print('after reload players:',await pg.eval_on_selector_all('.kid b','e=>e.map(x=>x.textContent)'),'sheet:',await pg.is_visible('#guestSheet'))
+        assert await pg.locator('[data-del]').count()==0, 'no remove button on the home screen'
+        await pg.click('#navPar');await pg.wait_for_timeout(200)
+        await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.fill('#parPin','1234');await pg.click('#parGo');await pg.wait_for_timeout(300)
+        await pg.click('[data-ptab="settings"]');await pg.wait_for_timeout(200)
         for _ in range(2):
-            d=pg.locator('[data-del]').first;await d.click();await d.click();await pg.wait_for_timeout(200)
+            await pg.click('#parKidDel');await pg.wait_for_timeout(150)
+            assert 'cannot be undone' in await pg.inner_text('#parKidWarn')
+            await pg.click('#parKidGo');await pg.wait_for_timeout(250)
+        await pg.click('#parClose');await pg.wait_for_timeout(200)
         print('after delete all, first-run text:',await pg.is_visible('#firstRun'),'homeMain hidden:',not await pg.is_visible('#homeMain'))
         await pg.click('#navHist');await pg.wait_for_timeout(300);print('scores w/o players opens sheet:',await pg.is_visible('#guestSheet'))
         r=await pg.request.get(U+'manifest.webmanifest');print('manifest',r.status)
