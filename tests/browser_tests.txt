@@ -30,3 +30,4 @@ e2e_progress
 e2e_piano
 e2e_rhythm
 e2e_practice
+e2e_rcm

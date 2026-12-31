@@ -23,7 +23,7 @@ that needs roughly 2,000–3,000 active families. Hosting and AI costs are small
 | # | Channel | Why | Do |
 |---|---|---|---|
 | 1 | Families and teachers who already asked | fastest, free | 20–30 beta families with the founding code; ask each for an invite |
-| 2 | RCM piano teachers | few tools practise theory, ear and sight reading; one teacher reaches many families | free for teachers; send `/learn/rcm-music-theory/?src=teacher` |
+| 2 | RCM piano teachers | few tools practise theory, ear and sight reading; one teacher reaches many families | free for teachers; send `/rcm/?src=teacher` |
 | 3 | Chinese weekend schools | bilingual is the point | teacher demo, flyer with a QR code (`?src=school`) |
 | 4 | Xiaohongshu and WeChat parent groups | where GTA Chinese parents are | 2–3 screen recordings a week; the share card picture; tag links `?src=xhs` / `?src=wechat` |
 | 5 | Search | free and lasting | subject pages under `/learn/` and `sitemap.xml` (`docs/landing.md`) |
@@ -31,6 +31,28 @@ that needs roughly 2,000–3,000 active families. Hosting and AI costs are small
 
 Paid ads: not yet. Test with CAD 300–500 on one channel (Xiaohongshu) only when 4-week retention is at least 40% and
 at least 3% of active families pay; keep going only if a paying family costs CAD 30 or less. Target parents, never children.
+
+## Tagged links
+Every link we post carries `?src=<tag>`. The first tag a device sees is kept (`bb_src`, never overwritten) and goes into
+`bb_sessions.src`; `/rcm/` without a tag records `rcm`. Tags: lower case letters, digits, `-` and `_`, up to 24 characters.
+
+| Channel | Link |
+|---|---|
+| Piano teacher (one tag per teacher if useful: `teacher-anna`) | https://brainblast.online/rcm/?src=teacher |
+| WeChat groups | https://brainblast.online/rcm/?src=wechat |
+| Xiaohongshu | https://brainblast.online/rcm/?src=xhs |
+| Instagram / Facebook ads | https://brainblast.online/rcm/?src=meta |
+| Google search ads | https://brainblast.online/rcm/?src=google |
+| Chinese weekend school flyer | https://brainblast.online/home/?src=school |
+| Share button on /rcm/ | https://brainblast.online/rcm/?src=share |
+
+Report (Supabase SQL editor): new devices and their play in the last 30 days by first source.
+```sql
+select coalesce(src,'direct') src, count(distinct dev) devices, count(*) visits, sum(rounds) rounds,
+       round(sum(active_secs)/3600.0,1) hours
+from bb_sessions where started_at > now() - interval '30 days' group by 1 order by 2 desc;
+```
+Our own family has anonymous stats switched off in the parent area, so these numbers are other families only.
 
 ## Numbers to watch
 - Activation: share of new families that finish 3 rounds on day one.
