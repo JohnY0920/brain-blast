@@ -1259,7 +1259,7 @@ function buildRound(sid,lv){
   if(sid==='exam')return examRound(lv);
   const gen=sid==='anime'?genAnime:sid==='games'?genGames:subjOf(sid).gen;return fresh(sid,lv,()=>gen(lv))}
 /* avoid repeats: remember the questions each kid saw in this subject and level, and pick unseen ones first */
-function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.q+'|'+(q.big||'')+'|'+(q.vis?q.vis.length+q.vis.slice(-120):'')+'|'+q.ansText;
+function fresh(sid,lv,make){const sk=`mq_seen_${S.kid}_${sid}_${lv}`,keyOf=q=>q.q+'|'+(q.big||'')+'|'+(q.vis?q.vis.length+q.vis.slice(-120):'')+'|'+q.ansText+(q.seq?'|'+JSON.stringify(q.seq):'')+(q.rh&&q.rh.durs?'|'+q.rh.durs.join(','):'')+(q.pid?'|'+q.pid:'');
   const old=store.get(sk,[]);let seen=new Set(old),reset=false;const out=[],inRound=new Set();let g=0;
   while(out.length<10&&g++<900){const q=make(),k=keyOf(q);if(inRound.has(k))continue;
     if(seen.has(k)){if(g>300&&!reset){seen=new Set();reset=true}continue}

@@ -188,7 +188,7 @@ zh = """<p>一个双语练习 App，覆盖幼儿园到 8 年级。这些页面�
 PAGES.insert(0, page('', 'Subjects: what each one covers', 'What each Brain Blast subject covers, level by level: RCM music, math, Chinese characters, French and more.', body, '各科目介绍', zh))
 
 # --- sitemap and robots ---
-urls = [f'{SITE}/home/', *PAGES, f'{SITE}/privacy.html']
+urls = [f'{SITE}/home/', f'{SITE}/rcm/', *PAGES, f'{SITE}/privacy.html']
 (ROOT / 'public' / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                              + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n', encoding='utf-8')
 (ROOT / 'public' / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n', encoding='utf-8')

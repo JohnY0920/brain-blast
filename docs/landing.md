@@ -53,3 +53,16 @@ Each has an English body, a Chinese section, FAQ structured data, and "Try it fr
 source tag shows up in `bb_sessions.src`). Sample questions on the pages were copied from what the generators produce;
 levels and topics come from `SUBJ`/`TYPES` and `docs/music-rcm.md`. The RCM page says the questions are not official RCM
 material. Linked from the home page footer ("Subjects"). Test: `tests/e2e_landing.py`.
+
+## RCM page (/rcm/)
+`public/rcm/index.html` is the page for piano families and the target of teacher links and ads (links in
+`docs/go-to-market.md`, "Tagged links"). Same look as `/home/`. Content: hero ("Piano theory, ear training and sight
+reading your child will practise on their own"), a sample card with real sound (`Q` in the page script: sampled notes
+from `/piano/notes/` pitch-shifted like the app, and the `elise` piano masters clip; keep answers true to
+`docs/music-rcm.md`), the four music subjects with four screenshots (`public/landing/r_ear|r_sight|r_piano.webp`,
+`q_theory.webp`), what each level range covers (from `docs/music-rcm.md`), the practice check-in and exam boss
+(`r_prac.webp`, `docs/practice.md`), free vs membership with the live prices, FAQ, closing call to action.
+It says it is not affiliated with The Royal Conservatory. It stores the first `?src=` tag in `bb_src` (default `rcm`).
+The home page's subject list links to it. Screenshots: grade 4 test player Mia, 390x760 at 2x, webp.
+Test: `tests/e2e_rcm.py`.
+
