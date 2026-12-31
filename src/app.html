@@ -1128,7 +1128,7 @@ function bonusState(kid){const since=Number(settings().bonusTs[kid])||0,need=por
 const portalNeed=()=>typeof perk==='function'&&perk('portal')?2:3;
 function dbSet(path,v){if(!db)return;try{Promise.resolve(db.doc(path).set(v)).catch(()=>{})}catch(e){}}
 function dbDel(path){if(!db)return;try{Promise.resolve(db.doc(path).delete()).catch(()=>{})}catch(e){}}
-function saveRound(r){STAT.rounds++;local.push(r);if(local.length>3000)local=local.slice(-3000);store.set('mq_rounds',local);dbSet('rounds/'+r.id,r)}
+function saveRound(r){setTimeout(()=>clsPush(r.kid),1500);STAT.rounds++;local.push(r);if(local.length>3000)local=local.slice(-3000);store.set('mq_rounds',local);dbSet('rounds/'+r.id,r)}
 function addPayout(kid,amount){const r={id:'p'+Date.now().toString(36),kid,amount,ts:Date.now()};localPay.push(r);store.set('mq_payouts',localPay);if(remotePay)remotePay=[...remotePay,r];dbSet('payouts/'+r.id,r)}
 function undoPayout(id){localPay=localPay.filter(p=>p.id!==id);store.set('mq_payouts',localPay);if(remotePay)remotePay=remotePay.filter(p=>p&&p.id!==id);dbDel('payouts/'+id)}
 use('db').then(d=>{db=d;if(!d)return;dbState='Connecting to saved scores...';
@@ -1171,7 +1171,7 @@ function renderAcct(){const el=$('#acct');if(!el)return;const u=ACCT.user;
 (()=>{let how=null;try{how=sessionStorage.getItem('bb_deleted');sessionStorage.removeItem('bb_deleted')}catch(e){}if(!how)return;
   const m={account:tr('All data was deleted: the cloud account, its saved progress and everything on this device.','全部数据已删除：云端账号、保存的进度和这台设备上的数据。'),data:tr('Saved progress in the cloud and everything on this device were deleted. To also remove the sign-in email, ask for the account to be deleted (see the privacy notice).','云端保存的进度和这台设备上的数据已删除。如果也要删除登录邮箱，请按隐私说明里的方式申请删除账号。'),device:tr('Everything on this device was deleted.','这台设备上的数据已全部删除。')}[how];
   if(m)setTimeout(()=>{const d=document.createElement('div');d.className='delnote';d.id='delNote';d.textContent='✓ '+m;document.body.appendChild(d);setTimeout(()=>d.remove(),9000)},300)})();
-window.bbSyncUI=st=>{const was=ACCT&&ACCT.user&&ACCT.user.id;ACCT=st;renderAcct();renderCloudHint();const now=ACCT&&ACCT.user&&ACCT.user.id;if(was!==now&&typeof memLoad==='function'){MEM.row=undefined;try{INV.code=null;INV.joined=0}catch(e){}if($('#parMemBox'))memLoad()}};
+window.bbSyncUI=st=>{const was=ACCT&&ACCT.user&&ACCT.user.id;ACCT=st;renderAcct();renderCloudHint();const now=ACCT&&ACCT.user&&ACCT.user.id;if(was!==now&&typeof memLoad==='function'){MEM.row=undefined;try{INV.code=null;INV.joined=0}catch(e){}if($('#parMemBox'))memLoad()}if(was!==now){CLS.mine=null;if(now)setTimeout(()=>clsLoad().then(()=>{for(const k of KIDS)clsPush(k.id,true)}),3000);else try{localStorage.removeItem('bb_cls')}catch(e){}}};
 /* sync.js may have signed in before this hook existed: pick up its current state */
 setTimeout(()=>{if(window.bbSyncState){const st=window.bbSyncState();if(st.user&&!(ACCT&&ACCT.user))window.bbSyncUI(st)}},0);
 function renderCloudHint(){const h=$('#cloudHint');if(!h)return;const o=!ACCT.user&&otpGet();let later=0;try{later=+localStorage.getItem('bb_cloudlater')||0}catch(e){}h.hidden=!!ACCT.user||!KIDS.length||(!o&&later>Date.now());const x=$('#cloudX');if(x){x.hidden=h.hidden||!!o;x.setAttribute('aria-label',tr('Hide for a week','一周内不再提示'))}h.classList.toggle('otp',!!o);h.textContent=o?tr(`📩 A sign-in code was emailed to ${maskEmail(o.email)}. Tap here to type it.`,`📩 登录验证码已发到 ${maskEmail(o.email)}。点这里输入。`):tr('⚠ Progress is saved only in this browser. Tap to keep it safe in the cloud.','⚠ 进度只保存在这个浏览器里。点这里登录，云端保存。')}
@@ -2087,7 +2087,7 @@ const pracLog=kid=>((inv(kid).pr||{}).d)||{};
 /* days in a row with practice; today counts once logged, and an unlogged today does not break the run yet */
 function pracStreak(kid){const d=pracLog(kid);let n=0;for(let i=d[today()]?0:1;i<400;i++){if(d[dayAdd(-i)])n++;else break}return n}
 function pracSet(kid,min){const k=kidOf(kid);if(!k)return;const v=inv(kid),pr=v.pr=Object.assign({d:{},ex:{}},v.pr),d=today(),first=!pr.d[d];pr.d[d]=min;
-  const keys=Object.keys(pr.d).sort();while(keys.length>200)delete pr.d[keys.shift()];invSave(kid,v);
+  const keys=Object.keys(pr.d).sort();while(keys.length>200)delete pr.d[keys.shift()];invSave(kid,v);setTimeout(()=>clsPush(kid,true),500);
   if(!first){S.npcSay={until:Date.now()+6000,txt:tr(`Changed to ${min} minutes today.`,`今天改成 ${min} 分钟了。`)};sfx('click');renderQCard();return}
   const goal=(pracCfg(kid)||{}).goal||45,st=pracStreak(kid),wk=st>0&&st%7===0;
   const loot=grant(kid,{src:'piano',coins:10+(min>=goal?10:0)+(wk?30:0),items:wk?[randItem()]:[],xp:10,char:petOf(k)});lvUpReveal(loot);
@@ -3462,8 +3462,34 @@ $('#lockSheet').addEventListener('click',async e=>{const kb=e.target.closest('[d
 async function pinHash(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('bb-pin:'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function pinOk(pin){const p=parentCfg();if(!p.pin||!/^\d{4}$/.test(pin||''))return false;try{return(await pinHash(pin))===p.pin}catch(e){return false}}
 /* ---- parent area ---- */
+/* ---- teacher classes (docs/classes.md, SQL docs/classes.sql): a signed-in family joins one child with the teacher's
+   class code; the app then keeps a small music summary for that child up to date (practice minutes, streak, exam,
+   level and 14-day accuracy in the four music subjects). Nothing else is shared. ---- */
+const CLS={mine:null,at:{},find:null,msg:'',busy:false};
+function clsCache(){try{const v=JSON.parse(localStorage.getItem('bb_cls')||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function clsMine(){return CLS.mine||clsCache()}
+async function clsLoad(){if(!ACCT.user||!window.bbRpc)return;try{const r=await window.bbRpc('bb_class_mine');CLS.mine=(r||[]).map(x=>({code:x.code,name:x.name,kid:x.kid}));try{localStorage.setItem('bb_cls',JSON.stringify(CLS.mine))}catch(e){}}catch(e){CLS.mine=clsCache()}}
+function clsSummary(kid){const rows=allRows().filter(r=>r.kid===kid),since=dayAdd(-13),subj={};
+  for(const sid of['theory','ear','sight','piano']){const rs=rows.filter(r=>r.subject===sid);if(!rs.length)continue;const r14=rs.filter(r=>r.date>=since),tot=r14.reduce((a,r)=>a+(r.total||10),0);
+    subj[sid]={lv:rs[rs.length-1].level,n:r14.length,acc:tot?Math.round(100*r14.reduce((a,r)=>a+(r.score||0),0)/tot):null}}
+  const d=pracLog(kid),days={};for(let i=0;i<14;i++){const k=dayAdd(-i);if(d[k])days[k]=d[k]}
+  const c=pracCfg(kid)||{},ex=examState(kid);
+  return{v:1,at:Date.now(),days,goal:c.on?(c.goal||null):null,streak:pracStreak(kid),exam:ex?{date:ex.date,rcm:ex.rcm}:null,subj,last:rows.length?rows[rows.length-1].date:null}}
+async function clsPush(kid,force){if(!ACCT.user||!window.bbRpc||!clsMine().some(x=>x.kid===kid))return;const now=Date.now();if(!force&&now-(CLS.at[kid]||0)<120000)return;CLS.at[kid]=now;
+  const k=kidOf(kid);if(!k)return;try{await window.bbRpc('bb_class_push',{p_kid:kid,p_name:String(k.name).slice(0,40),p_summary:clsSummary(kid)})}catch(e){}}
+const CLS_ERR={no_class:['No class has that code. Check it with the teacher.','没有这个班级码，请和老师确认。'],class_full:['That class is full.','这个班级已满。'],too_many:['This family is already in 20 classes.','这个家庭已经加入了 20 个班级。'],sign_in:['Sign in to cloud save first.','请先登录云存档。']};
+function clsErr(e){const m=String(e&&e.message||e||''),k=Object.keys(CLS_ERR).find(x=>m.includes(x));return k?tr(...CLS_ERR[k]):tr("Couldn't reach the server. Try again in a moment.",'连不上服务器，请稍后再试。')}
+function clsHTML(k){const mine=clsMine().filter(x=>x.kid===k.id);
+  const share=`<ul class="hint" style="margin:6px 0 10px;padding-left:20px"><li>${tr(`${esc(k.name)}'s name as it shows here`,`孩子在这里显示的名字（${esc(k.name)}）`)}</li><li>${tr('Piano practice minutes for the last 14 days, the streak and the exam date and level','最近 14 天每天的练琴分钟数、连续天数、考试日期和级别')}</li><li>${tr('Level and 14-day accuracy in music theory, ear training, sight reading and piano masters','乐理、练耳、视奏、钢琴大师的级别和最近 14 天的正确率')}</li></ul><p class="hint">${tr('Mistakes, other subjects, the parent email and play time are not shared.','错题、其他科目、家长邮箱和游戏时间都不会分享。')}</p>`;
+  let h=`<h3 id="parClsH">🎓 ${tr('Teacher class','老师班级')}</h3>`;
+  if(!ACCT.user)return h+`<p class="hint">${tr("If your child's teacher gave you a class code, sign in to cloud save first (Settings → Cloud save), then enter the code here.",'如果老师给了班级码，请先登录云存档（设置 → 云存档），再回到这里输入。')}</p>`;
+  h+=mine.map(x=>`<div class="chips" style="align-items:center"><span><b>${esc(x.name)}</b> <span class="hint">${esc(x.code)}</span></span><button class="chip" data-clsleave="${esc(x.code)}">${tr('Leave','退出')}</button></div>`).join('');
+  if(CLS.find&&CLS.find.kid===k.id)h+=`<div class="pbox" id="parClsAsk"><p><b>${tr(`Join “${esc(CLS.find.name)}” with ${esc(k.name)}?`,`让 ${esc(k.name)} 加入“${esc(CLS.find.name)}”？`)}</b></p><p class="hint">${tr('The teacher will see:','老师会看到：')}</p>${share}<div class="chips"><button class="chip" id="parClsJoin" style="background:var(--sky);color:#fff">${tr('Join','加入')}</button><button class="chip" id="parClsNo">${tr('Cancel','取消')}</button></div></div>`;
+  else h+=`<p class="hint">${tr(`Enter the class code from ${esc(k.name)}'s teacher.`,`输入 ${esc(k.name)} 的老师给的班级码。`)}</p><div class="chips"><input id="parClsCode" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="${tr('Class code','班级码')}" placeholder="ABC234" style="width:9em;text-transform:uppercase;font:800 18px Nunito,sans-serif;letter-spacing:.1em;padding:8px 12px;border-radius:12px;border:2px solid var(--line)"><button class="chip" id="parClsFind">${tr('Find class','查找班级')}</button></div>`;
+  if(CLS.msg)h+=`<p class="hint" id="parClsMsg">${esc(CLS.msg)}</p>`;
+  return h}
 let PAR={kid:null,open:false,step:'gate',pin1:'',tab:'report'};let PAR_TAB='report';
-function openParent(){sfx('pop');PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:'',tab:PAR_TAB};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
+function openParent(){sfx('pop');CLS.find=null;CLS.msg='';if(ACCT.user)clsLoad().then(()=>{if(!$('#parSheet').hidden&&PAR.tab==='settings')renderParent()});PAR={kid:S.kid,open:false,step:parentCfg().pin?'gate':'new',pin1:'',tab:PAR_TAB};$('#setSheet').hidden=true;renderParent();$('#parSheet').hidden=false}
 /* piano practice in the parent report (only when the switch is on for this player) */
 function pracReport(k){if(!pracOn(k.id))return'';const c=pracCfg(k.id),d=pracLog(k.id),days=Array.from({length:7},(_,i)=>dayAdd(-6+i)),mins=days.map(x=>d[x]||0),n=mins.filter(Boolean).length,tot=mins.reduce((a,b)=>a+b,0),e=examState(k.id),
   ex=e?Object.values((((inv(k.id).pr||{}).ex)||{})[e.date]||{}).length:0,mx=Math.max(c.goal||45,...mins);
@@ -3635,6 +3661,7 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    <label class="srow"><span>${tr('Exam date','考试日期')}</span><input type="date" id="parExDate" value="${esc(e.date||'')}" min="${today()}"></label>
    <div class="chips" id="parExLv">${[0,1,2,3,4,5,6,7,8,9,10].map(r=>`<button class="chip" data-pexr="${r}" aria-pressed="${e.rcm===r}">${r?r:tr('Prep','预备')}</button>`).join('')}</div>
    ${e.date?`<button class="chip" id="parExClear">${tr('Remove exam','删除考试')}</button>`:''}`:''}`})()}
+   ${clsHTML(k)}
    <h3 id="parPlayerH">${tr('Player','玩家')}</h3>
    ${PAR.delArm===k.id?`<p class="hint" id="parKidWarn">${tr(`This removes ${esc(k.name)} and all of ${esc(k.name)}'s progress, on every signed-in device. It cannot be undone.`,`这会删除 ${esc(k.name)} 和 ${esc(k.name)} 的全部进度，所有登录的设备都会删除，无法恢复。`)}</p><div class="chips"><button class="chip" id="parKidGo" style="background:#e03131;color:#fff">${tr(`Remove ${esc(k.name)}`,`删除 ${esc(k.name)}`)}</button><button class="chip" id="parKidKeep">${tr('Keep','保留')}</button></div>`:`<button class="chip" id="parKidDel">${tr(`Remove ${esc(k.name)}…`,`删除 ${esc(k.name)}…`)}</button>`}
    <h3 id="parReq">${tr('Request a subject','申请新科目')} <span class="hint">${tr('membership','会员功能')}</span></h3>
@@ -3653,6 +3680,13 @@ function renderParent(){const el=$('#parBody'),p=parentCfg();
    `}
    <div class="row" style="display:flex;justify-content:center"><button class="big" id="parClose">${tr('Done','完成')}</button></div>`}
 $('#parSheet').addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='parClsFind'){const code=String(($('#parClsCode')||{}).value||'').trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){CLS.msg=tr('A class code has 6 letters and numbers.','班级码是 6 位字母和数字。');renderParent();return}
+    CLS.msg=tr('Looking…','正在查找…');renderParent();const kid=(kidOf(PAR.kid)||KIDS[0]).id;try{const name=await window.bbRpc('bb_class_info',{p_code:code});CLS.find={code,name,kid};CLS.msg=''}catch(er){CLS.msg=clsErr(er)}renderParent();return}
+  if(t.id==='parClsNo'){CLS.find=null;CLS.msg='';renderParent();return}
+  if(t.id==='parClsJoin'&&CLS.find){const f=CLS.find,k=kidOf(f.kid);if(!k)return;CLS.msg=tr('Joining…','正在加入…');renderParent();
+    try{await window.bbRpc('bb_class_join',{p_code:f.code,p_kid:k.id,p_name:String(k.name).slice(0,40),p_summary:clsSummary(k.id)});CLS.find=null;await clsLoad();CLS.msg=tr(`${k.name} joined ${f.name}.`,`${k.name} 已加入 ${f.name}。`);sfx('pop')}catch(er){CLS.msg=clsErr(er)}renderParent();return}
+  if(t.dataset&&t.dataset.clsleave){const code=t.dataset.clsleave,kid=(kidOf(PAR.kid)||KIDS[0]).id;if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent=tr('Tap again to leave','再点一次退出');return}
+    try{await window.bbRpc('bb_class_leave',{p_code:code,p_kid:kid});await clsLoad();CLS.msg=tr('Left the class. The teacher no longer sees this child.','已退出班级，老师不再看得到这个孩子。')}catch(er){CLS.msg=clsErr(er)}renderParent();return}
   if(t.id==='parKidDel'){PAR.delArm=(kidOf(PAR.kid)||KIDS[0]).id;sfx('click');renderParent();return}
   if(t.id==='parKidKeep'){PAR.delArm='';sfx('click');renderParent();return}
   if(t.id==='parKidGo'&&PAR.delArm){const id=PAR.delArm;PAR.delArm='';removePlayer(id);PAR.kid=(KIDS[0]||{}).id||'';sfx('pop');renderParent();return}
