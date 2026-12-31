@@ -131,3 +131,12 @@ The parent area has a **Privacy & data** section (Settings tab) with a short sum
 - if the cloud cannot be reached, nothing is deleted (not even on the device) and the parent is told to retry.
 Anonymous stats and world boss hits are not linked to a family, so they are not deleted. Test: `tests/e2e_privacy.py`.
 The service worker caches only `/` and `/index.html` as the app page, so opening the privacy page never replaces it.
+
+## Removing a player
+
+Only in the parent area (behind the PIN): Settings tab → pick the player → "Remove <name>…" → a warning that this
+deletes the player's progress on every signed-in device and cannot be undone → "Remove <name>". The home screen has no
+remove button, so a child cannot delete a player by tapping. `removePlayer(id)` in `src/app.html` drops the player from
+`settings().guests` and adds the id to `settings().removed` (cloud save then removes it everywhere). Test:
+`tests/e2e_smoke.py`.
+
